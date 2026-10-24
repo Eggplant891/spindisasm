@@ -4239,7 +4239,7 @@ loc_D5C5A:                              ; CODE XREF: AnimObj_UpdateAnimation+13E
 loc_D5C60:                              ; DATA XREF: AnimObj_UpdateAnimation+76↑o
                 move.w  d2,d0
                 move.l  d0,-(sp)
-                jsr     sub_D69FA
+                jsr     Util_RandomMod
                 addq.l  #4,sp
                 bra.s   loc_D5C5A
 ; ---------------------------------------------------------------------------
@@ -6035,88 +6035,7 @@ loc_D69A4:                              ; CODE XREF: Math_CalculateReflection+16
 ; End of function Math_CalculateReflection
 
 
-; =============== S U B R O U T I N E =======================================
-
-
-VDP_UploadTileToVRAM:                              ; CODE XREF: sub_D69E4↓p
-                                        ; sub_D69FA↓p ...
-                move.w  d2,-(sp)
-                movea.l #$FF001E,a0
-                move.l  (a0),d0
-                bne.s   loc_D69CE
-                movea.l #$C00008,a1
-                move.w  (a1),d0
-                swap    d0
-                move.w  (a1),d0
-
-loc_D69CE:                              ; CODE XREF: VDP_UploadTileToVRAM+A↑j
-                moveq   #$F,d2
-
-loc_D69D0:                              ; CODE XREF: VDP_UploadTileToVRAM+24↓j
-                move.l  d0,d1
-                rol.l   #4,d1
-                eor.w   d0,d1
-                roxr.w  #3,d1
-                addx.l  d0,d0
-                dbf     d2,loc_D69D0
-                move.l  d0,(a0)
-                move.w  (sp)+,d2
-                rts
-; End of function VDP_UploadTileToVRAM
-
-
-; =============== S U B R O U T I N E =======================================
-
-
-sub_D69E4:                              ; CODE XREF: RunUpdate_ToxicCaves+1282↓p
-                                        ; RunPlayerPinballPhysics+514↓p ...
-
-arg_2           =  6
-arg_6           =  $A
-
-                bsr.s   VDP_UploadTileToVRAM
-                move.w  arg_6(sp),d1
-                sub.w   arg_2(sp),d1
-                addq.w  #1,d1
-                mulu.w  d1,d0
-                swap    d0
-                add.w   arg_2(sp),d0
-                rts
-; End of function sub_D69E4
-
-
-; =============== S U B R O U T I N E =======================================
-
-
-sub_D69FA:                              ; CODE XREF: AnimObj_UpdateAnimation+136↑p
-                                        ; RunUpdate_ToxicCaves+6DC↓p ...
-
-arg_2           =  6
-
-                bsr.s   VDP_UploadTileToVRAM
-                mulu.w  arg_2(sp),d0
-                swap    d0
-                rts
-; End of function sub_D69FA
-
-
-; =============== S U B R O U T I N E =======================================
-
-; int Math_abs(int n);
-; Returns the absolute value of n.
-
-Math_abs:                                    ; CODE XREF: ResolveCollisionWithLineSegment+C4↓p
-                                        ; ResolveCollisionWithLineSegment+27C↓p ...
-
-abs_n           =  4
-
-                move.l  abs_n(sp),d0
-                bpl.s   locret_D6A0C
-                neg.l   d0
-
-locret_D6A0C:                           ; CODE XREF: Math_abs+4↑j
-                rts
-; End of function Math_abs
+                include "src/libc_rand_abs.asm"
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -6172,70 +6091,13 @@ loc_D6A48:                              ; CODE XREF: Math_CalculateVectorLength+
 ; End of function Math_CalculateVectorLength
 
 
-; =============== S U B R O U T I N E =======================================
-
-; void Util_sprintf(char *outputBuffer, char *formatString, ...);
-; A specialized version that only handles %%, %d, and %s with no special flags.
-
-Util_sprintf:                                ; CODE XREF: Level_TriggerOSDMessage+140↓p
-                                        ; Level_TriggerOSDMessage+ADE↓p ...
-
-sp_outputBuffer =  4
-sp_formatString =  8
-sp_firstArg     =  $C
-
-                movem.l a2-a4,-(sp)
-                movea.l $C+sp_outputBuffer(sp),a2
-                movea.l $C+sp_formatString(sp),a3
-                lea     $C+sp_firstArg(sp),a4
-
-sprintfLoop:                            ; CODE XREF: Util_sprintf+1C↓j
-                                        ; Util_sprintf+34↓j ...
-                move.b  (a3)+,d0
-                beq.s   Endsprintf
-                cmpi.b  #$25,d0 ; '%'
-                beq.s   sprintfPrintCode
-
-sprintfPrintChar:                       ; CODE XREF: Util_sprintf+24↓j
-                move.b  d0,(a2)+
-                bra.s   sprintfLoop
-; ---------------------------------------------------------------------------
-
-sprintfPrintCode:                       ; CODE XREF: Util_sprintf+18↑j
-                move.b  (a3)+,d0
-                cmpi.b  #$25,d0 ; '%'
-                beq.s   sprintfPrintChar
-                cmpi.b  #$73,d0 ; 's'
-                bne.s   sprintfNotStr   ; aka sprintfPrintInt
-                movea.l (a4)+,a0
-
-sprintfPrintStr:                        ; CODE XREF: Util_sprintf+30↓j
-                move.b  (a0)+,(a2)+
-                bne.s   sprintfPrintStr
-                subq.l  #1,a2
-                bra.s   sprintfLoop
-; ---------------------------------------------------------------------------
-
-sprintfNotStr:                          ; CODE XREF: Util_sprintf+2A↑j
-                move.l  a2,-(sp)        ; aka sprintfPrintInt
-                move.l  (a4)+,-(sp)
-                jsr     Util_NumberToAsciiString_2    ; why does this subroutine have to jump over that block
-                addq.l  #8,sp
-                adda.w  d0,a2
-                bra.s   sprintfLoop
-; ---------------------------------------------------------------------------
-
-Endsprintf:                             ; CODE XREF: Util_sprintf+12↑j
-                move.b  d0,(a2)
-                movem.l (sp)+,a2-a4
-                rts
-; End of function Util_sprintf
+                include "src/libc_sprintf.asm"
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_D6A9E:                              ; CODE XREF: Player_LaunchVertically+3C↓p
+Math_isqrt:                              ; CODE XREF: Player_LaunchVertically+3C↓p
 
 arg_0           =  4
 
@@ -6244,7 +6106,7 @@ arg_0           =  4
                 moveq   #0,d0
                 move.l  #$40000000,d2
 
-loc_D6AAE:                              ; CODE XREF: sub_D6A9E+20↓j
+loc_D6AAE:                              ; CODE XREF: Math_isqrt+20↓j
                 move.l  d0,d1
                 add.l   d2,d1
                 lsr.l   #1,d0
@@ -6253,23 +6115,23 @@ loc_D6AAE:                              ; CODE XREF: sub_D6A9E+20↓j
                 sub.l   d1,d3
                 add.l   d2,d0
 
-loc_D6ABC:                              ; CODE XREF: sub_D6A9E+18↑j
+loc_D6ABC:                              ; CODE XREF: Math_isqrt+18↑j
                 lsr.l   #2,d2
                 bne.s   loc_D6AAE
                 cmp.l   d3,d0
                 bcc.s   loc_D6AC6
                 addq.l  #1,d0
 
-loc_D6AC6:                              ; CODE XREF: sub_D6A9E+24↑j
+loc_D6AC6:                              ; CODE XREF: Math_isqrt+24↑j
                 movem.l (sp)+,d2-d3
                 rts
-; End of function sub_D6A9E
+; End of function Math_isqrt
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_D6ACC:
+Math_Modulo_s16:
 
 arg_0           =  4
 arg_6           =  $A
@@ -6279,7 +6141,7 @@ arg_6           =  $A
                 divs.w  d1,d0
                 swap    d0
                 rts
-; End of function sub_D6ACC
+; End of function Math_Modulo_s16
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -10791,7 +10653,7 @@ loc_D95E4:                              ; DATA XREF: RunUpdate_ToxicCaves+37A↑
                 andi.w  #$7000,d0
                 beq.s   loc_D962A
                 pea     (off_64).w
-                jsr     sub_D69FA
+                jsr     Util_RandomMod
                 addq.l  #4,sp
                 cmpi.w  #$21,d0 ; '!'
                 bcc.s   loc_D962A
@@ -11799,10 +11661,10 @@ loc_DA192:                              ; CODE XREF: RunUpdate_ToxicCaves+120C�
                 move.b  #3,9(a2)
                 pea     (5).w
                 pea     (3).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 addq.l  #8,sp
                 move.b  d0,$A(a2)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #1,d0
                 beq.w   loc_D9786
                 neg.b   $A(a2)
@@ -14614,7 +14476,7 @@ arg_4           =  8
                 jsr     (a3)
                 addq.l  #8,sp
                 move.l  d0,-(sp)
-                jsr     sub_D6A9E
+                jsr     Math_isqrt
                 ext.l   d0
                 lsl.l   #8,d0
                 move.l  d0,d5
@@ -15516,7 +15378,7 @@ loc_DC8EA:                              ; CODE XREF: RunPlayerPinballPhysics+4FE
                                         ; RunPlayerPinballPhysics+504↑j
                 pea     (unk_71C).w
                 pea     ($FFFFF8E4).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 addq.l  #8,sp
                 add.w   d0,$2E(a3)
                 moveq   #0,d0
@@ -25495,7 +25357,7 @@ loc_E2548:                              ; DATA XREF: RunUpdate_LavaPowerhouse:of
                 move.b  #1,9(a2)
                 pea     (3).w
                 pea     (1).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 move.b  d0,$A(a2)
                 move.w  $22(a3),d0
                 andi.w  #$4000,d0
@@ -25505,7 +25367,7 @@ loc_E2548:                              ; DATA XREF: RunUpdate_LavaPowerhouse:of
 loc_E256E:                              ; CODE XREF: RunUpdate_LavaPowerhouse+4FE↑j
                 pea     (3).w
                 pea     (1).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 move.w  d0,d2
                 tst.b   $B(a2)
                 ble.s   loc_E258A
@@ -25521,7 +25383,7 @@ loc_E258C:                              ; CODE XREF: RunUpdate_LavaPowerhouse+51
                 move.b  d0,$B(a2)
                 pea     ($32).w
                 pea     (off_14).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 lea     $18(sp),sp
                 move.w  d0,$C(a2)
                 bra.w   loc_E2F78
@@ -25567,7 +25429,7 @@ loc_E25F4:                              ; CODE XREF: RunUpdate_LavaPowerhouse+57
                                         ; RunUpdate_LavaPowerhouse+584↑j
                 pea     (3).w
                 pea     (1).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 move.w  d0,d2
                 tst.b   $B(a2)
                 ble.s   loc_E2610
@@ -25583,7 +25445,7 @@ loc_E2612:                              ; CODE XREF: RunUpdate_LavaPowerhouse+5A
                 move.b  d0,$B(a2)
                 pea     ($32).w
                 pea     (off_14).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 lea     $10(sp),sp
                 move.w  d0,$C(a2)
 
@@ -25611,7 +25473,7 @@ loc_E265C:                              ; CODE XREF: RunUpdate_LavaPowerhouse+5E
                 move.w  d0,8(a3)
                 pea     (3).w
                 pea     (1).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 addq.l  #8,sp
                 move.b  d0,$A(a2)
                 move.w  #$4000,d0
@@ -25628,10 +25490,10 @@ loc_E2690:                              ; DATA XREF: RunUpdate_LavaPowerhouse+4D
                 move.b  #3,9(a2)
                 pea     (5).w
                 pea     (3).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 addq.l  #8,sp
                 move.b  d0,$A(a2)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #1,d0
                 beq.w   loc_E24DA
                 neg.b   $A(a2)
@@ -29084,7 +28946,7 @@ loc_E4B26:                              ; CODE XREF: LavaPowerhouse_BossRoomExpl
 
 RunBossDestruction_LavaPowerhouse:                              ; CODE XREF: Application_MainLoop:BossRoomExploding_LavaPowerhouse↑p
                 movem.l d2-d4/a2-a5,-(sp)
-                movea.l #sub_D69E4,a4
+                movea.l #Util_RandomInRange,a4
                 movea.l #$FF559E,a5
                 addq.w  #1,($FFAD1E).l
                 cmpi.w  #$12C,($FFAD1E).l
@@ -29096,7 +28958,7 @@ RunBossDestruction_LavaPowerhouse:                              ; CODE XREF: App
                 moveq   #9,d1
                 sub.w   d0,d1
                 move.l  d1,-(sp)
-                jsr     sub_D69FA
+                jsr     Util_RandomMod
                 addq.l  #4,sp
                 tst.w   d0
                 bne.w   loc_E4D36
@@ -29223,7 +29085,7 @@ loc_E4C98:                              ; CODE XREF: RunBossDestruction_LavaPowe
                 addi.w  #$10,d0
                 move.w  d0,$A(a2)
                 move.b  #1,8(a3)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.b  #1,d0
                 move.b  d0,9(a3)
 
@@ -30947,7 +30809,7 @@ loc_E5F14:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 loc_E5F2E:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+DDA↑j
                                         ; RunPlayerCollision_LavaPowerhouse+DE0↑j
                 move.b  #2,9(a2)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #3,d0
                 move.w  d0,d2
                 movea.l (a2),a0
@@ -32416,7 +32278,7 @@ loc_E6D1E:                              ; CODE XREF: RunPlayerCollision_ToxicCav
 
 loc_E6DAE:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+7BE↑j
                 move.b  #2,9(a2)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #3,d0
                 move.w  d0,d2
                 movea.l (a2),a0
@@ -36416,17 +36278,17 @@ RunBossDestruction_ToxicCaves:                              ; CODE XREF: Applica
                 moveq   #9,d1
                 sub.w   d0,d1
                 move.l  d1,-(sp)
-                jsr     sub_D69FA
+                jsr     Util_RandomMod
                 addq.l  #4,sp
                 tst.w   d0
                 bne.w   loc_E9C04
                 pea     (off_C8).w
                 pea     (off_98).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 move.w  d0,d3
                 pea     (unk_2D0).w
                 pea     (loc_230).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 move.w  d0,d2
                 move.w  d3,d4
                 ext.l   d4
@@ -36464,7 +36326,7 @@ RunBossDestruction_ToxicCaves:                              ; CODE XREF: Applica
                 move.w  d0,$A(a2)
                 pea     (off_64).w
                 pea     ($F).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 addq.l  #8,sp
                 movea.l $3A(a2),a0
                 move.w  d0,4(a0)
@@ -36486,7 +36348,7 @@ loc_E9B3C:                              ; CODE XREF: RunBossDestruction_ToxicCav
                 addi.w  #$10,d0
                 move.w  d0,$A(a2)
                 move.b  #1,8(a3)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.b  #1,d0
                 move.b  d0,9(a3)
 
@@ -37506,10 +37368,10 @@ loc_EA5A8:                              ; CODE XREF: RunPlayerCollision_Showdown
                 pea     (off_C0DC0).l
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #1,d0
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #1,d0
                 add.l   (sp)+,d0
                 addi.w  #$58,d0 ; 'X'
@@ -37895,10 +37757,10 @@ loc_EAA38:                              ; DATA XREF: RunPlayerCollision_Showdown
                 addq.l  #8,sp
                 jsr     sub_EACC2
                 jsr     sub_EACA6
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #1,d0
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #1,d0
                 add.l   (sp)+,d0
                 addi.w  #$2C,d0 ; ','
@@ -37917,7 +37779,7 @@ loc_EAAAE:                              ; DATA XREF: RunPlayerCollision_Showdown
 loc_EAACC:                              ; CODE XREF: RunPlayerCollision_Showdown+802↑j
                 clr.l   $22(a3)
                 clr.l   $1E(a3)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #3,d0
                 move.w  d0,d2
                 movea.l (a2),a0
@@ -37979,7 +37841,7 @@ loc_EAB6C:                              ; CODE XREF: RunPlayerCollision_Showdown
 loc_EAB8E:                              ; CODE XREF: RunPlayerCollision_Showdown+8C4↑j
                 clr.l   $22(a3)
                 clr.l   $1E(a3)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #3,d0
                 move.w  d0,d2
                 movea.l (a2),a0
@@ -42235,12 +42097,12 @@ loc_ED92C:                              ; CODE XREF: RunCollisionAndLogic_Showdo
 loc_ED93E:                              ; CODE XREF: RunCollisionAndLogic_Showdown+358↑j
                 movea.l a5,a2
                 lea     $1CD2(a2),a2
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.l  #$4000,d0
                 move.l  d0,-(sp)
                 pea     (off_20).w
                 pea     (off_10).w
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.l  #$F,d0
                 movea.l (a2),a0
                 move.w  $A(a0),d1
@@ -42248,7 +42110,7 @@ loc_ED93E:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 add.l   d1,d0
                 subi.l  #$2A,d0 ; '*'
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.l  #$F,d0
                 move.w  $E(a3),d1
                 ext.l   d1
@@ -42461,17 +42323,17 @@ RunBossDestruction_Showdown:                              ; CODE XREF: Applicati
                 moveq   #9,d1
                 sub.w   d0,d1
                 move.l  d1,-(sp)
-                jsr     sub_D69FA
+                jsr     Util_RandomMod
                 addq.l  #4,sp
                 tst.w   d0
                 bne.w   loc_EDD58
                 pea     ($BA).w
                 pea     ($52).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 move.w  d0,d3
                 pea     ($3B2).w
                 pea     (loc_352).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 move.w  d0,d2
                 move.w  d3,d4
                 ext.l   d4
@@ -42529,7 +42391,7 @@ loc_EDC90:                              ; CODE XREF: RunBossDestruction_Showdown
 
 loc_EDCCA:                              ; DATA XREF: ROM:00010C84↑o
                                         ; ROM:00010EEC↑o ...
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.b  #1,d0
                 move.b  d0,9(a3)
 
@@ -42789,7 +42651,7 @@ loc_EDF52:                              ; CODE XREF: RunUpdate_TheMachine+144↑
                 clr.b   $A(a2)
                 pea     ($32).w
                 jsr     Level_TriggerOSDMessage
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #1,d0
                 beq.s   loc_EDF82
                 move.l  #$4000,-(sp)
@@ -42803,12 +42665,12 @@ loc_EDF84:                              ; CODE XREF: RunUpdate_TheMachine+18E↑
                 clr.l   -(sp)
                 pea     ($D7).w
                 pea     ($B2).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 addq.l  #8,sp
                 move.l  d0,-(sp)
                 pea     ($30E).w
                 pea     (byte_2B2).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 addq.l  #8,sp
                 move.l  d0,-(sp)
                 pea     (off_C1198).l
@@ -42882,7 +42744,7 @@ loc_EE032:                              ; CODE XREF: RunUpdate_TheMachine+2DA↓
                 tst.b   8(a5)
                 bne.w   loc_EE0C2
                 move.b  #1,8(a5)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #3,d0
                 move.w  d0,d2
                 move.w  $20(a2),d0
@@ -42993,7 +42855,7 @@ loc_EE170:                              ; CODE XREF: RunUpdate_TheMachine+35E↑
 ; ---------------------------------------------------------------------------
 
 loc_EE17C:                              ; DATA XREF: RunUpdate_TheMachine+228↑o
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #3,d0
                 move.w  d0,d2
                 move.w  $20(a2),d0
@@ -43036,7 +42898,7 @@ loc_EE1B6:                              ; CODE XREF: RunUpdate_TheMachine+3B2↑
                 lea     $28(sp),sp
                 tst.l   4(a2)
                 beq.s   loc_EE23A
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #3,d0
                 move.w  d0,d2
                 pea     (6).w
@@ -43265,7 +43127,7 @@ loc_EE44C:                              ; DATA XREF: RunUpdate_TheMachine+588↑
                 cmpi.w  #$FF,$A(a3)
                 bne.w   loc_EF448
                 move.b  #5,8(a2)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #3,d0
                 move.w  d0,d2
                 move.b  d2,9(a2)
@@ -43479,10 +43341,10 @@ loc_EE6A0:                              ; DATA XREF: RunUpdate_TheMachine+590↑
 loc_EE6AA:                              ; CODE XREF: RunUpdate_TheMachine+D3E↓j
                 pea     (5).w
                 pea     (3).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 addq.l  #8,sp
                 move.b  d0,$A(a2)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #1,d0
                 beq.s   loc_EE6D8
                 neg.b   $A(a2)
@@ -44061,7 +43923,7 @@ loc_EECC6:                              ; CODE XREF: RunUpdate_TheMachine+EC6↑
                 beq.w   loc_EEDB8
                 pea     (off_1C).w
                 jsr     Level_TriggerOSDMessage
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #3,d0
                 move.w  d0,d2
                 clr.l   -(sp)
@@ -44086,11 +43948,11 @@ loc_EECC6:                              ; CODE XREF: RunUpdate_TheMachine+EC6↑
                 jsr     AnimObj_PlayAnimation
                 pea     (5).w
                 pea     (3).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 lea     $14(sp),sp
                 move.b  d0,$B(a2)
                 clr.w   $C(a2)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #1,d0
                 beq.s   loc_EEDAC
                 neg.b   $B(a2)
@@ -44179,7 +44041,7 @@ loc_EEE1E:                              ; DATA XREF: RunUpdate_TheMachine+D0↑o
 loc_EEE58:                              ; CODE XREF: RunUpdate_TheMachine+1050↑j
                 tst.w   $10(a2)
                 bne.w   loc_EEF06
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #3,d0
                 move.w  d0,d2
                 clr.l   -(sp)
@@ -44207,12 +44069,12 @@ loc_EEE9E:                              ; DATA XREF: ROM:0002A4BC↑o
                 jsr     AnimObj_PlayAnimation
                 pea     (5).w
                 pea     (3).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 lea     $14(sp),sp
                 move.b  d0,$B(a2)
                 clr.w   $C(a2)
                 move.b  #2,9(a2)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #1,d0
 
 loc_EEEDC:                              ; DATA XREF: ROM:0002C1F8↑o
@@ -44896,13 +44758,13 @@ RunCollisionAndLogic_TheMachine:                              ; CODE XREF: RunCu
                 bgt.s   loc_EF620
                 cmpi.w  #$220,$28(a5)
                 bgt.s   loc_EF620
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.l  #3,d0
                 move.w  ($FF0000).l,d1
                 andi.l  #3,d1
                 cmp.l   d1,d0
                 bne.s   loc_EF602
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #1,d0
                 beq.s   loc_EF5F6
                 move.w  #$EEE,d0
@@ -47127,17 +46989,17 @@ RunBossDestruction_TheMachine:                              ; CODE XREF: Applica
                 moveq   #9,d1
                 sub.w   d0,d1
                 move.l  d1,-(sp)
-                jsr     sub_D69FA
+                jsr     Util_RandomMod
                 addq.l  #4,sp
                 tst.w   d0
                 bne.w   loc_F0FD2
                 pea     ($D8).w
                 pea     ($88).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 move.w  d0,d3
                 pea     ($318).w
                 pea     (InitialVDPRegisterSettings).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 move.w  d0,d2
                 move.w  d3,d4
                 ext.l   d4
@@ -47175,7 +47037,7 @@ RunBossDestruction_TheMachine:                              ; CODE XREF: Applica
                 move.w  d0,$A(a2)
                 pea     (off_64).w
                 pea     ($F).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 addq.l  #8,sp
                 movea.l $3A(a2),a0
                 move.w  d0,4(a0)
@@ -47197,7 +47059,7 @@ loc_F0F40:                              ; CODE XREF: RunBossDestruction_TheMachi
                 addi.w  #$10,d0
                 move.w  d0,$A(a2)
                 move.b  #1,8(a3)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.b  #1,d0
                 move.b  d0,9(a3)
 
@@ -48301,7 +48163,7 @@ loc_F19E2:                              ; CODE XREF: RunPlayerCollision_TheMachi
                 jsr     PlayerCollisionTest
                 pea     (unk_71C).w
                 pea     ($FFFFF8E4).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 add.w   d0,$2E(a4)
                 cmpi.w  #1,$10(a3)
                 bne.s   loc_F1A84
@@ -49045,7 +48907,7 @@ loc_F2242:                              ; CODE XREF: RunPlayerCollision_TheMachi
                 move.l  d0,$22(a4)
 
 loc_F22D2:                              ; CODE XREF: RunPlayerCollision_TheMachine+E5E↑j
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #3,d0
                 move.w  d0,d2
                 movea.l (a3),a0
@@ -49135,7 +48997,7 @@ loc_F237E:                              ; CODE XREF: RunPlayerCollision_TheMachi
 
 loc_F2404:                              ; CODE XREF: RunPlayerCollision_TheMachine+F90↑j
                 move.b  #2,9(a3)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #3,d0
                 move.w  d0,d2
                 movea.l (a3),a0
@@ -49572,7 +49434,7 @@ loc_F28D6:                              ; CODE XREF: Cutscene_RobotnikEscape+AA�
 loc_F28DA:                              ; CODE XREF: Cutscene_RobotnikEscape+A4↑j
                 pea     (1).w
                 pea     ($FFFFFFFE).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 ext.l   d0
                 bge.s   loc_F28EE
                 addq.l  #1,d0
@@ -49756,7 +49618,7 @@ loc_F2AA6:                              ; CODE XREF: Cutscene_RobotnikFallsIntoM
                 jsr     (a5)
                 pea     (1).w
                 pea     ($FFFFFFFD).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 lea     $20(sp),sp
                 move.w  d0,d5
                 moveq   #1,d0
@@ -53375,7 +53237,7 @@ arg_E           =  $16
                 link    a6,#-4
                 movem.l d2-d4/a2-a3,-(sp)
                 move.l  arg_0(a6),d4
-                movea.l #sub_D69E4,a3
+                movea.l #Util_RandomInRange,a3
                 move.w  arg_6(a6),d0
                 lsl.w   #4,d0
                 move.w  d0,($FF0328).l
@@ -53528,7 +53390,7 @@ loc_F4B32:                              ; CODE XREF: Intro_unknown+144↓j
                 move.l  d0,-(sp)
                 pea     ($23).w
                 clr.l   -(sp)
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 addq.l  #8,sp
                 ext.l   d0
                 lsl.l   #4,d0
@@ -53539,7 +53401,7 @@ loc_F4B32:                              ; CODE XREF: Intro_unknown+144↓j
                 move.l  d0,-(sp)
                 pea     ($23).w
                 clr.l   -(sp)
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 addq.l  #8,sp
                 ext.l   d0
                 move.l  d4,d1
@@ -54598,7 +54460,7 @@ loc_F5614:                              ; CODE XREF: IntroCutscene_MountMobius_U
                 move.w  #2,2(a2)
                 pea     (6).w
                 clr.l   -(sp)
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 move.w  d0,4(a2)
                 subq.l  #2,sp
                 move.w  (word_9BC18).l,-(sp)
@@ -54609,7 +54471,7 @@ loc_F5614:                              ; CODE XREF: IntroCutscene_MountMobius_U
                 pea     (dword_AA0).w
                 pea     (off_64).w
                 pea     ($FFFFFF9C).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 addq.l  #8,sp
                 ext.l   d0
                 lsl.l   #4,d0
@@ -54721,7 +54583,7 @@ loc_F572E:                              ; CODE XREF: Cutscene_MountMobius_Sub_Un
                 move.w  #$C000,6(a2)
                 pea     (5).w
                 pea     ($FFFFFFFB).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 ext.l   d0
                 move.l  d0,d3
                 tst.l   d3
@@ -54870,7 +54732,7 @@ loc_F58B0:                              ; CODE XREF: Cutscene_MountMobius_Sub_Un
                 pea     (dword_AA0).w
                 pea     (off_64).w
                 pea     ($FFFFFF9C).w
-                jsr     sub_D69E4
+                jsr     Util_RandomInRange
                 addq.l  #8,sp
                 ext.l   d0
                 lsl.l   #4,d0
@@ -55264,7 +55126,7 @@ Cutscene_EndingSequence:                              ; CODE XREF: Application_L
 
 sub_F5C98:                              ; CODE XREF: Cutscene_EndingSequence+8↑p
                 movem.l d2/a2-a3,-(sp)
-                movea.l #sub_D69E4,a3
+                movea.l #Util_RandomInRange,a3
                 moveq   #0,d2
                 movea.l #$FF58D4,a2
 
@@ -55319,7 +55181,7 @@ arg_4           =  $C
                 link    a6,#-$C
                 movem.l d2-d7/a2-a5,-(sp)
                 move.l  arg_4(a6),d7
-                movea.l #sub_D69E4,a4
+                movea.l #Util_RandomInRange,a4
                 lea     arg_0(a6),a5
                 moveq   #0,d6
                 movea.l #$FF58D4,a2
@@ -55728,7 +55590,7 @@ loc_F63C8:                              ; DATA XREF: sub_F6382+2E↑o
 ; ---------------------------------------------------------------------------
 
 loc_F63D6:                              ; CODE XREF: sub_F6382+84↓j
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 move.w  d0,d3
                 tst.w   d3
                 bge.s   loc_F63EA
@@ -56814,12 +56676,12 @@ loc_F6D18:                              ; DATA XREF: BonusStage_EventHandler+34�
                 pea     ($5C).w
                 jsr     GEMS_PlayExclusiveAudio
                 addq.l  #4,sp
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 moveq   #$B,d1
                 asr.l   d1,d0
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 moveq   #$B,d1
                 asr.l   d1,d0
@@ -56827,12 +56689,12 @@ loc_F6D18:                              ; DATA XREF: BonusStage_EventHandler+34�
                 add.l   (sp)+,d0
                 addi.w  #$67,d0 ; 'g'
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 moveq   #$B,d1
                 asr.l   d1,d0
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 moveq   #$B,d1
                 asr.l   d1,d0
@@ -56994,12 +56856,12 @@ loc_F6EB0:                              ; DATA XREF: BonusStage_EventHandler+5C�
 ; ---------------------------------------------------------------------------
 
 loc_F6EC0:                              ; DATA XREF: BonusStage_EventHandler+5E↑o
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 moveq   #$B,d1
                 asr.l   d1,d0
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 moveq   #$B,d1
                 asr.l   d1,d0
@@ -57007,12 +56869,12 @@ loc_F6EC0:                              ; DATA XREF: BonusStage_EventHandler+5E�
                 add.l   (sp)+,d0
                 addi.w  #$67,d0 ; 'g'
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 moveq   #$B,d1
                 asr.l   d1,d0
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 moveq   #$B,d1
                 asr.l   d1,d0
@@ -57566,12 +57428,12 @@ loc_F6F16:                              ; CODE XREF: BonusStage_EventHandler+328
 ; ---------------------------------------------------------------------------
 
 loc_F76FE:                              ; DATA XREF: BonusStage_EventHandler+62↑o
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 moveq   #$B,d1
                 asr.l   d1,d0
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 moveq   #$B,d1
                 asr.l   d1,d0
@@ -57579,12 +57441,12 @@ loc_F76FE:                              ; DATA XREF: BonusStage_EventHandler+62�
                 add.l   (sp)+,d0
                 addi.w  #$67,d0 ; 'g'
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 moveq   #$B,d1
                 asr.l   d1,d0
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 moveq   #$B,d1
                 asr.l   d1,d0
@@ -58587,7 +58449,7 @@ loc_F7FDE:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 moveq   #$A,d1
                 jsr     Math_Divide
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 add.l   (sp)+,d0
@@ -58596,7 +58458,7 @@ loc_F7FDE:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 moveq   #$A,d1
                 jsr     Math_Divide
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 add.l   (sp)+,d0
@@ -59193,7 +59055,7 @@ loc_F8722:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 ble.s   loc_F87D6
 
 loc_F87A0:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+12A↑j
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 movea.l d0,a0
@@ -59206,7 +59068,7 @@ loc_F87B2:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 exg     d0,a0
                 add.l   a0,d0
                 sub.l   d0,$A(a3)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 movea.l d0,a0
@@ -59226,7 +59088,7 @@ loc_F87D6:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 moveq   #$14,d1
                 jsr     Math_Divide
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 add.l   (sp)+,d0
@@ -59235,7 +59097,7 @@ loc_F87D6:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 moveq   #$14,d1
                 jsr     Math_Divide
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 add.l   (sp)+,d0
@@ -59581,7 +59443,7 @@ loc_F8AC2:                              ; CODE XREF: BonusStage_Showdown_Victory
                 sub.l   d0,$E(a3)
                 tst.w   ($FF5468).l
                 bne.w   loc_F8C34
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 movea.l d0,a0
@@ -59594,7 +59456,7 @@ loc_F8B42:                              ; CODE XREF: BonusStage_Showdown_Victory
                 exg     d0,a0
                 add.l   a0,d0
                 sub.l   d0,$A(a3)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 movea.l d0,a0
@@ -59834,7 +59696,7 @@ loc_F8D16:                              ; CODE XREF: BonusStage_TheMachine_Trigg
                 moveq   #$A,d1
                 jsr     Math_Divide
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 add.l   (sp)+,d0
@@ -59843,7 +59705,7 @@ loc_F8D16:                              ; CODE XREF: BonusStage_TheMachine_Trigg
                 moveq   #$A,d1
                 jsr     Math_Divide
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 add.l   (sp)+,d0
@@ -59947,7 +59809,7 @@ arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
-                movea.l #VDP_UploadTileToVRAM,a4
+                movea.l #Util_rand,a4
                 movea.l #GEMS_PlayExclusiveAudio,a5
                 move.w  ($FF568E).l,d0
                 move.w  d0,d1
@@ -60317,7 +60179,7 @@ loc_F9208:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 moveq   #$A,d1
                 jsr     Math_Divide
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 add.l   (sp)+,d0
@@ -60332,7 +60194,7 @@ loc_F922A:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 moveq   #$14,d1
                 jsr     Math_Divide
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 add.l   (sp)+,d0
@@ -60343,7 +60205,7 @@ loc_F922A:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
 loc_F924A:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+164↑j
                 jsr     Math_Divide
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 add.l   (sp)+,d0
@@ -60613,7 +60475,7 @@ loc_F94DE:                              ; CODE XREF: BonusStage_TheMachine_Victo
                 moveq   #$A,d1
                 jsr     Math_Divide
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 add.l   (sp)+,d0
@@ -60622,7 +60484,7 @@ loc_F94DE:                              ; CODE XREF: BonusStage_TheMachine_Victo
                 moveq   #$A,d1
                 jsr     Math_Divide
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 add.l   (sp)+,d0
@@ -61041,7 +60903,7 @@ loc_F9890:                              ; CODE XREF: BonusStage_Unknown+226↑j
                 exg     d7,a0
                 jsr     Math_Multiply_u32
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #4,d0
                 add.l   (sp)+,d0
@@ -61061,7 +60923,7 @@ loc_F9890:                              ; CODE XREF: BonusStage_Unknown+226↑j
                 exg     d7,a0
                 jsr     Math_Multiply_u32
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #4,d0
                 add.l   (sp)+,d0
@@ -61085,7 +60947,7 @@ loc_F9934:                              ; CODE XREF: BonusStage_Unknown+266↑j
                 exg     d7,a0
                 jsr     Math_Multiply_u32
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #4,d0
                 add.l   (sp)+,d0
@@ -61105,7 +60967,7 @@ loc_F9934:                              ; CODE XREF: BonusStage_Unknown+266↑j
                 exg     d7,a0
                 jsr     Math_Multiply_u32
                 move.l  d0,-(sp)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #4,d0
                 add.l   (sp)+,d0
@@ -61266,7 +61128,7 @@ loc_F9AA4:                              ; CODE XREF: BonusStage_Unknown+44A↑j
                 move.l  (sp)+,d1
                 jsr     Math_Divide
                 move.l  d0,d3
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 move.l  d2,d1
@@ -61276,7 +61138,7 @@ loc_F9AA4:                              ; CODE XREF: BonusStage_Unknown+44A↑j
                 asr.l   #4,d1
                 sub.l   d1,d0
                 sub.l   d0,$A(a2)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
                 move.l  d3,d1
@@ -61425,7 +61287,7 @@ loc_F9BF8:                              ; CODE XREF: BonusStage_Unknown+59E↑j
                 move.l  (sp)+,d1
                 jsr     Math_Divide
                 move.l  d0,d3
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #6,d0
                 move.l  d2,d1
@@ -61435,7 +61297,7 @@ loc_F9BF8:                              ; CODE XREF: BonusStage_Unknown+59E↑j
                 asr.l   #4,d1
                 sub.l   d1,d0
                 sub.l   d0,$A(a2)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 asr.l   #6,d0
                 move.l  d3,d1
@@ -63076,7 +62938,7 @@ loc_FABD2:                              ; CODE XREF: RunUpdate_BonusStage+65E↓
                 move.w  #$FFFF,($FF5238).l
                 move.l  #$300000,($FF523E).l
                 move.l  #$1130000,($FF523A).l
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 addi.l  #dword_80000,d0
                 move.l  d0,($FF5246).l
@@ -63090,7 +62952,7 @@ loc_FABD2:                              ; CODE XREF: RunUpdate_BonusStage+65E↓
                 move.w  #$FFFF,($FF5254).l
                 move.l  #$200000,($FF525A).l
                 move.l  #$1130000,($FF5256).l
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 addi.l  #dword_80000,d0
                 move.l  d0,($FF5262).l
@@ -63106,7 +62968,7 @@ loc_FACA0:                              ; CODE XREF: RunUpdate_BonusStage+6CC↑
                 move.w  #$FFFF,($FF5270).l
                 move.l  #$100000,($FF5276).l
                 move.l  #$1130000,($FF5272).l
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 addi.l  #dword_80000,d0
                 move.l  d0,($FF527E).l
@@ -63122,7 +62984,7 @@ loc_FACF4:                              ; CODE XREF: RunUpdate_BonusStage+720↑
                 move.w  #$FFFF,($FF528C).l
                 move.l  #$100000,($FF5292).l
                 move.l  #$1130000,($FF528E).l
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 addi.l  #dword_80000,d0
                 move.l  d0,($FF529A).l
@@ -63138,7 +63000,7 @@ loc_FAD48:                              ; CODE XREF: RunUpdate_BonusStage+774↑
                 move.w  #$FFFF,($FF52A8).l
                 move.l  #$100000,($FF52AE).l
                 move.l  #$1130000,($FF52AA).l
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 addi.l  #dword_80000,d0
                 move.l  d0,($FF52B6).l
@@ -65635,7 +65497,7 @@ loc_FD2C2:                              ; DATA XREF: RunUpdate_BonusStage:off_FD
                 clr.l   $A(a2)
                 subq.w  #1,$16(a2)
                 bgt.w   loc_FD880
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #$8000,d0
                 beq.s   loc_FD306
                 move.w  #1,$12(a2)
@@ -65729,7 +65591,7 @@ loc_FD3C0:                              ; DATA XREF: RunUpdate_BonusStage+2D2E�
                 lea     $10(sp),sp
 
 loc_FD3E8:                              ; CODE XREF: RunUpdate_BonusStage+325E↓j
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #$8000,d0
                 beq.s   loc_FD404
                 move.w  #2,$12(a2)
@@ -65760,7 +65622,7 @@ loc_FD414:                              ; DATA XREF: RunUpdate_BonusStage+2D30�
                 lea     $10(sp),sp
 
 loc_FD43C:                              ; CODE XREF: RunUpdate_BonusStage+3278↓j
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #$8000,d0
                 beq.s   loc_FD450
                 move.w  #1,$12(a2)
@@ -66054,7 +65916,7 @@ loc_FD774:                              ; DATA XREF: RunUpdate_BonusStage:off_FD
                 clr.l   $A(a2)
                 subq.w  #1,$16(a2)
                 bgt.w   loc_FD880
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #$8000,d0
                 beq.s   loc_FD79C
                 move.w  #1,$12(a2)
@@ -66640,7 +66502,7 @@ loc_FDE00:                              ; CODE XREF: RunUpdate_BonusStage+3870�
                 lsl.w   #2,d0
                 movea.l #$FF5242,a0
                 clr.l   (a0,d0.w)
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 addi.l  #unk_70000,d0
                 move.l  d0,-(sp)
@@ -66733,7 +66595,7 @@ loc_FDF46:                              ; CODE XREF: RunUpdate_BonusStage+39AC�
                 move.l  #$300000,($FF523E).l
                 move.l  #$1130000,($FF523A).l
                 clr.l   ($FF5242).l
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 ext.l   d0
                 addi.l  #dword_80000,d0
                 move.l  d0,($FF5246).l
@@ -68592,7 +68454,7 @@ loc_FF24A:                              ; CODE XREF: Application_RunCreditsSeque
                 bne.s   loc_FF288
                 cmpi.w  #$F,d3
                 bne.s   loc_FF270
-                jsr     VDP_UploadTileToVRAM
+                jsr     Util_rand
                 andi.w  #1,d0
                 beq.s   loc_FF270
                 pea     ($5F).w
@@ -69279,367 +69141,7 @@ loc_FF8B0:                              ; CODE XREF: OSD_UpdateMessageQueue+4C�
                 rts
 ; End of function OSD_UpdateMessageQueue
 
-; ---------------------------------------------------------------------------
-                move.l  (a0),d1
-
-; =============== S U B R O U T I N E =======================================
-
-
-Math_Multiply_u32:                              ; CODE XREF: AwardScore+62↑p
-                                        ; ResolveCollisionWithLineSegment+72↑p ...
-                movem.l d0/d2,-(sp)
-                move.l  d0,d2
-                mulu.w  d1,d0
-                clr.w   d2
-                swap    d2
-                beq.s   loc_FF8CE
-                mulu.w  d1,d2
-                swap    d2
-                clr.w   d2
-                add.l   d2,d0
-
-loc_FF8CE:                              ; CODE XREF: Math_Multiply_u32+C↑j
-                move.l  (sp)+,d2
-                clr.w   d1
-                swap    d1
-                beq.s   loc_FF8DE
-                mulu.w  d1,d2
-                swap    d2
-                clr.w   d2
-                add.l   d2,d0
-
-loc_FF8DE:                              ; CODE XREF: Math_Multiply_u32+1C↑j
-                move.l  (sp)+,d2
-                rts
-; End of function Math_Multiply_u32
-
-; ---------------------------------------------------------------------------
-                move.l  (a0),d1
-                exg     d0,d1
-
-; =============== S U B R O U T I N E =======================================
-
-
-Math_Divide:                              ; CODE XREF: AwardScore+82↑p
-                                        ; AwardScore+94↑p ...
-                cmpi.l  #$7FFF,d1
-                bgt.s   loc_FF8FE
-                cmpi.l  #$FFFF8000,d1
-                blt.s   loc_FF8FE
-                divs.w  d1,d0
-                bvs.s   loc_FF8FE
-                ext.l   d0
-                rts
-; ---------------------------------------------------------------------------
-
-loc_FF8FE:                              ; CODE XREF: Math_Divide+6↑j
-                                        ; Math_Divide+E↑j ...
-                move.l  d2,-(sp)
-                clr.b   d2
-                tst.l   d0
-                bge.s   loc_FF90A
-                neg.l   d0
-                not.b   d2
-
-loc_FF90A:                              ; CODE XREF: Math_Divide+1E↑j
-                tst.l   d1
-                bge.s   loc_FF912
-                neg.l   d1
-                not.b   d2
-
-loc_FF912:                              ; CODE XREF: Math_Divide+26↑j
-                bsr.s   Math_Divide_Unsigned
-                tst.b   d2
-                beq.s   loc_FF91A
-                neg.l   d0
-
-loc_FF91A:                              ; CODE XREF: Math_Divide+30↑j
-                move.l  (sp)+,d2
-                rts
-; End of function Math_Divide
-
-; ---------------------------------------------------------------------------
-                move.l  (a0),d1
-                exg     d0,d1
-
-; =============== S U B R O U T I N E =======================================
-
-
-Math_Divide_Unsigned:                              ; CODE XREF: Math_Divide:loc_FF912↑p
-                                        ; sub_FF982:loc_FF998↓p ...
-                cmpi.l  #off_10000,d1
-                bcc.s   loc_FF95A
-                divu.w  d1,d0
-                bvs.s   loc_FF93A
-                moveq   #0,d1
-                move.w  d0,d1
-                clr.w   d0
-                swap    d0
-                exg     d0,d1
-                rts
-; ---------------------------------------------------------------------------
-
-loc_FF93A:                              ; CODE XREF: Math_Divide_Unsigned+A↑j
-                move.l  d2,-(sp)
-                move.l  d1,d2
-                move.l  d0,d1
-                clr.w   d0
-                swap    d0
-                divu.w  d2,d0
-                swap    d0
-                swap    d1
-                move.w  d0,d1
-                swap    d1
-                divu.w  d2,d1
-                move.w  d1,d0
-                clr.w   d1
-                swap    d1
-                move.l  (sp)+,d2
-                rts
-; ---------------------------------------------------------------------------
-
-loc_FF95A:                              ; CODE XREF: Math_Divide_Unsigned+6↑j
-                movem.l d2-d3,-(sp)
-                move.l  d1,d3
-                move.l  d0,d1
-                swap    d0
-                clr.w   d0
-                clr.w   d1
-                swap    d1
-                moveq   #$F,d2
-
-loc_FF96C:                              ; CODE XREF: Math_Divide_Unsigned:loc_FF978↓j
-                add.l   d0,d0
-                addx.l  d1,d1
-                cmp.l   d3,d1
-                bcs.s   loc_FF978
-                sub.l   d3,d1
-                addq.b  #1,d0
-
-loc_FF978:                              ; CODE XREF: Math_Divide_Unsigned+50↑j
-                dbf     d2,loc_FF96C
-                movem.l (sp)+,d2-d3
-                rts
-; End of function Math_Divide_Unsigned
-
-
-; =============== S U B R O U T I N E =======================================
-
-
-sub_FF982:
-                move.l  (a0),d1
-                exg     d0,d1
-                cmpi.l  #off_10000,d1
-                bcc.s   loc_FF998
-                divu.w  d1,d0
-                bvs.s   loc_FF998
-                clr.w   d0
-                swap    d0
-                rts
-; ---------------------------------------------------------------------------
-
-loc_FF998:                              ; CODE XREF: sub_FF982+A↑j
-                                        ; sub_FF982+E↑j
-                bsr.s   Math_Divide_Unsigned
-                move.l  d1,d0
-                rts
-; End of function sub_FF982
-
-; ---------------------------------------------------------------------------
-
-loc_FF99E:                              ; DATA XREF: ROM:000289E8↑o
-                move.l  (a0),d1
-                exg     d0,d1
-
-; =============== S U B R O U T I N E =======================================
-
-
-sub_FF9A2:                              ; CODE XREF: Util_itoa+48↑p
-                                        ; MainMenu_PaletteCyclingRoutine+146↑p ...
-                cmpi.l  #$7FFF,d1
-                bgt.s   loc_FF9BC
-                cmpi.l  #$FFFF8000,d1
-                blt.s   loc_FF9BC
-                divs.w  d1,d0
-                bvs.s   loc_FF9BC
-                swap    d0
-                ext.l   d0
-                rts
-; ---------------------------------------------------------------------------
-
-loc_FF9BC:                              ; CODE XREF: sub_FF9A2+6↑j
-                                        ; sub_FF9A2+E↑j ...
-                move.l  d2,-(sp)
-                clr.l   d2
-                tst.l   d1
-                bge.s   loc_FF9C6
-                neg.l   d1
-
-loc_FF9C6:                              ; CODE XREF: sub_FF9A2+20↑j
-                tst.l   d0
-                bge.s   loc_FF9CE
-                neg.l   d0
-                addq.b  #1,d2
-
-loc_FF9CE:                              ; CODE XREF: sub_FF9A2+26↑j
-                bsr.w   Math_Divide_Unsigned
-                move.l  d1,d0
-                tst.b   d2
-                beq.s   loc_FF9DA
-                neg.l   d0
-
-loc_FF9DA:                              ; CODE XREF: sub_FF9A2+34↑j
-                move.l  (sp)+,d2
-                rts
-; End of function sub_FF9A2
-
-
-; =============== S U B R O U T I N E =======================================
-
-
-Util_NumberToAsciiString:                      ; CODE XREF: Util_NumberToAsciiString_2↓j
-
-sp_intValue     =  4
-sp_intDestination=  8
-
-                move.l  d2,-(sp)
-                movea.l 4+sp_intDestination(sp),a0
-                move.l  4+sp_intValue(sp),d0
-                bpl.s   sp_intIsPositive
-                neg.l   d0
-                move.b  #$2D,(a0)+ ; '-'
-
-sp_intIsPositive:                       ; CODE XREF: Util_NumberToAsciiString+A↑j
-                move.b  #0,-(sp)
-
-sp_testLong:                            ; CODE XREF: Util_NumberToAsciiString+54↓j
-                cmpi.l  #$FFFF,d0
-                bhi.s   sp_doLong
-                moveq   #$A,d1
-
-sp_wordByteLoop:                        ; CODE XREF: Util_NumberToAsciiString+34↓j
-                cmp.l   d1,d0
-                bcs.s   sp_prepareWrite
-                divu.w  d1,d0
-                swap    d0
-                addi.b  #$30,d0 ; '0'
-                move.b  d0,-(sp)
-                andi.b  #0,d0
-                swap    d0
-                bra.s   sp_wordByteLoop
-; ---------------------------------------------------------------------------
-
-sp_doLong:                              ; CODE XREF: Util_NumberToAsciiString+1C↑j
-                moveq   #0,d1
-                moveq   #$1F,d2
-
-sp_doLongLoop:                          ; CODE XREF: Util_NumberToAsciiString:loc_FFA28↓j
-                lsl.l   #1,d0
-                roxl.l  #1,d1
-                cmpi.b  #$A,d1
-                bcs.s   loc_FFA28
-                subi.b  #$A,d1
-                addq.b  #1,d0
-
-loc_FFA28:                              ; CODE XREF: Util_NumberToAsciiString+42↑j
-                dbf     d2,sp_doLongLoop
-                addi.b  #$30,d1 ; '0'
-                move.b  d1,-(sp)
-                bra.s   sp_testLong
-; ---------------------------------------------------------------------------
-
-sp_prepareWrite:                        ; CODE XREF: Util_NumberToAsciiString+22↑j
-                addi.b  #$30,d0 ; '0'
-                move.b  d0,(a0)+
-
-sp_writeInteger:                        ; CODE XREF: Util_NumberToAsciiString+5E↓j
-                move.b  (sp)+,(a0)+
-                bne.s   sp_writeInteger
-                move.l  a0,d0
-                subq.l  #1,d0
-                sub.l   4+sp_intDestination(sp),d0
-                move.l  (sp)+,d2
-                rts
-; End of function Util_NumberToAsciiString
-
-
-; =============== S U B R O U T I N E =======================================
-
-
-sub_FFA4A:                              ; CODE XREF: Sequencer_FadeToBlack+12C↑p
-                                        ; Cutscene_EndingSequence_MountMobus_PaletteAnimation+140↑p ...
-
-arg_0           =  4
-arg_7           =  $B
-arg_8           =  $C
-
-                move.l  d2,-(sp)
-                movea.l 4+arg_0(sp),a0
-                move.b  4+arg_7(sp),d0
-                move.l  4+arg_8(sp),d1
-                movea.l a0,a1
-                move.w  d1,d2
-                cmpi.l  #7,d1
-                bls.s   loc_FFAA4
-                move.b  d0,d2
-                lsl.l   #8,d2
-                move.b  d0,d2
-                move.w  d2,d0
-                swap    d0
-                move.w  d2,d0
-                move.w  a0,d2
-                andi.w  #3,d2
-                beq.s   loc_FFA82
-                bra.s   loc_FFA7E
-; ---------------------------------------------------------------------------
-
-loc_FFA7A:                              ; CODE XREF: sub_FFA4A:loc_FFA7E↓j
-                move.b  d0,(a0)+
-                subq.l  #1,d1
-
-loc_FFA7E:                              ; CODE XREF: sub_FFA4A+2E↑j
-                dbf     d2,loc_FFA7A
-
-loc_FFA82:                              ; CODE XREF: sub_FFA4A+2C↑j
-                move.w  d1,d2
-                andi.w  #3,d2
-                lsr.l   #2,d1
-                bra.s   loc_FFA8E
-; ---------------------------------------------------------------------------
-
-loc_FFA8C:                              ; CODE XREF: sub_FFA4A:loc_FFA8E↓j
-                                        ; sub_FFA4A+54↓j
-                move.l  d0,(a0)+
-
-loc_FFA8E:                              ; CODE XREF: sub_FFA4A+40↑j
-                dbf     d1,loc_FFA8C
-                subi.l  #off_10000,d1
-                cmpi.l  #$FFFFFFFF,d1
-                bne.s   loc_FFA8C
-                bra.s   loc_FFAA4
-; ---------------------------------------------------------------------------
-
-loc_FFAA2:                              ; CODE XREF: sub_FFA4A:loc_FFAA4↓j
-                move.b  d0,(a0)+
-
-loc_FFAA4:                              ; CODE XREF: sub_FFA4A+18↑j
-                                        ; sub_FFA4A+56↑j
-                dbf     d2,loc_FFAA2
-                move.l  (sp)+,d2
-                move.l  a1,d0
-                rts
-; End of function sub_FFA4A
-
-
-; =============== S U B R O U T I N E =======================================
-
-; why does this subroutine have to jump over that block
-; Attributes: thunk
-
-Util_NumberToAsciiString_2:                           ; CODE XREF: Util_sprintf+3A↑p
-                                        ; Util_itoa+26↑p
-                jmp     Util_NumberToAsciiString
-; End of function Util_NumberToAsciiString_2
+                include "src/libc.asm"
 
 ; ---------------------------------------------------------------------------
 dword_FFAB4:    dc.l 0                  ; DATA XREF: IntroCutscene_SegaLogo+6↑r

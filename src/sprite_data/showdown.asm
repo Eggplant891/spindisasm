@@ -572,7 +572,7 @@ aFffffffff_0:   dc.b 'fffffffff',0
                 align $10
                 dc.b $66 ; f
 aFffffffff_1:   dc.b 'fffffffff',0
-                dc.l EntryPoint
+                dc.l Application_EntryPoint
                 dc.b $13
                 dc.l $FFECFFE1, $1D10000C, $FFE11804, $1111111
                 dcb.l 3,$11111111
@@ -675,7 +675,7 @@ a3332_0:        dc.b '"#333#""2"!',0
                 dc.l dword_14504+$62
                 dc.l $65166665
                 dcb.l 2,0
-                dc.l dword_13DC+$7A
+                dc.l rom_level_data_sprite_table_player+$7A
                 dc.l $65166665
                 dcb.l 2,0
                 dc.l asc_120+$25        ; "           "
@@ -1243,9 +1243,9 @@ aWxV:           dc.b 'wx$V',0
                 dc.b $11, $14, $55
                 dcb.l 2,0
                 dc.l dword_1100+$11
-                dc.l dword_13DC+$79
+                dc.l rom_level_data_sprite_table_player+$79
                 dcb.l 3,0
-                dc.l dword_13DC+$89
+                dc.l rom_level_data_sprite_table_player+$89
                 dcb.l 3,0
                 dc.l aVuuv4d+4          ; "4d\"# "
                 dcb.l 3,0

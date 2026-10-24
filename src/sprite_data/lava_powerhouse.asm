@@ -868,7 +868,7 @@ a3333333333333332d_2:dc.b ' 3333333333333332DDDDDDDDDDDDDDD2""""""""""""""""',0
                 align 4
                 dc.l 0
                 dc.l $D, $D530035D, $D0000000, 0
-                dc.l EntryPoint
+                dc.l Application_EntryPoint
                 dc.l 0
                 dc.l $200000, 0
                 dc.l off_30
@@ -3042,7 +3042,7 @@ off_25554:      dc.l off_FF00           ; DATA XREF: ROM:000382BC↓o
                 dc.l $CDDDDD, $DC000000, 0
                 dc.l unk_BCDDC
                 dc.b $B0
-                dc.l EntryPoint
+                dc.l Application_EntryPoint
                 dc.b $14, $FF, $E8
                 dc.l $FFE11B10, $8FFF3, $D060000, $26666620
                 dcb.l 2,0
@@ -4122,7 +4122,7 @@ aGfcFf42f:      dc.b 'gfC"ff42f`#" ',0
                 dcb.l 3,0
                 dc.l $230000
                 dcb.l 2,0
-                dc.l EntryPoint+2
+                dc.l Application_EntryPoint+2
                 dc.b $33 ; 3
                 dc.b $22
                 dcb.b 2,0

@@ -1,11 +1,12 @@
-word_E47A:      dc.w $2B                ; DATA XREF: ROM:off_C0B04↓o
+rom_level_data_sprite_table_global:      dc.w $2B                ; DATA XREF: ROM:off_C0B04↓o
                                         ; ROM:000C5A04↓o ...
                 dc.l off_58+2
                 dc.l $A0011A, $1A402CE, $54009CC, $E581062, $125E12E8
                 dc.l $1352139C, $153C1716, $18B6197E, $1A241AAE, $1B381BC2
                 dc.l $1CC81DB6, $1EC81FDA, $20C0219C, $228A2378, $23CA27BA
                 dc.l $2C023086, $3110326A, $33C43738, $3A843DBE, $4100413E
-                dc.l $42FA44B6, $10004, $FFFAFFF4, $A060000, $CCCC0000
+                dc.l $42FA44B6
+rom_sprite_large_explosion: dc.l $10004, $FFFAFFF4, $A060000, $CCCC0000
                 dc.l $CCCCCC, $CC0000CC, $CCCCCC00, $CCCC00C, $CCC00CCC
                 dc.l $CCC0, $CCC0000, $CCC00CCC, $C00CCCC0, $CCCCCC, $CC0000CC
                 dc.l $CCCCCC00, $CCCC, 1, $4FFF8, $FFF20E08, $CC, $CC000000
@@ -412,7 +413,7 @@ dword_F0F0:     dc.l $90900000, $BB00, $AA90A, $9099090, $AA0000, $BBB0
                 dc.l dword_AFFC+4
                 dc.l 0
                 dc.l 2, $14FFF4, $FFBE200A, $FFDE, $1F060700
-dword_F2E4:     dcb.l 2,0               ; DATA XREF: sub_F40BE:loc_F40CE↓o
+dword_F2E4:     dcb.l 2,0               ; DATA XREF: LoadSpriteTile:loc_F40CE↓o
                 dc.l $700000, 0
                 dc.l off_74+2
                 dcb.l 2,0
@@ -928,7 +929,7 @@ dword_10034:    dc.l 0                  ; DATA XREF: ROM:000C28DC↓o
                 dc.l loc_F0000
                 dc.l off_10008+1
 dword_10040:    dc.l $FFF4FFEC, $150C0000, $233, $44000000, 0
-                                        ; DATA XREF: ROM:off_CB14E↓o
+                                        ; DATA XREF: ROM:rom_tileset_trapped_alive↓o
                                         ; ROM:000C5E34↓o ...
 off_10054:      dc.l off_20+2           ; DATA XREF: ROM:000C5F18↓o
 a3330:          dc.b '3330',0
@@ -945,7 +946,7 @@ dword_10060:    dc.l 2, $23333333, $20000000, 2, $46444444, $32000000
                 dc.l $58900034, $22343443, $11121BBB, $BB000023, $31234344
                 dc.l $20000000, $B2, $B2123234, $30000000, $889, $B3213324
                 dc.b $43
-byte_10101:     dcb.b 3,0               ; DATA XREF: ROM:off_D3B2E↓o
+byte_10101:     dcb.b 3,0               ; DATA XREF: ROM:rom_ring_collected_anim_frames↓o
                 dc.l dword_808+$79
                 dc.b $12
                 dc.b $22, $13, $32
@@ -967,7 +968,7 @@ dword_1015C:    dc.l $223333, $33300000, 2, $40022333, $33332000, $24
                 dc.l $33431112, $1BBBBB00, $234421, $23332000, 0
                 dc.l $1BB2223, $33322000, 0
                 dc.b $1B
-byte_10201:     dc.b $88, $21, $11      ; DATA XREF: ROM:off_D3B2A↓o
+byte_10201:     dc.b $88, $21, $11      ; DATA XREF: ROM:rom_ring_anim_frames↓o
                 dc.b $33 ; 3
                 dc.b $22
                 dcb.b 2,0
@@ -1145,7 +1146,7 @@ dword_10634:    dc.l $77700000, $575000, $7655, $55670000, $576600, $7555
                 dcb.l 2,0
                 dc.l 1, $4FFFA, $FFF30C06, $DDDDD
                 dc.b $D0
-off_10801:      dc.l loc_DDCCC          ; DATA XREF: ROM:off_BDFBC↓o
+off_10801:      dc.l loc_DDCCC          ; DATA XREF: ROM:rom_level_data_BG_tile_brushes_options↓o
                                         ; ROM:000BDFC0↓o ...
                 dc.b $CC, $CD, $D0
                 dc.b  $D
@@ -2408,7 +2409,7 @@ unk_11BBB:      dc.b $10                ; DATA XREF: ROM:000133C4↓o
                 dc.l $76641000, 0
                 dc.l dword_1100
                 dc.l $111171A1, $76731000, 0
-                dc.l dword_13DC+$35
+                dc.l rom_level_data_sprite_table_player+$35
                 dc.l $BBB11117, $77410000, 0
                 dc.l dword_1100+$1B
                 dc.b $BA

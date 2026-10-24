@@ -7,13 +7,13 @@ dword_704:      dc.l $7FA0000, $8040000, $80E0000, $8320000
 dword_714:      dc.l $83C0000, $8400000 ; DATA XREF: sub_E75B6+18E0↓o
                                         ; sub_E75B6+1964↓o
 unk_71C:        dc.b   8                ; DATA XREF: sub_DC3DE:loc_DC8EA↓o
-                                        ; sub_F145E+5F6↓o
+                                        ; RunPlayerCollision_TheMachine+5F6↓o
                 dc.b $44
                 dcb.b 2,0
 dword_720:      dc.l $84E0000, $85C0000, $86A0000, $8740000, $8820000
                                         ; DATA XREF: ROM:00004300↓o
                 dc.l $88A0000, $8900000, $8A20000
-unk_740:        dc.b   8                ; DATA XREF: sub_E206A+6D0↓o
+unk_740:        dc.b   8                ; DATA XREF: RunUpdate_LavaPowerhouse+6D0↓o
                 dc.b $B4
                 dcb.b 2,0
 dword_744:      dc.l $8CC0000, $8D40000, $8EC0000, $9080000, $9160000
@@ -38,10 +38,13 @@ unk_7D8:        dc.b  $B                ; DATA XREF: sub_D4500+E2↓o
                                         ; sub_D8F22+324↓o ...
                 dc.b $4E
                 dcb.b 2,0
-dword_7DC:      dc.l $B180000, $DB80000, $DE28E40, $940A0008, $40005, $60007
+dword_7DC:      dc.l $B180000, $DB80000
+                dc.w $DE2
+anim_player_spinning: dc.w $8E40
+                dc.l $940A0008, $40005, $60007
                                         ; DATA XREF: ROM:0007E6F5↓o
                 dc.l $C3000000
-unk_7F8:        dc.b   7                ; DATA XREF: sub_D81D8+B8↓o
+unk_7F8:        dc.b   7                ; DATA XREF: VDP_LoadSprites+B8↓o
 byte_7F9:       dc.b $EA                ; DATA XREF: ROM:off_800↓o
                 dcb.b 2,0
                 dc.l dword_1C300

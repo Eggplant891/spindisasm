@@ -5,7 +5,7 @@ aLaunchingExtra:dc.b 'LAUNCHING EXTRA BALL',0
                                         ; DATA XREF: sub_D4500:loc_D452C↓o
                 dc.b $FF
 aSwitchLoops:   dc.b '* SWITCH LOOPS *',0
-                                        ; DATA XREF: ROM:off_BFCF4↓o
+                                        ; DATA XREF: ROM:rom_level_data_bonus_names_1_array↓o
                 dc.b $FF
 aPressureLoops: dc.b '* PRESSURE LOOPS *',0
                                         ; DATA XREF: ROM:000BFCF8↓o
@@ -14,7 +14,7 @@ aPistonLights:  dc.b '* PISTON LIGHTS *',0
                                         ; DATA XREF: ROM:000BFCFC↓o
 aChimneyRamps:  dc.b '* CHIMNEY RAMPS *',0
                                         ; DATA XREF: ROM:000BFD00↓o
-aWormLoops:     dc.b '* WORM LOOPS *',0 ; DATA XREF: ROM:off_BFD04↓o
+aWormLoops:     dc.b '* WORM LOOPS *',0 ; DATA XREF: ROM:rom_level_data_bonus_names_2_array↓o
                 dc.b $FF
 aCoolLoops:     dc.b '* COOL LOOPS *'   ; DATA XREF: ROM:000BFD08↓o
                 dc.b 0, $FF
@@ -47,9 +47,9 @@ aMissionAccompl:dc.b 'MISSION ACCOMPLISHED',0
                                         ; DATA XREF: sub_D54CE:loc_D55CA↓o
                 dc.b $FF
 aTooBaaad:      dc.b '() TOO BAAAD ()',0
-                                        ; DATA XREF: LoseLife+78↓o
+                                        ; DATA XREF: Trigger_OnPlayerDeath+78↓o
 aGameOver:      dc.b '() GAME OVER ()',0
-                                        ; DATA XREF: LoseLife:GameOver↓o
+                                        ; DATA XREF: Trigger_OnPlayerDeath:GameOver↓o
 aYoMoveIt:      dc.b 'YO, MOVE IT!',0   ; DATA XREF: sub_DCFC0+1FC↓o
                 dc.b $FF
 aHeyAnybodyHome:dc.b 'HEY, ANYBODY HOME?',0
@@ -64,9 +64,9 @@ aAllEmeraldsCol:dc.b 'ALL EMERALDS COLLECTED',0
 aSorryYouNeedDM:dc.b 'SORRY, YOU NEED %d MORE EMERALD%s...',0
                                         ; DATA XREF: sub_DFAE0+138↓o
                 dc.b $FF
-a_PluralS:      dc.b $53 ; S            ; DATA XREF: sub_DFAE0+124↓o
+s_suffix_plural_2:      dc.b $53 ; S            ; DATA XREF: sub_DFAE0+124↓o
                 align 4
-a_NullString:   dc.b 0, $FF             ; DATA XREF: sub_DFAE0:loc_DFC0C↓o
+s_suffix_no_plural_2:   dc.b 0, $FF             ; DATA XREF: sub_DFAE0:loc_DFC0C↓o
 aCorkPoppingUp_:dc.b 'CORK POPPING UP...',0
                                         ; DATA XREF: sub_DFAE0+23A↓o
                 dc.b $FF
@@ -463,19 +463,19 @@ aGoodbyeRobotni:dc.b 'GOODBYE ROBOTNIK !',0
                                         ; DATA XREF: sub_DFAE0+1E42↓o
                 dc.b $FF
 aToxicCaves:    dc.b '* TOXIC CAVES *',0
-                                        ; DATA XREF: ROM:LevelNames↓o
+                                        ; DATA XREF: ROM:rom_level_data_level_name_array↓o
 aLavaPowerhouse:dc.b '* LAVA POWERHOUSE *',0
                                         ; DATA XREF: ROM:000C1500↓o
 aTheMachine:    dc.b '* THE MACHINE *',0
                                         ; DATA XREF: ROM:000C1504↓o
 aShowdown:      dc.b '* SHOWDOWN *',0   ; DATA XREF: ROM:000C1508↓o
                 dc.b $FF
-aPlayerDStart:  dc.b 'PLAYER %d START',0
-                                        ; DATA XREF: LevelStart+1E↓o
-aYouNeedDEmeral:dc.b 'YOU NEED %d EMERALD%s... GOOD LUCK!',0
-                                        ; DATA XREF: LevelStart+B6↓o
-aS:             dc.b 'S',0              ; DATA XREF: LevelStart+A2↓o
-aNullString:    dc.w $FF                ; DATA XREF: LevelStart:loc_E1A00↓o
+s_player_start_format_string:  dc.b 'PLAYER %d START',0
+                                        ; DATA XREF: Level_QueueLevelStartOSDMessages+1E↓o
+s_you_need_x_emeralds:dc.b 'YOU NEED %d EMERALD%s... GOOD LUCK!',0
+                                        ; DATA XREF: Level_QueueLevelStartOSDMessages+B6↓o
+s_suffix_plural:             dc.b 'S',0              ; DATA XREF: Level_QueueLevelStartOSDMessages+A2↓o
+s_suffix_no_plural:    dc.w $FF                ; DATA XREF: Level_QueueLevelStartOSDMessages:loc_E1A00↓o
 aAllRingsCollec:dc.b 'ALL RINGS COLLECTED',0
                                         ; DATA XREF: GetRing+84↓o
 aFindTheBonusGa:dc.b 'FIND THE BONUS GATES!',0
@@ -485,13 +485,13 @@ aEnteringMultiB:dc.b '* ENTERING MULTI BALL *',0
 aCountdown___D: dc.b 'COUNTDOWN... %d',0
                                         ; DATA XREF: sub_E2018+18↓o
 aChainUnstable: dc.b '!!! CHAIN UNSTABLE !!!',0
-                                        ; DATA XREF: sub_E206A+700↓o
+                                        ; DATA XREF: RunUpdate_LavaPowerhouse+700↓o
                 dc.b $FF
 aQuickGetOff___:dc.b 'QUICK, GET OFF...',0
-                                        ; DATA XREF: sub_E206A+71E↓o
+                                        ; DATA XREF: RunUpdate_LavaPowerhouse+71E↓o
 aWhoaThatWasClo:dc.b 'WHOA! THAT WAS CLOSE, DUDE...',0
-                                        ; DATA XREF: sub_E206A+924↓o
-aHipHop:        dc.b '* HIP * HOP *',0  ; DATA XREF: sub_E5138+4BE↓o
+                                        ; DATA XREF: RunUpdate_LavaPowerhouse+924↓o
+aHipHop:        dc.b '* HIP * HOP *',0  ; DATA XREF: RunPlayerCollision_LavaPowerhouse+4BE↓o
 aArrggg___:     dc.b '  ARRGGG. . .                     ',0
                                         ; DATA XREF: PrintBonusStageMsg:loc_F6662↓o
                 dc.b $FF
@@ -618,7 +618,7 @@ aBall3:         dc.b 'BALL 3                    ',0
 aRisingJackpot: dc.b '  RISING        JACKPOT',0
                                         ; DATA XREF: PrintBonusStageMsg:loc_F69E8↓o
 aMode1Pl:       dc.b '  MODE      1 PL       ',0
-                                        ; DATA XREF: ROM:OptionsStrings↓o
+                                        ; DATA XREF: ROM:rom_option_items_num_players↓o
 aMode2Pl:       dc.b '  MODE      2 PL       ',0
                                         ; DATA XREF: ROM:000D3B58↓o
 aMode3Pl:       dc.b '  MODE      3 PL       ',0
@@ -655,7 +655,7 @@ aB_left:        dc.b '                B_LEFT  ',0
                 dc.b $FF
 aC_right_0:     dc.b '                C_RIGHT',0
                                         ; DATA XREF: ROM:000D3B94↓o
-aNullString_0:  dc.w $FF                ; DATA XREF: ROM:CreditsStrings↓o
+aNullString_0:  dc.w $FF                ; DATA XREF: ROM:rom_credits_sequence_list↓o
 aTheEnd:        dc.b 'THE END',0        ; DATA XREF: ROM:000D3C08↓o
 aDevelopment:   dc.b 'DEVELOPMENT',0    ; DATA XREF: ROM:000D3C0C↓o
 aStaff:         dc.b 'STAFF',0          ; DATA XREF: ROM:000D3C10↓o

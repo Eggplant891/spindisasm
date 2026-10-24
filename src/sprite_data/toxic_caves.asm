@@ -776,7 +776,7 @@ rom_level_data_sprite_table_toxic_caves:      dc.b   0                ; DATA XRE
                 dc.b   0
                 dc.l 6
                 dcb.l 3,0
-                dc.l RegionMatched
+                dc.l rom_region_matched
                 dcb.l 3,0
                 dc.l byte_66855
                 dc.b   0
@@ -796,7 +796,7 @@ rom_level_data_sprite_table_toxic_caves:      dc.b   0                ; DATA XRE
                 dcb.l 2,0
                 dc.l 6, $68556688
                 dcb.l 2,0
-                dc.l RegionMatched
+                dc.l rom_region_matched
                 dc.b $55 ; U
                 dc.b $66, $88, $99
                 dcb.l 2,0
@@ -810,7 +810,7 @@ rom_level_data_sprite_table_toxic_caves:      dc.b   0                ; DATA XRE
                 dc.b $99, $BB, $99
                 dc.l 0
                 dc.l 6, $68558588, $9BBB9955, 0
-                dc.l RegionMatched
+                dc.l rom_region_matched
                 dc.b $55 ; U
                 dc.b $66, $88, $99
                 dc.b $BF
@@ -895,7 +895,7 @@ rom_level_data_sprite_table_toxic_caves:      dc.b   0                ; DATA XRE
                 dc.l byte_66855
                 dc.b $66 ; f
                 dc.b $88, $9B, $96
-                dc.l RegionMatched
+                dc.l rom_region_matched
                 dc.b $55 ; U
                 dc.b $66, $88, $99
                 dc.b $B5
@@ -7947,7 +7947,7 @@ byte_19811:     dc.b $55, $59, $9D      ; DATA XREF: ROM:00010424↑o
                 dc.b $EE
                 dc.b $EC
                 dc.b $BB
-unk_19819:      dc.b $AA                ; DATA XREF: ROM:off_C9016↓o
+unk_19819:      dc.b $AA                ; DATA XREF: ROM:rom_level_data_FG_tileset_bonus_stage↓o
                 dc.b $AA
                 dc.b $BB
                 dc.b $CE
@@ -13399,7 +13399,7 @@ unk_200E0:      dc.b $77 ; w            ; DATA XREF: ROM:000633E0↓o
                 dc.b $65
                 dcb.b 2,0
                 dcb.l 2,0
-                dc.l RegionMatched+2
+                dc.l rom_region_matched+2
                 dc.b $AA
                 dc.b $99, $50, 0
                 dcb.l 2,0

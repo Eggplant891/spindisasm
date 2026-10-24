@@ -76,8 +76,8 @@ LoadGEMSSoundDriver:                    ; CODE XREF: InitGEMS+4↓p
                 ori     #$700,sr
                 move.w  #$100,($A11200).l
                 jsr     StopZ80AndWait(pc)
-                lea     (GEMSSoundDrv).l,a0
-                lea     (GEMSPatches).l,a1
+                lea     (rom_GEMS_Driver).l,a0
+                lea     (rom_GEMS_Instruments).l,a1
                 move.l  a1,d0
                 sub.l   a0,d0
                 subq.w  #1,d0
@@ -100,20 +100,20 @@ loc_F604E:                              ; CODE XREF: LoadGEMSSoundDriver+3C↓j
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F6060:                              ; CODE XREF: InitGEMS+8↓p
+Z80_Reset:                              ; CODE XREF: InitGEMS+8↓p
                 move    sr,-(sp)
                 ori     #$700,sr
                 move.w  #0,($A11200).l
                 moveq   #$F,d0
 
-loc_F6070:                              ; CODE XREF: sub_F6060+12↓j
+loc_F6070:                              ; CODE XREF: Z80_Reset+12↓j
                 subq.l  #1,d0
                 bne.s   loc_F6070
                 move.w  #0,($A11100).l
                 move.w  #$100,($A11200).l
                 move    (sp)+,sr
                 rts
-; End of function sub_F6060
+; End of function Z80_Reset
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -215,20 +215,20 @@ GEMS_putptr:                            ; CODE XREF: InitGEMS+22↓p
 InitGEMS:                               ; CODE XREF: ROM:loc_6EE↑p
                 link    a6,#0
                 jsr     LoadGEMSSoundDriver(pc)
-                jsr     sub_F6060(pc)
+                jsr     Z80_Reset(pc)
                 moveq   #$FFFFFFFF,d0
                 move.l  d0,-(sp)
                 jsr     GEMS_putcbyte(pc)
                 moveq   #$B,d0
                 move.l  d0,-(sp)
                 jsr     GEMS_putcbyte(pc)
-                move.l  #GEMSPatches,-(sp)
+                move.l  #rom_GEMS_Instruments,-(sp)
                 jsr     GEMS_putptr(pc)
-                move.l  #byte_AB4AB,-(sp)
+                move.l  #rom_GEMS_Envelopes,-(sp)
                 jsr     GEMS_putptr(pc)
-                move.l  #GEMSSequences,-(sp)
+                move.l  #rom_GEMS_Sequences,-(sp)
                 jsr     GEMS_putptr(pc)
-                move.l  #byte_B39DD,-(sp)
+                move.l  #rom_GEMS_Samples,-(sp)
                 jsr     GEMS_putptr(pc)
                 unlk    a6
                 rts
@@ -238,8 +238,8 @@ InitGEMS:                               ; CODE XREF: ROM:loc_6EE↑p
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMSStartSong:                          ; CODE XREF: PlaySong+12↑p
-                                        ; sub_D562C+20↑p ...
+GEMSStartSong:                          ; CODE XREF: GEMS_PlayExclusiveAudio+12↑p
+                                        ; GEMS_PlayAudio+20↑p ...
                 jsr     GEMS_stdstartup(pc)
                 moveq   #16,d0
 
@@ -256,7 +256,7 @@ loc_F6164:                              ; CODE XREF: GEMSStopSong+6↓j
 
 
 GEMSStopSong:                           ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+F8↑p
-                                        ; sub_D565E+10↑p ...
+                                        ; GEMS_PlayAudioOnceThenClearQueuedAudio+10↑p ...
                 jsr     GEMS_stdstartup(pc)
                 moveq   #18,d0
                 bra.s   loc_F6164
@@ -276,7 +276,7 @@ sub_F617C:
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMSPauseAll:                           ; CODE XREF: RunMain+EC↑p
+GEMSPauseAll:                           ; CODE XREF: Application_MainLoop+EC↑p
                                         ; RunUpdate_BonusStage+20F0↓p
                 jsr     GEMS_stdstartup(pc)
                 moveq   #12,d0
@@ -288,7 +288,7 @@ GEMSPauseAll:                           ; CODE XREF: RunMain+EC↑p
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMSResumeAll:                          ; CODE XREF: RunMain+DE↑p
+GEMSResumeAll:                          ; CODE XREF: Application_MainLoop+DE↑p
                                         ; RunUpdate_BonusStage+21F2↓p
                 jsr     GEMS_stdstartup(pc)
                 moveq   #13,d0

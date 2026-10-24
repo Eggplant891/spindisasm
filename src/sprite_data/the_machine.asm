@@ -2797,7 +2797,7 @@ dword_30468:    dc.l $FFE0FFE5, $1C100000, $FFE51C10, $9999
                 dcb.l 4,$DDBBBBDD
                 dcb.l 4,$DBBBBDDD
                 dcb.l 4,$BBBBDDDD
-dword_30614:    dcb.l 4,$BBBEEEEB       ; DATA XREF: sub_E6240:off_E63A8↓o
+dword_30614:    dcb.l 4,$BBBEEEEB       ; DATA XREF: ToxicCaves_InitialiseGameObjectsForLevel:off_E63A8↓o
                 dcb.l 4,$BBFFFFBB
                 dcb.l 3,$99999999
                 dc.l $99990000

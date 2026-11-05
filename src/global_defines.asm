@@ -35,3 +35,19 @@ aJoystickButtonMask_BAndStart  = $9000  ;1001 0000 0000 0000
 aJoystickButtonMask_CAndStart  = $A000  ;1010 0000 0000 0000
 
 NUM_OSD_MSGS = $3
+
+; ---------------------------------------------------------------------------
+; Bonus stage RAM (names from the original COLLIDE.C source)
+; ---------------------------------------------------------------------------
+
+s_bonus_stage_things               = $FF5238   ; Creature things[16], $1C bytes each
+s_bonus_stage_power_off            = $FF5468   ; short powerOff
+s_bonus_stage_ball_count           = $FF568C   ; long ballCount
+s_bonus_stage_chambers_destroyed   = $FF58D0   ; short chambersDestroyed
+s_bonus_stage_robo_parts           = $FF75B4   ; roboParts[15], $20 bytes each
+s_bonus_stage_clucks_destroyed     = $FF7842   ; short clucksDestroyed
+s_bonus_stage_robotnik_hit_timer   = $FFAD18   ; short robotnikHitTimer
+s_bonus_stage_robotnik_hit         = $FFAD1A   ; short robotnikHit
+s_bonus_stage_teeth_destroyed      = $FFEDCE   ; short teethDestroyed
+s_bonus_stage_hold_end             = $FFEE7E   ; short holdEnd
+s_bonus_stage_targets_down         = $FFF1FE   ; short targetsDown

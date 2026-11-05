@@ -55490,7 +55490,7 @@ BonusStage_UnknownStateSetter:                              ; CODE XREF: RunUpda
                 lea     $88(a4),a4
                 movea.l a3,a1
                 addq.l  #8,a1
-                movea.l #$FF5250,a0
+                movea.l #s_bonus_stage_things+$18,a0
                 movea.l a0,a2
                 movea.l (a0),a0
                 cmpi.w  #$7D,$A(a0) ; '}'
@@ -55585,7 +55585,7 @@ loc_F63C8:                              ; DATA XREF: sub_F6382+2E↑o
                 addq.w  #1,(a3)
                 clr.w   (a4)
                 moveq   #0,d2
-                movea.l #$FF5242,a2
+                movea.l #s_bonus_stage_things+$A,a2
                 bra.s   loc_F6400
 ; ---------------------------------------------------------------------------
 
@@ -55612,7 +55612,7 @@ loc_F63F0:                              ; CODE XREF: sub_F6382+66↑j
                 addq.l  #1,d2
 
 loc_F6400:                              ; CODE XREF: sub_F6382+52↑j
-                cmp.l   ($FF568C).l,d2
+                cmp.l   (s_bonus_stage_ball_count).l,d2
                 blt.s   loc_F63D6
                 bra.s   loc_F63BE
 ; ---------------------------------------------------------------------------
@@ -56339,7 +56339,7 @@ loc_F6A08:                              ; CODE XREF: BonusStage_DisplayOSDMessag
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F6A0E:                              ; CODE XREF: sub_F6A66+C↓p
+sub_F6A0E:                              ; CODE XREF: BonusStage_StartExplosion+C↓p
                                         ; sub_F6ACA+C↓p ...
                 movem.l d2-d3,-(sp)
                 move.w  #$1F4,d3
@@ -56402,8 +56402,8 @@ loc_F6A5A:                              ; CODE XREF: BonusStage_AnimateObjectSub
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F6A66:                              ; CODE XREF: BonusStage_EventHandler+17A↓p
-                                        ; BonusStage_ToxicCaves_TriggerEvent+248↓p ...
+BonusStage_StartExplosion:                              ; CODE XREF: BonusStage_EventHandler+17A↓p
+                                        ; BonusStage_CheckRobotnikCollision+248↓p ...
 
 arg_0           =  4
 arg_4           =  8
@@ -56432,7 +56432,7 @@ arg_4           =  8
                 move.l  #off_D2E94,$18(a2)
                 movem.l (sp)+,d2-d4/a2
                 rts
-; End of function sub_F6A66
+; End of function BonusStage_StartExplosion
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -56473,8 +56473,8 @@ arg_4           =  8
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F6B2E:                              ; CODE XREF: BonusStage_Showdown_Victory+20C↓p
-                                        ; BonusStage_LavaPowerhouse_TriggerEvent+1F6↓p ...
+BonusStage_StartSmallExplosion:                              ; CODE XREF: BonusStage_CheckCluckCollisions+20C↓p
+                                        ; BonusStage_CheckThumperCollision+1F6↓p ...
 
 arg_0           =  4
 arg_4           =  8
@@ -56503,7 +56503,7 @@ arg_4           =  8
                 move.l  #off_D2F34,$18(a2)
                 movem.l (sp)+,d2-d4/a2
                 rts
-; End of function sub_F6B2E
+; End of function BonusStage_StartSmallExplosion
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -56555,7 +56555,7 @@ arg_4           =  $C
                 link    a6,#0
                 movem.l d2-d3/a2-a5,-(sp)
                 movea.l arg_4(a6),a2
-                movea.l #$FF75B4,a5
+                movea.l #s_bonus_stage_robo_parts,a5
                 move.b  arg_3(a6),d0
                 ext.w   d0
                 ext.l   d0
@@ -56627,40 +56627,40 @@ loc_F6C80:                              ; CODE XREF: BonusStage_EventHandler+80�
 ; ---------------------------------------------------------------------------
 
 loc_F6C8E:                              ; CODE XREF: BonusStage_EventHandler+8E↑j
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52F8,a0
+                movea.l #s_bonus_stage_things+6*$1C+$18,a0
                 move.l  (a2),(a0,d0.w)
 
 loc_F6CA6:                              ; CODE XREF: BonusStage_EventHandler+96↑j
                 clr.l   (a2)
                 clr.l   4(a2)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52F8,a0
+                movea.l #s_bonus_stage_things+6*$1C+$18,a0
                 move.l  (a0,d0.w),d0
                 move.l  a5,d1
                 addi.l  #$80,d1
                 cmp.l   d1,d0
                 bne.w   loc_F7804
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52F2,a0
+                movea.l #s_bonus_stage_things+6*$1C+$12,a0
                 move.w  #9,(a0,d0.w)
                 pea     (off_D2390).l
                 move.l  a5,d0
                 addi.l  #$80,d0
                 move.l  d0,-(sp)
-                jsr     sub_F789A(pc)
+                jsr     BonusStage_BeginAnimation(pc)
                 nop
                 addq.l  #8,sp
                 pea     ($6B).w
@@ -56705,7 +56705,7 @@ loc_F6D68:                              ; CODE XREF: BonusStage_EventHandler+30E
                 add.l   (sp)+,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_F6A66
+                bsr.w   BonusStage_StartExplosion
 
 loc_F6D74:                              ; CODE XREF: BonusStage_EventHandler+BEE↓j
                 addq.l  #8,sp
@@ -56850,7 +56850,7 @@ loc_F6EA4:                              ; DATA XREF: BonusStage_EventHandler+5A�
 ; ---------------------------------------------------------------------------
 
 loc_F6EB0:                              ; DATA XREF: BonusStage_EventHandler+5C↑o
-                clr.w   ($FFEE7E).l
+                clr.w   (s_bonus_stage_hold_end).l
                 move.w  #1,($FF547C).l
                 bra.s   loc_F6E98
 ; ---------------------------------------------------------------------------
@@ -56896,42 +56896,42 @@ loc_F6F16:                              ; CODE XREF: BonusStage_EventHandler+328
                 pea     (3).w
                 jsr     VDP_SetPaletteUploadRequestFlag
                 addq.l  #4,sp
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF531A,a0
+                movea.l #s_bonus_stage_things+8*$1C+$2,a0
                 move.l  #$920000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF531E,a0
+                movea.l #s_bonus_stage_things+8*$1C+$6,a0
                 move.l  #$12C0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5322,a0
+                movea.l #s_bonus_stage_things+8*$1C+$A,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5326,a0
+                movea.l #s_bonus_stage_things+8*$1C+$E,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
@@ -56940,21 +56940,21 @@ loc_F6F16:                              ; CODE XREF: BonusStage_EventHandler+328
                 moveq   #$40,d3 ; '@'
                 add.l   d3,d1
                 movea.l d1,a4
-                movea.l #$FF5330,a0
+                movea.l #s_bonus_stage_things+8*$1C+$18,a0
                 move.l  d1,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF532E,a0
+                movea.l #s_bonus_stage_things+8*$1C+$16,a0
                 clr.w   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF532A,a0
+                movea.l #s_bonus_stage_things+8*$1C+$12,a0
                 move.w  #1,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
@@ -56965,50 +56965,50 @@ loc_F6F16:                              ; CODE XREF: BonusStage_EventHandler+328
                 clr.w   $50(a5)
                 clr.w   $52(a5)
                 move.l  #off_D2E80,$58(a5)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 lea     (a0,d0.w),a0
                 move.l  a0,$5C(a5)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5334,a0
+                movea.l #s_bonus_stage_things+9*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5336,a0
+                movea.l #s_bonus_stage_things+9*$1C+$2,a0
                 move.l  #$960000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF533A,a0
+                movea.l #s_bonus_stage_things+9*$1C+$6,a0
                 move.l  #$12C0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF533E,a0
+                movea.l #s_bonus_stage_things+9*$1C+$A,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5342,a0
+                movea.l #s_bonus_stage_things+9*$1C+$E,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
@@ -57016,21 +57016,21 @@ loc_F6F16:                              ; CODE XREF: BonusStage_EventHandler+328
                 move.l  a5,d1
                 moveq   #$60,d3 ; '`'
                 add.l   d3,d1
-                movea.l #$FF534C,a0
+                movea.l #s_bonus_stage_things+9*$1C+$18,a0
                 move.l  d1,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF534A,a0
+                movea.l #s_bonus_stage_things+9*$1C+$16,a0
                 clr.w   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5346,a0
+                movea.l #s_bonus_stage_things+9*$1C+$12,a0
                 move.w  #2,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
@@ -57041,71 +57041,71 @@ loc_F6F16:                              ; CODE XREF: BonusStage_EventHandler+328
                 clr.w   $70(a5)
                 clr.w   $72(a5)
                 move.l  #off_D2E76,$78(a5)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5334,a0
+                movea.l #s_bonus_stage_things+9*$1C,a0
                 lea     (a0,d0.w),a0
                 move.l  a0,$7C(a5)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5350,a0
+                movea.l #s_bonus_stage_things+10*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5352,a0
+                movea.l #s_bonus_stage_things+10*$1C+$2,a0
                 move.l  #$8A0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5356,a0
+                movea.l #s_bonus_stage_things+10*$1C+$6,a0
                 move.l  #$12C0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF535A,a0
+                movea.l #s_bonus_stage_things+10*$1C+$A,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF535E,a0
+                movea.l #s_bonus_stage_things+10*$1C+$E,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
                 move.l  a5,d1
                 addi.l  #$80,d1
-                movea.l #$FF5368,a0
+                movea.l #s_bonus_stage_things+10*$1C+$18,a0
                 move.l  d1,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5366,a0
+                movea.l #s_bonus_stage_things+10*$1C+$16,a0
                 clr.w   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5362,a0
+                movea.l #s_bonus_stage_things+10*$1C+$12,a0
                 move.w  #3,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
@@ -57116,71 +57116,71 @@ loc_F6F16:                              ; CODE XREF: BonusStage_EventHandler+328
                 clr.w   $90(a5)
                 clr.w   $92(a5)
                 move.l  #off_D2E4E,$98(a5)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5350,a0
+                movea.l #s_bonus_stage_things+10*$1C,a0
                 lea     (a0,d0.w),a0
                 move.l  a0,$9C(a5)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF536C,a0
+                movea.l #s_bonus_stage_things+11*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF536E,a0
+                movea.l #s_bonus_stage_things+11*$1C+$2,a0
                 move.l  #$960000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5372,a0
+                movea.l #s_bonus_stage_things+11*$1C+$6,a0
                 move.l  #$12C0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5376,a0
+                movea.l #s_bonus_stage_things+11*$1C+$A,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF537A,a0
+                movea.l #s_bonus_stage_things+11*$1C+$E,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
                 move.l  a5,d1
                 addi.l  #$A0,d1
-                movea.l #$FF5384,a0
+                movea.l #s_bonus_stage_things+11*$1C+$18,a0
                 move.l  d1,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5382,a0
+                movea.l #s_bonus_stage_things+11*$1C+$16,a0
                 clr.w   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF537E,a0
+                movea.l #s_bonus_stage_things+11*$1C+$12,a0
                 move.w  #4,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
@@ -57191,71 +57191,71 @@ loc_F6F16:                              ; CODE XREF: BonusStage_EventHandler+328
                 clr.w   $B0(a5)
                 clr.w   $B2(a5)
                 move.l  #off_D2E58,$B8(a5)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF536C,a0
+                movea.l #s_bonus_stage_things+11*$1C,a0
                 lea     (a0,d0.w),a0
                 move.l  a0,$BC(a5)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5388,a0
+                movea.l #s_bonus_stage_things+12*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF538A,a0
+                movea.l #s_bonus_stage_things+12*$1C+$2,a0
                 move.l  #$800000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF538E,a0
+                movea.l #s_bonus_stage_things+12*$1C+$6,a0
                 move.l  #$12C0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5392,a0
+                movea.l #s_bonus_stage_things+12*$1C+$A,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5396,a0
+                movea.l #s_bonus_stage_things+12*$1C+$E,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
                 move.l  a5,d1
                 addi.l  #$C0,d1
-                movea.l #$FF53A0,a0
+                movea.l #s_bonus_stage_things+12*$1C+$18,a0
                 move.l  d1,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF539E,a0
+                movea.l #s_bonus_stage_things+12*$1C+$16,a0
                 clr.w   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF539A,a0
+                movea.l #s_bonus_stage_things+12*$1C+$12,a0
                 move.w  #5,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
@@ -57266,71 +57266,71 @@ loc_F6F16:                              ; CODE XREF: BonusStage_EventHandler+328
                 clr.w   $D0(a5)
                 clr.w   $D2(a5)
                 move.l  #off_D2E62,$D8(a5)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5388,a0
+                movea.l #s_bonus_stage_things+12*$1C,a0
                 lea     (a0,d0.w),a0
                 move.l  a0,$DC(a5)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53A4,a0
+                movea.l #s_bonus_stage_things+13*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53A6,a0
+                movea.l #s_bonus_stage_things+13*$1C+$2,a0
                 move.l  #$AA0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53AA,a0
+                movea.l #s_bonus_stage_things+13*$1C+$6,a0
                 move.l  #$12C0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53AE,a0
+                movea.l #s_bonus_stage_things+13*$1C+$A,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53B2,a0
+                movea.l #s_bonus_stage_things+13*$1C+$E,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
                 move.l  a5,d1
                 addi.l  #$E0,d1
-                movea.l #$FF53BC,a0
+                movea.l #s_bonus_stage_things+13*$1C+$18,a0
                 move.l  d1,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53BA,a0
+                movea.l #s_bonus_stage_things+13*$1C+$16,a0
                 clr.w   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53B6,a0
+                movea.l #s_bonus_stage_things+13*$1C+$12,a0
                 move.w  #6,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
@@ -57341,71 +57341,71 @@ loc_F6F16:                              ; CODE XREF: BonusStage_EventHandler+328
                 clr.w   $F0(a5)
                 clr.w   $F2(a5)
                 move.l  #off_D2E6C,$F8(a5)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53A4,a0
+                movea.l #s_bonus_stage_things+13*$1C,a0
                 lea     (a0,d0.w),a0
                 move.l  a0,$FC(a5)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53C0,a0
+                movea.l #s_bonus_stage_things+14*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53C2,a0
+                movea.l #s_bonus_stage_things+14*$1C+$2,a0
                 move.l  #$760000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53C6,a0
+                movea.l #s_bonus_stage_things+14*$1C+$6,a0
                 move.l  #$12C0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53CA,a0
+                movea.l #s_bonus_stage_things+14*$1C+$A,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53CE,a0
+                movea.l #s_bonus_stage_things+14*$1C+$E,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
                 move.l  a5,d1
                 addi.l  #$100,d1
-                movea.l #$FF53D8,a0
+                movea.l #s_bonus_stage_things+14*$1C+$18,a0
                 move.l  d1,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53D6,a0
+                movea.l #s_bonus_stage_things+14*$1C+$16,a0
                 clr.w   (a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53D2,a0
+                movea.l #s_bonus_stage_things+14*$1C+$12,a0
                 move.w  #7,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
@@ -57416,12 +57416,12 @@ loc_F6F16:                              ; CODE XREF: BonusStage_EventHandler+328
                 clr.w   $110(a5)
                 clr.w   $112(a5)
                 move.l  #off_D2E44,$118(a5)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53C0,a0
+                movea.l #s_bonus_stage_things+14*$1C,a0
                 lea     (a0,d0.w),a0
                 move.l  a0,$11C(a5)
                 bra.w   loc_F7804
@@ -57456,15 +57456,15 @@ loc_F76FE:                              ; DATA XREF: BonusStage_EventHandler+62�
 
 loc_F7746:                              ; DATA XREF: BonusStage_EventHandler+64↑o
                 andi.w  #$F7FF,$E(a2)
-                move.w  #$FFFF,($FF5238).l
+                move.w  #$FFFF,(s_bonus_stage_things).l
                 clr.w   ($FFF20C).l
                 clr.w   ($FF036C).l
-                move.w  #1,($FFEE7E).l
+                move.w  #1,(s_bonus_stage_hold_end).l
                 bra.w   loc_F7804
 ; ---------------------------------------------------------------------------
 
 loc_F776C:                              ; DATA XREF: BonusStage_EventHandler+6C↑o
-                cmpi.w  #7,($FFF1FE).l
+                cmpi.w  #7,(s_bonus_stage_targets_down).l
                 bne.w   loc_F7804
                 pea     ($41).w
                 jsr     GEMS_PlayExclusiveAudio
@@ -57477,31 +57477,31 @@ loc_F776C:                              ; DATA XREF: BonusStage_EventHandler+6C�
                 move.l  a5,d0
                 addi.l  #$A0,d0
                 move.l  d0,-(sp)
-                jsr     sub_F789A(pc)
+                jsr     BonusStage_BeginAnimation(pc)
                 nop
                 pea     (off_D217E).l
                 move.l  a5,d0
                 addi.l  #$E0,d0
                 move.l  d0,-(sp)
-                jsr     sub_F789A(pc)
+                jsr     BonusStage_BeginAnimation(pc)
                 nop
                 lea     $1C(sp),sp
                 pea     (off_D217E).l
                 move.l  a5,d0
                 addi.l  #$120,d0
                 move.l  d0,-(sp)
-                jsr     sub_F789A(pc)
+                jsr     BonusStage_BeginAnimation(pc)
                 nop
                 bra.w   loc_F6D74
 ; ---------------------------------------------------------------------------
 
 loc_F77E8:                              ; DATA XREF: BonusStage_EventHandler+6E↑o
-                clr.w   ($FFF1FE).l
+                clr.w   (s_bonus_stage_targets_down).l
                 bra.s   loc_F7804
 ; ---------------------------------------------------------------------------
 
 loc_F77F0:                              ; DATA XREF: BonusStage_EventHandler+70↑o
-                cmpi.w  #7,($FFF1FE).l
+                cmpi.w  #7,(s_bonus_stage_targets_down).l
                 bne.s   loc_F7804
                 pea     ($12).w
 
@@ -57593,7 +57593,7 @@ loc_F7894:                              ; CODE XREF: sub_F785A+12↑j
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F789A:                              ; CODE XREF: BonusStage_EventHandler+106↑p
+BonusStage_BeginAnimation:                              ; CODE XREF: BonusStage_EventHandler+106↑p
                                         ; BonusStage_EventHandler+BB8↑p ...
 
 arg_0           =  4
@@ -57612,7 +57612,7 @@ arg_4           =  8
                 bsr.w   BonusStage_EventHandler
                 addq.l  #8,sp
                 rts
-; End of function sub_F789A
+; End of function BonusStage_BeginAnimation
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -57620,7 +57620,7 @@ arg_4           =  8
 
 BonusStage_Unknown1_Sub:                              ; CODE XREF: BonusStage_Unknown1+4↓p
                 movem.l d2-d5/a2-a4,-(sp)
-                movea.l #$FF5238,a4
+                movea.l #s_bonus_stage_things,a4
                 movea.l #$FF1054,a1
                 move.l  ($FF5894).l,d5
                 subq.l  #1,d5
@@ -57746,7 +57746,7 @@ loc_F79AC:                              ; CODE XREF: BonusStage_Unknown1+152↓j
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5238,a0
+                movea.l #s_bonus_stage_things,a0
                 tst.w   (a0,d0.w)
                 blt.w   loc_F7AD0
                 move.w  d7,d0
@@ -57757,7 +57757,7 @@ loc_F79AC:                              ; CODE XREF: BonusStage_Unknown1+152↓j
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5250,a0
+                movea.l #s_bonus_stage_things+$18,a0
                 movea.l (a0,d0.w),a3
 
 loc_F79F0:                              ; CODE XREF: BonusStage_Unknown1+142↓j
@@ -58136,7 +58136,7 @@ loc_F7D88:                              ; CODE XREF: BonusStage_BallPhysics+148�
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F7D8E:                              ; DATA XREF: sub_F7DDC+C↓o
+Math_bsearchtan:                              ; DATA XREF: Math_atan2+C↓o
 
 arg_0           =  4
 
@@ -58147,11 +58147,11 @@ arg_0           =  4
                 bra.s   loc_F7D9E
 ; ---------------------------------------------------------------------------
 
-loc_F7D9C:                              ; CODE XREF: sub_F7D8E+40↓j
+loc_F7D9C:                              ; CODE XREF: Math_bsearchtan+40↓j
                 move.w  d2,d3
 
-loc_F7D9E:                              ; CODE XREF: sub_F7D8E+C↑j
-                                        ; sub_F7D8E+44↓j
+loc_F7D9E:                              ; CODE XREF: Math_bsearchtan+C↑j
+                                        ; Math_bsearchtan+44↓j
                 move.w  d4,d0
                 ext.l   d0
                 move.w  d3,d1
@@ -58160,7 +58160,7 @@ loc_F7D9E:                              ; CODE XREF: sub_F7D8E+C↑j
                 bge.s   loc_F7DAC
                 addq.l  #1,d0
 
-loc_F7DAC:                              ; CODE XREF: sub_F7D8E+1A↑j
+loc_F7DAC:                              ; CODE XREF: Math_bsearchtan+1A↑j
                 asr.l   #1,d0
                 move.w  d0,d2
                 move.w  d4,d0
@@ -58172,7 +58172,7 @@ loc_F7DAC:                              ; CODE XREF: sub_F7D8E+1A↑j
                 ble.s   loc_F7DD4
                 move.w  d2,d0
                 lsl.w   #2,d0
-                movea.l #word_D338E,a0
+                movea.l #rom_math_tan_lookup_table,a0
                 move.l  (a0,d0.w),d0
                 cmp.l   d5,d0
                 blt.s   loc_F7D9C
@@ -58180,18 +58180,18 @@ loc_F7DAC:                              ; CODE XREF: sub_F7D8E+1A↑j
                 bra.s   loc_F7D9E
 ; ---------------------------------------------------------------------------
 
-loc_F7DD4:                              ; CODE XREF: sub_F7D8E+2E↑j
+loc_F7DD4:                              ; CODE XREF: Math_bsearchtan+2E↑j
                 move.w  d2,d0
                 movem.l (sp)+,d2-d5
                 rts
-; End of function sub_F7D8E
+; End of function Math_bsearchtan
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F7DDC:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+138↓p
-                                        ; BonusStage_Showdown_TriggerEvent+11E↓p ...
+Math_atan2:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+138↓p
+                                        ; BonusStage_CheckEggCollision+11E↓p ...
 
 arg_0           =  4
 arg_4           =  8
@@ -58199,12 +58199,12 @@ arg_4           =  8
                 movem.l d2-d3/a2,-(sp)
                 move.l  $C+arg_0(sp),d2
                 move.l  $C+arg_4(sp),d3
-                movea.l #sub_F7D8E,a2
+                movea.l #Math_bsearchtan,a2
                 tst.l   d2
                 bge.s   loc_F7DF8
                 addi.l  #$FF,d2
 
-loc_F7DF8:                              ; CODE XREF: sub_F7DDC+14↑j
+loc_F7DF8:                              ; CODE XREF: Math_atan2+14↑j
                 asr.l   #8,d2
                 tst.l   d2
                 bge.s   loc_F7E3E
@@ -58220,14 +58220,14 @@ loc_F7DF8:                              ; CODE XREF: sub_F7DDC+14↑j
                 bra.s   loc_F7E84
 ; ---------------------------------------------------------------------------
 
-loc_F7E18:                              ; CODE XREF: sub_F7DDC+24↑j
+loc_F7E18:                              ; CODE XREF: Math_atan2+24↑j
                 tst.l   d3
                 bne.s   loc_F7E22
                 move.w  #$B4,d0
                 bra.s   loc_F7E88
 ; ---------------------------------------------------------------------------
 
-loc_F7E22:                              ; CODE XREF: sub_F7DDC+3E↑j
+loc_F7E22:                              ; CODE XREF: Math_atan2+3E↑j
                 move.l  d3,d0
                 neg.l   d0
                 move.l  d2,d1
@@ -58237,13 +58237,13 @@ loc_F7E22:                              ; CODE XREF: sub_F7DDC+3E↑j
                 addq.l  #4,sp
                 move.w  #$B4,d1
 
-loc_F7E38:                              ; CODE XREF: sub_F7DDC+86↓j
+loc_F7E38:                              ; CODE XREF: Math_atan2+86↓j
                 sub.w   d0,d1
                 move.w  d1,d2
                 bra.s   loc_F7E86
 ; ---------------------------------------------------------------------------
 
-loc_F7E3E:                              ; CODE XREF: sub_F7DDC+20↑j
+loc_F7E3E:                              ; CODE XREF: Math_atan2+20↑j
                 tst.l   d3
                 bge.s   loc_F7E64
                 tst.l   d2
@@ -58252,7 +58252,7 @@ loc_F7E3E:                              ; CODE XREF: sub_F7DDC+20↑j
                 bra.s   loc_F7E88
 ; ---------------------------------------------------------------------------
 
-loc_F7E4C:                              ; CODE XREF: sub_F7DDC+68↑j
+loc_F7E4C:                              ; CODE XREF: Math_atan2+68↑j
                 move.l  d3,d0
                 neg.l   d0
                 move.l  d2,d1
@@ -58264,21 +58264,21 @@ loc_F7E4C:                              ; CODE XREF: sub_F7DDC+68↑j
                 bra.s   loc_F7E38
 ; ---------------------------------------------------------------------------
 
-loc_F7E64:                              ; CODE XREF: sub_F7DDC+64↑j
+loc_F7E64:                              ; CODE XREF: Math_atan2+64↑j
                 tst.l   d3
                 bne.s   loc_F7E6C
                 moveq   #0,d0
                 bra.s   loc_F7E88
 ; ---------------------------------------------------------------------------
 
-loc_F7E6C:                              ; CODE XREF: sub_F7DDC+8A↑j
+loc_F7E6C:                              ; CODE XREF: Math_atan2+8A↑j
                 tst.l   d2
                 bne.s   loc_F7E74
                 moveq   #$5A,d0 ; 'Z'
                 bra.s   loc_F7E88
 ; ---------------------------------------------------------------------------
 
-loc_F7E74:                              ; CODE XREF: sub_F7DDC+92↑j
+loc_F7E74:                              ; CODE XREF: Math_atan2+92↑j
                 move.l  d3,d0
                 move.l  d2,d1
                 jsr     Math_Divide
@@ -58286,35 +58286,35 @@ loc_F7E74:                              ; CODE XREF: sub_F7DDC+92↑j
                 jsr     (a2)
                 addq.l  #4,sp
 
-loc_F7E84:                              ; CODE XREF: sub_F7DDC+3A↑j
+loc_F7E84:                              ; CODE XREF: Math_atan2+3A↑j
                 move.w  d0,d2
 
-loc_F7E86:                              ; CODE XREF: sub_F7DDC+60↑j
+loc_F7E86:                              ; CODE XREF: Math_atan2+60↑j
                 move.w  d2,d0
 
-loc_F7E88:                              ; CODE XREF: sub_F7DDC+44↑j
-                                        ; sub_F7DDC+6E↑j ...
+loc_F7E88:                              ; CODE XREF: Math_atan2+44↑j
+                                        ; Math_atan2+6E↑j ...
                 movem.l (sp)+,d2-d3/a2
                 rts
-; End of function sub_F7DDC
+; End of function Math_atan2
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_ToxicCaves_TriggerEvent:                              ; CODE XREF: BonusStage_EventHandler_LevelSpecific+28↓p
+BonusStage_CheckRobotnikCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+28↓p
 
 arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
                 movea.l #GEMS_PlayExclusiveAudio,a5
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 tst.w   (a2)
@@ -58328,10 +58328,10 @@ arg_0           =  4
                 bra.s   loc_F7ED0
 ; ---------------------------------------------------------------------------
 
-loc_F7ECE:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+38↑j
+loc_F7ECE:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+38↑j
                 move.l  d3,d4
 
-loc_F7ED0:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+3E↑j
+loc_F7ED0:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+3E↑j
                 move.l  6(a2),d5
                 sub.l   6(a3),d5
                 tst.l   d5
@@ -58341,10 +58341,10 @@ loc_F7ED0:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 bra.s   loc_F7EE4
 ; ---------------------------------------------------------------------------
 
-loc_F7EE2:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+4C↑j
+loc_F7EE2:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+4C↑j
                 move.l  d5,d2
 
-loc_F7EE4:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+52↑j
+loc_F7EE4:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+52↑j
                 cmp.l   d2,d4
                 ble.s   loc_F7EF6
                 move.l  d2,d6
@@ -58356,7 +58356,7 @@ loc_F7EE4:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 bra.s   loc_F7F02
 ; ---------------------------------------------------------------------------
 
-loc_F7EF6:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+58↑j
+loc_F7EF6:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+58↑j
                 move.l  d4,d6
                 asr.l   #4,d6
                 move.l  d4,d0
@@ -58364,7 +58364,7 @@ loc_F7EF6:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 add.l   d0,d6
                 add.l   d2,d6
 
-loc_F7F02:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+66↑j
+loc_F7F02:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+66↑j
                 moveq   #$10,d0
                 asr.l   d0,d6
                 moveq   #$4C,d0 ; 'L'
@@ -58392,7 +58392,7 @@ loc_F7F02:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 bne.s   loc_F7F48
                 moveq   #1,d6
 
-loc_F7F48:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+B6↑j
+loc_F7F48:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+B6↑j
                 move.l  d6,d0
                 move.l  d6,d1
                 jsr     Math_Multiply_u32
@@ -58427,14 +58427,14 @@ loc_F7F48:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 sub.l   d1,d0
                 sub.l   d0,$E(a3)
                 clr.w   $12(a3)
-                tst.w   ($FF5468).l
+                tst.w   (s_bonus_stage_power_off).l
                 bne.w   loc_F8572
-                tst.w   ($FFAD1A).l
+                tst.w   (s_bonus_stage_robotnik_hit).l
                 bne.w   loc_F8572
-                move.w  #4,($FFAD18).l
+                move.w  #4,(s_bonus_stage_robotnik_hit_timer).l
                 move.l  d5,-(sp)
                 move.l  d3,-(sp)
-                bsr.w   sub_F7DDC
+                bsr.w   Math_atan2
                 addq.l  #8,sp
                 ext.l   d0
                 move.l  d0,d2
@@ -58444,7 +58444,7 @@ loc_F7F48:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 cmpi.l  #$A0,d2
                 ble.s   loc_F8032
 
-loc_F7FDE:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+146↑j
+loc_F7FDE:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+146↑j
                 move.l  d3,d0
                 moveq   #$A,d1
                 jsr     Math_Divide
@@ -58472,21 +58472,21 @@ loc_F7FDE:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 bra.w   loc_F8564
 ; ---------------------------------------------------------------------------
 
-loc_F8032:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+14E↑j
+loc_F8032:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+14E↑j
                 cmpi.l  #$3C0000,d5
                 bge.w   loc_F82D6
                 tst.l   d3
                 bge.w   loc_F8190
-                cmpi.w  #2,($FF7626).l
+                cmpi.w  #2,(s_bonus_stage_robo_parts+3*$20+$12).l
                 bgt.w   loc_F8136
-                move.w  #$F,($FFAD18).l
-                move.w  #1,($FFAD1A).l
-                cmpi.w  #2,($FF7626).l
+                move.w  #$F,(s_bonus_stage_robotnik_hit_timer).l
+                move.w  #1,(s_bonus_stage_robotnik_hit).l
+                cmpi.w  #2,(s_bonus_stage_robo_parts+3*$20+$12).l
                 bge.s   loc_F80AE
-                ori.w   #$800,($FF7622).l
-                pea     (off_D21A6).l
-                pea     ($FF7614).l
-                bsr.w   sub_F789A
+                ori.w   #$800,(s_bonus_stage_robo_parts+3*$20+$E).l
+                pea     (rom_bonus_stage_anim_outer_tooth_spin).l
+                pea     (s_bonus_stage_robo_parts+3*$20).l
+                bsr.w   BonusStage_BeginAnimation
                 addi.l  #$7D0,($FF3CB8).l
                 pea     ($2F).w
                 jsr     (a5)
@@ -58495,37 +58495,37 @@ loc_F8032:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 pea     ($2A).w
                 jsr     (a5)
                 lea     $14(sp),sp
-                move.w  #$F,($FFAD18).l
+                move.w  #$F,(s_bonus_stage_robotnik_hit_timer).l
                 bra.w   loc_F8186
 ; ---------------------------------------------------------------------------
 
-loc_F80AE:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+1D8↑j
-                pea     (off_D220A).l
-                pea     ($FF7614).l
-                bsr.w   sub_F789A
-                move.w  ($FF761E).l,d0
+loc_F80AE:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+1D8↑j
+                pea     (rom_bonus_stage_anim_outer_tooth_break).l
+                pea     (s_bonus_stage_robo_parts+3*$20).l
+                bsr.w   BonusStage_BeginAnimation
+                move.w  (s_bonus_stage_robo_parts+3*$20+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                move.w  ($FF761C).l,d0
+                move.w  (s_bonus_stage_robo_parts+3*$20+$8).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_F6A66
-                move.w  ($FFEDCE).l,d0
+                bsr.w   BonusStage_StartExplosion
+                move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #off_D34FA,a0
+                movea.l #rom_bonus_stage_tooth_scores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,($FF3CB8).l
                 pea     ($2F).w
                 jsr     (a5)
-                move.w  ($FFEDCE).l,d0
+                move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 add.w   d0,d0
 
 loc_F8100:                              ; DATA XREF: ROM:off_992F0↑o
-                movea.l #off_D350A,a0
+                movea.l #rom_bonus_stage_tooth_messages,a0
                 move.w  (a0,d0.w),d1
                 move.l  d1,-(sp)
                 bsr.w   BonusStage_DisplayOSDMessage
-                addq.w  #1,($FFEDCE).l
+                addq.w  #1,(s_bonus_stage_teeth_destroyed).l
                 pea     ($2B).w
                 jsr     (a5)
                 pea     ($6A).w
@@ -58533,19 +58533,19 @@ loc_F8100:                              ; DATA XREF: ROM:off_992F0↑o
                 pea     (off_2C).w
                 jsr     (a5)
                 lea     $24(sp),sp
-                move.w  #$19,($FFAD18).l
+                move.w  #$19,(s_bonus_stage_robotnik_hit_timer).l
                 bra.s   loc_F8186
 ; ---------------------------------------------------------------------------
 
-loc_F8136:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+1BC↑j
+loc_F8136:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+1BC↑j
                 move.w  #1,$12(a3)
                 move.l  #$FE000000,2(a3)
                 move.w  #$2D,$16(a3) ; '-'
                 move.w  #6,$12(a2)
                 move.w  #$2D,$16(a2) ; '-'
-                move.w  ($FFEDCE).l,d0
+                move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #word_D3512,a0
+                movea.l #rom_bonus_stage_ball_in_head_scores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,($FF3CB8).l
                 pea     ($2F).w
@@ -58556,22 +58556,22 @@ loc_F8136:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 jsr     (a5)
                 lea     $C(sp),sp
 
-loc_F8186:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+21C↑j
-                                        ; BonusStage_ToxicCaves_TriggerEvent+2A6↑j
-                addq.w  #1,($FF7626).l
+loc_F8186:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+21C↑j
+                                        ; BonusStage_CheckRobotnikCollision+2A6↑j
+                addq.w  #1,(s_bonus_stage_robo_parts+3*$20+$12).l
                 bra.w   loc_F8564
 ; ---------------------------------------------------------------------------
 
-loc_F8190:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+1B0↑j
-                cmpi.w  #2,($FF7606).l
+loc_F8190:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+1B0↑j
+                cmpi.w  #2,(s_bonus_stage_robo_parts+2*$20+$12).l
                 bgt.w   loc_F827C
-                move.w  #1,($FFAD1A).l
-                cmpi.w  #2,($FF7606).l
+                move.w  #1,(s_bonus_stage_robotnik_hit).l
+                cmpi.w  #2,(s_bonus_stage_robo_parts+2*$20+$12).l
                 bge.s   loc_F81F4
-                andi.w  #$F7FF,($FF7602).l
-                pea     (off_D21A6).l
-                pea     ($FF75F4).l
-                bsr.w   sub_F789A
+                andi.w  #$F7FF,(s_bonus_stage_robo_parts+2*$20+$E).l
+                pea     (rom_bonus_stage_anim_outer_tooth_spin).l
+                pea     (s_bonus_stage_robo_parts+2*$20).l
+                bsr.w   BonusStage_BeginAnimation
                 addi.l  #$7D0,($FF3CB8).l
                 pea     ($2F).w
                 jsr     (a5)
@@ -58580,35 +58580,35 @@ loc_F8190:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 pea     ($2A).w
                 jsr     (a5)
                 lea     $14(sp),sp
-                move.w  #$F,($FFAD18).l
+                move.w  #$F,(s_bonus_stage_robotnik_hit_timer).l
                 bra.w   loc_F82CC
 ; ---------------------------------------------------------------------------
 
-loc_F81F4:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+31E↑j
-                pea     (off_D220A).l
-                pea     ($FF75F4).l
-                bsr.w   sub_F789A
-                move.w  ($FF75FE).l,d0
+loc_F81F4:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+31E↑j
+                pea     (rom_bonus_stage_anim_outer_tooth_break).l
+                pea     (s_bonus_stage_robo_parts+2*$20).l
+                bsr.w   BonusStage_BeginAnimation
+                move.w  (s_bonus_stage_robo_parts+2*$20+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                move.w  ($FF75FC).l,d0
+                move.w  (s_bonus_stage_robo_parts+2*$20+$8).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_F6A66
-                move.w  ($FFEDCE).l,d0
+                bsr.w   BonusStage_StartExplosion
+                move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #off_D34FA,a0
+                movea.l #rom_bonus_stage_tooth_scores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,($FF3CB8).l
                 pea     ($2F).w
                 jsr     (a5)
-                move.w  ($FFEDCE).l,d0
+                move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 add.w   d0,d0
-                movea.l #off_D350A,a0
+                movea.l #rom_bonus_stage_tooth_messages,a0
                 move.w  (a0,d0.w),d1
                 move.l  d1,-(sp)
                 bsr.w   BonusStage_DisplayOSDMessage
-                addq.w  #1,($FFEDCE).l
+                addq.w  #1,(s_bonus_stage_teeth_destroyed).l
                 pea     ($2B).w
                 jsr     (a5)
                 pea     ($6A).w
@@ -58616,19 +58616,19 @@ loc_F81F4:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 pea     (off_2C).w
                 jsr     (a5)
                 lea     $24(sp),sp
-                move.w  #$19,($FFAD18).l
+                move.w  #$19,(s_bonus_stage_robotnik_hit_timer).l
                 bra.s   loc_F82CC
 ; ---------------------------------------------------------------------------
 
-loc_F827C:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+30A↑j
+loc_F827C:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+30A↑j
                 move.w  #4,$12(a3)
                 move.l  #$FE000000,2(a3)
                 move.w  #$2D,$16(a3) ; '-'
                 move.w  #4,$12(a2)
                 move.w  #$2D,$16(a2) ; '-'
-                move.w  ($FFEDCE).l,d0
+                move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #word_D3512,a0
+                movea.l #rom_bonus_stage_ball_in_head_scores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,($FF3CB8).l
                 pea     ($2F).w
@@ -58639,26 +58639,26 @@ loc_F827C:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 jsr     (a5)
                 lea     $C(sp),sp
 
-loc_F82CC:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+362↑j
-                                        ; BonusStage_ToxicCaves_TriggerEvent+3EC↑j
-                addq.w  #1,($FF7606).l
+loc_F82CC:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+362↑j
+                                        ; BonusStage_CheckRobotnikCollision+3EC↑j
+                addq.w  #1,(s_bonus_stage_robo_parts+2*$20+$12).l
                 bra.w   loc_F8564
 ; ---------------------------------------------------------------------------
 
-loc_F82D6:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+1AA↑j
+loc_F82D6:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+1AA↑j
                 tst.l   d3
                 bge.w   loc_F8422
-                movea.l #$FF75E6,a0
+                movea.l #s_bonus_stage_robo_parts+1*$20+$12,a0
                 movea.l a0,a4
                 cmpi.w  #2,(a0)
                 bgt.w   loc_F83C8
-                move.w  #1,($FFAD1A).l
+                move.w  #1,(s_bonus_stage_robotnik_hit).l
                 cmpi.w  #2,(a4)
                 bge.s   loc_F8340
-                ori.w   #$800,($FF75E2).l
-                pea     (off_D22A0).l
-                pea     ($FF75D4).l
-                bsr.w   sub_F789A
+                ori.w   #$800,(s_bonus_stage_robo_parts+1*$20+$E).l
+                pea     (rom_bonus_stage_anim_inner_tooth_spin).l
+                pea     (s_bonus_stage_robo_parts+1*$20).l
+                bsr.w   BonusStage_BeginAnimation
                 addi.l  #$7D0,($FF3CB8).l
                 pea     ($2F).w
                 jsr     (a5)
@@ -58667,35 +58667,35 @@ loc_F82D6:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 pea     ($2A).w
                 jsr     (a5)
                 lea     $14(sp),sp
-                move.w  #$F,($FFAD18).l
+                move.w  #$F,(s_bonus_stage_robotnik_hit_timer).l
                 bra.w   loc_F8418
 ; ---------------------------------------------------------------------------
 
-loc_F8340:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+46A↑j
-                pea     (off_D2304).l
-                pea     ($FF75D4).l
-                bsr.w   sub_F789A
-                move.w  ($FF75DE).l,d0
+loc_F8340:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+46A↑j
+                pea     (rom_bonus_stage_anim_inner_tooth_break).l
+                pea     (s_bonus_stage_robo_parts+1*$20).l
+                bsr.w   BonusStage_BeginAnimation
+                move.w  (s_bonus_stage_robo_parts+1*$20+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                move.w  ($FF75DC).l,d0
+                move.w  (s_bonus_stage_robo_parts+1*$20+$8).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_F6A66
-                move.w  ($FFEDCE).l,d0
+                bsr.w   BonusStage_StartExplosion
+                move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #off_D34FA,a0
+                movea.l #rom_bonus_stage_tooth_scores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,($FF3CB8).l
                 pea     ($2F).w
                 jsr     (a5)
-                move.w  ($FFEDCE).l,d0
+                move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 add.w   d0,d0
-                movea.l #off_D350A,a0
+                movea.l #rom_bonus_stage_tooth_messages,a0
                 move.w  (a0,d0.w),d1
                 move.l  d1,-(sp)
                 bsr.w   BonusStage_DisplayOSDMessage
-                addq.w  #1,($FFEDCE).l
+                addq.w  #1,(s_bonus_stage_teeth_destroyed).l
                 pea     ($2B).w
                 jsr     (a5)
                 pea     ($6A).w
@@ -58703,19 +58703,19 @@ loc_F8340:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 pea     (off_2C).w
                 jsr     (a5)
                 lea     $24(sp),sp
-                move.w  #$19,($FFAD18).l
+                move.w  #$19,(s_bonus_stage_robotnik_hit_timer).l
                 bra.s   loc_F8418
 ; ---------------------------------------------------------------------------
 
-loc_F83C8:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+45A↑j
+loc_F83C8:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+45A↑j
                 move.w  #2,$12(a3)
                 move.l  #$FE000000,2(a3)
                 move.w  #$2D,$16(a3) ; '-'
                 move.w  #6,$12(a2)
                 move.w  #$2D,$16(a2) ; '-'
-                move.w  ($FFEDCE).l,d0
+                move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #word_D3512,a0
+                movea.l #rom_bonus_stage_ball_in_head_scores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,($FF3CB8).l
                 pea     ($2F).w
@@ -58726,24 +58726,24 @@ loc_F83C8:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 jsr     (a5)
                 lea     $C(sp),sp
 
-loc_F8418:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+4AE↑j
-                                        ; BonusStage_ToxicCaves_TriggerEvent+538↑j
-                addq.w  #1,($FF75E6).l
+loc_F8418:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+4AE↑j
+                                        ; BonusStage_CheckRobotnikCollision+538↑j
+                addq.w  #1,(s_bonus_stage_robo_parts+1*$20+$12).l
                 bra.w   loc_F8564
 ; ---------------------------------------------------------------------------
 
-loc_F8422:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+44A↑j
-                movea.l #$FF75C6,a0
+loc_F8422:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+44A↑j
+                movea.l #s_bonus_stage_robo_parts+$12,a0
                 movea.l a0,a4
                 cmpi.w  #2,(a0)
                 bgt.w   loc_F850E
-                move.w  #1,($FFAD1A).l
+                move.w  #1,(s_bonus_stage_robotnik_hit).l
                 cmpi.w  #2,(a4)
                 bge.s   loc_F8486
-                andi.w  #$F7FF,($FF75C2).l
-                pea     (off_D22A0).l
-                pea     ($FF75B4).l
-                bsr.w   sub_F789A
+                andi.w  #$F7FF,(s_bonus_stage_robo_parts+$E).l
+                pea     (rom_bonus_stage_anim_inner_tooth_spin).l
+                pea     (s_bonus_stage_robo_parts).l
+                bsr.w   BonusStage_BeginAnimation
                 addi.l  #$7D0,($FF3CB8).l
                 pea     ($2F).w
                 jsr     (a5)
@@ -58752,35 +58752,35 @@ loc_F8422:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 pea     ($2A).w
                 jsr     (a5)
                 lea     $14(sp),sp
-                move.w  #$F,($FFAD18).l
+                move.w  #$F,(s_bonus_stage_robotnik_hit_timer).l
                 bra.w   loc_F855E
 ; ---------------------------------------------------------------------------
 
-loc_F8486:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+5B0↑j
-                pea     (off_D2304).l
-                pea     ($FF75B4).l
-                bsr.w   sub_F789A
-                move.w  ($FF75BE).l,d0
+loc_F8486:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+5B0↑j
+                pea     (rom_bonus_stage_anim_inner_tooth_break).l
+                pea     (s_bonus_stage_robo_parts).l
+                bsr.w   BonusStage_BeginAnimation
+                move.w  (s_bonus_stage_robo_parts+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                move.w  ($FF75BC).l,d0
+                move.w  (s_bonus_stage_robo_parts+$8).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_F6A66
-                move.w  ($FFEDCE).l,d0
+                bsr.w   BonusStage_StartExplosion
+                move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #off_D34FA,a0
+                movea.l #rom_bonus_stage_tooth_scores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,($FF3CB8).l
                 pea     ($2F).w
                 jsr     (a5)
-                move.w  ($FFEDCE).l,d0
+                move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 add.w   d0,d0
-                movea.l #off_D350A,a0
+                movea.l #rom_bonus_stage_tooth_messages,a0
                 move.w  (a0,d0.w),d1
                 move.l  d1,-(sp)
                 bsr.w   BonusStage_DisplayOSDMessage
-                addq.w  #1,($FFEDCE).l
+                addq.w  #1,(s_bonus_stage_teeth_destroyed).l
                 pea     ($2B).w
                 jsr     (a5)
                 pea     ($6A).w
@@ -58788,19 +58788,19 @@ loc_F8486:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 pea     (off_2C).w
                 jsr     (a5)
                 lea     $24(sp),sp
-                move.w  #$19,($FFAD18).l
+                move.w  #$19,(s_bonus_stage_robotnik_hit_timer).l
                 bra.s   loc_F855E
 ; ---------------------------------------------------------------------------
 
-loc_F850E:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+5A0↑j
+loc_F850E:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+5A0↑j
                 move.w  #3,$12(a3)
                 move.l  #$FE000000,2(a3)
                 move.w  #$2D,$16(a3) ; '-'
                 move.w  #4,$12(a2)
                 move.w  #$2D,$16(a2) ; '-'
-                move.w  ($FFEDCE).l,d0
+                move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #word_D3512,a0
+                movea.l #rom_bonus_stage_ball_in_head_scores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,($FF3CB8).l
                 pea     ($2F).w
@@ -58811,36 +58811,36 @@ loc_F850E:                              ; CODE XREF: BonusStage_ToxicCaves_Trigg
                 jsr     (a5)
                 lea     $C(sp),sp
 
-loc_F855E:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+5F4↑j
-                                        ; BonusStage_ToxicCaves_TriggerEvent+67E↑j
-                addq.w  #1,($FF75C6).l
+loc_F855E:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+5F4↑j
+                                        ; BonusStage_CheckRobotnikCollision+67E↑j
+                addq.w  #1,(s_bonus_stage_robo_parts+$12).l
 
-loc_F8564:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+1A0↑j
-                                        ; BonusStage_ToxicCaves_TriggerEvent+2FE↑j ...
-                cmpi.w  #4,($FFEDCE).l
+loc_F8564:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+1A0↑j
+                                        ; BonusStage_CheckRobotnikCollision+2FE↑j ...
+                cmpi.w  #4,(s_bonus_stage_teeth_destroyed).l
                 blt.s   loc_F8572
                 move.w  #$FFFF,(a3)
 
-loc_F8572:                              ; CODE XREF: BonusStage_ToxicCaves_TriggerEvent+2A↑j
-                                        ; BonusStage_ToxicCaves_TriggerEvent+7C↑j ...
+loc_F8572:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+2A↑j
+                                        ; BonusStage_CheckRobotnikCollision+7C↑j ...
                 movem.l (sp)+,d2-d7/a2-a5
                 rts
-; End of function BonusStage_ToxicCaves_TriggerEvent
+; End of function BonusStage_CheckRobotnikCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_ToxicCaves_Victory:                              ; CODE XREF: BonusStage_EventHandler_LevelSpecific+30↓p
+BonusStage_CheckDropCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+30↓p
 
 arg_0           =  4
 
                 movem.l d2/a2-a5,-(sp)
                 movea.l $14+arg_0(sp),a2
                 movea.l #GEMS_PlayExclusiveAudio,a3
-                movea.l #$FFF1FE,a4
+                movea.l #s_bonus_stage_targets_down,a4
                 movea.l #$FF3CB8,a5
-                tst.w   ($FF5468).l
+                tst.w   (s_bonus_stage_power_off).l
                 bne.w   loc_F8666
                 cmpi.w  #$180,6(a2)
                 ble.w   loc_F8666
@@ -58850,15 +58850,15 @@ arg_0           =  4
                 bge.s   loc_F85B4
                 neg.w   d2
 
-loc_F85B4:                              ; CODE XREF: BonusStage_ToxicCaves_Victory+38↑j
+loc_F85B4:                              ; CODE XREF: BonusStage_CheckDropCollision+38↑j
                 cmpi.w  #$23,d2 ; '#'
                 bge.s   loc_F85EC
                 move.w  (a4),d0
                 andi.w  #1,d0
                 bne.s   loc_F85EC
-                pea     (off_D2142).l
-                pea     ($FF7654).l
-                bsr.w   sub_F789A
+                pea     (rom_bonus_stage_anim_drop_target_fall).l
+                pea     (s_bonus_stage_robo_parts+5*$20).l
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_5C).w
                 jsr     (a3)
                 addi.l  #$3E8,(a5)
@@ -58867,8 +58867,8 @@ loc_F85B4:                              ; CODE XREF: BonusStage_ToxicCaves_Victo
                 lea     $10(sp),sp
                 ori.w   #1,(a4)
 
-loc_F85EC:                              ; CODE XREF: BonusStage_ToxicCaves_Victory+40↑j
-                                        ; BonusStage_ToxicCaves_Victory+48↑j
+loc_F85EC:                              ; CODE XREF: BonusStage_CheckDropCollision+40↑j
+                                        ; BonusStage_CheckDropCollision+48↑j
                 cmpi.w  #$41,d2 ; 'A'
                 ble.s   loc_F8666
                 cmpi.w  #$87,d2
@@ -58878,9 +58878,9 @@ loc_F85EC:                              ; CODE XREF: BonusStage_ToxicCaves_Victo
                 move.w  (a4),d0
                 andi.w  #2,d0
                 bne.s   loc_F8666
-                pea     (off_D2142).l
-                pea     ($FF76D4).l
-                bsr.w   sub_F789A
+                pea     (rom_bonus_stage_anim_drop_target_fall).l
+                pea     (s_bonus_stage_robo_parts+9*$20).l
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_5C).w
                 jsr     (a3)
                 addi.l  #$3E8,(a5)
@@ -58891,13 +58891,13 @@ loc_F85EC:                              ; CODE XREF: BonusStage_ToxicCaves_Victo
                 bra.s   loc_F8666
 ; ---------------------------------------------------------------------------
 
-loc_F8634:                              ; CODE XREF: BonusStage_ToxicCaves_Victory+86↑j
+loc_F8634:                              ; CODE XREF: BonusStage_CheckDropCollision+86↑j
                 move.w  (a4),d0
                 andi.w  #4,d0
                 bne.s   loc_F8666
-                pea     (off_D2142).l
-                pea     ($FF7694).l
-                bsr.w   sub_F789A
+                pea     (rom_bonus_stage_anim_drop_target_fall).l
+                pea     (s_bonus_stage_robo_parts+7*$20).l
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_5C).w
                 jsr     (a3)
                 addi.l  #$3E8,(a5)
@@ -58906,29 +58906,29 @@ loc_F8634:                              ; CODE XREF: BonusStage_ToxicCaves_Victo
                 lea     $10(sp),sp
                 ori.w   #4,(a4)
 
-loc_F8666:                              ; CODE XREF: BonusStage_ToxicCaves_Victory+20↑j
-                                        ; BonusStage_ToxicCaves_Victory+2A↑j ...
+loc_F8666:                              ; CODE XREF: BonusStage_CheckDropCollision+20↑j
+                                        ; BonusStage_CheckDropCollision+2A↑j ...
                 movem.l (sp)+,d2/a2-a5
                 rts
-; End of function BonusStage_ToxicCaves_Victory
+; End of function BonusStage_CheckDropCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_Showdown_TriggerEvent:                              ; CODE XREF: BonusStage_EventHandler_LevelSpecific+58↓p
+BonusStage_CheckEggCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+58↓p
 
 arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
-                movea.l #$FF75B4,a5
-                move.w  ($FF568E).l,d0
+                movea.l #s_bonus_stage_robo_parts,a5
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 tst.w   (a2)
@@ -58942,10 +58942,10 @@ arg_0           =  4
                 bra.s   loc_F86AE
 ; ---------------------------------------------------------------------------
 
-loc_F86AC:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+38↑j
+loc_F86AC:                              ; CODE XREF: BonusStage_CheckEggCollision+38↑j
                 move.l  d5,d3
 
-loc_F86AE:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+3E↑j
+loc_F86AE:                              ; CODE XREF: BonusStage_CheckEggCollision+3E↑j
                 move.l  6(a2),d4
                 sub.l   6(a3),d4
                 tst.l   d4
@@ -58955,10 +58955,10 @@ loc_F86AE:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 bra.s   loc_F86C2
 ; ---------------------------------------------------------------------------
 
-loc_F86C0:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+4C↑j
+loc_F86C0:                              ; CODE XREF: BonusStage_CheckEggCollision+4C↑j
                 move.l  d4,d2
 
-loc_F86C2:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+52↑j
+loc_F86C2:                              ; CODE XREF: BonusStage_CheckEggCollision+52↑j
                 cmp.l   d2,d3
                 ble.s   loc_F86D4
                 move.l  d2,d6
@@ -58970,7 +58970,7 @@ loc_F86C2:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 bra.s   loc_F86E0
 ; ---------------------------------------------------------------------------
 
-loc_F86D4:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+58↑j
+loc_F86D4:                              ; CODE XREF: BonusStage_CheckEggCollision+58↑j
                 move.l  d3,d6
                 asr.l   #4,d6
                 move.l  d3,d0
@@ -58978,7 +58978,7 @@ loc_F86D4:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 add.l   d0,d6
                 add.l   d2,d6
 
-loc_F86E0:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+66↑j
+loc_F86E0:                              ; CODE XREF: BonusStage_CheckEggCollision+66↑j
                 moveq   #$10,d0
                 asr.l   d0,d6
                 moveq   #$48,d0 ; 'H'
@@ -59007,7 +59007,7 @@ loc_F870C:                              ; DATA XREF: ROM:0007F184↑o
                 bne.s   loc_F8722
                 moveq   #1,d6
 
-loc_F8722:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+B2↑j
+loc_F8722:                              ; CODE XREF: BonusStage_CheckEggCollision+B2↑j
                 move.l  d6,d0
                 move.l  d6,d1
                 jsr     Math_Multiply_u32
@@ -59041,11 +59041,11 @@ loc_F8722:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 asr.l   #4,d1
                 sub.l   d1,d0
                 sub.l   d0,$E(a3)
-                tst.w   ($FF5468).l
+                tst.w   (s_bonus_stage_power_off).l
                 bne.w   loc_F89F2
                 move.l  d4,-(sp)
                 move.l  d5,-(sp)
-                bsr.w   sub_F7DDC
+                bsr.w   Math_atan2
                 ext.l   d0
                 move.l  d0,d2
                 moveq   #$14,d0
@@ -59054,7 +59054,7 @@ loc_F8722:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 cmpi.l  #$A0,d2
                 ble.s   loc_F87D6
 
-loc_F87A0:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+12A↑j
+loc_F87A0:                              ; CODE XREF: BonusStage_CheckEggCollision+12A↑j
                 jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
@@ -59063,7 +59063,7 @@ loc_F87A0:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 bge.s   loc_F87B2
                 addq.l  #7,d0
 
-loc_F87B2:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+142↑j
+loc_F87B2:                              ; CODE XREF: BonusStage_CheckEggCollision+142↑j
                 asr.l   #3,d0
                 exg     d0,a0
                 add.l   a0,d0
@@ -59076,14 +59076,14 @@ loc_F87B2:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 bge.s   loc_F87CE
                 addq.l  #7,d0
 
-loc_F87CE:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+15E↑j
+loc_F87CE:                              ; CODE XREF: BonusStage_CheckEggCollision+15E↑j
                 asr.l   #3,d0
                 exg     d0,a0
                 add.l   a0,d0
                 bra.s   loc_F880A
 ; ---------------------------------------------------------------------------
 
-loc_F87D6:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+132↑j
+loc_F87D6:                              ; CODE XREF: BonusStage_CheckEggCollision+132↑j
                 move.l  d5,d0
                 moveq   #$14,d1
                 jsr     Math_Divide
@@ -59102,7 +59102,7 @@ loc_F87D6:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 asr.l   #8,d0
                 add.l   (sp)+,d0
 
-loc_F880A:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+168↑j
+loc_F880A:                              ; CODE XREF: BonusStage_CheckEggCollision+168↑j
                 sub.l   d0,$E(a3)
                 pea     ($35).w
                 jsr     GEMS_PlayExclusiveAudio
@@ -59118,8 +59118,8 @@ loc_F880A:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 move.w  off_F883A(pc,d0.l),d0
                 jmp     off_F883A(pc,d0.w)
 ; ---------------------------------------------------------------------------
-off_F883A:      dc.w loc_F887E-*        ; DATA XREF: BonusStage_Showdown_TriggerEvent+1C6↑r
-                                        ; BonusStage_Showdown_TriggerEvent:off_F883A↓o ...
+off_F883A:      dc.w loc_F887E-*        ; DATA XREF: BonusStage_CheckEggCollision+1C6↑r
+                                        ; BonusStage_CheckEggCollision:off_F883A↓o ...
                 dc.w loc_F887E-off_F883A
                 dc.w loc_F887E-off_F883A
                 dc.w loc_F887E-off_F883A
@@ -59155,90 +59155,90 @@ off_F883A:      dc.w loc_F887E-*        ; DATA XREF: BonusStage_Showdown_Trigger
                 dc.w loc_F896C-off_F883A
 ; ---------------------------------------------------------------------------
 
-loc_F887E:                              ; DATA XREF: BonusStage_Showdown_TriggerEvent:off_F883A↑o
-                                        ; BonusStage_Showdown_TriggerEvent+1D0↑o ...
-                move.l  #off_D2818,$B8(a5)
+loc_F887E:                              ; DATA XREF: BonusStage_CheckEggCollision:off_F883A↑o
+                                        ; BonusStage_CheckEggCollision+1D0↑o ...
+                move.l  #rom_bonus_stage_anim_egg_shard1,$B8(a5)
                 clr.w   $B0(a5)
 
-loc_F888A:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+266↓j
-                                        ; BonusStage_Showdown_TriggerEvent+282↓j
+loc_F888A:                              ; CODE XREF: BonusStage_CheckEggCollision+266↓j
+                                        ; BonusStage_CheckEggCollision+282↓j
                 addi.l  #$BB8,($FF3CB8).l
 
-loc_F8894:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+2A8↓j
+loc_F8894:                              ; CODE XREF: BonusStage_CheckEggCollision+2A8↓j
                 pea     ($2F).w
                 bra.w   loc_F89EA
 ; ---------------------------------------------------------------------------
 
-loc_F889C:                              ; DATA XREF: BonusStage_Showdown_TriggerEvent+1E0↑o
-                move.l  #off_D27E6,$B8(a5)
+loc_F889C:                              ; DATA XREF: BonusStage_CheckEggCollision+1E0↑o
+                move.l  #rom_bonus_stage_anim_cage1,$B8(a5)
                 clr.w   $B0(a5)
 
-loc_F88A8:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+274↓j
-                                        ; BonusStage_Showdown_TriggerEvent+290↓j
+loc_F88A8:                              ; CODE XREF: BonusStage_CheckEggCollision+274↓j
+                                        ; BonusStage_CheckEggCollision+290↓j
                 addi.l  #$BB8,($FF3CB8).l
 
-loc_F88B2:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+2C2↓j
+loc_F88B2:                              ; CODE XREF: BonusStage_CheckEggCollision+2C2↓j
                 pea     ($2F).w
                 jsr     GEMS_PlayExclusiveAudio
 
-loc_F88BC:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+2FC↓j
+loc_F88BC:                              ; CODE XREF: BonusStage_CheckEggCollision+2FC↓j
                 addq.l  #4,sp
                 pea     ($6A).w
                 bra.w   loc_F89EA
 ; ---------------------------------------------------------------------------
 
-loc_F88C6:                              ; DATA XREF: BonusStage_Showdown_TriggerEvent+1E2↑o
-                                        ; BonusStage_Showdown_TriggerEvent+1E4↑o ...
-                move.l  #off_D2840,$98(a5)
+loc_F88C6:                              ; DATA XREF: BonusStage_CheckEggCollision+1E2↑o
+                                        ; BonusStage_CheckEggCollision+1E4↑o ...
+                move.l  #rom_bonus_stage_anim_egg_shard2,$98(a5)
                 clr.w   $90(a5)
                 bra.s   loc_F888A
 ; ---------------------------------------------------------------------------
 
-loc_F88D4:                              ; DATA XREF: BonusStage_Showdown_TriggerEvent+1EC↑o
-                move.l  #off_D27F0,$98(a5)
+loc_F88D4:                              ; DATA XREF: BonusStage_CheckEggCollision+1EC↑o
+                move.l  #rom_bonus_stage_anim_cage2,$98(a5)
                 clr.w   $90(a5)
                 bra.s   loc_F88A8
 ; ---------------------------------------------------------------------------
 
-loc_F88E2:                              ; DATA XREF: BonusStage_Showdown_TriggerEvent+1EE↑o
-                                        ; BonusStage_Showdown_TriggerEvent+1F0↑o ...
-                move.l  #off_D2868,$78(a5)
+loc_F88E2:                              ; DATA XREF: BonusStage_CheckEggCollision+1EE↑o
+                                        ; BonusStage_CheckEggCollision+1F0↑o ...
+                move.l  #rom_bonus_stage_anim_egg_shard3,$78(a5)
                 clr.w   $70(a5)
                 bra.s   loc_F888A
 ; ---------------------------------------------------------------------------
 
-loc_F88F0:                              ; DATA XREF: BonusStage_Showdown_TriggerEvent+1F4↑o
-                move.l  #off_D27FA,$78(a5)
+loc_F88F0:                              ; DATA XREF: BonusStage_CheckEggCollision+1F4↑o
+                move.l  #rom_bonus_stage_anim_cage3,$78(a5)
                 clr.w   $70(a5)
                 bra.s   loc_F88A8
 ; ---------------------------------------------------------------------------
 
-loc_F88FE:                              ; DATA XREF: BonusStage_Showdown_TriggerEvent+1F6↑o
-                                        ; BonusStage_Showdown_TriggerEvent+1F8↑o ...
-                move.l  #off_D2890,$58(a5)
+loc_F88FE:                              ; DATA XREF: BonusStage_CheckEggCollision+1F6↑o
+                                        ; BonusStage_CheckEggCollision+1F8↑o ...
+                move.l  #rom_bonus_stage_anim_egg_shard4,$58(a5)
                 clr.w   $50(a5)
 
-loc_F890A:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+2D0↓j
+loc_F890A:                              ; CODE XREF: BonusStage_CheckEggCollision+2D0↓j
                 addi.l  #$1F40,($FF3CB8).l
                 bra.w   loc_F8894
 ; ---------------------------------------------------------------------------
 
-loc_F8918:                              ; DATA XREF: BonusStage_Showdown_TriggerEvent+1FC↑o
-                move.l  #off_D2804,$58(a5)
+loc_F8918:                              ; DATA XREF: BonusStage_CheckEggCollision+1FC↑o
+                move.l  #rom_bonus_stage_anim_cage4,$58(a5)
                 clr.w   $50(a5)
                 addi.l  #$1F40,($FF3CB8).l
                 bra.s   loc_F88B2
 ; ---------------------------------------------------------------------------
 
-loc_F8930:                              ; DATA XREF: BonusStage_Showdown_TriggerEvent+1FE↑o
-                                        ; BonusStage_Showdown_TriggerEvent+200↑o
-                move.l  #off_D28B8,$38(a5)
+loc_F8930:                              ; DATA XREF: BonusStage_CheckEggCollision+1FE↑o
+                                        ; BonusStage_CheckEggCollision+200↑o
+                move.l  #rom_bonus_stage_anim_egg_shard5,$38(a5)
                 clr.w   $30(a5)
                 bra.s   loc_F890A
 ; ---------------------------------------------------------------------------
 
-loc_F893E:                              ; DATA XREF: BonusStage_Showdown_TriggerEvent+202↑o
-                move.l  #off_D280E,$38(a5)
+loc_F893E:                              ; DATA XREF: BonusStage_CheckEggCollision+202↑o
+                move.l  #rom_bonus_stage_anim_cage5,$38(a5)
                 clr.w   $30(a5)
                 addi.l  #$4E20,($FF3CB8).l
                 pea     ($2F).w
@@ -59249,23 +59249,23 @@ loc_F893E:                              ; DATA XREF: BonusStage_Showdown_Trigger
                 bra.w   loc_F88BC
 ; ---------------------------------------------------------------------------
 
-loc_F896C:                              ; DATA XREF: BonusStage_Showdown_TriggerEvent+210↑o
+loc_F896C:                              ; DATA XREF: BonusStage_CheckEggCollision+210↑o
                 movea.l a5,a0
                 moveq   #$20,d0 ; ' '
                 adda.l  d0,a0
                 movea.l a0,a4
                 clr.l   (a0)
                 moveq   #0,d2
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
 
-loc_F8992:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+334↓j
+loc_F8992:                              ; CODE XREF: BonusStage_CheckEggCollision+334↓j
                 move.w  #$FFFF,(a2)
                 moveq   #$1C,d0
                 adda.l  d0,a2
@@ -59274,9 +59274,9 @@ loc_F8992:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 cmp.l   d2,d0
                 bgt.s   loc_F8992
                 move.w  #$FFFF,(a3)
-                pea     (off_D2642).l
+                pea     (rom_bonus_stage_anim_egg_wrecked).l
                 move.l  a4,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 addi.l  #unk_493E0,($FF3CB8).l
                 pea     ($2F).w
                 jsr     GEMS_PlayExclusiveAudio
@@ -59289,45 +59289,45 @@ loc_F8992:                              ; CODE XREF: BonusStage_Showdown_Trigger
                 lea     $18(sp),sp
                 pea     ($41).w
 
-loc_F89EA:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+22C↑j
-                                        ; BonusStage_Showdown_TriggerEvent+256↑j
+loc_F89EA:                              ; CODE XREF: BonusStage_CheckEggCollision+22C↑j
+                                        ; BonusStage_CheckEggCollision+256↑j
                 jsr     GEMS_PlayExclusiveAudio
                 addq.l  #4,sp
 
-loc_F89F2:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+116↑j
-                                        ; BonusStage_Showdown_TriggerEvent+1C0↑j
+loc_F89F2:                              ; CODE XREF: BonusStage_CheckEggCollision+116↑j
+                                        ; BonusStage_CheckEggCollision+1C0↑j
                                         ; DATA XREF: ...
                 clr.w   $12(a3)
 
-loc_F89F6:                              ; CODE XREF: BonusStage_Showdown_TriggerEvent+2A↑j
-                                        ; BonusStage_Showdown_TriggerEvent+7C↑j ...
+loc_F89F6:                              ; CODE XREF: BonusStage_CheckEggCollision+2A↑j
+                                        ; BonusStage_CheckEggCollision+7C↑j ...
                 movem.l (sp)+,d2-d7/a2-a5
                 rts
-; End of function BonusStage_Showdown_TriggerEvent
+; End of function BonusStage_CheckEggCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_Showdown_Victory:                              ; CODE XREF: BonusStage_EventHandler_LevelSpecific+60↓p
+BonusStage_CheckCluckCollisions:                              ; CODE XREF: BonusStage_CheckOtherCollisions+60↓p
 
 arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
                 movea.l #GEMS_PlayExclusiveAudio,a4
-                movea.l #$FF7842,a5
-                move.w  ($FF568E).l,d0
+                movea.l #s_bonus_stage_clucks_destroyed,a5
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 moveq   #0,d7
 
-loc_F8A2C:                              ; CODE XREF: BonusStage_Showdown_Victory+246↓j
+loc_F8A2C:                              ; CODE XREF: BonusStage_CheckCluckCollisions+246↓j
                 tst.w   (a2)
                 blt.w   loc_F8C38
                 move.l  2(a2),d6
@@ -59339,10 +59339,10 @@ loc_F8A2C:                              ; CODE XREF: BonusStage_Showdown_Victory
                 bra.s   loc_F8A46
 ; ---------------------------------------------------------------------------
 
-loc_F8A44:                              ; CODE XREF: BonusStage_Showdown_Victory+40↑j
+loc_F8A44:                              ; CODE XREF: BonusStage_CheckCluckCollisions+40↑j
                 move.l  d6,d3
 
-loc_F8A46:                              ; CODE XREF: BonusStage_Showdown_Victory+46↑j
+loc_F8A46:                              ; CODE XREF: BonusStage_CheckCluckCollisions+46↑j
                 move.l  6(a2),d5
                 sub.l   6(a3),d5
                 tst.l   d5
@@ -59352,10 +59352,10 @@ loc_F8A46:                              ; CODE XREF: BonusStage_Showdown_Victory
                 bra.s   loc_F8A5A
 ; ---------------------------------------------------------------------------
 
-loc_F8A58:                              ; CODE XREF: BonusStage_Showdown_Victory+54↑j
+loc_F8A58:                              ; CODE XREF: BonusStage_CheckCluckCollisions+54↑j
                 move.l  d5,d2
 
-loc_F8A5A:                              ; CODE XREF: BonusStage_Showdown_Victory+5A↑j
+loc_F8A5A:                              ; CODE XREF: BonusStage_CheckCluckCollisions+5A↑j
                 cmp.l   d2,d3
                 ble.s   loc_F8A6C
                 move.l  d2,d4
@@ -59367,7 +59367,7 @@ loc_F8A5A:                              ; CODE XREF: BonusStage_Showdown_Victory
                 bra.s   loc_F8A78
 ; ---------------------------------------------------------------------------
 
-loc_F8A6C:                              ; CODE XREF: BonusStage_Showdown_Victory+60↑j
+loc_F8A6C:                              ; CODE XREF: BonusStage_CheckCluckCollisions+60↑j
                 move.l  d3,d4
                 asr.l   #4,d4
                 move.l  d3,d0
@@ -59375,7 +59375,7 @@ loc_F8A6C:                              ; CODE XREF: BonusStage_Showdown_Victory
                 add.l   d0,d4
                 add.l   d2,d4
 
-loc_F8A78:                              ; CODE XREF: BonusStage_Showdown_Victory+6E↑j
+loc_F8A78:                              ; CODE XREF: BonusStage_CheckCluckCollisions+6E↑j
                 moveq   #$10,d0
                 asr.l   d0,d4
                 moveq   #$15,d0
@@ -59404,7 +59404,7 @@ loc_F8A78:                              ; CODE XREF: BonusStage_Showdown_Victory
                 bne.s   loc_F8AC2
                 moveq   #1,d4
 
-loc_F8AC2:                              ; CODE XREF: BonusStage_Showdown_Victory+C2↑j
+loc_F8AC2:                              ; CODE XREF: BonusStage_CheckCluckCollisions+C2↑j
                 move.l  d4,d0
                 move.l  d4,d1
                 jsr     Math_Multiply_u32
@@ -59441,7 +59441,7 @@ loc_F8AC2:                              ; CODE XREF: BonusStage_Showdown_Victory
                 asr.l   #4,d1
                 sub.l   d1,d0
                 sub.l   d0,$E(a3)
-                tst.w   ($FF5468).l
+                tst.w   (s_bonus_stage_power_off).l
                 bne.w   loc_F8C34
                 jsr     Util_rand
                 ext.l   d0
@@ -59451,7 +59451,7 @@ loc_F8AC2:                              ; CODE XREF: BonusStage_Showdown_Victory
                 bge.s   loc_F8B42
                 addq.l  #7,d0
 
-loc_F8B42:                              ; CODE XREF: BonusStage_Showdown_Victory+142↑j
+loc_F8B42:                              ; CODE XREF: BonusStage_CheckCluckCollisions+142↑j
                 asr.l   #3,d0
                 exg     d0,a0
                 add.l   a0,d0
@@ -59464,7 +59464,7 @@ loc_F8B42:                              ; CODE XREF: BonusStage_Showdown_Victory
                 bge.s   loc_F8B5E
                 addq.l  #7,d0
 
-loc_F8B5E:                              ; CODE XREF: BonusStage_Showdown_Victory+15E↑j
+loc_F8B5E:                              ; CODE XREF: BonusStage_CheckCluckCollisions+15E↑j
                 asr.l   #3,d0
                 exg     d0,a0
                 add.l   a0,d0
@@ -59480,7 +59480,7 @@ loc_F8B5E:                              ; CODE XREF: BonusStage_Showdown_Victory
                 move.w  8(a0),d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_F6A66
+                bsr.w   BonusStage_StartExplosion
                 move.w  #$FFFF,(a2)
                 pea     (off_78).w
                 jsr     (a4)
@@ -59488,7 +59488,7 @@ loc_F8B5E:                              ; CODE XREF: BonusStage_Showdown_Victory
                 jsr     (a4)
                 move.w  (a5),d0
                 add.w   d0,d0
-                movea.l #word_D3536,a0
+                movea.l #rom_bonus_stage_cluck_destroyed_score,a0
                 move.w  (a0,d0.w),d0
                 ext.l   d0
                 add.l   d0,($FF3CB8).l
@@ -59497,7 +59497,7 @@ loc_F8B5E:                              ; CODE XREF: BonusStage_Showdown_Victory
                 move.w  (a5),d0
                 addq.w  #1,(a5)
                 add.w   d0,d0
-                movea.l #word_D3546,a0
+                movea.l #rom_bonus_stage_cluck_destroyed_message,a0
                 move.w  (a0,d0.w),d1
                 move.l  d1,-(sp)
                 bsr.w   BonusStage_DisplayOSDMessage
@@ -59509,7 +59509,7 @@ loc_F8B5E:                              ; CODE XREF: BonusStage_Showdown_Victory
                 bra.s   loc_F8C32
 ; ---------------------------------------------------------------------------
 
-loc_F8BEC:                              ; CODE XREF: BonusStage_Showdown_Victory+176↑j
+loc_F8BEC:                              ; CODE XREF: BonusStage_CheckCluckCollisions+176↑j
                 movea.l $18(a2),a0
                 move.w  $A(a0),d0
                 addi.w  #$71,d0 ; 'q'
@@ -59518,28 +59518,28 @@ loc_F8BEC:                              ; CODE XREF: BonusStage_Showdown_Victory
                 move.w  8(a0),d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_F6B2E
+                bsr.w   BonusStage_StartSmallExplosion
                 pea     ($75).w
                 jsr     (a4)
                 lea     $C(sp),sp
                 move.w  (a5),d0
                 add.w   d0,d0
-                movea.l #unk_D3526,a0
+                movea.l #rom_bonus_stage_cluck_hit_score,a0
                 move.w  (a0,d0.w),d0
                 ext.l   d0
                 add.l   d0,($FF3CB8).l
                 pea     ($2F).w
                 jsr     (a4)
 
-loc_F8C32:                              ; CODE XREF: BonusStage_Showdown_Victory+1EE↑j
+loc_F8C32:                              ; CODE XREF: BonusStage_CheckCluckCollisions+1EE↑j
                 addq.l  #4,sp
 
-loc_F8C34:                              ; CODE XREF: BonusStage_Showdown_Victory+130↑j
-                                        ; BonusStage_Showdown_Victory+1E2↑j
+loc_F8C34:                              ; CODE XREF: BonusStage_CheckCluckCollisions+130↑j
+                                        ; BonusStage_CheckCluckCollisions+1E2↑j
                 clr.w   $12(a3)
 
-loc_F8C38:                              ; CODE XREF: BonusStage_Showdown_Victory+32↑j
-                                        ; BonusStage_Showdown_Victory+84↑j ...
+loc_F8C38:                              ; CODE XREF: BonusStage_CheckCluckCollisions+32↑j
+                                        ; BonusStage_CheckCluckCollisions+84↑j ...
                 addq.l  #1,d7
                 moveq   #$1C,d0
                 adda.l  d0,a2
@@ -59548,34 +59548,34 @@ loc_F8C38:                              ; CODE XREF: BonusStage_Showdown_Victory
                 bgt.w   loc_F8A2C
                 movem.l (sp)+,d2-d7/a2-a5
                 rts
-; End of function BonusStage_Showdown_Victory
+; End of function BonusStage_CheckCluckCollisions
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; DID NOT SOFTLOCK HERE
 
-BonusStage_TheMachine_TriggerEvent:                              ; CODE XREF: BonusStage_EventHandler_LevelSpecific+48↓p
+BonusStage_CheckChamberCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+48↓p
 
 arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
                 movea.l #GEMS_PlayExclusiveAudio,a5
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 moveq   #0,d7
-                movea.l #rom_sprite_table_bonus_stage_the_machine,a4
+                movea.l #rom_bonus_stage_chamber_creatures,a4
                 bra.w   loc_F8EA0
 ; ---------------------------------------------------------------------------
 
-loc_F8C80:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+258↓j
+loc_F8C80:                              ; CODE XREF: BonusStage_CheckChamberCollision+258↓j
                 tst.w   (a2)
                 blt.w   loc_F8E98
                 tst.w   $12(a2)
@@ -59589,10 +59589,10 @@ loc_F8C80:                              ; CODE XREF: BonusStage_TheMachine_Trigg
                 bra.s   loc_F8CA2
 ; ---------------------------------------------------------------------------
 
-loc_F8CA0:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+4C↑j
+loc_F8CA0:                              ; CODE XREF: BonusStage_CheckChamberCollision+4C↑j
                 move.l  d6,d3
 
-loc_F8CA2:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+52↑j
+loc_F8CA2:                              ; CODE XREF: BonusStage_CheckChamberCollision+52↑j
                 move.l  6(a2),d5
                 sub.l   6(a3),d5
                 tst.l   d5
@@ -59602,10 +59602,10 @@ loc_F8CA2:                              ; CODE XREF: BonusStage_TheMachine_Trigg
                 bra.s   loc_F8CB6
 ; ---------------------------------------------------------------------------
 
-loc_F8CB4:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+60↑j
+loc_F8CB4:                              ; CODE XREF: BonusStage_CheckChamberCollision+60↑j
                 move.l  d5,d2
 
-loc_F8CB6:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+66↑j
+loc_F8CB6:                              ; CODE XREF: BonusStage_CheckChamberCollision+66↑j
                 cmp.l   d2,d3
                 ble.s   loc_F8CC8
                 move.l  d2,d4
@@ -59617,7 +59617,7 @@ loc_F8CB6:                              ; CODE XREF: BonusStage_TheMachine_Trigg
                 bra.s   loc_F8CD4
 ; ---------------------------------------------------------------------------
 
-loc_F8CC8:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+6C↑j
+loc_F8CC8:                              ; CODE XREF: BonusStage_CheckChamberCollision+6C↑j
                 move.l  d3,d4
                 asr.l   #4,d4
                 move.l  d3,d0
@@ -59625,7 +59625,7 @@ loc_F8CC8:                              ; CODE XREF: BonusStage_TheMachine_Trigg
                 add.l   d0,d4
                 add.l   d2,d4
 
-loc_F8CD4:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+7A↑j
+loc_F8CD4:                              ; CODE XREF: BonusStage_CheckChamberCollision+7A↑j
                 moveq   #$10,d0
                 asr.l   d0,d4
                 moveq   #$15,d0
@@ -59652,7 +59652,7 @@ loc_F8CD4:                              ; CODE XREF: BonusStage_TheMachine_Trigg
                 bne.s   loc_F8D16
                 moveq   #1,d4
 
-loc_F8D16:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+C6↑j
+loc_F8D16:                              ; CODE XREF: BonusStage_CheckChamberCollision+C6↑j
                 move.l  d4,d0
                 move.l  d4,d1
                 jsr     Math_Multiply_u32
@@ -59690,7 +59690,7 @@ loc_F8D16:                              ; CODE XREF: BonusStage_TheMachine_Trigg
                 sub.l   d1,d0
                 sub.l   d0,$E(a3)
                 clr.w   $12(a3)
-                tst.w   ($FF5468).l
+                tst.w   (s_bonus_stage_power_off).l
                 bne.w   loc_F8E98
                 move.l  d6,d0
                 moveq   #$A,d1
@@ -59732,22 +59732,22 @@ loc_F8D16:                              ; CODE XREF: BonusStage_TheMachine_Trigg
                 bra.w   loc_F8E98
 ; ---------------------------------------------------------------------------
 
-loc_F8DFC:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+19E↑j
-                pea     (off_D28EA).l
+loc_F8DFC:                              ; CODE XREF: BonusStage_CheckChamberCollision+19E↑j
+                pea     (rom_bonus_stage_anim_chamber_first_hit).l
 
-loc_F8E02:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+1CA↓j
+loc_F8E02:                              ; CODE XREF: BonusStage_CheckChamberCollision+1CA↓j
                 move.l  $18(a2),-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 bra.w   loc_F8E98
 ; ---------------------------------------------------------------------------
 
-loc_F8E10:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+1A4↑j
-                pea     (off_D299E).l
+loc_F8E10:                              ; CODE XREF: BonusStage_CheckChamberCollision+1A4↑j
+                pea     (rom_bonus_stage_anim_chamber_third_hit).l
                 bra.s   loc_F8E02
 ; ---------------------------------------------------------------------------
 
-loc_F8E18:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+1AA↑j
+loc_F8E18:                              ; CODE XREF: BonusStage_CheckChamberCollision+1AA↑j
                 movea.l $18(a2),a0
                 move.w  $A(a0),d0
                 addi.w  #$71,d0 ; 'q'
@@ -59756,24 +59756,24 @@ loc_F8E18:                              ; CODE XREF: BonusStage_TheMachine_Trigg
                 move.w  8(a0),d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_F6A66
+                bsr.w   BonusStage_StartExplosion
                 move.l  (a4),-(sp)
                 move.l  $18(a2),-(sp)
-                bsr.w   sub_F789A
-                addq.w  #1,($FFEE7E).l
+                bsr.w   BonusStage_BeginAnimation
+                addq.w  #1,(s_bonus_stage_hold_end).l
                 pea     ($6A).w
                 jsr     (a5)
                 pea     ($41).w
                 jsr     (a5)
-                move.w  ($FF58D0).l,d0
+                move.w  (s_bonus_stage_chambers_destroyed).l,d0
                 add.w   d0,d0
-                movea.l #off_D3572,a0
+                movea.l #rom_bonus_stage_chamber_messages,a0
                 move.w  (a0,d0.w),d1
                 move.l  d1,-(sp)
                 bsr.w   BonusStage_DisplayOSDMessage
-                move.w  ($FF58D0).l,d0
+                move.w  (s_bonus_stage_chambers_destroyed).l,d0
                 add.w   d0,d0
-                movea.l #unk_D3580,a0
+                movea.l #rom_bonus_stage_chamber_scores,a0
                 move.w  (a0,d0.w),d0
                 ext.l   d0
                 add.l   d0,($FF3CB8).l
@@ -59784,26 +59784,26 @@ loc_F8E18:                              ; CODE XREF: BonusStage_TheMachine_Trigg
                 addq.w  #1,d0
                 move.w  d0,$12(a2)
 
-loc_F8E98:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+36↑j
-                                        ; BonusStage_TheMachine_TriggerEvent+3E↑j ...
+loc_F8E98:                              ; CODE XREF: BonusStage_CheckChamberCollision+36↑j
+                                        ; BonusStage_CheckChamberCollision+3E↑j ...
                 addq.l  #4,a4
                 addq.l  #1,d7
                 moveq   #$1C,d0
                 adda.l  d0,a2
 
-loc_F8EA0:                              ; CODE XREF: BonusStage_TheMachine_TriggerEvent+30↑j
+loc_F8EA0:                              ; CODE XREF: BonusStage_CheckChamberCollision+30↑j
                 moveq   #7,d0
                 cmp.l   d7,d0
                 bgt.w   loc_F8C80
                 movem.l (sp)+,d2-d7/a2-a5
                 rts
-; End of function BonusStage_TheMachine_TriggerEvent
+; End of function BonusStage_CheckChamberCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_LavaPowerhouse_TriggerEvent:                              ; CODE XREF: BonusStage_EventHandler_LevelSpecific+38↓p
+BonusStage_CheckThumperCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+38↓p
 
 arg_0           =  4
 
@@ -59811,17 +59811,17 @@ arg_0           =  4
                 movea.l $28+arg_0(sp),a3
                 movea.l #Util_rand,a4
                 movea.l #GEMS_PlayExclusiveAudio,a5
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 moveq   #0,d7
 
-loc_F8EDE:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+20C↓j
+loc_F8EDE:                              ; CODE XREF: BonusStage_CheckThumperCollision+20C↓j
                 tst.w   (a2)
                 blt.w   loc_F90B0
                 move.l  2(a2),d5
@@ -59833,10 +59833,10 @@ loc_F8EDE:                              ; CODE XREF: BonusStage_LavaPowerhouse_T
                 bra.s   loc_F8EF8
 ; ---------------------------------------------------------------------------
 
-loc_F8EF6:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+40↑j
+loc_F8EF6:                              ; CODE XREF: BonusStage_CheckThumperCollision+40↑j
                 move.l  d5,d3
 
-loc_F8EF8:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+46↑j
+loc_F8EF8:                              ; CODE XREF: BonusStage_CheckThumperCollision+46↑j
                 move.l  6(a2),d4
                 sub.l   6(a3),d4
                 tst.l   d4
@@ -59846,10 +59846,10 @@ loc_F8EF8:                              ; CODE XREF: BonusStage_LavaPowerhouse_T
                 bra.s   loc_F8F0C
 ; ---------------------------------------------------------------------------
 
-loc_F8F0A:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+54↑j
+loc_F8F0A:                              ; CODE XREF: BonusStage_CheckThumperCollision+54↑j
                 move.l  d4,d2
 
-loc_F8F0C:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+5A↑j
+loc_F8F0C:                              ; CODE XREF: BonusStage_CheckThumperCollision+5A↑j
                 cmp.l   d2,d3
                 ble.s   loc_F8F1E
                 move.l  d2,d6
@@ -59861,7 +59861,7 @@ loc_F8F0C:                              ; CODE XREF: BonusStage_LavaPowerhouse_T
                 bra.s   loc_F8F2A
 ; ---------------------------------------------------------------------------
 
-loc_F8F1E:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+60↑j
+loc_F8F1E:                              ; CODE XREF: BonusStage_CheckThumperCollision+60↑j
                 move.l  d3,d6
                 asr.l   #4,d6
                 move.l  d3,d0
@@ -59869,7 +59869,7 @@ loc_F8F1E:                              ; CODE XREF: BonusStage_LavaPowerhouse_T
                 add.l   d0,d6
                 add.l   d2,d6
 
-loc_F8F2A:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+6E↑j
+loc_F8F2A:                              ; CODE XREF: BonusStage_CheckThumperCollision+6E↑j
                 moveq   #$10,d0
                 asr.l   d0,d6
                 moveq   #$2B,d0 ; '+'
@@ -59896,7 +59896,7 @@ loc_F8F2A:                              ; CODE XREF: BonusStage_LavaPowerhouse_T
                 bne.s   loc_F8F6C
                 moveq   #1,d6
 
-loc_F8F6C:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+BA↑j
+loc_F8F6C:                              ; CODE XREF: BonusStage_CheckThumperCollision+BA↑j
                 move.l  d6,d0
                 move.l  d6,d1
                 jsr     Math_Multiply_u32
@@ -59933,11 +59933,11 @@ loc_F8F6C:                              ; CODE XREF: BonusStage_LavaPowerhouse_T
                 asr.l   #4,d1
                 sub.l   d1,d0
                 sub.l   d0,$E(a3)
-                tst.w   ($FF5468).l
+                tst.w   (s_bonus_stage_power_off).l
                 bne.w   loc_F90AC
                 move.l  d4,-(sp)
                 move.l  d5,-(sp)
-                bsr.w   sub_F7DDC
+                bsr.w   Math_atan2
                 ext.l   d0
                 move.l  d0,d2
                 moveq   #$14,d0
@@ -59946,7 +59946,7 @@ loc_F8F6C:                              ; CODE XREF: BonusStage_LavaPowerhouse_T
                 cmpi.l  #$A0,d2
                 ble.s   loc_F9012
 
-loc_F8FF4:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+13C↑j
+loc_F8FF4:                              ; CODE XREF: BonusStage_CheckThumperCollision+13C↑j
                 move.l  d5,d0
                 moveq   #$A,d1
                 jsr     Math_Divide
@@ -59961,7 +59961,7 @@ loc_F8FF4:                              ; CODE XREF: BonusStage_LavaPowerhouse_T
                 bra.s   loc_F902E
 ; ---------------------------------------------------------------------------
 
-loc_F9012:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+144↑j
+loc_F9012:                              ; CODE XREF: BonusStage_CheckThumperCollision+144↑j
                 move.l  d5,d0
                 moveq   #$14,d1
                 jsr     Math_Divide
@@ -59974,7 +59974,7 @@ loc_F9012:                              ; CODE XREF: BonusStage_LavaPowerhouse_T
                 move.l  d4,d0
                 moveq   #$14,d1
 
-loc_F902E:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+162↑j
+loc_F902E:                              ; CODE XREF: BonusStage_CheckThumperCollision+162↑j
                 jsr     Math_Divide
                 move.l  d0,-(sp)
                 jsr     (a4)
@@ -59993,17 +59993,17 @@ loc_F902E:                              ; CODE XREF: BonusStage_LavaPowerhouse_T
                 bra.s   loc_F906E
 ; ---------------------------------------------------------------------------
 
-loc_F9064:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+1A8↑j
+loc_F9064:                              ; CODE XREF: BonusStage_CheckThumperCollision+1A8↑j
                 addi.l  #$1388,($FF3CB8).l
 
-loc_F906E:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+1B4↑j
+loc_F906E:                              ; CODE XREF: BonusStage_CheckThumperCollision+1B4↑j
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (off_34).w
                 jsr     (a5)
-                pea     (off_D310A).l
+                pea     (rom_bonus_stage_anim_chicken).l
                 move.l  $18(a2),-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 movea.l $18(a3),a0
                 move.w  $A(a0),d0
                 addi.w  #$79,d0 ; 'y'
@@ -60012,14 +60012,14 @@ loc_F906E:                              ; CODE XREF: BonusStage_LavaPowerhouse_T
                 move.w  8(a0),d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_F6B2E
+                bsr.w   BonusStage_StartSmallExplosion
                 lea     $20(sp),sp
 
-loc_F90AC:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+128↑j
+loc_F90AC:                              ; CODE XREF: BonusStage_CheckThumperCollision+128↑j
                 clr.w   $12(a3)
 
-loc_F90B0:                              ; CODE XREF: BonusStage_LavaPowerhouse_TriggerEvent+32↑j
-                                        ; BonusStage_LavaPowerhouse_TriggerEvent+84↑j ...
+loc_F90B0:                              ; CODE XREF: BonusStage_CheckThumperCollision+32↑j
+                                        ; BonusStage_CheckThumperCollision+84↑j ...
                 addq.l  #1,d7
                 moveq   #$1C,d0
                 adda.l  d0,a2
@@ -60028,26 +60028,26 @@ loc_F90B0:                              ; CODE XREF: BonusStage_LavaPowerhouse_T
                 bgt.w   loc_F8EDE
                 movem.l (sp)+,d2-d7/a2-a5
                 rts
-; End of function BonusStage_LavaPowerhouse_TriggerEvent
+; End of function BonusStage_CheckThumperCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_LavaPowerhouse_Victory:                              ; CODE XREF: BonusStage_EventHandler_LevelSpecific+40↓p
+BonusStage_CheckSlidingThumperCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+40↓p
 
 arg_0           =  4
 
                 movem.l d2-d6/a2-a5,-(sp)
                 movea.l $24+arg_0(sp),a3
                 movea.l #GEMS_PlayExclusiveAudio,a4
-                movea.l #sub_F789A,a5
-                move.w  ($FF568E).l,d0
+                movea.l #BonusStage_BeginAnimation,a5
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 tst.w   (a2)
@@ -60061,10 +60061,10 @@ arg_0           =  4
                 bra.s   loc_F910C
 ; ---------------------------------------------------------------------------
 
-loc_F910A:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+3E↑j
+loc_F910A:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+3E↑j
                 move.l  d5,d3
 
-loc_F910C:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+44↑j
+loc_F910C:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+44↑j
                 move.l  6(a2),d4
                 sub.l   6(a3),d4
                 tst.l   d4
@@ -60074,10 +60074,10 @@ loc_F910C:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 bra.s   loc_F9120
 ; ---------------------------------------------------------------------------
 
-loc_F911E:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+52↑j
+loc_F911E:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+52↑j
                 move.l  d4,d2
 
-loc_F9120:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+58↑j
+loc_F9120:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+58↑j
                 cmp.l   d2,d3
                 ble.s   loc_F9132
                 move.l  d2,d6
@@ -60089,7 +60089,7 @@ loc_F9120:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 bra.s   loc_F913E
 ; ---------------------------------------------------------------------------
 
-loc_F9132:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+5E↑j
+loc_F9132:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+5E↑j
                 move.l  d3,d6
                 asr.l   #4,d6
                 move.l  d3,d0
@@ -60097,7 +60097,7 @@ loc_F9132:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 add.l   d0,d6
                 add.l   d2,d6
 
-loc_F913E:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+6C↑j
+loc_F913E:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+6C↑j
                 moveq   #$10,d0
                 asr.l   d0,d6
                 moveq   #$31,d0 ; '1'
@@ -60124,7 +60124,7 @@ loc_F913E:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 bne.s   loc_F9180
                 moveq   #1,d6
 
-loc_F9180:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+B8↑j
+loc_F9180:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+B8↑j
                 move.l  d6,d0
                 move.l  d6,d1
                 jsr     Math_Multiply_u32
@@ -60161,11 +60161,11 @@ loc_F9180:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 asr.l   #4,d1
                 sub.l   d1,d0
                 sub.l   d0,$E(a3)
-                tst.w   ($FF5468).l
+                tst.w   (s_bonus_stage_power_off).l
                 bne.w   loc_F9388
                 move.l  d4,-(sp)
                 move.l  d5,-(sp)
-                bsr.w   sub_F7DDC
+                bsr.w   Math_atan2
                 ext.l   d0
                 move.l  d0,d2
                 moveq   #$14,d0
@@ -60174,7 +60174,7 @@ loc_F9180:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 cmpi.l  #$A0,d2
                 ble.s   loc_F922A
 
-loc_F9208:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+13A↑j
+loc_F9208:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+13A↑j
                 move.l  d5,d0
                 moveq   #$A,d1
                 jsr     Math_Divide
@@ -60189,7 +60189,7 @@ loc_F9208:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 bra.s   loc_F924A
 ; ---------------------------------------------------------------------------
 
-loc_F922A:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+142↑j
+loc_F922A:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+142↑j
                 move.l  d5,d0
                 moveq   #$14,d1
                 jsr     Math_Divide
@@ -60202,7 +60202,7 @@ loc_F922A:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 move.l  d4,d0
                 moveq   #$14,d1
 
-loc_F924A:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+164↑j
+loc_F924A:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+164↑j
                 jsr     Math_Divide
                 move.l  d0,-(sp)
                 jsr     Util_rand
@@ -60218,12 +60218,12 @@ loc_F924A:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 move.w  8(a0),d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_F6B2E
+                bsr.w   BonusStage_StartSmallExplosion
                 lea     $10(sp),sp
                 cmpi.w  #$2F,$14(a2) ; '/'
                 blt.s   loc_F92E8
                 addq.w  #1,$14(a2)
-                pea     (off_D2FDE).l
+                pea     (rom_bonus_stage_anim_crab_die).l
                 move.l  $18(a2),-(sp)
                 jsr     (a5)
                 addi.l  #unk_493E0,($FF3CB8).l
@@ -60235,40 +60235,40 @@ loc_F924A:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 bsr.w   BonusStage_DisplayOSDMessage
                 lea     $14(sp),sp
                 moveq   #0,d2
-                movea.l #$FF5238,a2
-                move.l  ($FF568C).l,d3
+                movea.l #s_bonus_stage_things,a2
+                move.l  (s_bonus_stage_ball_count).l,d3
                 bra.s   loc_F92DA
 ; ---------------------------------------------------------------------------
 
-loc_F92D0:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+218↓j
+loc_F92D0:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+218↓j
                 move.w  #$FFFF,(a2)
                 moveq   #$1C,d0
                 adda.l  d0,a2
                 addq.l  #1,d2
 
-loc_F92DA:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+20A↑j
+loc_F92DA:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+20A↑j
                 cmp.l   d3,d2
                 blt.s   loc_F92D0
                 clr.w   ($FFF20C).l
                 bra.w   loc_F9388
 ; ---------------------------------------------------------------------------
 
-loc_F92E8:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+1C8↑j
+loc_F92E8:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+1C8↑j
                 tst.w   $12(a3)
                 beq.s   loc_F9338
                 cmpi.w  #$2D,$14(a2) ; '-'
                 bge.s   loc_F930A
                 addq.w  #3,$14(a2)
-                pea     (off_D2FB6).l
+                pea     (rom_bonus_stage_anim_crab_hit).l
                 move.l  $18(a2),-(sp)
                 jsr     (a5)
                 addq.l  #8,sp
                 bra.s   loc_F932C
 ; ---------------------------------------------------------------------------
 
-loc_F930A:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+230↑j
+loc_F930A:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+230↑j
                 move.w  #$2F,$14(a2) ; '/'
-                pea     (off_D2FC0).l
+                pea     (rom_bonus_stage_anim_crab_hit_noshield).l
                 move.l  $18(a2),-(sp)
                 jsr     (a5)
                 pea     ($6A).w
@@ -60277,20 +60277,20 @@ loc_F930A:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 jsr     (a4)
                 lea     $10(sp),sp
 
-loc_F932C:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+244↑j
+loc_F932C:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+244↑j
                 pea     ($F).w
                 bsr.w   BonusStage_DisplayOSDMessage
 
-loc_F9334:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+29C↓j
+loc_F9334:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+29C↓j
                 addq.l  #4,sp
                 bra.s   loc_F9370
 ; ---------------------------------------------------------------------------
 
-loc_F9338:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+228↑j
+loc_F9338:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+228↑j
                 addq.w  #1,$14(a2)
                 cmpi.w  #$2F,$14(a2) ; '/'
                 bne.s   loc_F9362
-                pea     (off_D2FD4).l
+                pea     (rom_bonus_stage_anim_crab_flinch_noshield).l
                 move.l  $18(a2),-(sp)
                 jsr     (a5)
                 pea     ($6A).w
@@ -60301,13 +60301,13 @@ loc_F9338:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 bra.s   loc_F9334
 ; ---------------------------------------------------------------------------
 
-loc_F9362:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+27E↑j
-                pea     (off_D2FCA).l
+loc_F9362:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+27E↑j
+                pea     (rom_bonus_stage_anim_crab_flinch).l
                 move.l  $18(a2),-(sp)
                 jsr     (a5)
                 addq.l  #8,sp
 
-loc_F9370:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+272↑j
+loc_F9370:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+272↑j
                 pea     ($35).w
                 jsr     (a4)
                 addi.l  #$2710,($FF3CB8).l
@@ -60315,34 +60315,34 @@ loc_F9370:                              ; CODE XREF: BonusStage_LavaPowerhouse_V
                 jsr     (a4)
                 addq.l  #8,sp
 
-loc_F9388:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+126↑j
-                                        ; BonusStage_LavaPowerhouse_Victory+220↑j
+loc_F9388:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+126↑j
+                                        ; BonusStage_CheckSlidingThumperCollision+220↑j
                 clr.w   $12(a3)
 
-loc_F938C:                              ; CODE XREF: BonusStage_LavaPowerhouse_Victory+30↑j
-                                        ; BonusStage_LavaPowerhouse_Victory+82↑j ...
+loc_F938C:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+30↑j
+                                        ; BonusStage_CheckSlidingThumperCollision+82↑j ...
                 movem.l (sp)+,d2-d6/a2-a5
                 rts
-; End of function BonusStage_LavaPowerhouse_Victory
+; End of function BonusStage_CheckSlidingThumperCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_TheMachine_Victory:                              ; CODE XREF: BonusStage_EventHandler_LevelSpecific+50↓p
+BonusStage_CheckSaucerCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+50↓p
 
 arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
-                movea.l #$FF75B4,a4
-                movea.l #sub_F789A,a5
-                move.w  ($FF568E).l,d0
+                movea.l #s_bonus_stage_robo_parts,a4
+                movea.l #BonusStage_BeginAnimation,a5
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 tst.w   (a2)
@@ -60356,10 +60356,10 @@ arg_0           =  4
                 bra.s   loc_F93DA
 ; ---------------------------------------------------------------------------
 
-loc_F93D8:                              ; CODE XREF: BonusStage_TheMachine_Victory+3E↑j
+loc_F93D8:                              ; CODE XREF: BonusStage_CheckSaucerCollision+3E↑j
                 move.l  d5,d3
 
-loc_F93DA:                              ; CODE XREF: BonusStage_TheMachine_Victory+44↑j
+loc_F93DA:                              ; CODE XREF: BonusStage_CheckSaucerCollision+44↑j
                 move.l  6(a2),d4
                 sub.l   6(a3),d4
                 tst.l   d4
@@ -60369,10 +60369,10 @@ loc_F93DA:                              ; CODE XREF: BonusStage_TheMachine_Victo
                 bra.s   loc_F93EE
 ; ---------------------------------------------------------------------------
 
-loc_F93EC:                              ; CODE XREF: BonusStage_TheMachine_Victory+52↑j
+loc_F93EC:                              ; CODE XREF: BonusStage_CheckSaucerCollision+52↑j
                 move.l  d4,d2
 
-loc_F93EE:                              ; CODE XREF: BonusStage_TheMachine_Victory+58↑j
+loc_F93EE:                              ; CODE XREF: BonusStage_CheckSaucerCollision+58↑j
                 cmp.l   d2,d3
                 ble.s   loc_F9400
                 move.l  d2,d6
@@ -60384,7 +60384,7 @@ loc_F93EE:                              ; CODE XREF: BonusStage_TheMachine_Victo
                 bra.s   loc_F940C
 ; ---------------------------------------------------------------------------
 
-loc_F9400:                              ; CODE XREF: BonusStage_TheMachine_Victory+5E↑j
+loc_F9400:                              ; CODE XREF: BonusStage_CheckSaucerCollision+5E↑j
                 move.l  d3,d6
                 asr.l   #4,d6
                 move.l  d3,d0
@@ -60392,7 +60392,7 @@ loc_F9400:                              ; CODE XREF: BonusStage_TheMachine_Victo
                 add.l   d0,d6
                 add.l   d2,d6
 
-loc_F940C:                              ; CODE XREF: BonusStage_TheMachine_Victory+6C↑j
+loc_F940C:                              ; CODE XREF: BonusStage_CheckSaucerCollision+6C↑j
                 moveq   #$10,d0
                 asr.l   d0,d6
                 moveq   #$31,d0 ; '1'
@@ -60421,7 +60421,7 @@ loc_F940C:                              ; CODE XREF: BonusStage_TheMachine_Victo
                 bne.s   loc_F9456
                 moveq   #1,d6
 
-loc_F9456:                              ; CODE XREF: BonusStage_TheMachine_Victory+C0↑j
+loc_F9456:                              ; CODE XREF: BonusStage_CheckSaucerCollision+C0↑j
                 move.l  d6,d0
                 move.l  d6,d1
                 jsr     Math_Multiply_u32
@@ -60458,11 +60458,11 @@ loc_F9456:                              ; CODE XREF: BonusStage_TheMachine_Victo
                 pea     ($35).w
                 jsr     GEMS_PlayExclusiveAudio
                 addq.l  #4,sp
-                tst.w   ($FF5468).l
+                tst.w   (s_bonus_stage_power_off).l
                 bne.w   loc_F95E2
                 move.l  d4,-(sp)
                 move.l  d5,-(sp)
-                bsr.w   sub_F7DDC
+                bsr.w   Math_atan2
                 addq.l  #8,sp
                 move.w  d0,d2
                 cmpi.w  #$14,d2
@@ -60470,7 +60470,7 @@ loc_F9456:                              ; CODE XREF: BonusStage_TheMachine_Victo
                 cmpi.w  #$A0,d2
                 ble.s   loc_F9516
 
-loc_F94DE:                              ; CODE XREF: BonusStage_TheMachine_Victory+144↑j
+loc_F94DE:                              ; CODE XREF: BonusStage_CheckSaucerCollision+144↑j
                 move.l  d5,d0
                 moveq   #$A,d1
                 jsr     Math_Divide
@@ -60490,7 +60490,7 @@ loc_F94DE:                              ; CODE XREF: BonusStage_TheMachine_Victo
                 add.l   (sp)+,d0
                 sub.l   d0,$E(a3)
 
-loc_F9516:                              ; CODE XREF: BonusStage_TheMachine_Victory+14A↑j
+loc_F9516:                              ; CODE XREF: BonusStage_CheckSaucerCollision+14A↑j
                 cmpi.w  #7,$12(a3)
                 bne.w   loc_F95C8
                 addq.w  #3,$14(a2)
@@ -60503,8 +60503,8 @@ loc_F9516:                              ; CODE XREF: BonusStage_TheMachine_Victo
                 move.w  off_F953C(pc,d0.l),d0
                 jmp     off_F953C(pc,d0.w)
 ; ---------------------------------------------------------------------------
-off_F953C:      dc.w loc_F954C-*        ; DATA XREF: BonusStage_TheMachine_Victory+1A2↑r
-                                        ; BonusStage_TheMachine_Victory:off_F953C↓o ...
+off_F953C:      dc.w loc_F954C-*        ; DATA XREF: BonusStage_CheckSaucerCollision+1A2↑r
+                                        ; BonusStage_CheckSaucerCollision:off_F953C↓o ...
                 dc.w loc_F954C-off_F953C
                 dc.w loc_F958E-off_F953C
                 dc.w loc_F958E-off_F953C
@@ -60514,14 +60514,14 @@ off_F953C:      dc.w loc_F954C-*        ; DATA XREF: BonusStage_TheMachine_Victo
                 dc.w loc_F958E-off_F953C
 ; ---------------------------------------------------------------------------
 
-loc_F954C:                              ; DATA XREF: BonusStage_TheMachine_Victory:off_F953C↑o
-                                        ; BonusStage_TheMachine_Victory+1AC↑o ...
-                pea     (off_D2D4A).l
+loc_F954C:                              ; DATA XREF: BonusStage_CheckSaucerCollision:off_F953C↑o
+                                        ; BonusStage_CheckSaucerCollision+1AC↑o ...
+                pea     (rom_bonus_stage_anim_ship_spin_left).l
                 move.l  a4,d0
                 addi.l  #$E0,d0
                 move.l  d0,-(sp)
                 jsr     (a5)
-                pea     (off_D2BEC).l
+                pea     (rom_bonus_stage_anim_pilot_spin).l
                 move.l  a4,d0
                 addi.l  #$100,d0
                 move.l  d0,-(sp)
@@ -60531,20 +60531,20 @@ loc_F954C:                              ; DATA XREF: BonusStage_TheMachine_Victo
                 move.w  #5,$12(a2)
                 pea     (off_2C).w
 
-loc_F9584:                              ; CODE XREF: BonusStage_TheMachine_Victory+234↓j
+loc_F9584:                              ; CODE XREF: BonusStage_CheckSaucerCollision+234↓j
                 jsr     GEMS_PlayExclusiveAudio
                 addq.l  #4,sp
                 bra.s   loc_F95CC
 ; ---------------------------------------------------------------------------
 
-loc_F958E:                              ; DATA XREF: BonusStage_TheMachine_Victory+1AE↑o
-                                        ; BonusStage_TheMachine_Victory+1B0↑o ...
-                pea     (off_D2CA0).l
+loc_F958E:                              ; DATA XREF: BonusStage_CheckSaucerCollision+1AE↑o
+                                        ; BonusStage_CheckSaucerCollision+1B0↑o ...
+                pea     (rom_bonus_stage_anim_ship_spin_right).l
                 move.l  a4,d0
                 addi.l  #$E0,d0
                 move.l  d0,-(sp)
                 jsr     (a5)
-                pea     (off_D2BEC).l
+                pea     (rom_bonus_stage_anim_pilot_spin).l
                 move.l  a4,d0
                 addi.l  #$100,d0
                 move.l  d0,-(sp)
@@ -60556,31 +60556,31 @@ loc_F958E:                              ; DATA XREF: BonusStage_TheMachine_Victo
                 bra.s   loc_F9584
 ; ---------------------------------------------------------------------------
 
-loc_F95C8:                              ; CODE XREF: BonusStage_TheMachine_Victory+18A↑j
+loc_F95C8:                              ; CODE XREF: BonusStage_CheckSaucerCollision+18A↑j
                 addq.w  #1,$14(a2)
 
-loc_F95CC:                              ; CODE XREF: BonusStage_TheMachine_Victory+19C↑j
-                                        ; BonusStage_TheMachine_Victory+1FA↑j
+loc_F95CC:                              ; CODE XREF: BonusStage_CheckSaucerCollision+19C↑j
+                                        ; BonusStage_CheckSaucerCollision+1FA↑j
                                         ; DATA XREF: ...
                 addi.l  #$BB8,($FF3CB8).l
                 pea     ($2F).w
                 jsr     GEMS_PlayExclusiveAudio
                 addq.l  #4,sp
 
-loc_F95E2:                              ; CODE XREF: BonusStage_TheMachine_Victory+130↑j
+loc_F95E2:                              ; CODE XREF: BonusStage_CheckSaucerCollision+130↑j
                 clr.w   $12(a3)
 
-loc_F95E6:                              ; CODE XREF: BonusStage_TheMachine_Victory+30↑j
-                                        ; BonusStage_TheMachine_Victory+82↑j ...
+loc_F95E6:                              ; CODE XREF: BonusStage_CheckSaucerCollision+30↑j
+                                        ; BonusStage_CheckSaucerCollision+82↑j ...
                 movem.l (sp)+,d2-d7/a2-a5
                 rts
-; End of function BonusStage_TheMachine_Victory
+; End of function BonusStage_CheckSaucerCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_EventHandler_LevelSpecific:                              ; CODE XREF: BonusStage_InnerUpdate+220↓p
+BonusStage_CheckOtherCollisions:                              ; CODE XREF: BonusStage_DoCreatureCollisions+220↓p
 
 arg_0           =  4
 
@@ -60595,62 +60595,62 @@ arg_0           =  4
                 move.w  off_F960A(pc,d0.l),d0
                 jmp     off_F960A(pc,d0.w)
 ; ---------------------------------------------------------------------------
-off_F960A:      dc.w loc_F9612-*        ; DATA XREF: BonusStage_EventHandler_LevelSpecific+16↑r
-                                        ; BonusStage_EventHandler_LevelSpecific:off_F960A↓o ...
+off_F960A:      dc.w loc_F9612-*        ; DATA XREF: BonusStage_CheckOtherCollisions+16↑r
+                                        ; BonusStage_CheckOtherCollisions:off_F960A↓o ...
                 dc.w loc_F9622-off_F960A
                 dc.w loc_F9632-off_F960A
                 dc.w loc_F9642-off_F960A
 ; ---------------------------------------------------------------------------
 
-loc_F9612:                              ; DATA XREF: BonusStage_EventHandler_LevelSpecific:off_F960A↑o
+loc_F9612:                              ; DATA XREF: BonusStage_CheckOtherCollisions:off_F960A↑o
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_ToxicCaves_TriggerEvent
+                bsr.w   BonusStage_CheckRobotnikCollision
                 addq.l  #4,sp
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_ToxicCaves_Victory
+                bsr.w   BonusStage_CheckDropCollision
                 bra.s   loc_F9650
 ; ---------------------------------------------------------------------------
 
-loc_F9622:                              ; DATA XREF: BonusStage_EventHandler_LevelSpecific+20↑o
+loc_F9622:                              ; DATA XREF: BonusStage_CheckOtherCollisions+20↑o
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_LavaPowerhouse_TriggerEvent
+                bsr.w   BonusStage_CheckThumperCollision
                 addq.l  #4,sp
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_LavaPowerhouse_Victory
+                bsr.w   BonusStage_CheckSlidingThumperCollision
                 bra.s   loc_F9650
 ; ---------------------------------------------------------------------------
 
-loc_F9632:                              ; DATA XREF: BonusStage_EventHandler_LevelSpecific+22↑o
+loc_F9632:                              ; DATA XREF: BonusStage_CheckOtherCollisions+22↑o
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_TheMachine_TriggerEvent
+                bsr.w   BonusStage_CheckChamberCollision
                 addq.l  #4,sp
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_TheMachine_Victory
+                bsr.w   BonusStage_CheckSaucerCollision
                 bra.s   loc_F9650
 ; ---------------------------------------------------------------------------
 
-loc_F9642:                              ; DATA XREF: BonusStage_EventHandler_LevelSpecific+24↑o
+loc_F9642:                              ; DATA XREF: BonusStage_CheckOtherCollisions+24↑o
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_Showdown_TriggerEvent
+                bsr.w   BonusStage_CheckEggCollision
                 addq.l  #4,sp
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_Showdown_Victory
+                bsr.w   BonusStage_CheckCluckCollisions
 
-loc_F9650:                              ; CODE XREF: BonusStage_EventHandler_LevelSpecific+34↑j
-                                        ; BonusStage_EventHandler_LevelSpecific+44↑j ...
+loc_F9650:                              ; CODE XREF: BonusStage_CheckOtherCollisions+34↑j
+                                        ; BonusStage_CheckOtherCollisions+44↑j ...
                 addq.l  #4,sp
 
-loc_F9652:                              ; CODE XREF: BonusStage_EventHandler_LevelSpecific+12↑j
+loc_F9652:                              ; CODE XREF: BonusStage_CheckOtherCollisions+12↑j
                 movea.l (sp)+,a2
                 rts
-; End of function BonusStage_EventHandler_LevelSpecific
+; End of function BonusStage_CheckOtherCollisions
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-BonusStage_Unknown:                              ; CODE XREF: BonusStage_InnerUpdate+21A↓p
+BonusStage_CheckPlayfieldCollisions:                              ; CODE XREF: BonusStage_DoCreatureCollisions+21A↓p
 
 var_34          = -$34
 var_C           = -$C
@@ -60669,27 +60669,27 @@ arg_0           =  8
                 moveq   #0,d5
                 movea.l #word_D393E,a3
 
-loc_F9682:                              ; CODE XREF: BonusStage_Unknown+3A2↓j
+loc_F9682:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3A2↓j
                 cmpi.w  #$92,2(a2)
                 bgt.s   loc_F968E
                 moveq   #0,d4
                 bra.s   loc_F9690
 ; ---------------------------------------------------------------------------
 
-loc_F968E:                              ; CODE XREF: BonusStage_Unknown+32↑j
+loc_F968E:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+32↑j
                 moveq   #1,d4
 
-loc_F9690:                              ; CODE XREF: BonusStage_Unknown+36↑j
+loc_F9690:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+36↑j
                 tst.l   d4
                 bne.s   loc_F969C
                 move.w  ($FF55A4).l,d2
                 bra.s   loc_F96A2
 ; ---------------------------------------------------------------------------
 
-loc_F969C:                              ; CODE XREF: BonusStage_Unknown+3C↑j
+loc_F969C:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3C↑j
                 move.w  ($FFF1EC).l,d2
 
-loc_F96A2:                              ; CODE XREF: BonusStage_Unknown+44↑j
+loc_F96A2:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+44↑j
                 ext.l   d2
                 add.l   d2,d2
                 add.l   d5,d2
@@ -60703,7 +60703,7 @@ loc_F96A2:                              ; CODE XREF: BonusStage_Unknown+44↑j
                 mulu.w  #$16C,d1
                 add.w   d0,d1
                 move.l  d1,d0
-                movea.l #word_D37D2,a0
+                movea.l #rom_bonus_stage_flipper_line_list,a0
                 move.l  (a0,d0.w),d3
                 sub.l   2(a2),d3
                 move.w  d2,d0
@@ -60841,7 +60841,7 @@ loc_F96A2:                              ; CODE XREF: BonusStage_Unknown+44↑j
                 bge.s   loc_F9848
                 addq.l  #3,d0
 
-loc_F9848:                              ; CODE XREF: BonusStage_Unknown+1EE↑j
+loc_F9848:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+1EE↑j
                 asr.l   #2,d0
                 sub.l   d0,$A(a2)
                 move.l  d7,d0
@@ -60857,7 +60857,7 @@ loc_F9848:                              ; CODE XREF: BonusStage_Unknown+1EE↑j
                 bge.s   loc_F986A
                 addq.l  #3,d0
 
-loc_F986A:                              ; CODE XREF: BonusStage_Unknown+210↑j
+loc_F986A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+210↑j
                 asr.l   #2,d0
                 sub.l   d0,$E(a2)
                 tst.l   d4
@@ -60865,13 +60865,13 @@ loc_F986A:                              ; CODE XREF: BonusStage_Unknown+210↑j
                 cmpi.w  #9,($FF55A6).l
                 blt.s   loc_F9890
 
-loc_F987E:                              ; CODE XREF: BonusStage_Unknown+21C↑j
+loc_F987E:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+21C↑j
                 tst.l   d4
                 beq.w   loc_F999C
                 cmpi.w  #9,($FFF1EE).l
                 bge.w   loc_F999C
 
-loc_F9890:                              ; CODE XREF: BonusStage_Unknown+226↑j
+loc_F9890:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+226↑j
                 move.w  d2,d0
                 move.w  d0,d1
                 add.w   d1,d1
@@ -60931,7 +60931,7 @@ loc_F9890:                              ; CODE XREF: BonusStage_Unknown+226↑j
                 bra.s   loc_F999C
 ; ---------------------------------------------------------------------------
 
-loc_F9934:                              ; CODE XREF: BonusStage_Unknown+266↑j
+loc_F9934:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+266↑j
                 move.l  d2,d0
                 move.l  d0,d1
                 add.l   d1,d1
@@ -60973,8 +60973,8 @@ loc_F9934:                              ; CODE XREF: BonusStage_Unknown+266↑j
                 add.l   (sp)+,d0
                 add.l   d0,$E(a2)
 
-loc_F999C:                              ; CODE XREF: BonusStage_Unknown+22A↑j
-                                        ; BonusStage_Unknown+236↑j ...
+loc_F999C:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+22A↑j
+                                        ; BonusStage_CheckPlayfieldCollisions+236↑j ...
                 cmpi.l  #byte_A0000,var_4(a6)
                 bge.s   loc_F99EE
                 move.w  d2,d0
@@ -61004,31 +61004,31 @@ loc_F999C:                              ; CODE XREF: BonusStage_Unknown+22A↑j
                 move.l  (a0,d0.w),d0
                 add.l   d0,6(a2)
 
-loc_F99EE:                              ; CODE XREF: BonusStage_Unknown+34E↑j
+loc_F99EE:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+34E↑j
                 tst.l   d2
                 beq.s   loc_F99FC
 
-loc_F99F2:                              ; CODE XREF: BonusStage_Unknown+106↑j
-                                        ; BonusStage_Unknown+112↑j ...
+loc_F99F2:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+106↑j
+                                        ; BonusStage_CheckPlayfieldCollisions+112↑j ...
                 addq.l  #1,d5
                 moveq   #2,d0
                 cmp.l   d5,d0
                 bgt.w   loc_F9682
 
-loc_F99FC:                              ; CODE XREF: BonusStage_Unknown+39A↑j
+loc_F99FC:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+39A↑j
                 cmpi.w  #$92,2(a2)
                 blt.s   loc_F9A08
                 moveq   #0,d4
                 bra.s   loc_F9A0A
 ; ---------------------------------------------------------------------------
 
-loc_F9A08:                              ; CODE XREF: BonusStage_Unknown+3AC↑j
+loc_F9A08:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3AC↑j
                 moveq   #1,d4
 
-loc_F9A0A:                              ; CODE XREF: BonusStage_Unknown+3B0↑j
+loc_F9A0A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3B0↑j
                 move.w  d4,d0
                 lsl.w   #3,d0
-                movea.l #word_D3B1A,a0
+                movea.l #rom_bonus_stage_flipper_base_list,a0
                 move.l  (a0,d0.w),d3
                 sub.l   2(a2),d3
                 move.w  d4,d0
@@ -61043,10 +61043,10 @@ loc_F9A0A:                              ; CODE XREF: BonusStage_Unknown+3B0↑j
                 bra.s   loc_F9A3A
 ; ---------------------------------------------------------------------------
 
-loc_F9A38:                              ; CODE XREF: BonusStage_Unknown+3DA↑j
+loc_F9A38:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3DA↑j
                 move.l  d3,d2
 
-loc_F9A3A:                              ; CODE XREF: BonusStage_Unknown+3E0↑j
+loc_F9A3A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3E0↑j
                 tst.l   d6
                 bge.s   loc_F9A44
                 move.l  d6,d5
@@ -61054,10 +61054,10 @@ loc_F9A3A:                              ; CODE XREF: BonusStage_Unknown+3E0↑j
                 bra.s   loc_F9A46
 ; ---------------------------------------------------------------------------
 
-loc_F9A44:                              ; CODE XREF: BonusStage_Unknown+3E6↑j
+loc_F9A44:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3E6↑j
                 move.l  d6,d5
 
-loc_F9A46:                              ; CODE XREF: BonusStage_Unknown+3EC↑j
+loc_F9A46:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3EC↑j
                 cmp.l   d5,d2
                 ble.s   loc_F9A58
                 move.l  d5,d0
@@ -61069,7 +61069,7 @@ loc_F9A46:                              ; CODE XREF: BonusStage_Unknown+3EC↑j
                 bra.s   loc_F9A64
 ; ---------------------------------------------------------------------------
 
-loc_F9A58:                              ; CODE XREF: BonusStage_Unknown+3F2↑j
+loc_F9A58:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3F2↑j
                 move.l  d2,d0
                 asr.l   #4,d0
                 move.l  d2,d1
@@ -61077,7 +61077,7 @@ loc_F9A58:                              ; CODE XREF: BonusStage_Unknown+3F2↑j
                 add.l   d1,d0
                 add.l   d5,d0
 
-loc_F9A64:                              ; CODE XREF: BonusStage_Unknown+400↑j
+loc_F9A64:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+400↑j
                 moveq   #$10,d1
                 asr.l   d1,d0
                 move.l  d0,d5
@@ -61103,7 +61103,7 @@ loc_F9A64:                              ; CODE XREF: BonusStage_Unknown+400↑j
                 bne.s   loc_F9AA4
                 moveq   #1,d5
 
-loc_F9AA4:                              ; CODE XREF: BonusStage_Unknown+44A↑j
+loc_F9AA4:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+44A↑j
                 move.l  d5,d0
                 move.l  d5,d1
                 jsr     Math_Multiply_u32
@@ -61150,28 +61150,28 @@ loc_F9AA4:                              ; CODE XREF: BonusStage_Unknown+44A↑j
                 sub.l   d0,$E(a2)
                 clr.w   $12(a2)
 
-loc_F9B24:                              ; CODE XREF: BonusStage_Unknown+418↑j
-                                        ; BonusStage_Unknown+444↑j
+loc_F9B24:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+418↑j
+                                        ; BonusStage_CheckPlayfieldCollisions+444↑j
                 cmpi.w  #$92,2(a2)
                 blt.s   loc_F9B30
                 moveq   #0,d4
                 bra.s   loc_F9B32
 ; ---------------------------------------------------------------------------
 
-loc_F9B30:                              ; CODE XREF: BonusStage_Unknown+4D4↑j
+loc_F9B30:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+4D4↑j
                 moveq   #1,d4
 
-loc_F9B32:                              ; CODE XREF: BonusStage_Unknown+4D8↑j
+loc_F9B32:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+4D8↑j
                 tst.l   d4
                 bne.s   loc_F9B3E
                 move.w  ($FF55A4).l,d2
                 bra.s   loc_F9B44
 ; ---------------------------------------------------------------------------
 
-loc_F9B3E:                              ; CODE XREF: BonusStage_Unknown+4DE↑j
+loc_F9B3E:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+4DE↑j
                 move.w  ($FFF1EC).l,d2
 
-loc_F9B44:                              ; CODE XREF: BonusStage_Unknown+4E6↑j
+loc_F9B44:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+4E6↑j
                 ext.l   d2
                 move.w  d4,d0
                 move.w  d0,d1
@@ -61181,7 +61181,7 @@ loc_F9B44:                              ; CODE XREF: BonusStage_Unknown+4E6↑j
                 move.w  d2,d1
                 lsl.w   #3,d1
                 add.w   d1,d0
-                movea.l #word_D3AAA,a0
+                movea.l #rom_bonus_stage_flipper_point_list,a0
                 move.l  (a0,d0.w),d3
                 sub.l   2(a2),d3
                 move.w  d4,d0
@@ -61202,10 +61202,10 @@ loc_F9B44:                              ; CODE XREF: BonusStage_Unknown+4E6↑j
                 bra.s   loc_F9B8E
 ; ---------------------------------------------------------------------------
 
-loc_F9B8C:                              ; CODE XREF: BonusStage_Unknown+52E↑j
+loc_F9B8C:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+52E↑j
                 move.l  d3,d2
 
-loc_F9B8E:                              ; CODE XREF: BonusStage_Unknown+534↑j
+loc_F9B8E:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+534↑j
                 tst.l   d6
                 bge.s   loc_F9B98
                 move.l  d6,d5
@@ -61213,10 +61213,10 @@ loc_F9B8E:                              ; CODE XREF: BonusStage_Unknown+534↑j
                 bra.s   loc_F9B9A
 ; ---------------------------------------------------------------------------
 
-loc_F9B98:                              ; CODE XREF: BonusStage_Unknown+53A↑j
+loc_F9B98:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+53A↑j
                 move.l  d6,d5
 
-loc_F9B9A:                              ; CODE XREF: BonusStage_Unknown+540↑j
+loc_F9B9A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+540↑j
                 cmp.l   d5,d2
                 ble.s   loc_F9BAC
                 move.l  d5,d0
@@ -61228,7 +61228,7 @@ loc_F9B9A:                              ; CODE XREF: BonusStage_Unknown+540↑j
                 bra.s   loc_F9BB8
 ; ---------------------------------------------------------------------------
 
-loc_F9BAC:                              ; CODE XREF: BonusStage_Unknown+546↑j
+loc_F9BAC:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+546↑j
                 move.l  d2,d0
                 asr.l   #4,d0
                 move.l  d2,d1
@@ -61236,7 +61236,7 @@ loc_F9BAC:                              ; CODE XREF: BonusStage_Unknown+546↑j
                 add.l   d1,d0
                 add.l   d5,d0
 
-loc_F9BB8:                              ; CODE XREF: BonusStage_Unknown+554↑j
+loc_F9BB8:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+554↑j
                 moveq   #$10,d1
                 asr.l   d1,d0
                 move.l  d0,d5
@@ -61262,7 +61262,7 @@ loc_F9BB8:                              ; CODE XREF: BonusStage_Unknown+554↑j
                 bne.s   loc_F9BF8
                 moveq   #1,d5
 
-loc_F9BF8:                              ; CODE XREF: BonusStage_Unknown+59E↑j
+loc_F9BF8:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+59E↑j
                 move.l  d5,d0
                 move.l  d5,d1
                 jsr     Math_Multiply_u32
@@ -61309,47 +61309,47 @@ loc_F9BF8:                              ; CODE XREF: BonusStage_Unknown+59E↑j
                 sub.l   d0,$E(a2)
                 move.w  #7,$12(a2)
 
-loc_F9C7A:                              ; CODE XREF: BonusStage_Unknown+20↑j
-                                        ; BonusStage_Unknown+56C↑j ...
+loc_F9C7A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+20↑j
+                                        ; BonusStage_CheckPlayfieldCollisions+56C↑j ...
                 cmpi.w  #$52,2(a2) ; 'R'
                 ble.s   loc_F9C8C
                 cmpi.w  #$D2,2(a2)
                 blt.w   loc_F9FF6
 
-loc_F9C8C:                              ; CODE XREF: BonusStage_Unknown+62A↑j
+loc_F9C8C:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+62A↑j
                 cmpi.w  #$92,2(a2)
                 bge.s   loc_F9C98
                 moveq   #0,d4
                 bra.s   loc_F9C9A
 ; ---------------------------------------------------------------------------
 
-loc_F9C98:                              ; CODE XREF: BonusStage_Unknown+63C↑j
+loc_F9C98:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+63C↑j
                 moveq   #9,d4
 
-loc_F9C9A:                              ; CODE XREF: BonusStage_Unknown+640↑j
+loc_F9C9A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+640↑j
                 cmpi.w  #$92,2(a2)
                 bge.s   loc_F9CA6
                 moveq   #9,d2
                 bra.s   loc_F9CA8
 ; ---------------------------------------------------------------------------
 
-loc_F9CA6:                              ; CODE XREF: BonusStage_Unknown+64A↑j
+loc_F9CA6:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+64A↑j
                 moveq   #$12,d2
 
-loc_F9CA8:                              ; CODE XREF: BonusStage_Unknown+64E↑j
+loc_F9CA8:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+64E↑j
                 move.w  d4,d0
                 move.w  d0,d1
                 add.w   d1,d1
                 add.w   d1,d0
                 lsl.w   #3,d0
                 add.w   d1,d0
-                movea.l #word_D35FE,a0
+                movea.l #rom_bonus_stage_line_list,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 bra.w   loc_F9EEA
 ; ---------------------------------------------------------------------------
 
-loc_F9CC4:                              ; CODE XREF: BonusStage_Unknown+896↓j
+loc_F9CC4:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+896↓j
                 move.l  (a3),d3
                 sub.l   2(a2),d3
                 move.l  4(a3),d6
@@ -61453,7 +61453,7 @@ loc_F9CC4:                              ; CODE XREF: BonusStage_Unknown+896↓j
                 bge.s   loc_F9DF6
                 addq.l  #3,d0
 
-loc_F9DF6:                              ; CODE XREF: BonusStage_Unknown+79C↑j
+loc_F9DF6:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+79C↑j
                 asr.l   #2,d0
                 sub.l   d0,$A(a2)
                 move.l  d7,d0
@@ -61478,11 +61478,11 @@ loc_F9DF6:                              ; CODE XREF: BonusStage_Unknown+79C↑j
                 bge.s   loc_F9E30
                 addq.l  #3,d0
 
-loc_F9E30:                              ; CODE XREF: BonusStage_Unknown+7D6↑j
+loc_F9E30:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+7D6↑j
                 asr.l   #2,d0
                 sub.l   d0,$E(a2)
                 clr.w   $12(a2)
-                tst.w   ($FF5468).l
+                tst.w   (s_bonus_stage_power_off).l
                 bne.s   loc_F9E9E
                 move.w  d4,d0
                 move.w  d0,d1
@@ -61517,8 +61517,8 @@ loc_F9E30:                              ; CODE XREF: BonusStage_Unknown+7D6↑j
                 jsr     GEMS_PlayExclusiveAudio
                 addq.l  #4,sp
 
-loc_F9E9E:                              ; CODE XREF: BonusStage_Unknown+7EA↑j
-                                        ; BonusStage_Unknown+802↑j
+loc_F9E9E:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+7EA↑j
+                                        ; BonusStage_CheckPlayfieldCollisions+802↑j
                 cmpi.l  #byte_A0000,var_4(a6)
                 bge.s   loc_F9EDC
                 move.w  d4,d0
@@ -61540,29 +61540,29 @@ loc_F9E9E:                              ; CODE XREF: BonusStage_Unknown+7EA↑j
                 move.l  (a0,d0.w),d0
                 add.l   d0,6(a2)
 
-loc_F9EDC:                              ; CODE XREF: BonusStage_Unknown+850↑j
+loc_F9EDC:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+850↑j
                 moveq   #1,d0
                 move.l  d0,var_C(a6)
                 bra.s   loc_F9EF0
 ; ---------------------------------------------------------------------------
 
-loc_F9EE4:                              ; CODE XREF: BonusStage_Unknown+6AC↑j
-                                        ; BonusStage_Unknown+6B4↑j ...
+loc_F9EE4:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+6AC↑j
+                                        ; BonusStage_CheckPlayfieldCollisions+6B4↑j ...
                 moveq   #$1A,d0
                 adda.l  d0,a3
                 addq.l  #1,d4
 
-loc_F9EEA:                              ; CODE XREF: BonusStage_Unknown+66A↑j
+loc_F9EEA:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+66A↑j
                 cmp.l   d2,d4
                 blt.w   loc_F9CC4
 
-loc_F9EF0:                              ; CODE XREF: BonusStage_Unknown+88C↑j
+loc_F9EF0:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+88C↑j
                 tst.l   var_C(a6)
                 bne.w   loc_F9FF6
                 moveq   #0,d4
-                movea.l #word_D358E,a3
+                movea.l #rom_bonus_stage_point_list,a3
 
-loc_F9F00:                              ; CODE XREF: BonusStage_Unknown+99C↓j
+loc_F9F00:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+99C↓j
                 move.l  (a3),d3
                 sub.l   2(a2),d3
                 move.l  4(a3),d6
@@ -61574,10 +61574,10 @@ loc_F9F00:                              ; CODE XREF: BonusStage_Unknown+99C↓j
                 bra.s   loc_F9F1A
 ; ---------------------------------------------------------------------------
 
-loc_F9F18:                              ; CODE XREF: BonusStage_Unknown+8BA↑j
+loc_F9F18:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8BA↑j
                 move.l  d3,d2
 
-loc_F9F1A:                              ; CODE XREF: BonusStage_Unknown+8C0↑j
+loc_F9F1A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8C0↑j
                 tst.l   d6
                 bge.s   loc_F9F24
                 move.l  d6,d5
@@ -61585,10 +61585,10 @@ loc_F9F1A:                              ; CODE XREF: BonusStage_Unknown+8C0↑j
                 bra.s   loc_F9F26
 ; ---------------------------------------------------------------------------
 
-loc_F9F24:                              ; CODE XREF: BonusStage_Unknown+8C6↑j
+loc_F9F24:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8C6↑j
                 move.l  d6,d5
 
-loc_F9F26:                              ; CODE XREF: BonusStage_Unknown+8CC↑j
+loc_F9F26:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8CC↑j
                 cmp.l   d5,d2
                 ble.s   loc_F9F38
                 move.l  d5,d0
@@ -61600,7 +61600,7 @@ loc_F9F26:                              ; CODE XREF: BonusStage_Unknown+8CC↑j
                 bra.s   loc_F9F44
 ; ---------------------------------------------------------------------------
 
-loc_F9F38:                              ; CODE XREF: BonusStage_Unknown+8D2↑j
+loc_F9F38:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8D2↑j
                 move.l  d2,d0
                 asr.l   #4,d0
                 move.l  d2,d1
@@ -61608,7 +61608,7 @@ loc_F9F38:                              ; CODE XREF: BonusStage_Unknown+8D2↑j
                 add.l   d1,d0
                 add.l   d5,d0
 
-loc_F9F44:                              ; CODE XREF: BonusStage_Unknown+8E0↑j
+loc_F9F44:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8E0↑j
                 moveq   #$10,d1
                 asr.l   d1,d0
                 move.l  d0,d5
@@ -61634,7 +61634,7 @@ loc_F9F44:                              ; CODE XREF: BonusStage_Unknown+8E0↑j
                 bne.s   loc_F9F82
                 moveq   #1,d5
 
-loc_F9F82:                              ; CODE XREF: BonusStage_Unknown+928↑j
+loc_F9F82:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+928↑j
                 move.l  d5,d0
                 move.l  d5,d1
                 jsr     Math_Multiply_u32
@@ -61673,27 +61673,27 @@ loc_F9F82:                              ; CODE XREF: BonusStage_Unknown+928↑j
                 sub.l   d0,$E(a2)
                 clr.w   $12(a2)
 
-loc_F9FEA:                              ; CODE XREF: BonusStage_Unknown+8F8↑j
-                                        ; BonusStage_Unknown+924↑j
+loc_F9FEA:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8F8↑j
+                                        ; BonusStage_CheckPlayfieldCollisions+924↑j
                 addq.l  #8,a3
                 addq.l  #1,d4
                 moveq   #$E,d0
                 cmp.l   d4,d0
                 bhi.w   loc_F9F00
 
-loc_F9FF6:                              ; CODE XREF: BonusStage_Unknown+16↑j
-                                        ; BonusStage_Unknown+632↑j ...
+loc_F9FF6:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+16↑j
+                                        ; BonusStage_CheckPlayfieldCollisions+632↑j ...
                 movem.l var_34(a6),d2-d7/a2-a5
                 unlk    a6
                 rts
-; End of function BonusStage_Unknown
+; End of function BonusStage_CheckPlayfieldCollisions
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-BonusStage_InnerUpdate:                              ; CODE XREF: RunUpdate_BonusStage+236C↓p
+BonusStage_DoCreatureCollisions:                              ; CODE XREF: RunUpdate_BonusStage+236C↓p
 
 var_34          = -$34
 var_C           = -$C
@@ -61704,11 +61704,11 @@ var_2           = -2
                 link    a6,#-$C
                 movem.l d2-d7/a2-a5,-(sp)
                 clr.w   var_2(a6)
-                movea.l #$FF5238,a5
+                movea.l #s_bonus_stage_things,a5
                 bra.w   loc_FA22E
 ; ---------------------------------------------------------------------------
 
-loc_FA016:                              ; CODE XREF: BonusStage_InnerUpdate+23A↓j
+loc_FA016:                              ; CODE XREF: BonusStage_DoCreatureCollisions+23A↓j
                 movea.l a5,a2
                 tst.w   (a2)
                 blt.w   loc_FA226
@@ -61719,13 +61719,13 @@ loc_FA016:                              ; CODE XREF: BonusStage_InnerUpdate+23A�
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5238,a0
+                movea.l #s_bonus_stage_things,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a4
                 bra.w   loc_FA208
 ; ---------------------------------------------------------------------------
 
-loc_FA040:                              ; CODE XREF: BonusStage_InnerUpdate+214↓j
+loc_FA040:                              ; CODE XREF: BonusStage_DoCreatureCollisions+214↓j
                 movea.l a4,a3
                 tst.w   (a3)
                 blt.w   loc_FA200
@@ -61738,10 +61738,10 @@ loc_FA040:                              ; CODE XREF: BonusStage_InnerUpdate+214�
                 bra.s   loc_FA05C
 ; ---------------------------------------------------------------------------
 
-loc_FA05A:                              ; CODE XREF: BonusStage_InnerUpdate+52↑j
+loc_FA05A:                              ; CODE XREF: BonusStage_DoCreatureCollisions+52↑j
                 move.l  d7,d4
 
-loc_FA05C:                              ; CODE XREF: BonusStage_InnerUpdate+58↑j
+loc_FA05C:                              ; CODE XREF: BonusStage_DoCreatureCollisions+58↑j
                 move.l  6(a3),d6
                 sub.l   6(a2),d6
                 tst.l   d6
@@ -61751,10 +61751,10 @@ loc_FA05C:                              ; CODE XREF: BonusStage_InnerUpdate+58�
                 bra.s   loc_FA070
 ; ---------------------------------------------------------------------------
 
-loc_FA06E:                              ; CODE XREF: BonusStage_InnerUpdate+66↑j
+loc_FA06E:                              ; CODE XREF: BonusStage_DoCreatureCollisions+66↑j
                 move.l  d6,d3
 
-loc_FA070:                              ; CODE XREF: BonusStage_InnerUpdate+6C↑j
+loc_FA070:                              ; CODE XREF: BonusStage_DoCreatureCollisions+6C↑j
                 cmp.l   d3,d4
                 ble.s   loc_FA082
                 move.l  d3,d5
@@ -61766,7 +61766,7 @@ loc_FA070:                              ; CODE XREF: BonusStage_InnerUpdate+6C�
                 bra.s   loc_FA08E
 ; ---------------------------------------------------------------------------
 
-loc_FA082:                              ; CODE XREF: BonusStage_InnerUpdate+72↑j
+loc_FA082:                              ; CODE XREF: BonusStage_DoCreatureCollisions+72↑j
                 move.l  d4,d5
                 asr.l   #4,d5
                 move.l  d4,d0
@@ -61774,7 +61774,7 @@ loc_FA082:                              ; CODE XREF: BonusStage_InnerUpdate+72�
                 add.l   d0,d5
                 add.l   d3,d5
 
-loc_FA08E:                              ; CODE XREF: BonusStage_InnerUpdate+80↑j
+loc_FA08E:                              ; CODE XREF: BonusStage_DoCreatureCollisions+80↑j
                 moveq   #$10,d0
                 asr.l   d0,d5
                 moveq   #$16,d0
@@ -61785,7 +61785,7 @@ loc_FA08E:                              ; CODE XREF: BonusStage_InnerUpdate+80�
                 bge.s   loc_FA0A6
                 addq.l  #1,d0
 
-loc_FA0A6:                              ; CODE XREF: BonusStage_InnerUpdate+A2↑j
+loc_FA0A6:                              ; CODE XREF: BonusStage_DoCreatureCollisions+A2↑j
                 asr.l   #1,d0
                 move.l  d0,d4
                 move.l  $E(a2),d0
@@ -61793,7 +61793,7 @@ loc_FA0A6:                              ; CODE XREF: BonusStage_InnerUpdate+A2�
                 bge.s   loc_FA0B6
                 addq.l  #1,d0
 
-loc_FA0B6:                              ; CODE XREF: BonusStage_InnerUpdate+B2↑j
+loc_FA0B6:                              ; CODE XREF: BonusStage_DoCreatureCollisions+B2↑j
                 asr.l   #1,d0
                 move.l  d0,d3
                 move.l  $A(a2),d0
@@ -61826,7 +61826,7 @@ loc_FA0B6:                              ; CODE XREF: BonusStage_InnerUpdate+B2�
                 bne.s   loc_FA10A
                 moveq   #1,d5
 
-loc_FA10A:                              ; CODE XREF: BonusStage_InnerUpdate+106↑j
+loc_FA10A:                              ; CODE XREF: BonusStage_DoCreatureCollisions+106↑j
                 move.l  d5,d0
                 move.l  d5,d1
                 jsr     Math_Multiply_u32
@@ -61911,37 +61911,37 @@ loc_FA10A:                              ; CODE XREF: BonusStage_InnerUpdate+106�
                 add.l   d0,$E(a3)
                 clr.w   $12(a3)
 
-loc_FA200:                              ; CODE XREF: BonusStage_InnerUpdate+44↑j
-                                        ; BonusStage_InnerUpdate+96↑j ...
+loc_FA200:                              ; CODE XREF: BonusStage_DoCreatureCollisions+44↑j
+                                        ; BonusStage_DoCreatureCollisions+96↑j ...
                 moveq   #$1C,d0
                 adda.l  d0,a4
                 addq.w  #1,var_4(a6)
 
-loc_FA208:                              ; CODE XREF: BonusStage_InnerUpdate+3C↑j
+loc_FA208:                              ; CODE XREF: BonusStage_DoCreatureCollisions+3C↑j
                 move.w  var_4(a6),d0
                 ext.l   d0
-                cmp.l   ($FF568C).l,d0
+                cmp.l   (s_bonus_stage_ball_count).l,d0
                 blt.w   loc_FA040
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_Unknown
+                bsr.w   BonusStage_CheckPlayfieldCollisions
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_EventHandler_LevelSpecific
+                bsr.w   BonusStage_CheckOtherCollisions
                 addq.l  #8,sp
 
-loc_FA226:                              ; CODE XREF: BonusStage_InnerUpdate+1A↑j
+loc_FA226:                              ; CODE XREF: BonusStage_DoCreatureCollisions+1A↑j
                 moveq   #$1C,d0
                 adda.l  d0,a5
                 addq.w  #1,var_2(a6)
 
-loc_FA22E:                              ; CODE XREF: BonusStage_InnerUpdate+12↑j
+loc_FA22E:                              ; CODE XREF: BonusStage_DoCreatureCollisions+12↑j
                 move.w  var_2(a6),d0
                 ext.l   d0
-                cmp.l   ($FF568C).l,d0
+                cmp.l   (s_bonus_stage_ball_count).l,d0
                 blt.w   loc_FA016
                 movem.l var_34(a6),d2-d7/a2-a5
                 unlk    a6
                 rts
-; End of function BonusStage_InnerUpdate
+; End of function BonusStage_DoCreatureCollisions
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -61949,8 +61949,8 @@ loc_FA22E:                              ; CODE XREF: BonusStage_InnerUpdate+12�
 
 BonusStage_FlipperStateMachine:                              ; CODE XREF: RunUpdate_BonusStage+2370↓p
                 movem.l a2-a5,-(sp)
-                movea.l #$FF568C,a2
-                movea.l #$FF5238,a3
+                movea.l #s_bonus_stage_ball_count,a2
+                movea.l #s_bonus_stage_things,a3
                 movea.l #$FFF1EE,a4
                 movea.l #$FF55A6,a5
                 tst.w   ($FFAB74).l
@@ -62085,7 +62085,7 @@ loc_FA38E:                              ; CODE XREF: BonusStage_FlipperStateMach
 ; ---------------------------------------------------------------------------
 
 loc_FA392:                              ; DATA XREF: BonusStage_FlipperStateMachine+54↑o
-                tst.w   ($FF5468).l
+                tst.w   (s_bonus_stage_power_off).l
                 bne.s   loc_FA38E
                 tst.w   ($FFAB74).l
                 bne.s   loc_FA3C8
@@ -62375,22 +62375,22 @@ loc_FA5D0:                              ; CODE XREF: RunUpdate_BonusStage+10↑j
                                         ; RunUpdate_BonusStage+2C↑j ...
                 move.w  #1,($FF3CA8).l
                 clr.l   ($FF3CB8).l
-                clr.w   ($FFEE7E).l
+                clr.w   (s_bonus_stage_hold_end).l
                 clr.w   ($FFEE7A).l
-                clr.w   ($FF58D0).l
-                clr.w   ($FF7842).l
+                clr.w   (s_bonus_stage_chambers_destroyed).l
+                clr.w   (s_bonus_stage_clucks_destroyed).l
                 clr.w   ($FF7794).l
-                clr.w   ($FFEDCE).l
+                clr.w   (s_bonus_stage_teeth_destroyed).l
                 clr.w   ($FFF206).l
                 move.w  #$168,($FF546A).l
                 move.w  #1,($FF41C0).l
                 pea     (loc_230).w
                 clr.l   -(sp)
-                pea     ($FF5238).l
+                pea     (s_bonus_stage_things).l
                 jsr     sub_FFA4A
                 pea     ($1E0).w
                 clr.l   -(sp)
-                pea     ($FF75B4).l
+                pea     (s_bonus_stage_robo_parts).l
                 jsr     sub_FFA4A
                 pea     (off_A0).w
                 clr.l   -(sp)
@@ -62408,7 +62408,7 @@ loc_FA5D0:                              ; CODE XREF: RunUpdate_BonusStage+10↑j
                 lea     $C(sp),sp
                 clr.w   ($FF573E).l
                 clr.w   ($FFF1F0).l
-                clr.w   ($FFF1FE).l
+                clr.w   (s_bonus_stage_targets_down).l
                 clr.l   ($FFA8F4).l
                 move.w  ($FF3CBC).l,d0
                 ext.l   d0
@@ -62428,7 +62428,7 @@ off_FA6AC:      dc.w loc_FA6B4-*        ; DATA XREF: RunUpdate_BonusStage+11C↑
 
 loc_FA6B4:                              ; DATA XREF: RunUpdate_BonusStage:off_FA6AC↑o
                 moveq   #1,d0
-                move.l  d0,($FF568C).l
+                move.l  d0,(s_bonus_stage_ball_count).l
                 move.w  #1,($FF036C).l
                 move.w  #2,($FFF20C).l
                 moveq   #$A,d0
@@ -62437,7 +62437,7 @@ loc_FA6B4:                              ; DATA XREF: RunUpdate_BonusStage:off_FA
 
 loc_FA6D0:                              ; DATA XREF: RunUpdate_BonusStage+126↑o
                 moveq   #5,d0
-                move.l  d0,($FF568C).l
+                move.l  d0,(s_bonus_stage_ball_count).l
                 move.w  #3,($FF036C).l
                 clr.w   ($FFF20C).l
                 moveq   #$F,d0
@@ -62446,7 +62446,7 @@ loc_FA6D0:                              ; DATA XREF: RunUpdate_BonusStage+126↑
 
 loc_FA6EA:                              ; DATA XREF: RunUpdate_BonusStage+128↑o
                 moveq   #1,d0
-                move.l  d0,($FF568C).l
+                move.l  d0,(s_bonus_stage_ball_count).l
                 move.w  #1,($FF036C).l
                 move.w  #2,($FFF20C).l
                 moveq   #$10,d0
@@ -62455,7 +62455,7 @@ loc_FA6EA:                              ; DATA XREF: RunUpdate_BonusStage+128↑
 
 loc_FA706:                              ; DATA XREF: RunUpdate_BonusStage+12A↑o
                 moveq   #1,d0
-                move.l  d0,($FF568C).l
+                move.l  d0,(s_bonus_stage_ball_count).l
                 move.w  #1,($FF036C).l
                 move.w  #2,($FFF20C).l
                 moveq   #$11,d0
@@ -62467,7 +62467,7 @@ loc_FA720:                              ; CODE XREF: RunUpdate_BonusStage+146↑
 loc_FA726:                              ; CODE XREF: RunUpdate_BonusStage+116↑j
                 clr.w   ($FF5742).l
                 clr.w   ($FF5740).l
-                clr.w   ($FF5468).l
+                clr.w   (s_bonus_stage_power_off).l
                 clr.w   ($FF547C).l
                 moveq   #0,d3
                 movea.l #$FF1054,a2
@@ -62935,101 +62935,101 @@ loc_FABD2:                              ; CODE XREF: RunUpdate_BonusStage+65E↓
                 addq.w  #1,d2
                 cmpi.w  #4,d2
                 blt.s   loc_FABBE
-                move.w  #$FFFF,($FF5238).l
-                move.l  #$300000,($FF523E).l
-                move.l  #$1130000,($FF523A).l
+                move.w  #$FFFF,(s_bonus_stage_things).l
+                move.l  #$300000,(s_bonus_stage_things+$6).l
+                move.l  #$1130000,(s_bonus_stage_things+$2).l
                 jsr     Util_rand
                 ext.l   d0
                 addi.l  #dword_80000,d0
-                move.l  d0,($FF5246).l
-                move.l  #$FF7798,($FF5250).l
+                move.l  d0,(s_bonus_stage_things+$E).l
+                move.l  #$FF7798,(s_bonus_stage_things+$18).l
                 move.w  ($FF5486).l,d0
                 addi.w  #$4000,d0
                 move.w  d0,($FF77A6).l
                 moveq   #2,d0
-                cmp.l   ($FF568C).l,d0
+                cmp.l   (s_bonus_stage_ball_count).l,d0
                 bgt.s   loc_FACA0
-                move.w  #$FFFF,($FF5254).l
-                move.l  #$200000,($FF525A).l
-                move.l  #$1130000,($FF5256).l
+                move.w  #$FFFF,(s_bonus_stage_things+1*$1C).l
+                move.l  #$200000,(s_bonus_stage_things+1*$1C+$6).l
+                move.l  #$1130000,(s_bonus_stage_things+1*$1C+$2).l
                 jsr     Util_rand
                 ext.l   d0
                 addi.l  #dword_80000,d0
-                move.l  d0,($FF5262).l
-                move.l  #$FF77B8,($FF526C).l
+                move.l  d0,(s_bonus_stage_things+1*$1C+$E).l
+                move.l  #$FF77B8,(s_bonus_stage_things+1*$1C+$18).l
                 move.w  ($FF5486).l,d0
                 addi.w  #$4000,d0
                 move.w  d0,($FF77C6).l
 
 loc_FACA0:                              ; CODE XREF: RunUpdate_BonusStage+6CC↑j
                 moveq   #3,d0
-                cmp.l   ($FF568C).l,d0
+                cmp.l   (s_bonus_stage_ball_count).l,d0
                 bgt.s   loc_FACF4
-                move.w  #$FFFF,($FF5270).l
-                move.l  #$100000,($FF5276).l
-                move.l  #$1130000,($FF5272).l
+                move.w  #$FFFF,(s_bonus_stage_things+2*$1C).l
+                move.l  #$100000,(s_bonus_stage_things+2*$1C+$6).l
+                move.l  #$1130000,(s_bonus_stage_things+2*$1C+$2).l
                 jsr     Util_rand
                 ext.l   d0
                 addi.l  #dword_80000,d0
-                move.l  d0,($FF527E).l
-                move.l  #$FF77D8,($FF5288).l
+                move.l  d0,(s_bonus_stage_things+2*$1C+$E).l
+                move.l  #$FF77D8,(s_bonus_stage_things+2*$1C+$18).l
                 move.w  ($FF5486).l,d0
                 addi.w  #$4000,d0
                 move.w  d0,($FF77E6).l
 
 loc_FACF4:                              ; CODE XREF: RunUpdate_BonusStage+720↑j
                 moveq   #4,d0
-                cmp.l   ($FF568C).l,d0
+                cmp.l   (s_bonus_stage_ball_count).l,d0
                 bgt.s   loc_FAD48
-                move.w  #$FFFF,($FF528C).l
-                move.l  #$100000,($FF5292).l
-                move.l  #$1130000,($FF528E).l
+                move.w  #$FFFF,(s_bonus_stage_things+3*$1C).l
+                move.l  #$100000,(s_bonus_stage_things+3*$1C+$6).l
+                move.l  #$1130000,(s_bonus_stage_things+3*$1C+$2).l
                 jsr     Util_rand
                 ext.l   d0
                 addi.l  #dword_80000,d0
-                move.l  d0,($FF529A).l
-                move.l  #$FF77F8,($FF52A4).l
+                move.l  d0,(s_bonus_stage_things+3*$1C+$E).l
+                move.l  #$FF77F8,(s_bonus_stage_things+3*$1C+$18).l
                 move.w  ($FF5486).l,d0
                 addi.w  #$4000,d0
                 move.w  d0,($FF7806).l
 
 loc_FAD48:                              ; CODE XREF: RunUpdate_BonusStage+774↑j
                 moveq   #5,d0
-                cmp.l   ($FF568C).l,d0
+                cmp.l   (s_bonus_stage_ball_count).l,d0
                 bgt.s   loc_FAD9C
-                move.w  #$FFFF,($FF52A8).l
-                move.l  #$100000,($FF52AE).l
-                move.l  #$1130000,($FF52AA).l
+                move.w  #$FFFF,(s_bonus_stage_things+4*$1C).l
+                move.l  #$100000,(s_bonus_stage_things+4*$1C+$6).l
+                move.l  #$1130000,(s_bonus_stage_things+4*$1C+$2).l
                 jsr     Util_rand
                 ext.l   d0
                 addi.l  #dword_80000,d0
-                move.l  d0,($FF52B6).l
-                move.l  #$FF7818,($FF52C0).l
+                move.l  d0,(s_bonus_stage_things+4*$1C+$E).l
+                move.l  #$FF7818,(s_bonus_stage_things+4*$1C+$18).l
                 move.w  ($FF5486).l,d0
                 addi.w  #$4000,d0
                 move.w  d0,($FF7826).l
 
 loc_FAD9C:                              ; CODE XREF: RunUpdate_BonusStage+7C8↑j
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5238,a0
+                movea.l #s_bonus_stage_things,a0
                 move.w  #1,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF523E,a0
+                movea.l #s_bonus_stage_things+$6,a0
                 move.l  #$893D71,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5250,a0
+                movea.l #s_bonus_stage_things+$18,a0
                 move.l  #$FF3F3C,(a0,d0.w)
                 move.w  #$3C,($FF3F44).l ; '<'
                 move.w  #$7D,($FF3F46).l ; '}'
@@ -63038,26 +63038,26 @@ loc_FAD9C:                              ; CODE XREF: RunUpdate_BonusStage+7C8↑
                 addi.w  #$4000,d0
                 move.w  d0,($FF3F4A).l
                 move.l  #off_C8D8A,($FF3F50).l
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5254,a0
+                movea.l #s_bonus_stage_things+1*$1C,a0
                 move.w  #1,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF525A,a0
+                movea.l #s_bonus_stage_things+1*$1C+$6,a0
                 move.l  #$3D51EC,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF526C,a0
+                movea.l #s_bonus_stage_things+1*$1C+$18,a0
                 move.l  #$FF3F5C,(a0,d0.w)
                 move.w  #$4B,($FF3F64).l ; 'K'
                 move.w  #$97,($FF3F66).l
@@ -63065,26 +63065,26 @@ loc_FAD9C:                              ; CODE XREF: RunUpdate_BonusStage+7C8↑
                 addi.w  #$4000,d0
                 move.w  d0,($FF3F6A).l
                 move.l  #off_C8DA0,($FF3F70).l
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5270,a0
+                movea.l #s_bonus_stage_things+2*$1C,a0
                 move.w  #1,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5276,a0
+                movea.l #s_bonus_stage_things+2*$1C+$6,a0
                 move.l  #$893D71,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5288,a0
+                movea.l #s_bonus_stage_things+2*$1C+$18,a0
                 move.l  #$FF3F7C,(a0,d0.w)
                 move.w  #$104,($FF3F84).l
                 move.w  #$7D,($FF3F86).l ; '}'
@@ -63092,26 +63092,26 @@ loc_FAD9C:                              ; CODE XREF: RunUpdate_BonusStage+7C8↑
                 addi.w  #$4800,d0
                 move.w  d0,($FF3F8A).l
                 move.l  #off_C8D8A,($FF3F90).l
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF528C,a0
+                movea.l #s_bonus_stage_things+3*$1C,a0
                 move.w  #1,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5292,a0
+                movea.l #s_bonus_stage_things+3*$1C+$6,a0
                 move.l  #$3D51EC,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52A4,a0
+                movea.l #s_bonus_stage_things+3*$1C+$18,a0
                 move.l  #$FF3F9C,(a0,d0.w)
                 move.w  #$F5,($FF3FA4).l
                 move.w  #$97,($FF3FA6).l
@@ -63119,19 +63119,19 @@ loc_FAD9C:                              ; CODE XREF: RunUpdate_BonusStage+7C8↑
                 addi.w  #$4800,d0
                 move.w  d0,($FF3FAA).l
                 move.l  #off_C8DA0,($FF3FB0).l
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52A8,a0
+                movea.l #s_bonus_stage_things+4*$1C,a0
                 move.w  #2,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52C0,a0
+                movea.l #s_bonus_stage_things+4*$1C+$18,a0
                 move.l  #$FF3FBC,(a0,d0.w)
                 move.w  #$6E,($FF3FC4).l ; 'n'
                 move.w  #$C9,($FF3FC6).l
@@ -63139,19 +63139,19 @@ loc_FAD9C:                              ; CODE XREF: RunUpdate_BonusStage+7C8↑
                 addi.w  #-$4000,d0
                 move.w  d0,($FF3FCA).l
                 move.l  #off_C8DBE,($FF3FD0).l
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52C4,a0
+                movea.l #s_bonus_stage_things+5*$1C,a0
                 move.w  #2,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52DC,a0
+                movea.l #s_bonus_stage_things+5*$1C+$18,a0
                 move.l  #$FF3FDC,(a0,d0.w)
                 move.w  #$D2,($FF3FE4).l
                 move.w  #$C9,($FF3FE6).l
@@ -63176,1126 +63176,1126 @@ off_FB068:      dc.w loc_FB070-*        ; DATA XREF: RunUpdate_BonusStage+AD8↑
 ; ---------------------------------------------------------------------------
 
 loc_FB070:                              ; DATA XREF: RunUpdate_BonusStage:off_FB068↑o
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 move.w  #3,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E2,a0
+                movea.l #s_bonus_stage_things+6*$1C+$2,a0
                 move.l  #$920000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E6,a0
+                movea.l #s_bonus_stage_things+6*$1C+$6,a0
                 move.l  #$FA0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52F8,a0
-                move.l  #$FF75B4,(a0,d0.w)
+                movea.l #s_bonus_stage_things+6*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF75C2).l
-                move.l  #off_CB062,($FF75C8).l
-                move.l  #$FF75D4,($FF75B4).l
-                move.l  #off_D2296,($FF75CC).l
+                move.w  d0,(s_bonus_stage_robo_parts+$E).l
+                move.l  #off_CB062,(s_bonus_stage_robo_parts+$14).l
+                move.l  #s_bonus_stage_robo_parts+1*$20,(s_bonus_stage_robo_parts).l
+                move.l  #off_D2296,(s_bonus_stage_robo_parts+$18).l
                 move.w  ($FF5482).l,d0
                 addi.w  #$6800,d0
-                move.w  d0,($FF75E2).l
-                move.l  #off_CB062,($FF75E8).l
-                move.l  #$FF75F4,($FF75D4).l
-                move.l  #$FF75B4,($FF75D8).l
-                move.l  #off_D2296,($FF75EC).l
+                move.w  d0,(s_bonus_stage_robo_parts+1*$20+$E).l
+                move.l  #off_CB062,(s_bonus_stage_robo_parts+1*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+2*$20,(s_bonus_stage_robo_parts+1*$20).l
+                move.l  #s_bonus_stage_robo_parts,(s_bonus_stage_robo_parts+1*$20+$4).l
+                move.l  #off_D2296,(s_bonus_stage_robo_parts+1*$20+$18).l
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7602).l
-                move.l  #off_CB01C,($FF7608).l
-                move.l  #$FF7614,($FF75F4).l
-                move.l  #$FF75D4,($FF75F8).l
-                move.l  #off_D219C,($FF760C).l
+                move.w  d0,(s_bonus_stage_robo_parts+2*$20+$E).l
+                move.l  #off_CB01C,(s_bonus_stage_robo_parts+2*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+3*$20,(s_bonus_stage_robo_parts+2*$20).l
+                move.l  #s_bonus_stage_robo_parts+1*$20,(s_bonus_stage_robo_parts+2*$20+$4).l
+                move.l  #off_D219C,(s_bonus_stage_robo_parts+2*$20+$18).l
                 move.w  ($FF5482).l,d0
                 addi.w  #$6800,d0
-                move.w  d0,($FF7622).l
-                move.l  #off_CB01C,($FF7628).l
-                move.l  #$FF7634,($FF7614).l
-                move.l  #$FF75F4,($FF7618).l
-                move.l  #off_D219C,($FF762C).l
+                move.w  d0,(s_bonus_stage_robo_parts+3*$20+$E).l
+                move.l  #off_CB01C,(s_bonus_stage_robo_parts+3*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+4*$20,(s_bonus_stage_robo_parts+3*$20).l
+                move.l  #s_bonus_stage_robo_parts+2*$20,(s_bonus_stage_robo_parts+3*$20+$4).l
+                move.l  #off_D219C,(s_bonus_stage_robo_parts+3*$20+$18).l
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7642).l
-                move.l  #off_CA362,($FF7648).l
-                move.l  #$FF7614,($FF7638).l
-                move.l  #off_D237C,($FF764C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+4*$20+$E).l
+                move.l  #off_CA362,(s_bonus_stage_robo_parts+4*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+3*$20,(s_bonus_stage_robo_parts+4*$20+$4).l
+                move.l  #off_D237C,(s_bonus_stage_robo_parts+4*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 move.w  #$D,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF531A,a0
+                movea.l #s_bonus_stage_things+8*$1C+$2,a0
                 move.l  #$920000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF531E,a0
+                movea.l #s_bonus_stage_things+8*$1C+$6,a0
                 move.l  #$18E0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5330,a0
-                move.l  #$FF7654,(a0,d0.w)
-                move.w  ($FF5482).l,($FF7662).l
-                move.l  #off_CB0EC,($FF7668).l
-                move.l  #$FF7674,($FF7654).l
-                move.l  #off_D212E,($FF766C).l
-                move.w  ($FF5482).l,($FF7682).l
-                move.l  #off_CB108,($FF7688).l
-                move.l  #$FF7694,($FF7674).l
-                move.l  #$FF7654,($FF7678).l
-                move.l  #off_D2138,($FF768C).l
-                move.w  ($FF5482).l,($FF76A2).l
-                move.l  #off_CB0EC,($FF76A8).l
-                move.l  #$FF76B4,($FF7694).l
-                move.l  #$FF7674,($FF7698).l
-                move.l  #off_D212E,($FF76AC).l
-                move.w  ($FF5482).l,($FF76C2).l
-                move.l  #off_CB108,($FF76C8).l
-                move.l  #$FF76D4,($FF76B4).l
-                move.l  #$FF7694,($FF76B8).l
-                move.l  #off_D2138,($FF76CC).l
-                move.w  ($FF5482).l,($FF76E2).l
-                move.l  #off_CB0EC,($FF76E8).l
-                move.l  #$FF76F4,($FF76D4).l
-                move.l  #$FF76B4,($FF76D8).l
-                move.l  #off_D212E,($FF76EC).l
-                move.w  ($FF5482).l,($FF7702).l
-                move.l  #off_CB108,($FF7708).l
-                move.l  #$FF76D4,($FF76F8).l
-                move.l  #off_D2138,($FF770C).l
+                movea.l #s_bonus_stage_things+8*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+5*$20,(a0,d0.w)
+                move.w  ($FF5482).l,(s_bonus_stage_robo_parts+5*$20+$E).l
+                move.l  #off_CB0EC,(s_bonus_stage_robo_parts+5*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+6*$20,(s_bonus_stage_robo_parts+5*$20).l
+                move.l  #off_D212E,(s_bonus_stage_robo_parts+5*$20+$18).l
+                move.w  ($FF5482).l,(s_bonus_stage_robo_parts+6*$20+$E).l
+                move.l  #off_CB108,(s_bonus_stage_robo_parts+6*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+7*$20,(s_bonus_stage_robo_parts+6*$20).l
+                move.l  #s_bonus_stage_robo_parts+5*$20,(s_bonus_stage_robo_parts+6*$20+$4).l
+                move.l  #off_D2138,(s_bonus_stage_robo_parts+6*$20+$18).l
+                move.w  ($FF5482).l,(s_bonus_stage_robo_parts+7*$20+$E).l
+                move.l  #off_CB0EC,(s_bonus_stage_robo_parts+7*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+8*$20,(s_bonus_stage_robo_parts+7*$20).l
+                move.l  #s_bonus_stage_robo_parts+6*$20,(s_bonus_stage_robo_parts+7*$20+$4).l
+                move.l  #off_D212E,(s_bonus_stage_robo_parts+7*$20+$18).l
+                move.w  ($FF5482).l,(s_bonus_stage_robo_parts+8*$20+$E).l
+                move.l  #off_CB108,(s_bonus_stage_robo_parts+8*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+9*$20,(s_bonus_stage_robo_parts+8*$20).l
+                move.l  #s_bonus_stage_robo_parts+7*$20,(s_bonus_stage_robo_parts+8*$20+$4).l
+                move.l  #off_D2138,(s_bonus_stage_robo_parts+8*$20+$18).l
+                move.w  ($FF5482).l,(s_bonus_stage_robo_parts+9*$20+$E).l
+                move.l  #off_CB0EC,(s_bonus_stage_robo_parts+9*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+10*$20,(s_bonus_stage_robo_parts+9*$20).l
+                move.l  #s_bonus_stage_robo_parts+8*$20,(s_bonus_stage_robo_parts+9*$20+$4).l
+                move.l  #off_D212E,(s_bonus_stage_robo_parts+9*$20+$18).l
+                move.w  ($FF5482).l,(s_bonus_stage_robo_parts+10*$20+$E).l
+                move.l  #off_CB108,(s_bonus_stage_robo_parts+10*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+9*$20,(s_bonus_stage_robo_parts+10*$20+$4).l
+                move.l  #off_D2138,(s_bonus_stage_robo_parts+10*$20+$18).l
                 bra.w   loc_FC42A
 ; ---------------------------------------------------------------------------
 
 loc_FB36C:                              ; DATA XREF: RunUpdate_BonusStage+AE2↑o
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 move.w  #$B,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E2,a0
+                movea.l #s_bonus_stage_things+6*$1C+$2,a0
                 move.l  #$920000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E6,a0
+                movea.l #s_bonus_stage_things+6*$1C+$6,a0
                 move.l  #$15F0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52F8,a0
-                move.l  #$FF75B4,(a0,d0.w)
+                movea.l #s_bonus_stage_things+6*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF75C2).l
-                move.l  #off_D0EC0,($FF75C8).l
-                move.l  #off_D2F8E,($FF75CC).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+$E).l
+                move.l  #off_D0EC0,(s_bonus_stage_robo_parts+$14).l
+                move.l  #off_D2F8E,(s_bonus_stage_robo_parts+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 move.w  #$A,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF531A,a0
+                movea.l #s_bonus_stage_things+8*$1C+$2,a0
                 move.l  #$510000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF531E,a0
+                movea.l #s_bonus_stage_things+8*$1C+$6,a0
                 move.l  #$B90000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5330,a0
-                move.l  #$FF75D4,(a0,d0.w)
+                movea.l #s_bonus_stage_things+8*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+1*$20,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF75E2).l
-                move.l  #off_D0E36,($FF75E8).l
-                move.l  #off_D310A,($FF75EC).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+1*$20+$E).l
+                move.l  #off_D0E36,(s_bonus_stage_robo_parts+1*$20+$14).l
+                move.l  #rom_bonus_stage_anim_chicken,(s_bonus_stage_robo_parts+1*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5334,a0
+                movea.l #s_bonus_stage_things+9*$1C,a0
                 move.w  #$C,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5336,a0
+                movea.l #s_bonus_stage_things+9*$1C+$2,a0
                 move.l  #$920000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF533A,a0
+                movea.l #s_bonus_stage_things+9*$1C+$6,a0
                 move.l  #$1040000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF534C,a0
-                move.l  #$FF75F4,(a0,d0.w)
+                movea.l #s_bonus_stage_things+9*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+2*$20,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7602).l
-                move.l  #off_D0E36,($FF7608).l
-                move.l  #off_D310A,($FF760C).l
+                move.w  d0,(s_bonus_stage_robo_parts+2*$20+$E).l
+                move.l  #off_D0E36,(s_bonus_stage_robo_parts+2*$20+$14).l
+                move.l  #rom_bonus_stage_anim_chicken,(s_bonus_stage_robo_parts+2*$20+$18).l
                 bra.w   loc_FC42A
 ; ---------------------------------------------------------------------------
 
 loc_FB526:                              ; DATA XREF: RunUpdate_BonusStage+AE4↑o
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 move.w  #9,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E2,a0
+                movea.l #s_bonus_stage_things+6*$1C+$2,a0
                 move.l  #$920000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E6,a0
+                movea.l #s_bonus_stage_things+6*$1C+$6,a0
                 move.l  #$C80000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52F8,a0
-                move.l  #$FF76B4,(a0,d0.w)
+                movea.l #s_bonus_stage_things+6*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+8*$20,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF76C2).l
-                move.l  #off_CC6FA,($FF76C8).l
-                move.l  #$FF7694,($FF76B4).l
-                move.l  #off_D2ADE,($FF76CC).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+8*$20+$E).l
+                move.l  #off_CC6FA,(s_bonus_stage_robo_parts+8*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+7*$20,(s_bonus_stage_robo_parts+8*$20).l
+                move.l  #off_D2ADE,(s_bonus_stage_robo_parts+8*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF76D0).l
+                move.l  a0,(s_bonus_stage_robo_parts+8*$20+$1C).l
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF76A2).l
-                move.l  #off_CC6FA,($FF76A8).l
-                move.l  #$FF76B4,($FF7698).l
-                move.l  #off_D2B6A,($FF76AC).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+7*$20+$E).l
+                move.l  #off_CC6FA,(s_bonus_stage_robo_parts+7*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+8*$20,(s_bonus_stage_robo_parts+7*$20+$4).l
+                move.l  #off_D2B6A,(s_bonus_stage_robo_parts+7*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF76B0).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+7*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF531A,a0
+                movea.l #s_bonus_stage_things+8*$1C+$2,a0
                 move.l  #$920000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF531E,a0
+                movea.l #s_bonus_stage_things+8*$1C+$6,a0
                 move.l  #$1840000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5330,a0
-                move.l  #$FF75B4,(a0,d0.w)
+                movea.l #s_bonus_stage_things+8*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF75C2).l
-                move.l  #off_CC6FA,($FF75C8).l
-                move.l  #off_D28E0,($FF75CC).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+$E).l
+                move.l  #off_CC6FA,(s_bonus_stage_robo_parts+$14).l
+                move.l  #off_D28E0,(s_bonus_stage_robo_parts+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF75D0).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5334,a0
+                movea.l #s_bonus_stage_things+9*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5336,a0
+                movea.l #s_bonus_stage_things+9*$1C+$2,a0
                 move.l  #$530000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF533A,a0
+                movea.l #s_bonus_stage_things+9*$1C+$6,a0
                 move.l  #$1840000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF534C,a0
-                move.l  #$FF75D4,(a0,d0.w)
+                movea.l #s_bonus_stage_things+9*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+1*$20,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF75E2).l
-                move.l  #off_CC6FA,($FF75E8).l
-                move.l  #off_D28E0,($FF75EC).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+1*$20+$E).l
+                move.l  #off_CC6FA,(s_bonus_stage_robo_parts+1*$20+$14).l
+                move.l  #off_D28E0,(s_bonus_stage_robo_parts+1*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5334,a0
+                movea.l #s_bonus_stage_things+9*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF75F0).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+1*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5350,a0
+                movea.l #s_bonus_stage_things+10*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5352,a0
+                movea.l #s_bonus_stage_things+10*$1C+$2,a0
                 move.l  #$D10000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5356,a0
+                movea.l #s_bonus_stage_things+10*$1C+$6,a0
                 move.l  #$1840000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5368,a0
-                move.l  #$FF75F4,(a0,d0.w)
+                movea.l #s_bonus_stage_things+10*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+2*$20,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7602).l
-                move.l  #off_CC6FA,($FF7608).l
-                move.l  #off_D28E0,($FF760C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+2*$20+$E).l
+                move.l  #off_CC6FA,(s_bonus_stage_robo_parts+2*$20+$14).l
+                move.l  #off_D28E0,(s_bonus_stage_robo_parts+2*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5350,a0
+                movea.l #s_bonus_stage_things+10*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7610).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+2*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF536C,a0
+                movea.l #s_bonus_stage_things+11*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF536E,a0
+                movea.l #s_bonus_stage_things+11*$1C+$2,a0
                 move.l  #$140000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5372,a0
+                movea.l #s_bonus_stage_things+11*$1C+$6,a0
                 move.l  #$1840000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5384,a0
-                move.l  #$FF7614,(a0,d0.w)
+                movea.l #s_bonus_stage_things+11*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+3*$20,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7622).l
-                move.l  #off_CC6FA,($FF7628).l
-                move.l  #off_D28E0,($FF762C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+3*$20+$E).l
+                move.l  #off_CC6FA,(s_bonus_stage_robo_parts+3*$20+$14).l
+                move.l  #off_D28E0,(s_bonus_stage_robo_parts+3*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF536C,a0
+                movea.l #s_bonus_stage_things+11*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7630).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+3*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5388,a0
+                movea.l #s_bonus_stage_things+12*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF538A,a0
+                movea.l #s_bonus_stage_things+12*$1C+$2,a0
                 move.l  #$1100000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF538E,a0
+                movea.l #s_bonus_stage_things+12*$1C+$6,a0
                 move.l  #$1840000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53A0,a0
-                move.l  #$FF7634,(a0,d0.w)
+                movea.l #s_bonus_stage_things+12*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+4*$20,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7642).l
-                move.l  #off_CC6FA,($FF7648).l
-                move.l  #off_D28E0,($FF764C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+4*$20+$E).l
+                move.l  #off_CC6FA,(s_bonus_stage_robo_parts+4*$20+$14).l
+                move.l  #off_D28E0,(s_bonus_stage_robo_parts+4*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5388,a0
+                movea.l #s_bonus_stage_things+12*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7650).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+4*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53A4,a0
+                movea.l #s_bonus_stage_things+13*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53A6,a0
+                movea.l #s_bonus_stage_things+13*$1C+$2,a0
                 move.l  #$1100000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53AA,a0
+                movea.l #s_bonus_stage_things+13*$1C+$6,a0
                 move.l  #$12C0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53BC,a0
-                move.l  #$FF7654,(a0,d0.w)
+                movea.l #s_bonus_stage_things+13*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+5*$20,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7662).l
-                move.l  #off_CC6FA,($FF7668).l
-                move.l  #off_D28E0,($FF766C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+5*$20+$E).l
+                move.l  #off_CC6FA,(s_bonus_stage_robo_parts+5*$20+$14).l
+                move.l  #off_D28E0,(s_bonus_stage_robo_parts+5*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53A4,a0
+                movea.l #s_bonus_stage_things+13*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7670).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+5*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53C0,a0
+                movea.l #s_bonus_stage_things+14*$1C,a0
                 move.w  #8,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53C2,a0
+                movea.l #s_bonus_stage_things+14*$1C+$2,a0
                 move.l  #$140000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53C6,a0
+                movea.l #s_bonus_stage_things+14*$1C+$6,a0
                 move.l  #$12C0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53D8,a0
-                move.l  #$FF7674,(a0,d0.w)
+                movea.l #s_bonus_stage_things+14*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+6*$20,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7682).l
-                move.l  #off_CC6FA,($FF7688).l
-                move.l  #off_D28E0,($FF768C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+6*$20+$E).l
+                move.l  #off_CC6FA,(s_bonus_stage_robo_parts+6*$20+$14).l
+                move.l  #off_D28E0,(s_bonus_stage_robo_parts+6*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53C0,a0
+                movea.l #s_bonus_stage_things+14*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7690).l
+                move.l  a0,(s_bonus_stage_robo_parts+6*$20+$1C).l
                 bra.w   loc_FC42A
 ; ---------------------------------------------------------------------------
 
 loc_FBB00:                              ; DATA XREF: RunUpdate_BonusStage+AE6↑o
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 move.w  #6,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E2,a0
+                movea.l #s_bonus_stage_things+6*$1C+$2,a0
                 move.l  #$920000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E6,a0
+                movea.l #s_bonus_stage_things+6*$1C+$6,a0
                 move.l  #$12A0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52F8,a0
-                move.l  #$FF75D4,(a0,d0.w)
+                movea.l #s_bonus_stage_things+6*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+1*$20,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF75C2).l
-                move.l  #off_CF04E,($FF75C8).l
-                move.l  #$FF7774,($FF75B8).l
-                move.l  #off_D2638,($FF75CC).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+$E).l
+                move.l  #off_CF04E,(s_bonus_stage_robo_parts+$14).l
+                move.l  #s_bonus_stage_robo_parts+14*$20,(s_bonus_stage_robo_parts+$4).l
+                move.l  #off_D2638,(s_bonus_stage_robo_parts+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF75D0).l
+                move.l  a0,(s_bonus_stage_robo_parts+$1C).l
 
 loc_FBBBA:                              ; DATA XREF: ROM:00025678↑o
                                         ; ROM:000256F4↑o ...
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF75E2).l
-                move.l  #off_CF05C,($FF75E8).l
-                move.l  #$FF75F4,($FF75D4).l
-                move.l  #off_D28D6,($FF75EC).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+1*$20+$E).l
+                move.l  #off_CF05C,(s_bonus_stage_robo_parts+1*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+2*$20,(s_bonus_stage_robo_parts+1*$20).l
+                move.l  #off_D28D6,(s_bonus_stage_robo_parts+1*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF75F0).l
+                move.l  a0,(s_bonus_stage_robo_parts+1*$20+$1C).l
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7602).l
-                move.l  #off_CF078,($FF7608).l
-                move.l  #$FF7614,($FF75F4).l
-                move.l  #$FF75D4,($FF75F8).l
-                move.l  #off_D28AE,($FF760C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+2*$20+$E).l
+                move.l  #off_CF078,(s_bonus_stage_robo_parts+2*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+3*$20,(s_bonus_stage_robo_parts+2*$20).l
+                move.l  #s_bonus_stage_robo_parts+1*$20,(s_bonus_stage_robo_parts+2*$20+$4).l
+                move.l  #off_D28AE,(s_bonus_stage_robo_parts+2*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7610).l
+                move.l  a0,(s_bonus_stage_robo_parts+2*$20+$1C).l
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7622).l
-                move.l  #off_CF094,($FF7628).l
-                move.l  #$FF7634,($FF7614).l
-                move.l  #$FF75F4,($FF7618).l
-                move.l  #off_D2886,($FF762C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+3*$20+$E).l
+                move.l  #off_CF094,(s_bonus_stage_robo_parts+3*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+4*$20,(s_bonus_stage_robo_parts+3*$20).l
+                move.l  #s_bonus_stage_robo_parts+2*$20,(s_bonus_stage_robo_parts+3*$20+$4).l
+                move.l  #off_D2886,(s_bonus_stage_robo_parts+3*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7630).l
+                move.l  a0,(s_bonus_stage_robo_parts+3*$20+$1C).l
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7642).l
-                move.l  #off_CF0B0,($FF7648).l
-                move.l  #$FF7654,($FF7634).l
-                move.l  #$FF7614,($FF7638).l
-                move.l  #off_D285E,($FF764C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+4*$20+$E).l
+                move.l  #off_CF0B0,(s_bonus_stage_robo_parts+4*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+5*$20,(s_bonus_stage_robo_parts+4*$20).l
+                move.l  #s_bonus_stage_robo_parts+3*$20,(s_bonus_stage_robo_parts+4*$20+$4).l
+                move.l  #off_D285E,(s_bonus_stage_robo_parts+4*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7650).l
+                move.l  a0,(s_bonus_stage_robo_parts+4*$20+$1C).l
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7662).l
-                move.l  #off_CF0CC,($FF7668).l
-                move.l  #$FF7774,($FF7654).l
-                move.l  #$FF7634,($FF7658).l
-                move.l  #off_D2836,($FF766C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+5*$20+$E).l
+                move.l  #off_CF0CC,(s_bonus_stage_robo_parts+5*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts+14*$20,(s_bonus_stage_robo_parts+5*$20).l
+                move.l  #s_bonus_stage_robo_parts+4*$20,(s_bonus_stage_robo_parts+5*$20+$4).l
+                move.l  #off_D2836,(s_bonus_stage_robo_parts+5*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7670).l
+                move.l  a0,(s_bonus_stage_robo_parts+5*$20+$1C).l
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7782).l
-                move.l  #off_CF04E,($FF7788).l
-                move.l  #$FF75B4,($FF7774).l
-                move.l  #$FF7654,($FF7778).l
-                move.l  #off_D27DC,($FF778C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+14*$20+$E).l
+                move.l  #off_CF04E,(s_bonus_stage_robo_parts+14*$20+$14).l
+                move.l  #s_bonus_stage_robo_parts,(s_bonus_stage_robo_parts+14*$20).l
+                move.l  #s_bonus_stage_robo_parts+5*$20,(s_bonus_stage_robo_parts+14*$20+$4).l
+                move.l  #off_D27DC,(s_bonus_stage_robo_parts+14*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7790).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+14*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 move.w  #7,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF531A,a0
+                movea.l #s_bonus_stage_things+8*$1C+$2,a0
                 move.l  #$920000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF531E,a0
+                movea.l #s_bonus_stage_things+8*$1C+$6,a0
                 move.l  #$17F0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5330,a0
-                move.l  #$FF7674,(a0,d0.w)
+                movea.l #s_bonus_stage_things+8*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+6*$20,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7682).l
-                move.l  #off_CF0E8,($FF7688).l
-                move.w  #$C,($FF7684).l
-                move.l  #off_D2598,($FF768C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+6*$20+$E).l
+                move.l  #off_CF0E8,(s_bonus_stage_robo_parts+6*$20+$14).l
+                move.w  #$C,(s_bonus_stage_robo_parts+6*$20+$10).l
+                move.l  #off_D2598,(s_bonus_stage_robo_parts+6*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7690).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+6*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5334,a0
+                movea.l #s_bonus_stage_things+9*$1C,a0
                 move.w  #7,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5336,a0
+                movea.l #s_bonus_stage_things+9*$1C+$2,a0
                 move.l  #$3D0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF533A,a0
+                movea.l #s_bonus_stage_things+9*$1C+$6,a0
                 move.l  #$12A0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF534C,a0
-                move.l  #$FF7694,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                movea.l #s_bonus_stage_things+9*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+7*$20,(a0,d0.w)
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5346,a0
+                movea.l #s_bonus_stage_things+9*$1C+$12,a0
                 move.w  #2,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF76A2).l
-                move.l  #off_CF0E8,($FF76A8).l
-                move.w  #$C,($FF76A4).l
-                move.l  #off_D25C0,($FF76AC).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+7*$20+$E).l
+                move.l  #off_CF0E8,(s_bonus_stage_robo_parts+7*$20+$14).l
+                move.w  #$C,(s_bonus_stage_robo_parts+7*$20+$10).l
+                move.l  #off_D25C0,(s_bonus_stage_robo_parts+7*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5334,a0
+                movea.l #s_bonus_stage_things+9*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF76B0).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+7*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5350,a0
+                movea.l #s_bonus_stage_things+10*$1C,a0
                 move.w  #7,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5352,a0
+                movea.l #s_bonus_stage_things+10*$1C+$2,a0
                 move.l  #$920000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5356,a0
+                movea.l #s_bonus_stage_things+10*$1C+$6,a0
                 move.l  #$D50000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5368,a0
-                move.l  #$FF76B4,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                movea.l #s_bonus_stage_things+10*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+8*$20,(a0,d0.w)
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5362,a0
+                movea.l #s_bonus_stage_things+10*$1C+$12,a0
                 move.w  #4,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF76C2).l
-                move.l  #off_CF0E8,($FF76C8).l
-                move.w  #$C,($FF76C4).l
-                move.l  #off_D25E8,($FF76CC).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+8*$20+$E).l
+                move.l  #off_CF0E8,(s_bonus_stage_robo_parts+8*$20+$14).l
+                move.w  #$C,(s_bonus_stage_robo_parts+8*$20+$10).l
+                move.l  #off_D25E8,(s_bonus_stage_robo_parts+8*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5350,a0
+                movea.l #s_bonus_stage_things+10*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF76D0).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+8*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF536C,a0
+                movea.l #s_bonus_stage_things+11*$1C,a0
                 move.w  #7,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF536E,a0
+                movea.l #s_bonus_stage_things+11*$1C+$2,a0
                 move.l  #$E70000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5372,a0
+                movea.l #s_bonus_stage_things+11*$1C+$6,a0
                 move.l  #$12A0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5384,a0
-                move.l  #$FF76D4,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                movea.l #s_bonus_stage_things+11*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+9*$20,(a0,d0.w)
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF537E,a0
+                movea.l #s_bonus_stage_things+11*$1C+$12,a0
                 move.w  #6,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF76E2).l
-                move.l  #off_CF0E8,($FF76E8).l
-                move.w  #$C,($FF76E4).l
-                move.l  #off_D2610,($FF76EC).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+9*$20+$E).l
+                move.l  #off_CF0E8,(s_bonus_stage_robo_parts+9*$20+$14).l
+                move.w  #$C,(s_bonus_stage_robo_parts+9*$20+$10).l
+                move.l  #off_D2610,(s_bonus_stage_robo_parts+9*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF536C,a0
+                movea.l #s_bonus_stage_things+11*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF76F0).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+9*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5388,a0
+                movea.l #s_bonus_stage_things+12*$1C,a0
                 move.w  #7,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF538A,a0
+                movea.l #s_bonus_stage_things+12*$1C+$2,a0
                 move.l  #$4F0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF538E,a0
+                movea.l #s_bonus_stage_things+12*$1C+$6,a0
                 move.l  #$16D0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53A0,a0
-                move.l  #$FF76F4,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                movea.l #s_bonus_stage_things+12*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+10*$20,(a0,d0.w)
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF539A,a0
+                movea.l #s_bonus_stage_things+12*$1C+$12,a0
                 move.w  #1,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7702).l
-                move.l  #off_CF0E8,($FF7708).l
-                move.w  #$C,($FF7704).l
-                move.l  #off_D25AC,($FF770C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+10*$20+$E).l
+                move.l  #off_CF0E8,(s_bonus_stage_robo_parts+10*$20+$14).l
+                move.w  #$C,(s_bonus_stage_robo_parts+10*$20+$10).l
+                move.l  #off_D25AC,(s_bonus_stage_robo_parts+10*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5388,a0
+                movea.l #s_bonus_stage_things+12*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7710).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+10*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53A4,a0
+                movea.l #s_bonus_stage_things+13*$1C,a0
                 move.w  #7,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53A6,a0
+                movea.l #s_bonus_stage_things+13*$1C+$2,a0
                 move.l  #$4F0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53AA,a0
+                movea.l #s_bonus_stage_things+13*$1C+$6,a0
                 move.l  #$E70000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53BC,a0
-                move.l  #$FF7714,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                movea.l #s_bonus_stage_things+13*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+11*$20,(a0,d0.w)
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53B6,a0
+                movea.l #s_bonus_stage_things+13*$1C+$12,a0
                 move.w  #3,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7722).l
-                move.l  #off_CF0E8,($FF7728).l
-                move.w  #$C,($FF7724).l
-                move.l  #off_D25D4,($FF772C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+11*$20+$E).l
+                move.l  #off_CF0E8,(s_bonus_stage_robo_parts+11*$20+$14).l
+                move.w  #$C,(s_bonus_stage_robo_parts+11*$20+$10).l
+                move.l  #off_D25D4,(s_bonus_stage_robo_parts+11*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53A4,a0
+                movea.l #s_bonus_stage_things+13*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7730).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+11*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53C0,a0
+                movea.l #s_bonus_stage_things+14*$1C,a0
                 move.w  #7,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53C2,a0
+                movea.l #s_bonus_stage_things+14*$1C+$2,a0
                 move.l  #$D50000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53C6,a0
+                movea.l #s_bonus_stage_things+14*$1C+$6,a0
                 move.l  #$E70000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53D8,a0
-                move.l  #$FF7734,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                movea.l #s_bonus_stage_things+14*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+12*$20,(a0,d0.w)
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53D2,a0
+                movea.l #s_bonus_stage_things+14*$1C+$12,a0
                 move.w  #5,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7742).l
-                move.l  #off_CF0E8,($FF7748).l
-                move.w  #$C,($FF7744).l
-                move.l  #off_D25FC,($FF774C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+12*$20+$E).l
+                move.l  #off_CF0E8,(s_bonus_stage_robo_parts+12*$20+$14).l
+                move.w  #$C,(s_bonus_stage_robo_parts+12*$20+$10).l
+                move.l  #off_D25FC,(s_bonus_stage_robo_parts+12*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53C0,a0
+                movea.l #s_bonus_stage_things+14*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7750).l
-                move.w  ($FF568E).l,d0
+                move.l  a0,(s_bonus_stage_robo_parts+12*$20+$1C).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53DC,a0
+                movea.l #s_bonus_stage_things+15*$1C,a0
                 move.w  #7,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53DE,a0
+                movea.l #s_bonus_stage_things+15*$1C+$2,a0
                 move.l  #$D50000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53E2,a0
+                movea.l #s_bonus_stage_things+15*$1C+$6,a0
                 move.l  #$16D0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53F4,a0
-                move.l  #$FF7754,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                movea.l #s_bonus_stage_things+15*$1C+$18,a0
+                move.l  #s_bonus_stage_robo_parts+13*$20,(a0,d0.w)
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53EE,a0
+                movea.l #s_bonus_stage_things+15*$1C+$12,a0
                 move.w  #7,(a0,d0.w)
                 move.w  ($FF5482).l,d0
                 addi.w  #$6000,d0
-                move.w  d0,($FF7762).l
-                move.l  #off_CF0E8,($FF7768).l
-                move.w  #$C,($FF7764).l
-                move.l  #off_D2624,($FF776C).l
-                move.w  ($FF568E).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+13*$20+$E).l
+                move.l  #off_CF0E8,(s_bonus_stage_robo_parts+13*$20+$14).l
+                move.w  #$C,(s_bonus_stage_robo_parts+13*$20+$10).l
+                move.l  #off_D2624,(s_bonus_stage_robo_parts+13*$20+$18).l
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF53DC,a0
+                movea.l #s_bonus_stage_things+15*$1C,a0
                 lea     (a0,d0.w),a0
-                move.l  a0,($FF7770).l
+                move.l  a0,(s_bonus_stage_robo_parts+13*$20+$1C).l
 
 loc_FC42A:                              ; CODE XREF: RunUpdate_BonusStage+AD2↑j
                                         ; RunUpdate_BonusStage+DE0↑j ...
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52FC,a0
+                movea.l #s_bonus_stage_things+7*$1C,a0
                 move.w  #4,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52FE,a0
+                movea.l #s_bonus_stage_things+7*$1C+$2,a0
                 move.l  #$920000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5302,a0
+                movea.l #s_bonus_stage_things+7*$1C+$6,a0
                 move.l  #$12A0000,(a0,d0.w)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5314,a0
+                movea.l #s_bonus_stage_things+7*$1C+$18,a0
                 move.l  #$FF40C0,(a0,d0.w)
                 move.w  d5,d0
                 addi.w  #$2000,d0
@@ -64349,7 +64349,7 @@ loc_FC5E0:                              ; CODE XREF: RunUpdate_BonusStage+3976�
                                         ; RunUpdate_BonusStage+3980↓j ...
                 cmpi.w  #3,($FF3CBC).l
                 bne.s   loc_FC610
-                cmpi.w  #8,($FF7842).l
+                cmpi.w  #8,(s_bonus_stage_clucks_destroyed).l
                 bge.s   loc_FC610
                 subq.w  #1,($FF7794).l
                 bgt.s   loc_FC610
@@ -64369,7 +64369,7 @@ loc_FC610:                              ; CODE XREF: RunUpdate_BonusStage+2060�
                 eor.b   d1,d0
                 and.b   ($FF573D).l,d0
                 move.b  d0,($FF573C).l
-                tst.w   ($FF5468).l
+                tst.w   (s_bonus_stage_power_off).l
                 bne.w   loc_FC8D6
                 tst.w   ($FF5742).l
                 beq.s   loc_FC65A
@@ -64481,7 +64481,7 @@ loc_FC7AA:                              ; CODE XREF: RunUpdate_BonusStage+2212�
 ; ---------------------------------------------------------------------------
 
 loc_FC7BC:                              ; CODE XREF: RunUpdate_BonusStage+2228↑j
-                move.w  #1,($FF5468).l
+                move.w  #1,(s_bonus_stage_power_off).l
                 pea     ($77).w
                 jsr     GEMS_PlayExclusiveAudio
                 addq.l  #4,sp
@@ -64500,7 +64500,7 @@ loc_FC7E6:                              ; CODE XREF: RunUpdate_BonusStage+2200�
                 clr.w   ($FF5898).l
 
 loc_FC7F6:                              ; CODE XREF: RunUpdate_BonusStage+2266↑j
-                tst.w   ($FF5468).l
+                tst.w   (s_bonus_stage_power_off).l
                 bne.s   loc_FC82E
                 btst    #6,d2
                 beq.s   loc_FC80C
@@ -64527,7 +64527,7 @@ loc_FC82E:                              ; CODE XREF: RunUpdate_BonusStage+2274�
                 bne.s   loc_FC856
                 pea     (off_D2570).l
                 pea     ($FF4100).l
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
 
 loc_FC856:                              ; CODE XREF: RunUpdate_BonusStage+22BA↑j
@@ -64538,13 +64538,13 @@ loc_FC856:                              ; CODE XREF: RunUpdate_BonusStage+22BA�
 loc_FC85E:                              ; CODE XREF: RunUpdate_BonusStage+22AC↑j
                 pea     (off_D2566).l
                 pea     ($FF4100).l
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 pea     (off_D2584).l
 
 loc_FC876:                              ; CODE XREF: RunUpdate_BonusStage+22D4↑j
                 pea     ($FF4120).l
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 tst.w   ($FFAB74).l
                 bne.s   loc_FC8B2
@@ -64553,7 +64553,7 @@ loc_FC876:                              ; CODE XREF: RunUpdate_BonusStage+22D4�
                 bne.s   loc_FC8AA
                 pea     (off_D2570).l
                 pea     ($FF4180).l
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
 
 loc_FC8AA:                              ; CODE XREF: RunUpdate_BonusStage+230E↑j
@@ -64564,13 +64564,13 @@ loc_FC8AA:                              ; CODE XREF: RunUpdate_BonusStage+230E�
 loc_FC8B2:                              ; CODE XREF: RunUpdate_BonusStage+2300↑j
                 pea     (off_D2566).l
                 pea     ($FF4180).l
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 pea     (off_D2584).l
 
 loc_FC8CA:                              ; CODE XREF: RunUpdate_BonusStage+2328↑j
                 pea     ($FF41A0).l
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
 
 loc_FC8D6:                              ; CODE XREF: RunUpdate_BonusStage+20C0↑j
@@ -64584,13 +64584,13 @@ loc_FC8D6:                              ; CODE XREF: RunUpdate_BonusStage+20C0�
 loc_FC8EE:                              ; CODE XREF: RunUpdate_BonusStage+2354↑j
                                         ; RunUpdate_BonusStage+235C↑j
                 clr.w   ($FFAD22).l
-                bsr.w   BonusStage_InnerUpdate
+                bsr.w   BonusStage_DoCreatureCollisions
                 bsr.w   BonusStage_FlipperStateMachine
                 bsr.w   BonusStage_UnknownStateSetter
                 moveq   #0,d3
-                movea.l #$FF5238,a2
-                movea.l #$FF76B4,a4
-                movea.l #$FF7694,a5
+                movea.l #s_bonus_stage_things,a2
+                movea.l #s_bonus_stage_robo_parts+8*$20,a4
+                movea.l #s_bonus_stage_robo_parts+7*$20,a5
                 bra.w   loc_FD886
 ; ---------------------------------------------------------------------------
 
@@ -64748,30 +64748,30 @@ off_FCA6A:      dc.w loc_FCA78-*        ; DATA XREF: RunUpdate_BonusStage+24DA�
 ; ---------------------------------------------------------------------------
 
 loc_FCA78:                              ; DATA XREF: RunUpdate_BonusStage:off_FCA6A↑o
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E6,a0
+                movea.l #s_bonus_stage_things+6*$1C+$6,a0
                 move.l  (a0,d0.w),d0
                 subi.l  #$200000,d0
                 move.l  d0,6(a2)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E2,a0
+                movea.l #s_bonus_stage_things+6*$1C+$2,a0
                 move.l  (a0,d0.w),d0
                 addi.l  #$200000,d0
                 move.l  d0,2(a2)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52EA,a0
+                movea.l #s_bonus_stage_things+6*$1C+$A,a0
                 move.l  (a0,d0.w),d0
                 addi.l  #unk_40000,d0
 
@@ -64787,90 +64787,90 @@ loc_FCAE6:                              ; CODE XREF: RunUpdate_BonusStage+2DCE�
 ; ---------------------------------------------------------------------------
 
 loc_FCAEE:                              ; DATA XREF: RunUpdate_BonusStage+24E4↑o
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E6,a0
+                movea.l #s_bonus_stage_things+6*$1C+$6,a0
                 move.l  (a0,d0.w),d0
                 subi.l  #$200000,d0
                 move.l  d0,6(a2)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E2,a0
+                movea.l #s_bonus_stage_things+6*$1C+$2,a0
                 move.l  (a0,d0.w),d0
                 addi.l  #$100000,d0
                 move.l  d0,2(a2)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52EA,a0
+                movea.l #s_bonus_stage_things+6*$1C+$A,a0
                 move.l  (a0,d0.w),d0
                 addi.l  #dword_60000,d0
                 bra.s   loc_FCADA
 ; ---------------------------------------------------------------------------
 
 loc_FCB52:                              ; DATA XREF: RunUpdate_BonusStage+24E6↑o
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E6,a0
+                movea.l #s_bonus_stage_things+6*$1C+$6,a0
                 move.l  (a0,d0.w),d0
                 subi.l  #$300000,d0
                 move.l  d0,6(a2)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E2,a0
+                movea.l #s_bonus_stage_things+6*$1C+$2,a0
                 move.l  (a0,d0.w),d0
                 subi.l  #$100000,d0
                 move.l  d0,2(a2)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52EA,a0
+                movea.l #s_bonus_stage_things+6*$1C+$A,a0
                 move.l  (a0,d0.w),d0
                 subi.l  #dword_60000,d0
                 bra.w   loc_FCADA
 ; ---------------------------------------------------------------------------
 
 loc_FCBB8:                              ; DATA XREF: RunUpdate_BonusStage+24E8↑o
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E6,a0
+                movea.l #s_bonus_stage_things+6*$1C+$6,a0
                 move.l  (a0,d0.w),d0
                 subi.l  #$200000,d0
                 move.l  d0,6(a2)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E2,a0
+                movea.l #s_bonus_stage_things+6*$1C+$2,a0
                 move.l  (a0,d0.w),d0
                 subi.l  #$200000,d0
                 move.l  d0,2(a2)
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52EA,a0
+                movea.l #s_bonus_stage_things+6*$1C+$A,a0
                 move.l  (a0,d0.w),d0
                 subi.l  #unk_40000,d0
                 bra.w   loc_FCADA
@@ -64986,7 +64986,7 @@ loc_FCD54:                              ; CODE XREF: RunUpdate_BonusStage+27A2�
 ; ---------------------------------------------------------------------------
 
 loc_FCD6A:                              ; DATA XREF: RunUpdate_BonusStage+2482↑o
-                tst.w   ($FFAD1A).l
+                tst.w   (s_bonus_stage_robotnik_hit).l
                 beq.s   loc_FCD7A
 
 loc_FCD72:                              ; CODE XREF: RunUpdate_BonusStage+2884↓j
@@ -65004,10 +65004,10 @@ loc_FCD7A:                              ; CODE XREF: RunUpdate_BonusStage+27E8�
                 moveq   #1,d1
                 cmp.l   d0,d1
                 bne.s   loc_FCDC4
-                move.w  ($FF763E).l,d0
+                move.w  (s_bonus_stage_robo_parts+4*$20+$A).l,d0
                 addi.w  #$60,d0 ; '`'
                 move.l  d0,-(sp)
-                move.w  ($FF763C).l,d0
+                move.w  (s_bonus_stage_robo_parts+4*$20+$8).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
                 bsr.w   sub_F6B92
@@ -65105,7 +65105,7 @@ loc_FCE7E:                              ; CODE XREF: RunUpdate_BonusStage+28E0�
 ; ---------------------------------------------------------------------------
 
 loc_FCE86:                              ; DATA XREF: RunUpdate_BonusStage+285E↑o
-                move.w  #8,($FFAD18).l
+                move.w  #8,(s_bonus_stage_robotnik_hit_timer).l
                 subq.w  #1,$16(a2)
                 cmpi.w  #1,$16(a2)
                 ble.s   loc_FCE6A
@@ -65135,7 +65135,7 @@ loc_FCECE:                              ; DATA XREF: RunUpdate_BonusStage+2864�
                 subq.w  #1,$16(a2)
                 bne.s   loc_FCEF0
                 clr.w   $12(a2)
-                clr.w   ($FFAD1A).l
+                clr.w   (s_bonus_stage_robotnik_hit).l
                 bra.s   loc_FCEF0
 ; ---------------------------------------------------------------------------
 
@@ -65152,40 +65152,40 @@ loc_FCEF0:                              ; CODE XREF: RunUpdate_BonusStage+27EE�
                 movea.l $18(a2),a0
                 move.w  $A(a0),d4
                 ext.l   d4
-                move.w  d2,($FF763C).l
-                move.w  d4,($FF763E).l
+                move.w  d2,(s_bonus_stage_robo_parts+4*$20+$8).l
+                move.w  d4,(s_bonus_stage_robo_parts+4*$20+$A).l
                 move.w  d2,d0
                 addi.w  #$18,d0
-                move.w  d0,($FF761C).l
-                move.w  d4,($FF761E).l
+                move.w  d0,(s_bonus_stage_robo_parts+3*$20+$8).l
+                move.w  d4,(s_bonus_stage_robo_parts+3*$20+$A).l
                 move.w  d2,d0
                 addi.w  #-$18,d0
-                move.w  d0,($FF75FC).l
-                move.w  d4,($FF75FE).l
+                move.w  d0,(s_bonus_stage_robo_parts+2*$20+$8).l
+                move.w  d4,(s_bonus_stage_robo_parts+2*$20+$A).l
                 move.w  d2,d0
                 addq.w  #8,d0
-                move.w  d0,($FF75DC).l
-                move.w  d4,($FF75DE).l
+                move.w  d0,(s_bonus_stage_robo_parts+1*$20+$8).l
+                move.w  d4,(s_bonus_stage_robo_parts+1*$20+$A).l
                 move.w  d2,d0
                 addi.w  #-8,d0
-                move.w  d0,($FF75BC).l
-                move.w  d4,($FF75BE).l
+                move.w  d0,(s_bonus_stage_robo_parts+$8).l
+                move.w  d4,(s_bonus_stage_robo_parts+$A).l
                 bra.w   loc_FD880
 ; ---------------------------------------------------------------------------
 
 loc_FCF5A:                              ; DATA XREF: RunUpdate_BonusStage+2488↑o
-                move.w  ($FF75DC).l,($FF75BC).l
-                move.w  ($FF75DE).l,($FF75BE).l
-                move.w  ($FF75DC).l,($FF75FC).l
-                move.w  ($FF75DE).l,($FF75FE).l
-                move.w  ($FF75DC).l,($FF761C).l
-                move.w  ($FF75DE).l,($FF761E).l
-                move.w  ($FF75DC).l,($FF763C).l
-                move.w  ($FF75DE).l,($FF763E).l
-                move.w  ($FF75DC).l,($FF765C).l
-                move.w  ($FF75DE).l,($FF765E).l
-                move.w  ($FF75DC).l,($FF777C).l
-                move.w  ($FF75DE).l,($FF777E).l
+                move.w  (s_bonus_stage_robo_parts+1*$20+$8).l,(s_bonus_stage_robo_parts+$8).l
+                move.w  (s_bonus_stage_robo_parts+1*$20+$A).l,(s_bonus_stage_robo_parts+$A).l
+                move.w  (s_bonus_stage_robo_parts+1*$20+$8).l,(s_bonus_stage_robo_parts+2*$20+$8).l
+                move.w  (s_bonus_stage_robo_parts+1*$20+$A).l,(s_bonus_stage_robo_parts+2*$20+$A).l
+                move.w  (s_bonus_stage_robo_parts+1*$20+$8).l,(s_bonus_stage_robo_parts+3*$20+$8).l
+                move.w  (s_bonus_stage_robo_parts+1*$20+$A).l,(s_bonus_stage_robo_parts+3*$20+$A).l
+                move.w  (s_bonus_stage_robo_parts+1*$20+$8).l,(s_bonus_stage_robo_parts+4*$20+$8).l
+                move.w  (s_bonus_stage_robo_parts+1*$20+$A).l,(s_bonus_stage_robo_parts+4*$20+$A).l
+                move.w  (s_bonus_stage_robo_parts+1*$20+$8).l,(s_bonus_stage_robo_parts+5*$20+$8).l
+                move.w  (s_bonus_stage_robo_parts+1*$20+$A).l,(s_bonus_stage_robo_parts+5*$20+$A).l
+                move.w  (s_bonus_stage_robo_parts+1*$20+$8).l,(s_bonus_stage_robo_parts+14*$20+$8).l
+                move.w  (s_bonus_stage_robo_parts+1*$20+$A).l,(s_bonus_stage_robo_parts+14*$20+$A).l
                 bra.w   loc_FD880
 ; ---------------------------------------------------------------------------
 
@@ -65310,9 +65310,9 @@ loc_FD0BE:                              ; CODE XREF: RunUpdate_BonusStage+2C98�
                 move.w  #$FFFF,(a2)
                 cmpi.w  #2,($FF3CBC).l
                 bne.w   loc_FD880
-                subq.w  #1,($FFEE7E).l
-                move.w  ($FF58D0).l,d0
-                addq.w  #1,($FF58D0).l
+                subq.w  #1,(s_bonus_stage_hold_end).l
+                move.w  (s_bonus_stage_chambers_destroyed).l,d0
+                addq.w  #1,(s_bonus_stage_chambers_destroyed).l
                 lsl.w   #2,d0
                 movea.l #off_D20F0,a0
                 move.l  (a0,d0.w),d0
@@ -65320,7 +65320,7 @@ loc_FD0BE:                              ; CODE XREF: RunUpdate_BonusStage+2C98�
                 pea     ($2F).w
                 jsr     GEMS_PlayExclusiveAudio
                 addq.l  #4,sp
-                move.w  ($FF58D0).l,d0
+                move.w  (s_bonus_stage_chambers_destroyed).l,d0
                 lsl.w   #2,d0
                 movea.l #word_D210E,a0
                 move.w  (a0,d0.w),d1
@@ -65441,11 +65441,11 @@ loc_FD21A:                              ; CODE XREF: RunUpdate_BonusStage+2C0C�
 ; ---------------------------------------------------------------------------
 
 loc_FD224:                              ; DATA XREF: RunUpdate_BonusStage+248E↑o
-                move.w  ($FF76BC).l,($FF769C).l
-                move.w  ($FF76BE).l,($FF769E).l
-                cmpi.w  #7,($FF58D0).l
+                move.w  (s_bonus_stage_robo_parts+8*$20+$8).l,(s_bonus_stage_robo_parts+7*$20+$8).l
+                move.w  (s_bonus_stage_robo_parts+8*$20+$A).l,(s_bonus_stage_robo_parts+7*$20+$A).l
+                cmpi.w  #7,(s_bonus_stage_chambers_destroyed).l
                 bne.s   loc_FD294
-                addq.w  #1,($FFEE7E).l
+                addq.w  #1,(s_bonus_stage_hold_end).l
                 tst.w   $14(a2)
                 beq.s   loc_FD298
                 clr.w   $14(a2)
@@ -65453,14 +65453,14 @@ loc_FD224:                              ; DATA XREF: RunUpdate_BonusStage+248E�
                 clr.w   $16(a2)
                 pea     (off_D2C32).l
                 move.l  a4,-(sp)
-                bsr.w   sub_F789A
-                move.w  ($FF76BE).l,d0
+                bsr.w   BonusStage_BeginAnimation
+                move.w  (s_bonus_stage_robo_parts+8*$20+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                move.w  ($FF76BC).l,d0
+                move.w  (s_bonus_stage_robo_parts+8*$20+$8).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_F6A66
+                bsr.w   BonusStage_StartExplosion
                 pea     ($6B).w
                 jsr     GEMS_PlayExclusiveAudio
                 lea     $14(sp),sp
@@ -65504,13 +65504,13 @@ loc_FD2C2:                              ; DATA XREF: RunUpdate_BonusStage:off_FD
                 move.w  #$32,$16(a2) ; '2'
                 pea     (off_D2BCE).l
                 move.l  a5,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 pea     (off_D2B4C).l
 
 loc_FD2FA:                              ; CODE XREF: RunUpdate_BonusStage+2D9E↓j
                 move.l  a4,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 bra.w   loc_FD880
 ; ---------------------------------------------------------------------------
@@ -65520,7 +65520,7 @@ loc_FD306:                              ; CODE XREF: RunUpdate_BonusStage+2D50�
                 move.w  #$32,$16(a2) ; '2'
                 pea     (off_D2BB0).l
                 move.l  a5,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 pea     (off_D2B2E).l
                 bra.s   loc_FD2FA
@@ -65532,10 +65532,10 @@ loc_FD328:                              ; DATA XREF: RunUpdate_BonusStage+2D2A�
                 move.w  #$F,$16(a2)
                 pea     (off_D2B74).l
                 move.l  a5,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_D2AF2).l
                 move.l  a4,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 lea     $10(sp),sp
 
 loc_FD350:                              ; CODE XREF: RunUpdate_BonusStage+3232↓j
@@ -65558,10 +65558,10 @@ loc_FD374:                              ; DATA XREF: RunUpdate_BonusStage+2D2C�
                 move.w  #$F,$16(a2)
                 pea     (off_D2B92).l
                 move.l  a5,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_D2B10).l
                 move.l  a4,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 lea     $10(sp),sp
 
 loc_FD39C:                              ; CODE XREF: RunUpdate_BonusStage+3244↓j
@@ -65584,10 +65584,10 @@ loc_FD3C0:                              ; DATA XREF: RunUpdate_BonusStage+2D2E�
                 bgt.w   loc_FD880
                 pea     (off_D2BB0).l
                 move.l  a5,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_D2B2E).l
                 move.l  a4,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 lea     $10(sp),sp
 
 loc_FD3E8:                              ; CODE XREF: RunUpdate_BonusStage+325E↓j
@@ -65615,10 +65615,10 @@ loc_FD414:                              ; DATA XREF: RunUpdate_BonusStage+2D30�
                 bgt.w   loc_FD880
                 pea     (off_D2BCE).l
                 move.l  a5,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_D2B4C).l
                 move.l  a4,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 lea     $10(sp),sp
 
 loc_FD43C:                              ; CODE XREF: RunUpdate_BonusStage+3278↓j
@@ -65642,10 +65642,10 @@ loc_FD458:                              ; DATA XREF: RunUpdate_BonusStage+2D32�
                 ble.s   loc_FD492
                 pea     (off_D2BCE).l
                 move.l  a5,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_D2B4C).l
                 move.l  a4,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 lea     $10(sp),sp
                 move.w  #6,$12(a2)
                 bra.w   loc_FD880
@@ -65656,10 +65656,10 @@ loc_FD492:                              ; CODE XREF: RunUpdate_BonusStage+2EE2�
                 bge.w   loc_FCAE6
                 pea     (off_D2BB0).l
                 move.l  a5,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_D2B2E).l
                 move.l  a4,-(sp)
-                bsr.w   sub_F789A
+                bsr.w   BonusStage_BeginAnimation
                 lea     $10(sp),sp
                 move.w  #7,$12(a2)
                 bra.w   loc_FD880
@@ -65683,30 +65683,30 @@ loc_FD4DA:                              ; DATA XREF: RunUpdate_BonusStage+2D36�
 
 loc_FD4F2:                              ; DATA XREF: RunUpdate_BonusStage+2D38↑o
                 clr.l   $A(a2)
-                clr.w   ($FF769C).l
-                clr.w   ($FF769E).l
+                clr.w   (s_bonus_stage_robo_parts+7*$20+$8).l
+                clr.w   (s_bonus_stage_robo_parts+7*$20+$A).l
                 addq.w  #1,$16(a2)
                 cmpi.w  #5,$16(a2)
                 bne.s   loc_FD52C
-                move.w  ($FF76BE).l,d0
+                move.w  (s_bonus_stage_robo_parts+8*$20+$A).l,d0
                 addi.w  #$78,d0 ; 'x'
                 move.l  d0,-(sp)
-                move.w  ($FF76BC).l,d0
+                move.w  (s_bonus_stage_robo_parts+8*$20+$8).l,d0
                 addi.w  #$78,d0 ; 'x'
                 move.l  d0,-(sp)
-                bsr.w   sub_F6A66
+                bsr.w   BonusStage_StartExplosion
                 addq.l  #8,sp
 
 loc_FD52C:                              ; CODE XREF: RunUpdate_BonusStage+2F84↑j
                 cmpi.w  #$A,$16(a2)
                 bne.s   loc_FD552
-                move.w  ($FF76BE).l,d0
+                move.w  (s_bonus_stage_robo_parts+8*$20+$A).l,d0
                 addi.w  #$78,d0 ; 'x'
                 move.l  d0,-(sp)
-                move.w  ($FF76BC).l,d0
+                move.w  (s_bonus_stage_robo_parts+8*$20+$8).l,d0
                 addi.w  #$88,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_F6A66
+                bsr.w   BonusStage_StartExplosion
                 addq.l  #8,sp
 
 loc_FD552:                              ; CODE XREF: RunUpdate_BonusStage+2FAA↑j
@@ -65963,24 +65963,24 @@ loc_FD7EA:                              ; DATA XREF: RunUpdate_BonusStage+31EA�
 ; ---------------------------------------------------------------------------
 
 loc_FD804:                              ; DATA XREF: RunUpdate_BonusStage+2496↑o
-                move.w  ($FF765C).l,($FF767C).l
-                move.w  ($FF765E).l,($FF767E).l
-                move.w  ($FF765C).l,d0
+                move.w  (s_bonus_stage_robo_parts+5*$20+$8).l,(s_bonus_stage_robo_parts+6*$20+$8).l
+                move.w  (s_bonus_stage_robo_parts+5*$20+$A).l,(s_bonus_stage_robo_parts+6*$20+$A).l
+                move.w  (s_bonus_stage_robo_parts+5*$20+$8).l,d0
                 addi.w  #-$32,d0
-                move.w  d0,($FF769C).l
-                move.w  ($FF765E).l,($FF769E).l
-                move.w  ($FF765C).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+7*$20+$8).l
+                move.w  (s_bonus_stage_robo_parts+5*$20+$A).l,(s_bonus_stage_robo_parts+7*$20+$A).l
+                move.w  (s_bonus_stage_robo_parts+5*$20+$8).l,d0
                 addi.w  #-$32,d0
-                move.w  d0,($FF76BC).l
-                move.w  ($FF765E).l,($FF76BE).l
-                move.w  ($FF765C).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+8*$20+$8).l
+                move.w  (s_bonus_stage_robo_parts+5*$20+$A).l,(s_bonus_stage_robo_parts+8*$20+$A).l
+                move.w  (s_bonus_stage_robo_parts+5*$20+$8).l,d0
                 addi.w  #$32,d0 ; '2'
-                move.w  d0,($FF76DC).l
-                move.w  ($FF765E).l,($FF76DE).l
-                move.w  ($FF765C).l,d0
+                move.w  d0,(s_bonus_stage_robo_parts+9*$20+$8).l
+                move.w  (s_bonus_stage_robo_parts+5*$20+$A).l,(s_bonus_stage_robo_parts+9*$20+$A).l
+                move.w  (s_bonus_stage_robo_parts+5*$20+$8).l,d0
                 addi.w  #$32,d0 ; '2'
-                move.w  d0,($FF76FC).l
-                move.w  ($FF765E).l,($FF76FE).l
+                move.w  d0,(s_bonus_stage_robo_parts+10*$20+$8).l
+                move.w  (s_bonus_stage_robo_parts+5*$20+$A).l,(s_bonus_stage_robo_parts+10*$20+$A).l
 
 loc_FD880:                              ; CODE XREF: RunUpdate_BonusStage+2392↑j
                                         ; RunUpdate_BonusStage+239E↑j ...
@@ -65992,12 +65992,12 @@ loc_FD886:                              ; CODE XREF: RunUpdate_BonusStage+238C�
                 cmp.l   ($FF5894).l,d3
                 blt.w   loc_FC918
                 bsr.w   sub_F6382
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 pea     (a0,d0.w)
                 bsr.w   sub_F780E
                 addq.l  #4,sp
@@ -66018,12 +66018,12 @@ off_FD8CC:      dc.w loc_FD8D4-*        ; DATA XREF: RunUpdate_BonusStage+333C�
 ; ---------------------------------------------------------------------------
 
 loc_FD8D4:                              ; DATA XREF: RunUpdate_BonusStage:off_FD8CC↑o
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 pea     (a0,d0.w)
                 bsr.w   sub_F780E
                 addq.l  #4,sp
@@ -66034,22 +66034,22 @@ loc_FD8F6:                              ; DATA XREF: RunUpdate_BonusStage+3346�
                 moveq   #0,d3
 
 loc_FD8F8:                              ; CODE XREF: RunUpdate_BonusStage+33B2↓j
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 add.w   d3,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 tst.w   (a0,d0.w)
                 blt.s   loc_FD934
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 add.w   d3,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 pea     (a0,d0.w)
                 bsr.w   sub_F780E
                 addq.l  #4,sp
@@ -66066,22 +66066,22 @@ loc_FD940:                              ; DATA XREF: RunUpdate_BonusStage+3348�
                 moveq   #0,d3
 
 loc_FD942:                              ; CODE XREF: RunUpdate_BonusStage+33FC↓j
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 add.w   d3,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 tst.w   (a0,d0.w)
                 blt.s   loc_FD97E
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 add.w   d3,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 pea     (a0,d0.w)
                 bsr.w   sub_F780E
                 addq.l  #4,sp
@@ -66098,22 +66098,22 @@ loc_FD988:                              ; DATA XREF: RunUpdate_BonusStage+334A�
                 moveq   #0,d3
 
 loc_FD98A:                              ; CODE XREF: RunUpdate_BonusStage+3444↓j
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 add.w   d3,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 tst.w   (a0,d0.w)
                 blt.s   loc_FD9C6
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 add.w   d3,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5318,a0
+                movea.l #s_bonus_stage_things+8*$1C,a0
                 pea     (a0,d0.w)
                 bsr.w   sub_F780E
                 addq.l  #4,sp
@@ -66228,19 +66228,19 @@ loc_FDAF2:                              ; CODE XREF: RunUpdate_BonusStage+3504�
                 addq.l  #4,sp
 
 loc_FDB2E:                              ; CODE XREF: RunUpdate_BonusStage+3570↑j
-                tst.w   ($FFAD18).l
+                tst.w   (s_bonus_stage_robotnik_hit_timer).l
                 beq.w   loc_FDC26
-                subq.w  #1,($FFAD18).l
-                tst.w   ($FFAD18).l
+                subq.w  #1,(s_bonus_stage_robotnik_hit_timer).l
+                tst.w   (s_bonus_stage_robotnik_hit_timer).l
                 bne.s   loc_FDB4C
-                clr.w   ($FFAD1A).l
+                clr.w   (s_bonus_stage_robotnik_hit).l
 
 loc_FDB4C:                              ; CODE XREF: RunUpdate_BonusStage+35BC↑j
-                cmpi.w  #$A,($FFAD18).l
+                cmpi.w  #$A,(s_bonus_stage_robotnik_hit_timer).l
                 bge.s   loc_FDB68
-                cmpi.w  #5,($FFAD18).l
+                cmpi.w  #5,(s_bonus_stage_robotnik_hit_timer).l
                 bgt.s   loc_FDBAA
-                tst.w   ($FFAD18).l
+                tst.w   (s_bonus_stage_robotnik_hit_timer).l
                 ble.s   loc_FDBAA
 
 loc_FDB68:                              ; CODE XREF: RunUpdate_BonusStage+35CC↑j
@@ -66282,13 +66282,13 @@ loc_FDC1A:                              ; CODE XREF: RunUpdate_BonusStage+3620�
 loc_FDC26:                              ; CODE XREF: RunUpdate_BonusStage+35AC↑j
                 tst.w   ($FF573E).l
                 bne.s   loc_FDC3E
-                cmpi.w  #7,($FF58D0).l
+                cmpi.w  #7,(s_bonus_stage_chambers_destroyed).l
                 bne.s   loc_FDC3E
-                clr.w   ($FFEE7E).l
+                clr.w   (s_bonus_stage_hold_end).l
 
 loc_FDC3E:                              ; CODE XREF: RunUpdate_BonusStage+36A4↑j
                                         ; RunUpdate_BonusStage+36AE↑j
-                tst.w   ($FFEE7E).l
+                tst.w   (s_bonus_stage_hold_end).l
                 bne.s   loc_FDC70
                 move.w  ($FF573E).l,d0
                 ext.l   d0
@@ -66468,14 +66468,14 @@ loc_FDDA4:                              ; CODE XREF: RunUpdate_BonusStage+3810�
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5238,a0
+                movea.l #s_bonus_stage_things,a0
                 clr.w   (a0,d0.w)
                 move.w  ($FFF1F0).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF523E,a0
+                movea.l #s_bonus_stage_things+$6,a0
                 move.l  #$300000,(a0,d0.w)
                 move.w  ($FFF1F0).l,d0
                 move.w  d0,d1
@@ -66493,14 +66493,14 @@ loc_FDDFA:                              ; CODE XREF: RunUpdate_BonusStage+3868�
                 move.l  #$1130000,d1
 
 loc_FDE00:                              ; CODE XREF: RunUpdate_BonusStage+3870↑j
-                movea.l #$FF523A,a0
+                movea.l #s_bonus_stage_things+$2,a0
                 move.l  d1,(a0,d0.w)
                 move.w  ($FFF1F0).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5242,a0
+                movea.l #s_bonus_stage_things+$A,a0
                 clr.l   (a0,d0.w)
                 jsr     Util_rand
                 ext.l   d0
@@ -66512,7 +66512,7 @@ loc_FDE00:                              ; CODE XREF: RunUpdate_BonusStage+3870�
                 sub.w   d1,d0
                 lsl.w   #2,d0
                 move.l  (sp)+,d1
-                movea.l #$FF5246,a0
+                movea.l #s_bonus_stage_things+$E,a0
                 move.l  d1,(a0,d0.w)
                 move.w  ($FFF1F0).l,d0
                 move.w  d0,d1
@@ -66523,14 +66523,14 @@ loc_FDE00:                              ; CODE XREF: RunUpdate_BonusStage+3870�
                 lsl.w   #5,d1
                 movea.l #$FF7798,a0
                 lea     (a0,d1.w),a0
-                movea.l #$FF5250,a1
+                movea.l #s_bonus_stage_things+$18,a1
                 move.l  a0,(a1,d0.w)
                 move.w  ($FFF1F0).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF524A,a0
+                movea.l #s_bonus_stage_things+$12,a0
                 clr.w   (a0,d0.w)
                 move.w  ($FF5486).l,d0
                 addi.w  #$4000,d0
@@ -66562,7 +66562,7 @@ loc_FDEF2:                              ; CODE XREF: RunUpdate_BonusStage+36EE�
                 move.w  ($FF573E).l,d0
                 or.w    ($FF036C).l,d0
                 bne.w   loc_FC5E0
-                tst.w   ($FFEE7E).l
+                tst.w   (s_bonus_stage_hold_end).l
                 bne.w   loc_FC5E0
                 tst.w   ($FF546A).l
                 bne.s   loc_FDF2C
@@ -66591,17 +66591,17 @@ loc_FDF46:                              ; CODE XREF: RunUpdate_BonusStage+39AC�
                 addq.l  #8,sp
                 addq.w  #1,($FF573E).l
                 subq.w  #1,($FFF20C).l
-                clr.w   ($FF5238).l
-                move.l  #$300000,($FF523E).l
-                move.l  #$1130000,($FF523A).l
-                clr.l   ($FF5242).l
+                clr.w   (s_bonus_stage_things).l
+                move.l  #$300000,(s_bonus_stage_things+$6).l
+                move.l  #$1130000,(s_bonus_stage_things+$2).l
+                clr.l   (s_bonus_stage_things+$A).l
                 jsr     Util_rand
                 ext.l   d0
                 addi.l  #dword_80000,d0
-                move.l  d0,($FF5246).l
-                move.l  #$FF7798,($FF5250).l
-                clr.w   ($FF524A).l
-                clr.w   ($FF5468).l
+                move.l  d0,(s_bonus_stage_things+$E).l
+                move.l  #$FF7798,(s_bonus_stage_things+$18).l
+                clr.w   (s_bonus_stage_things+$12).l
+                clr.w   (s_bonus_stage_power_off).l
                 clr.w   ($FF5742).l
                 clr.w   ($FF5740).l
                 clr.w   ($FF3CB2).l
@@ -66669,7 +66669,7 @@ off_FE090:      dc.w loc_FE098-*        ; DATA XREF: RunUpdate_BonusStage+3B00�
 ; ---------------------------------------------------------------------------
 
 loc_FE098:                              ; DATA XREF: RunUpdate_BonusStage:off_FE090↑o
-                move.w  ($FFEDCE).l,d0
+                move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 ext.l   d0
                 moveq   #4,d1
                 cmp.l   d1,d0
@@ -66723,12 +66723,12 @@ loc_FE0D8:                              ; CODE XREF: RunUpdate_BonusStage+3B1C�
 ; ---------------------------------------------------------------------------
 
 loc_FE0F0:                              ; DATA XREF: RunUpdate_BonusStage+3B0A↑o
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF532C,a0
+                movea.l #s_bonus_stage_things+8*$1C+$14,a0
                 move.w  (a0,d0.w),d0
                 ext.l   d0
                 move.l  d0,d1
@@ -66741,12 +66741,12 @@ loc_FE0F0:                              ; DATA XREF: RunUpdate_BonusStage+3B0A�
                 lsl.l   #3,d0
                 move.l  d0,-(sp)
                 bsr.w   BonusStage_JackpotRisingTick
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF5348,a0
+                movea.l #s_bonus_stage_things+9*$1C+$14,a0
                 move.w  (a0,d0.w),d0
                 ext.l   d0
                 move.l  d0,d1
@@ -66759,12 +66759,12 @@ loc_FE0F0:                              ; DATA XREF: RunUpdate_BonusStage+3B0A�
                 lsl.l   #3,d0
                 move.l  d0,-(sp)
                 bsr.w   BonusStage_JackpotRisingTick
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52F4,a0
+                movea.l #s_bonus_stage_things+6*$1C+$14,a0
                 move.w  (a0,d0.w),d0
                 ext.l   d0
                 move.l  d0,d1
@@ -66787,7 +66787,7 @@ loc_FE0F0:                              ; DATA XREF: RunUpdate_BonusStage+3B0A�
 ; ---------------------------------------------------------------------------
 
 loc_FE19A:                              ; DATA XREF: RunUpdate_BonusStage+3B0C↑o
-                move.w  ($FF58D0).l,d0
+                move.w  (s_bonus_stage_chambers_destroyed).l,d0
                 ext.l   d0
                 moveq   #7,d1
                 cmp.l   d1,d0
@@ -66809,19 +66809,19 @@ off_FE1B4:      dc.w loc_FE274-*        ; DATA XREF: RunUpdate_BonusStage+3C24�
 
 loc_FE1C4:                              ; DATA XREF: RunUpdate_BonusStage+3C30↑o
                                         ; RunUpdate_BonusStage+3C32↑o ...
-                move.w  ($FF58D0).l,d0
+                move.w  (s_bonus_stage_chambers_destroyed).l,d0
                 ext.l   d0
                 move.l  #$C350,d1
                 bra.w   loc_FE266
 ; ---------------------------------------------------------------------------
 
 loc_FE1D6:                              ; DATA XREF: RunUpdate_BonusStage+3C3A↑o
-                move.w  ($FF568E).l,d0
+                move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 sub.w   d1,d0
                 lsl.w   #2,d0
-                movea.l #$FF52E0,a0
+                movea.l #s_bonus_stage_things+6*$1C,a0
                 move.w  (a0,d0.w),d0
                 ext.l   d0
                 moveq   #$FFFFFFFF,d1
@@ -66837,7 +66837,7 @@ loc_FE1FE:                              ; CODE XREF: RunUpdate_BonusStage+3C6C�
 ; ---------------------------------------------------------------------------
 
 loc_FE206:                              ; DATA XREF: RunUpdate_BonusStage+3B0E↑o
-                move.w  ($FF7842).l,d0
+                move.w  (s_bonus_stage_clucks_destroyed).l,d0
                 ext.l   d0
                 moveq   #8,d1
                 cmp.l   d1,d0
@@ -66889,7 +66889,7 @@ loc_FE250:                              ; DATA XREF: RunUpdate_BonusStage+3CA4�
 ; ---------------------------------------------------------------------------
 
 loc_FE258:                              ; DATA XREF: RunUpdate_BonusStage+3CA6↑o
-                move.w  ($FF7842).l,d0
+                move.w  (s_bonus_stage_clucks_destroyed).l,d0
                 ext.l   d0
 
 loc_FE260:                              ; CODE XREF: RunUpdate_BonusStage+3C0E↑j

@@ -66693,7 +66693,7 @@ rom_level_data_ring_count_array:     dc.b $3A ; :            ; DATA XREF: GetRin
                 dc.b $43, $51, $3E
 rom_bonus_data_obj_count_array:      dc.b   3                ; DATA XREF: sub_E1B5A+4E↓o
                 dc.b 2, 3, 2
-rom_bonus_data_obj_ram_locations_array:    dc.l $FF8C9E, $FF9210, $FF8D04, $FF8FAC
+rom_bonus_data_obj_ram_locations_array:    dc.l s_toxic_caves_anim_obj_location, s_lava_powerhouse_anim_obj_location, s_the_machine_anim_obj_location, s_showdown_anim_obj_location
                                         ; DATA XREF: sub_E1B5A+10↓o
 rom_animation_lerp_curve1_question:    dc.l $FDFDFDFD, $FDFEFEFE
                                         ; DATA XREF: sub_D8F22+1B8↓o

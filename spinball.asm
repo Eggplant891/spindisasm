@@ -795,13 +795,13 @@ IRQ_VBlank:                                 ; DATA XREF: ROM:off_78↑o
 ; FUNCTION CHUNK AT ROM:000D3D46 SIZE 00000006 BYTES
 ; FUNCTION CHUNK AT ROM:000F62B8 SIZE 0000003C BYTES
 
-                tst.b   ($FFF2C8).l
+                tst.b   (s_vdp_mutex).l
                 bne.s   loc_D3D46
                 movem.l d0-d1/a0-a1,-(sp)
                 addq.w  #1,($FF0000).l
-                tst.b   ($FF7838).l
+                tst.b   (s_game_is_paused).l
                 bne.s   loc_D3D6C
-                subq.w  #1,($FFF1FA).l
+                subq.w  #1,(s_global_timer_countdown).l
 
 loc_D3D6C:                              ; CODE XREF: IRQ_VBlank+18↑j
                 jsr     VDP_UpdatePaletteData
@@ -826,7 +826,7 @@ loc_D3D9E:                              ; CODE XREF: IRQ_VBlank+4E↑j
                 lsl.b   #2,d1
                 or.b    d1,d0
                 not.b   d0
-                move.b  ($FFF8D7).l,d1
+                move.b  (s_flipper_controls_mode).l,d1
                 beq.s   loc_D3DE4
                 subq.b  #1,d1
                 bne.s   loc_D3DD2
@@ -849,7 +849,7 @@ loc_D3DE2:                              ; CODE XREF: IRQ_VBlank+84↑j
                 or.b    d1,d0
 
 loc_D3DE4:                              ; CODE XREF: IRQ_VBlank+6E↑j
-                move.b  d0,($FF0005).l
+                move.b  d0,(s_joystick_port_1).l
                 move.w  #0,(a1)
                 movem.l (sp)+,d0-d1/a0-a1
 ; End of function IRQ_VBlank
@@ -911,7 +911,7 @@ arg_2           =  6
                 add.w   arg_2(sp),d0
 
 loc_D3E2E:                              ; CODE XREF: WaitForAnyButtonPressedOrTimeout+18↓j
-                tst.b   ($FF0005).l
+                tst.b   (s_joystick_port_1).l
                 bne.s   locret_D3E3E
                 cmp.w   ($FF0000).l,d0
                 bne.s   loc_D3E2E
@@ -1147,17 +1147,17 @@ arg_0           =  4
                 move.l  $C+arg_0(sp),d3
                 tst.l   d3
                 beq.w   loc_D3F58
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 moveq   #2,d0
-                cmp.l   ($FF3CB4).l,d0
+                cmp.l   (s_current_game_state).l,d0
                 bne.s   loc_D3EDA
                 move.b  ($FF10A4).l,d2
                 ext.w   d2
@@ -1197,7 +1197,7 @@ loc_D3EDA:                              ; CODE XREF: AwardScore+32↑j
                 addq.b  #1,$46(a2)
                 addq.b  #1,$49(a2)
                 moveq   #2,d0
-                cmp.l   ($FF3CB4).l,d0
+                cmp.l   (s_current_game_state).l,d0
                 bne.s   loc_D3F58
                 pea     (aExtraBall).l  ; "** EXTRA BALL **"
                 pea     (6).w
@@ -1239,7 +1239,7 @@ arg_0           =  4
                 move.l  d0,d2
                 bpl.s   loc_D3F96
                 neg.l   d2
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -1268,10 +1268,10 @@ Application_StartLevelForCurrentPlayer:                              ; CODE XREF
                                         ; RunUpdate_TallyScoreAndEndLevel:loc_D4E14↓p ...
                 movem.l d2/a2-a4,-(sp)
                 movea.l #$FF75B0,a3
-                movea.l #$FF559E,a4
+                movea.l #s_level_data_load_status_flags,a4
                 jsr     GEMS_MuteAllSounds(pc)
                 nop
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -1303,7 +1303,7 @@ loc_D3FFE:                              ; DATA XREF: ROM:00098F7E↑o
                 move.w  (a3),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_collision_data_array,a0
-                move.l  (a0,d0.w),($FFF1F4).l
+                move.l  (a0,d0.w),(s_current_level_data_collision_sector_array).l
                 move.w  (a3),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_dimensions_array,a0
@@ -1311,24 +1311,24 @@ loc_D3FFE:                              ; DATA XREF: ROM:00098F7E↑o
                 movea.l a0,a2
                 move.w  (a2)+,d0
                 addi.w  #-$140,d0
-                move.w  d0,($FF5748).l
+                move.w  d0,(s_current_level_camera_max_x).l
                 move.w  (a2),d0
                 addi.w  #-$E0,d0
-                move.w  d0,($FF55A2).l
+                move.w  d0,(s_current_level_camera_max_y).l
                 move.w  (a3),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_camera_start_pos_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 move.w  (a2)+,d0
-                move.w  d0,($FF0008).l
-                move.w  d0,($FF5754).l
+                move.w  d0,(s_current_level_camera_start_x).l
+                move.w  d0,(s_camera_x_pos).l
                 move.w  (a2),d0
-                move.w  d0,($FF000A).l
-                move.w  d0,($FF55AA).l
+                move.w  d0,(s_current_level_camera_start_y).l
+                move.w  d0,(s_camera_y_pos).l
                 tst.w   (a3)
                 bne.s   loc_D4092
-                move.w  ($FF5754).l,d0
+                move.w  (s_camera_x_pos).l,d0
                 bra.s   loc_D4094
 ; ---------------------------------------------------------------------------
 
@@ -1336,7 +1336,7 @@ loc_D4092:                              ; CODE XREF: Application_StartLevelForCu
                 clr.w   d0
 
 loc_D4094:                              ; CODE XREF: Application_StartLevelForCurrentPlayer+E4↑j
-                move.w  d0,($FFF214).l
+                move.w  d0,(s_current_level_camera_min_x).l
                 jsr     Ring_InitialiseGlobalData
                 jsr     Player_Initialise
                 jsr     Level_InstantiateFlippers
@@ -1346,7 +1346,7 @@ loc_D4094:                              ; CODE XREF: Application_StartLevelForCu
                 pea     (off_28).w
                 jsr     VDP_UploadOSDTileset
                 lea     $1C(sp),sp
-                clr.w   ($FF783C).l
+                clr.w   (s_global_timer_used_in_level_update).l
                 move.b  #1,($FF10A4).l
                 move.b  #1,($FFEDAA).l
                 clr.w   ($FF5756).l
@@ -1388,7 +1388,7 @@ loc_D4126:                              ; DATA XREF: Application_StartLevelForCu
 
 loc_D412C:                              ; CODE XREF: Application_StartLevelForCurrentPlayer+14E↑j
                                         ; Application_StartLevelForCurrentPlayer+168↑j ...
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -1408,12 +1408,12 @@ loc_D414C:                              ; CODE XREF: Application_StartLevelForCu
                 move.w  (a0,d0.w),d0
 
 loc_D415A:                              ; CODE XREF: Application_StartLevelForCurrentPlayer+19E↑j
-                move.w  d0,($FF000C).l
-                addq.w  #1,($FF0008).l
-                move.w  ($FF55AA).l,d0
+                move.w  d0,(s_global_timer_2).l
+                addq.w  #1,(s_current_level_camera_start_x).l
+                move.w  (s_camera_y_pos).l,d0
                 addi.w  #$E8,d0
-                move.w  d0,($FF000A).l
-                clr.w   ($FF9988).l
+                move.w  d0,(s_current_level_camera_start_y).l
+                clr.w   (s_camera_move_timer_remaining).l
                 clr.w   ($FFEDA4).l
                 jsr     VDPPalette_UpdateAnimations_2
                 jsr     VDP_CopyThenFlipSpriteBuffer
@@ -1455,14 +1455,14 @@ loc_D41D4:                              ; CODE XREF: Application_StartLevelForCu
                 move.l  d1,-(sp)
                 jsr     GEMS_PlayAudio(pc)
                 nop
-                clr.b   ($FF7848).l
+                clr.b   (s_level_completion_in_progress).l
                 pea     (1).w
                 jsr     Level_SetState(pc)
                 nop
                 addq.l  #8,sp
                 jsr     WaitForVBlank
                 clr.w   ($FF0000).l
-                clr.w   ($FFF1FA).l
+                clr.w   (s_global_timer_countdown).l
                 clr.w   ($FFF20A).l
                 movem.l (sp)+,d2/a2-a4
                 rts
@@ -1476,9 +1476,9 @@ LoadLevelTileData:                              ; CODE XREF: Application_MainLoo
                                         ; Application_MainLoop:loc_D53B6↓p
                 movem.l d2/a2-a3,-(sp)
                 movea.l #$FF75B0,a2
-                movea.l #$FF559E,a3
+                movea.l #s_level_data_load_status_flags,a3
                 moveq   #2,d0
-                move.l  d0,($FF3CB4).l
+                move.l  d0,(s_current_game_state).l
                 clr.w   (a3)
                 clr.l   -(sp)
                 move.w  (a2),d0
@@ -1501,9 +1501,9 @@ LoadLevelTileData:                              ; CODE XREF: Application_MainLoo
                 move.l  #$D000,-(sp)
                 pea     (off_28).w
                 jsr     VDP_UploadOSDTileset
-                move.w  ($FF5754).l,d0
+                move.w  (s_camera_x_pos).l,d0
                 addq.w  #1,d0
-                move.w  d0,($FF0008).l
+                move.w  d0,(s_current_level_camera_start_x).l
                 cmpi.w  #3,(a2)
                 bne.s   loc_D42AC
                 move.w  #$168,d0
@@ -1514,8 +1514,8 @@ loc_D42AC:                              ; CODE XREF: LoadLevelTileData+7C↑j
                 move.w  #$E8,d0
 
 loc_D42B0:                              ; CODE XREF: LoadLevelTileData+82↑j
-                add.w   ($FF55AA).l,d0
-                move.w  d0,($FF000A).l
+                add.w   (s_camera_y_pos).l,d0
+                move.w  d0,(s_current_level_camera_start_y).l
                 jsr     Level_InitialisePersistentVars_Common
                 jsr     GameSprite_UpdateVisible
                 jsr     Initialise_ActiveSpriteArray
@@ -1551,7 +1551,7 @@ loc_D4322:                              ; CODE XREF: LoadLevelTileData+100↓j
                 move.w  (a3),d0
                 andi.w  #$A,d0
                 bne.s   loc_D4322
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -1559,7 +1559,7 @@ loc_D4322:                              ; CODE XREF: LoadLevelTileData+100↓j
                 sub.w   d1,d0
                 movea.l #$FF5776,a0
                 clr.l   (a0,d0.w)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -1591,18 +1591,18 @@ MainMenu_StartGameForPlayer:                              ; CODE XREF: MainMenu_
                                         ; Frontend_MainLoop:loc_D480A↓p
                 movem.l d2-d3/a2,-(sp)
                 pea     (off_98).w
-                movea.l #$FF5758,a2
+                movea.l #s_player_data_array,a2
                 move.l  a2,-(sp)
                 jsr     Util_ZeroMemory   ; void Util_ZeroMemory(void *addr, int n);
                                         ; Clears (sets to 0) n bytes of RAM starting at addr.
                 addq.l  #8,sp
                 clr.w   d3
-                tst.b   ($FFF8F8).l ; Is Level select flag enabled?
+                tst.b   (s_cheat_level_select_enabled).l ; Is Level select flag enabled?
                 beq.s   loc_D43E8
                 tst.b   ($FF0006).l
                 bne.s   loc_D43E8
                 jsr     WaitForVBlank
-                move.b  ($FF0005).l,d0
+                move.b  (s_joystick_port_1).l,d0
                 andi.l  #$70,d0
                 moveq   #$40,d1 ; '@'
                 cmp.l   d1,d0
@@ -1643,9 +1643,9 @@ loc_D43EC:                              ; CODE XREF: MainMenu_StartGameForPlayer
                 adda.l  d0,a2
 
 loc_D43FC:                              ; CODE XREF: MainMenu_StartGameForPlayer+5C↑j
-                cmp.b   ($FFF8D4).l,d2
+                cmp.b   (s_number_of_players_playing).l,d2
                 blt.s   loc_D43EC
-                clr.w   ($FF5736).l
+                clr.w   (s_current_player_index).l
                 bsr.w   Application_StartLevelForCurrentPlayer
                 movem.l (sp)+,d2-d3/a2
                 rts
@@ -1657,8 +1657,8 @@ loc_D43FC:                              ; CODE XREF: MainMenu_StartGameForPlayer
 
 RunCurrentLevelUpdate:                              ; CODE XREF: RunUpdate+C↓p
                 move.l  a2,-(sp)
-                movea.l #$FF3CB4,a2
-                move.w  ($FF5736).l,d0
+                movea.l #s_current_game_state,a2
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -1667,9 +1667,9 @@ RunCurrentLevelUpdate:                              ; CODE XREF: RunUpdate+C↓p
                 movea.l #$FF5765,a0
                 cmpi.b  #$12,(a0,d0.w)
                 beq.w   loc_D44B8
-                tst.w   ($FF783C).l
+                tst.w   (s_global_timer_used_in_level_update).l
                 beq.s   loc_D444A
-                subq.w  #1,($FF783C).l
+                subq.w  #1,(s_global_timer_used_in_level_update).l
 
 loc_D444A:                              ; CODE XREF: RunCurrentLevelUpdate+2E↑j
                 move.w  ($FF75B0).l,d0
@@ -1741,12 +1741,12 @@ RunUpdate:                              ; CODE XREF: RunLevelIntro:loc_D46F4↓p
                 jsr     RunAnimatedObjectsUpdate
                 jsr     OSD_RunAnimationUpdate
                 jsr     VDPPalette_UpdateAnimations
-                tst.w   ($FF000C).l
+                tst.w   (s_global_timer_2).l
                 beq.s   locret_D44FE
                 move.w  ($FFF20A).l,d0
                 andi.w  #$3F,d0 ; '?'
                 bne.s   locret_D44FE
-                subq.w  #1,($FF000C).l
+                subq.w  #1,(s_global_timer_2).l
 
 locret_D44FE:                           ; CODE XREF: RunUpdate+2E↑j
                                         ; RunUpdate+3A↑j
@@ -1760,8 +1760,8 @@ locret_D44FE:                           ; CODE XREF: RunUpdate+2E↑j
 RunLevelIntro:                              ; CODE XREF: MainMenu_BeginNewGame+5E↓p
                                         ; Application_MainLoop:GAME_STATE_LEVEL_INTRO↓p
                 movem.l a2-a5,-(sp)
-                movea.l #$FF55A0,a3
-                movea.l #$FFF1FA,a4
+                movea.l #s_level_intro_outro_state,a3
+                movea.l #s_global_timer_countdown,a4
                 movea.l #SetPlayerAnimation,a5
                 tst.w   (a3)
                 bge.s   loc_D4568
@@ -1802,17 +1802,17 @@ loc_D455E:                              ; CODE XREF: RunLevelIntro+2A↑j
 ; ---------------------------------------------------------------------------
 
 loc_D4568:                              ; CODE XREF: RunLevelIntro+18↑j
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 addi.l  #$3838,$22(a2)
-                clr.l   ($FF574C).l
+                clr.l   (s_gravity).l
                 move.w  ($FF75B0).l,d0
                 ext.l   d0
                 moveq   #3,d1
@@ -1953,7 +1953,7 @@ loc_D46CE:                              ; DATA XREF: RunLevelIntro+162↑o
 
 loc_D46EC:                              ; CODE XREF: RunLevelIntro+142↑j
                 moveq   #2,d0
-                move.l  d0,($FF3CB4).l
+                move.l  d0,(s_current_game_state).l
 
 loc_D46F4:                              ; CODE XREF: RunLevelIntro+9E↑j
                                         ; RunLevelIntro+C8↑j ...
@@ -1970,8 +1970,8 @@ loc_D46F8:                              ; CODE XREF: RunLevelIntro+64↑j
 
 MainMenu_BeginNewGame:                              ; CODE XREF: Frontend_MainLoop+3C↓p
                 movem.l d2-d6/a2-a4,-(sp)
-                movea.l #$FF573C,a3
-                movea.l #$FFF8D8,a4
+                movea.l #s_gamepad_input,a3
+                movea.l #s_flipper_force_value,a4
                 move.b  #1,($FF0006).l
                 clr.b   d2
                 clr.w   (a3)
@@ -1981,13 +1981,13 @@ MainMenu_BeginNewGame:                              ; CODE XREF: Frontend_MainLo
                 movea.l #unk_BFCA0,a2
                 bsr.w   MainMenu_StartGameForPlayer
                 moveq   #1,d0
-                move.l  d0,($FF001E).l
+                move.l  d0,(s_rand_seed).l
 
 loc_D4734:                              ; CODE XREF: MainMenu_BeginNewGame+BA↓j
                 move.w  ($FF0000).l,d4
-                tst.b   ($FF0005).l
+                tst.b   (s_joystick_port_1).l
                 beq.s   loc_D4752
-                move.b  ($FF0005).l,d0
+                move.b  (s_joystick_port_1).l,d0
                 btst    #7,d0
                 beq.s   loc_D47BC
                 moveq   #1,d5
@@ -1996,14 +1996,14 @@ loc_D4734:                              ; CODE XREF: MainMenu_BeginNewGame+BA↓
 
 loc_D4752:                              ; CODE XREF: MainMenu_BeginNewGame+42↑j
                 moveq   #1,d0
-                cmp.l   ($FF3CB4).l,d0
+                cmp.l   (s_current_game_state).l,d0
                 bne.s   loc_D4762
                 bsr.w   RunLevelIntro
                 bra.s   loc_D47AA
 ; ---------------------------------------------------------------------------
 
 loc_D4762:                              ; CODE XREF: MainMenu_BeginNewGame+5C↑j
-                move.w  (a3),($FF74DC).l
+                move.w  (a3),(s_gamepad_input_2).l
                 tst.b   d2
                 beq.s   loc_D4770
                 subq.b  #1,d2
@@ -2027,10 +2027,10 @@ loc_D478A:                              ; CODE XREF: MainMenu_BeginNewGame+70↑
                 move.b  d3,d0
                 move.w  d0,(a3)
                 move.b  1(a3),d0
-                move.b  ($FF74DD).l,d1
+                move.b  (s_previous_input).l,d1
                 eor.b   d1,d0
                 and.b   1(a3),d0
-                move.b  d0,($FF573C).l
+                move.b  d0,(s_gamepad_input).l
                 bsr.w   RunUpdate
 
 loc_D47AA:                              ; CODE XREF: MainMenu_BeginNewGame+62↑j
@@ -2044,7 +2044,7 @@ loc_D47B0:                              ; CODE XREF: MainMenu_BeginNewGame+B8↓
 
 loc_D47BC:                              ; CODE XREF: MainMenu_BeginNewGame+4E↑j
                                         ; MainMenu_BeginNewGame+52↑j ...
-                clr.l   ($FF3CB4).l
+                clr.l   (s_current_game_state).l
                 jsr     ScreenTransition_ToBlack
                 jsr     GEMS_MuteAllSounds(pc)
                 nop
@@ -2111,16 +2111,16 @@ loc_D482C:                              ; CODE XREF: Frontend_MainLoop+30↑j
 
 PlayPlayerVictoryAnimation:                              ; CODE XREF: Level_SetState:loc_D55F8↓p
                 move.l  a2,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
-                clr.b   ($FF9984).l
+                clr.b   (s_level_num_rings).l
                 jsr     LevelInitialise_ActiveSpriteArray
                 clr.l   -(sp)
                 clr.l   -(sp)
@@ -2132,7 +2132,7 @@ PlayPlayerVictoryAnimation:                              ; CODE XREF: Level_SetS
                 pea     (off_C0B14).l
                 jsr     AnimObj_InitialiseInstance
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,(a2)
                 jsr     GEMS_MuteAllSounds(pc)
@@ -2172,21 +2172,21 @@ var_1D          = -$1D
 
                 link    a6,#-$28
                 movem.l d2-d4/a2-a5,-(sp)
-                movea.l #$FF55A0,a5
+                movea.l #s_level_intro_outro_state,a5
                 jsr     RunFlippersUpdate
                 jsr     RunAnimatedObjectsUpdate
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 move.b  $C(a2),d3
                 andi.b  #$80,d3
-                move.w  ($FF573C).l,d2
+                move.w  (s_gamepad_input).l,d2
                 andi.w  #$70,d2 ; 'p'
                 lea     var_1D(a6),a4
                 lea     var_27(a6),a3
@@ -2226,7 +2226,7 @@ loc_D496C:                              ; DATA XREF: RunUpdate_TallyScoreAndEndL
                 jsr     OSD_ClearMessageQueue
                 tst.b   d3
                 bne.s   loc_D497E
-                tst.w   ($FF000C).l
+                tst.w   (s_global_timer_2).l
                 bne.s   loc_D49A0
 
 loc_D497E:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+92↑j
@@ -2245,7 +2245,7 @@ loc_D499A:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
 ; ---------------------------------------------------------------------------
 
 loc_D49A0:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+9A↑j
-                clr.l   ($FF000E).l
+                clr.l   (s_incrementing_display_counter).l
                 move.w  #1,(a5)
                 pea     ($21).w
                 jsr     GEMS_PlayExclusiveAudio(pc)
@@ -2254,13 +2254,13 @@ loc_D49A0:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
 ; ---------------------------------------------------------------------------
 
 loc_D49B6:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+68↑o
-                subq.w  #1,($FF000C).l
+                subq.w  #1,(s_global_timer_2).l
                 bmi.s   loc_D49CA
-                cmpi.l  #$989680,($FF000E).l
+                cmpi.l  #$989680,(s_incrementing_display_counter).l
                 bne.s   loc_D49E8
 
 loc_D49CA:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+DA↑j
-                move.l  ($FF000E).l,-(sp)
+                move.l  (s_incrementing_display_counter).l,-(sp)
                 bsr.w   AwardScore
                 addq.l  #4,sp
                 pea     ($21).w
@@ -2276,7 +2276,7 @@ lbl_next_score_award_phase:                              ; CODE XREF: RunUpdate_
 ; ---------------------------------------------------------------------------
 
 loc_D49E8:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+E6↑j
-                addi.l  #$9C40,($FF000E).l
+                addi.l  #$9C40,(s_incrementing_display_counter).l
                 tst.w   d2
                 bne.w   loc_D4ED0
                 movea.l #aTimeBonus,a0  ; "TIME BONUS"
@@ -2286,7 +2286,7 @@ loc_D4A02:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 move.b  (a0)+,(a1)+
                 bne.s   loc_D4A02
                 pea     (1).w
-                move.l  ($FF000E).l,-(sp)
+                move.l  (s_incrementing_display_counter).l,-(sp)
                 pea     var_28(a6)
                 jsr     Util_NumberValueToString
                 jsr     OSD_ClearMessageQueue
@@ -2302,10 +2302,10 @@ loc_D4A02:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
 ; ---------------------------------------------------------------------------
 
 loc_D4A42:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+6A↑o
-                tst.b   ($FF41C2).l
+                tst.b   (s_is_osd_message_in_progress).l
                 bne.w   loc_D4ED0
-                clr.w   ($FFF1FA).l
-                clr.l   ($FF000E).l
+                clr.w   (s_global_timer_countdown).l
+                clr.l   (s_incrementing_display_counter).l
                 addq.w  #1,(a5)
                 tst.b   $48(a2)
                 bne.w   loc_D4ED0
@@ -2313,14 +2313,14 @@ loc_D4A42:                              ; DATA XREF: RunUpdate_TallyScoreAndEndL
 ; ---------------------------------------------------------------------------
 
 loc_D4A66:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+6C↑o
-                tst.w   ($FFF1FA).l
+                tst.w   (s_global_timer_countdown).l
                 bgt.w   loc_D4ED0
                 subq.b  #1,$48(a2)
                 bpl.s   loc_D4A84
 
 loc_D4A76:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+298↓j
                                         ; RunUpdate_TallyScoreAndEndLevel+34C↓j
-                move.l  ($FF000E).l,-(sp)
+                move.l  (s_incrementing_display_counter).l,-(sp)
                 bsr.w   AwardScore
                 bra.w   loc_D49E0
 ; ---------------------------------------------------------------------------
@@ -2336,7 +2336,7 @@ loc_D4A84:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 addq.l  #4,sp
 
 loc_D4A9C:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+1AC↑j
-                addi.l  #$30D4,($FF000E).l
+                addi.l  #$30D4,(s_incrementing_display_counter).l
                 tst.w   d2
                 bne.w   loc_D4ED0
                 movea.l #aRingsBonus,a0 ; "RINGS BONUS"
@@ -2345,7 +2345,7 @@ loc_D4A9C:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 move.l  (a0)+,(a1)+
                 move.l  (a0)+,(a1)+
                 pea     (1).w
-                move.l  ($FF000E).l,-(sp)
+                move.l  (s_incrementing_display_counter).l,-(sp)
                 pea     var_28(a6)
                 jsr     Util_NumberValueToString
                 jsr     OSD_ClearMessageQueue
@@ -2357,12 +2357,12 @@ loc_D4A9C:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 pea     (4).w
                 jsr     OSD_QueueMessage
                 lea     $24(sp),sp
-                move.w  #4,($FFF1FA).l
+                move.w  #4,(s_global_timer_countdown).l
                 bra.w   loc_D4ED0
 ; ---------------------------------------------------------------------------
 
 loc_D4B00:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+6E↑o
-                tst.b   ($FF41C2).l
+                tst.b   (s_is_osd_message_in_progress).l
                 bne.w   loc_D4ED0
                 tst.w   ($FF5756).l
                 beq.s   loc_D4B4A
@@ -2395,22 +2395,22 @@ loc_D4B4A:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
 
 loc_D4B50:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+70↑o
                                         ; RunUpdate_TallyScoreAndEndLevel+76↑o ...
-                tst.b   ($FF41C2).l
+                tst.b   (s_is_osd_message_in_progress).l
                 bne.w   loc_D4ED0
-                clr.w   ($FFF1FA).l
-                clr.l   ($FF000E).l
+                clr.w   (s_global_timer_countdown).l
+                clr.l   (s_incrementing_display_counter).l
                 bra.w   lbl_next_score_award_phase
 ; ---------------------------------------------------------------------------
 
 loc_D4B6A:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+72↑o
-                tst.w   ($FFF1FA).l
+                tst.w   (s_global_timer_countdown).l
                 bgt.w   loc_D4ED0
                 subq.w  #1,($FF5756).l
                 bmi.w   loc_D4A76
-                addi.l  #dword_30D40,($FF000E).l
+                addi.l  #dword_30D40,(s_incrementing_display_counter).l
                 tst.w   d2
                 bne.w   loc_D4ED0
-                move.l  ($FF000E).l,-(sp)
+                move.l  (s_incrementing_display_counter).l,-(sp)
                 pea     var_28(a6)
                 jsr     Util_itoa
                 addq.l  #8,sp
@@ -2431,12 +2431,12 @@ loc_D4BC8:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 jsr     GEMS_PlayExclusiveAudio(pc)
                 nop
                 addq.l  #4,sp
-                move.w  #$14,($FFF1FA).l
+                move.w  #$14,(s_global_timer_countdown).l
                 bra.w   loc_D4ED0
 ; ---------------------------------------------------------------------------
 
 loc_D4BDC:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+74↑o
-                tst.b   ($FF41C2).l
+                tst.b   (s_is_osd_message_in_progress).l
                 bne.w   loc_D4ED0
                 tst.w   ($FFF1FC).l
                 beq.w   loc_D4B4A
@@ -2457,14 +2457,14 @@ loc_D4C08:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
 ; ---------------------------------------------------------------------------
 
 loc_D4C1E:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+78↑o
-                tst.w   ($FFF1FA).l
+                tst.w   (s_global_timer_countdown).l
                 bgt.w   loc_D4ED0
                 subq.w  #1,($FFF1FC).l
                 bmi.w   loc_D4A76
-                addi.l  #dword_186A0,($FF000E).l
+                addi.l  #dword_186A0,(s_incrementing_display_counter).l
                 tst.w   d2
                 bne.w   loc_D4ED0
-                move.l  ($FF000E).l,-(sp)
+                move.l  (s_incrementing_display_counter).l,-(sp)
                 pea     var_28(a6)
                 jsr     Util_itoa
                 addq.l  #8,sp
@@ -2479,7 +2479,7 @@ loc_D4C1E:                              ; DATA XREF: RunUpdate_TallyScoreAndEndL
 ; ---------------------------------------------------------------------------
 
 loc_D4C72:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+7A↑o
-                tst.b   ($FF41C2).l
+                tst.b   (s_is_osd_message_in_progress).l
                 bne.w   loc_D4ED0
                 tst.b   d3
                 bne.s   loc_D4C9A
@@ -2498,20 +2498,20 @@ loc_D4C9A:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
 ; ---------------------------------------------------------------------------
 
 loc_D4CA0:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+7E↑o
-                tst.w   ($FFF1FA).l
+                tst.w   (s_global_timer_countdown).l
                 bgt.w   loc_D4ED0
                 subq.b  #1,$4A(a2)
                 bpl.s   loc_D4CBE
 
 loc_D4CB0:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+44E↓j
-                move.l  ($FF000E).l,d0
+                move.l  (s_incrementing_display_counter).l,d0
                 add.l   d0,4(a2)
                 bra.w   lbl_next_score_award_phase
 ; ---------------------------------------------------------------------------
 
 loc_D4CBE:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+3CC↑j
-                addi.l  #$989680,($FF000E).l
-                move.l  ($FF000E).l,-(sp)
+                addi.l  #$989680,(s_incrementing_display_counter).l
+                move.l  (s_incrementing_display_counter).l,-(sp)
                 pea     var_28(a6)
                 jsr     Util_itoa
                 addq.l  #8,sp
@@ -2531,7 +2531,7 @@ loc_D4CF4:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
 ; ---------------------------------------------------------------------------
 
 loc_D4D06:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+80↑o
-                tst.b   ($FF41C2).l
+                tst.b   (s_is_osd_message_in_progress).l
                 bne.w   loc_D4ED0
                 tst.b   $46(a2)
                 beq.w   loc_D4B4A
@@ -2540,12 +2540,12 @@ loc_D4D06:                              ; DATA XREF: RunUpdate_TallyScoreAndEndL
 ; ---------------------------------------------------------------------------
 
 loc_D4D22:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+84↑o
-                tst.w   ($FFF1FA).l
+                tst.w   (s_global_timer_countdown).l
                 bgt.w   loc_D4ED0
                 subq.b  #1,$46(a2)
                 bmi.w   loc_D4CB0
-                addi.l  #$4C4B40,($FF000E).l
-                move.l  ($FF000E).l,-(sp)
+                addi.l  #$4C4B40,(s_incrementing_display_counter).l
+                move.l  (s_incrementing_display_counter).l,-(sp)
                 pea     var_28(a6)
                 jsr     Util_itoa
                 addq.l  #8,sp
@@ -2560,7 +2560,7 @@ loc_D4D22:                              ; DATA XREF: RunUpdate_TallyScoreAndEndL
 ; ---------------------------------------------------------------------------
 
 loc_D4D6C:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+86↑o
-                tst.b   ($FF41C2).l
+                tst.b   (s_is_osd_message_in_progress).l
                 bne.w   loc_D4ED0
                 movea.l #aP1Total,a0    ; "P1 TOTAL   "
                 lea     var_28(a6),a1
@@ -2583,7 +2583,7 @@ loc_D4D6C:                              ; DATA XREF: RunUpdate_TallyScoreAndEndL
 ; ---------------------------------------------------------------------------
 
 loc_D4DB6:                              ; DATA XREF: RunUpdate_TallyScoreAndEndLevel+88↑o
-                tst.b   ($FF41C2).l
+                tst.b   (s_is_osd_message_in_progress).l
                 bne.w   loc_D4ED0
                 jsr     ScreenTransition_ToBlack
                 jsr     GEMS_MuteAllSounds(pc)
@@ -2634,9 +2634,9 @@ loc_D4E2A:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
 ; ---------------------------------------------------------------------------
 
 loc_D4E40:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+54C↑j
-                move.w  ($FF5736).l,d2
-                move.b  ($FFF8D4).l,d3
-                move.w  ($FF5736).l,d4
+                move.w  (s_current_player_index).l,d2
+                move.b  (s_number_of_players_playing).l,d3
+                move.w  (s_current_player_index).l,d4
 
 loc_D4E52:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+59C↓j
                 addq.w  #1,d2
@@ -2655,14 +2655,14 @@ loc_D4E5C:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 movea.l #$FF579E,a0
                 tst.b   (a0,d0.w)
                 beq.s   loc_D4E7C
-                move.w  d2,($FF5736).l
+                move.w  d2,(s_current_player_index).l
                 bra.s   loc_D4E14
 ; ---------------------------------------------------------------------------
 
 loc_D4E7C:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+590↑j
                 cmp.w   d4,d2
                 bne.s   loc_D4E52
-                movea.l #$FF5758,a2
+                movea.l #s_player_data_array,a2
                 clr.b   d3
                 clr.w   d2
                 bra.s   loc_D4EA8
@@ -2683,7 +2683,7 @@ loc_D4EA2:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 adda.l  d0,a2
 
 loc_D4EA8:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+5A8↑j
-                move.b  ($FFF8D4).l,d0
+                move.b  (s_number_of_players_playing).l,d0
                 ext.w   d0
                 cmp.w   d2,d0
                 bgt.s   loc_D4E8C
@@ -2730,7 +2730,7 @@ loc_D4EF4:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
 
 Showdown_BG_Tile_Layer_Parallax:                              ; CODE XREF: VDP_UpdateVisibleTileData+66↓p
                                         ; VDP_UpdateVisibleTileData+21E↓p
-                movea.l #$FF000A,a0
+                movea.l #s_current_level_camera_start_y,a0
                 cmpi.w  #$5A0,(a0)
                 blt.s   loc_D4F12
                 move.w  (a0),d0
@@ -2765,16 +2765,16 @@ var_2           = -2
                 link    a6,#-8
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l #$FF75B0,a2
-                movea.l #$FF000A,a3
-                movea.l #$FF0008,a4
-                movea.l #$FFAD1C,a5
-                move.w  ($FF559E).l,d0
+                movea.l #s_current_level_camera_start_y,a3
+                movea.l #s_current_level_camera_start_x,a4
+                movea.l #s_current_level_tileset_ptr,a5
+                move.w  (s_level_data_load_status_flags).l,d0
                 andi.w  #6,d0
                 beq.w   loc_D5226
-                tst.b   ($FF3F3A).l
+                tst.b   (s_can_update_rings).l
                 bne.w   loc_D5226
                 moveq   #1,d6
-                sub.w   ($FF9986).l,d6
+                sub.w   (s_alternating_sprite_buffer_index_question).l,d6
                 move.w  (a4),d4
                 move.w  d4,var_2(a6)
                 ext.l   d4
@@ -2822,11 +2822,11 @@ loc_D4FC0:                              ; CODE XREF: VDP_UpdateVisibleTileData+1
                 move.w  (a2),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_FG_tile_layout_array,a0
-                move.l  (a0,d0.w),($FF3CAC).l
+                move.l  (a0,d0.w),(s_tile_layout_ptr).l
                 move.w  (a2),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_FG_tile_brushes_array,a0
-                move.l  (a0,d0.w),($FF58CC).l
+                move.l  (a0,d0.w),(s_tile_brushes_ptr).l
                 clr.w   (a5)
                 cmp.w   d4,d5
                 bge.s   loc_D4FF0
@@ -2852,11 +2852,11 @@ loc_D4FF8:                              ; CODE XREF: VDP_UpdateVisibleTileData+C
                 move.w  (a2),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_BG_tile_layout_array,a0
-                move.l  (a0,d0.w),($FF3CAC).l
+                move.l  (a0,d0.w),(s_tile_layout_ptr).l
                 move.w  (a2),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_BG_tile_brushes_array,a0
-                move.l  (a0,d0.w),($FF58CC).l
+                move.l  (a0,d0.w),(s_tile_brushes_ptr).l
                 move.w  (a2),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_FG_tileset_array,a1
@@ -2901,11 +2901,11 @@ loc_D5094:                              ; CODE XREF: VDP_UpdateVisibleTileData+2
                 move.w  (a2),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_FG_tile_layout_array,a0
-                move.l  (a0,d0.w),($FF3CAC).l
+                move.l  (a0,d0.w),(s_tile_layout_ptr).l
                 move.w  (a2),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_FG_tile_brushes_array,a0
-                move.l  (a0,d0.w),($FF58CC).l
+                move.l  (a0,d0.w),(s_tile_brushes_ptr).l
                 clr.w   (a5)
                 cmp.w   d2,d6
                 bge.s   loc_D50C4
@@ -2932,11 +2932,11 @@ loc_D50CC:                              ; CODE XREF: VDP_UpdateVisibleTileData+1
                 move.w  (a2),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_BG_tile_layout_array,a0
-                move.l  (a0,d0.w),($FF3CAC).l
+                move.l  (a0,d0.w),(s_tile_layout_ptr).l
                 move.w  (a2),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_BG_tile_brushes_array,a0
-                move.l  (a0,d0.w),($FF58CC).l
+                move.l  (a0,d0.w),(s_tile_brushes_ptr).l
                 move.w  (a2),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_FG_tileset_array,a1
@@ -2966,8 +2966,8 @@ loc_D513C:                              ; CODE XREF: VDP_UpdateVisibleTileData+1
                 ext.l   d0
                 asr.l   #3,d0
                 move.w  d0,d6
-                move.l  #rom_level_data_BG_tile_layout_showdown,($FF3CAC).l
-                move.l  #rom_level_data_BG_tile_brushes_showdown,($FF58CC).l
+                move.l  #rom_level_data_BG_tile_layout_showdown,(s_tile_layout_ptr).l
+                move.l  #rom_level_data_BG_tile_brushes_showdown,(s_tile_brushes_ptr).l
                 move.w  (rom_level_data_FG_tileset_showdown).l,(a5)
                 cmp.w   d2,d6
                 bge.s   loc_D5190
@@ -3029,7 +3029,7 @@ loc_D51E8:                              ; CODE XREF: VDP_UpdateVisibleTileData+2
 
 loc_D5200:                              ; CODE XREF: VDP_UpdateVisibleTileData+2CC↑j
                 move.l  #$40000010,($C00004).l
-                move.w  ($FF000A).l,($C00000).l
+                move.w  (s_current_level_camera_start_y).l,($C00000).l
                 tst.b   var_5(a6)
                 beq.s   loc_D521E
                 move.w  d7,d0
@@ -3055,14 +3055,14 @@ loc_D5226:                              ; CODE XREF: VDP_UpdateVisibleTileData+2
 
 Application_MainLoop:                                   ; CODE XREF: ROM:000006F8↑j
                 movem.l d2/a2-a5,-(sp)
-                movea.l #$FF573C,a2
+                movea.l #s_gamepad_input,a2
                 movea.l #OSD_RunAnimationUpdate,a3
                 movea.l #OSD_QueueMessage,a4
-                movea.l #$FF7838,a5
+                movea.l #s_game_is_paused,a5
                 cmpi.l  #$27182818,($FFF8D0).l
                 beq.s   loc_D5270
                 move.l  #$27182818,($FFF8D0).l
-                move.b  #1,($FFF8D6).l
+                move.b  #1,(s_can_play_audio).l
                 jsr     ResetOptionsConfig
 
 loc_D5270:                              ; CODE XREF: Application_MainLoop+26↑j
@@ -3072,17 +3072,17 @@ loc_D5270:                              ; CODE XREF: Application_MainLoop+26↑j
                 addq.l  #4,sp
 
 MainLoop:                               ; CODE XREF: Application_MainLoop+294↓j
-                move.w  (a2),($FF74DC).l
+                move.w  (a2),(s_gamepad_input_2).l
                 moveq   #0,d0
-                move.b  ($FF0005).l,d0
+                move.b  (s_joystick_port_1).l,d0
                 move.w  d0,(a2)
                 move.b  1(a2),d0
-                move.b  ($FF74DD).l,d1
+                move.b  (s_previous_input).l,d1
                 eor.b   d1,d0
                 and.b   1(a2),d0
-                move.b  d0,($FF573C).l
-                move.w  ($FF0000).l,($FF0012).l
-                move.l  ($FF3CB4).l,d0
+                move.b  d0,(s_gamepad_input).l
+                move.w  ($FF0000).l,(s_previous_application_timer).l
+                move.l  (s_current_game_state).l,d0
                 moveq   #6,d1
                 cmp.l   d1,d0
                 bhi.w   WaitForNextMode
@@ -3114,7 +3114,7 @@ GAME_STATE_NORMAL_LEVEL:                              ; DATA XREF: Application_M
                 move.w  (a2),d0
                 andi.w  #$8000,d0
                 beq.s   loc_D5348
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -3158,7 +3158,7 @@ loc_D5348:                              ; CODE XREF: Application_MainLoop+B6↑j
 ; ---------------------------------------------------------------------------
 
 GAME_STATE_RING_PORTAL_TRANSITION:                              ; DATA XREF: Application_MainLoop+98↑o
-                tst.w   ($FFF1FA).l
+                tst.w   (s_global_timer_countdown).l
                 bgt.w   loc_D5406
                 jsr     ScreenTransition_ToBlack
                 clr.l   -(sp)
@@ -3199,7 +3199,7 @@ loc_D53D2:                              ; CODE XREF: Application_MainLoop+184↑
                 jsr     (a4)
                 lea     $18(sp),sp
                 clr.w   ($FF55A8).l
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -3207,7 +3207,7 @@ loc_D53D2:                              ; CODE XREF: Application_MainLoop+184↑
                 sub.w   d1,d0
                 movea.l #$FF5764,a0
                 move.w  #$212,(a0,d0.w)
-                move.w  #$78,($FFF1FA).l ; 'x'
+                move.w  #$78,(s_global_timer_countdown).l ; 'x'
                 bra.w   WaitForNextMode
 ; ---------------------------------------------------------------------------
 
@@ -3266,13 +3266,13 @@ loc_D5462:                              ; CODE XREF: Application_MainLoop+266↓
 
 GAME_STATE_LEVEL_COMPLETE_OUTRO:                              ; DATA XREF: Application_MainLoop+9C↑o
                 jsr     RunPlayerUpdate
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a1
+                movea.l #s_player_data_array,a1
                 movea.l (a1,d0.w),a0
                 movea.l $3A(a0),a0
                 cmpi.w  #$18,2(a0)
@@ -3291,7 +3291,7 @@ GAME_STATE_LEVEL_END_SCORE_TALLY:                              ; DATA XREF: Appl
 WaitForNextMode:                        ; CODE XREF: Application_MainLoop+84↑j
                                         ; Application_MainLoop+A4↑j ...
                 addq.w  #1,($FFF20A).l
-                move.w  ($FF0012).l,d2
+                move.w  (s_previous_application_timer).l,d2
 
 loc_D54BC:                              ; CODE XREF: Application_MainLoop+292↓j
                 cmp.w   ($FF0000).l,d2
@@ -3317,7 +3317,7 @@ arg_0           =  8
                 movem.l a2-a3,-(sp)
                 movea.l #$FF75B0,a3
                 move.l  arg_0(a6),d0
-                move.l  d0,($FF3CB4).l
+                move.l  d0,(s_current_game_state).l
                 subq.l  #1,d0
                 moveq   #5,d1
                 cmp.l   d1,d0
@@ -3336,19 +3336,19 @@ SetGameState_CurrentStateJumpTable:
 ; ---------------------------------------------------------------------------
 
 SetGameState_LEVEL_INTRO:                              ; DATA XREF: Level_SetState:SetGameState_CurrentStateJumpTable↑o
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
-                move.w  ($FF55AA).l,d0
+                move.w  (s_camera_y_pos).l,d0
                 addi.w  #$F4,d0
                 move.w  d0,$12(a2)
-                clr.w   ($FF55A0).l
+                clr.w   (s_level_intro_outro_state).l
                 tst.w   (a3)
                 bne.s   loc_D5548
                 jsr     Player_UpdateFacingFlag
@@ -3439,7 +3439,7 @@ loc_D55F8:                              ; DATA XREF: Level_SetState+34↑o
 ; ---------------------------------------------------------------------------
 
 loc_D55FE:                              ; DATA XREF: Level_SetState+36↑o
-                clr.w   ($FF55A0).l
+                clr.w   (s_level_intro_outro_state).l
 
 SetGameState_BOSS_ROOM_EXPLODING:                              ; CODE XREF: Level_SetState+1E↑j
                                         ; Level_SetState+80↑j ...
@@ -3459,7 +3459,7 @@ arg_0           =  4
 
                 move.l  d2,-(sp)
                 move.l  4+arg_0(sp),d2
-                tst.b   ($FFF8D6).l
+                tst.b   (s_can_play_audio).l
                 beq.s   loc_D5628
                 move.w  d2,d0
                 move.l  d0,-(sp)
@@ -3482,9 +3482,9 @@ arg_0           =  4
 
                 move.l  d2,-(sp)
                 move.l  4+arg_0(sp),d2
-                tst.b   ($FFF8D6).l
+                tst.b   (s_can_play_audio).l
                 beq.s   loc_D565A
-                tst.b   ($FFF8D5).l
+                tst.b   (s_music_enabled).l
                 beq.s   loc_D565A
                 jsr     GEMS_PlayAudioOnceThenClearQueuedAudio(pc)
                 nop
@@ -3531,7 +3531,7 @@ arg_0           =  4
 
                 move.l  d2,-(sp)
                 move.l  4+arg_0(sp),d2
-                tst.b   ($FFF8D6).l
+                tst.b   (s_can_play_audio).l
                 beq.s   loc_D56A4
                 jsr     GEMS_SendJingleToZ80(pc)
                 nop
@@ -3539,7 +3539,7 @@ arg_0           =  4
                 move.l  d0,-(sp)
                 jsr     GEMSStartSong
                 addq.l  #4,sp
-                move.w  d2,($FF548C).l
+                move.w  d2,(s_current_jingle_playing).l
 
 loc_D56A4:                              ; CODE XREF: GEMS_PlayJingle+C↑j
                 move.l  (sp)+,d2
@@ -3552,7 +3552,7 @@ loc_D56A4:                              ; CODE XREF: GEMS_PlayJingle+C↑j
 
 GEMS_SendJingleToZ80:                              ; CODE XREF: GEMS_PlayJingle+E↑p
                 move.l  a2,-(sp)
-                movea.l #$FF548C,a2
+                movea.l #s_current_jingle_playing,a2
                 tst.w   (a2)
                 blt.s   loc_D56C4
                 move.w  (a2),d0
@@ -3574,7 +3574,7 @@ GEMS_MuteAllSounds:                              ; CODE XREF: Application_GoToBo
                                         ; Application_StartLevelForCurrentPlayer+10↑p ...
                 jsr     GEMSStopAll
                 move.w  #$FFFF,($FF548E).l
-                move.w  #$FFFF,($FF548C).l
+                move.w  #$FFFF,(s_current_jingle_playing).l
                 rts
 ; End of function GEMS_MuteAllSounds
 
@@ -3603,7 +3603,7 @@ loc_D56E8:                              ; CODE XREF: LevelInitialise_AnimObjectA
 GameSprite_UpdateVisible:                              ; CODE XREF: LoadLevelTileData+9A↑p
                 movem.l d2/a2,-(sp)
                 moveq   #0,d2
-                movea.l #$FFAD24,a2
+                movea.l #s_animated_game_object_array,a2
 
 loc_D5706:                              ; CODE XREF: GameSprite_UpdateVisible+4C↓j
                 move.w  $24(a2),d0
@@ -3642,25 +3642,25 @@ loc_D573A:                              ; CODE XREF: GameSprite_UpdateVisible+1E
 RunAnimatedObjectsUpdate:                              ; CODE XREF: LoadLevelTileData+136↑p
                                         ; RunUpdate+16↑p ...
                 movem.l d2-d4/a2-a3,-(sp)
-                tst.b   ($FF7848).l
+                tst.b   (s_level_completion_in_progress).l
                 bne.s   loc_D5760
                 jsr     AnimObj_UpdateActivationStates(pc)
                 nop
 
 loc_D5760:                              ; CODE XREF: RunAnimatedObjectsUpdate+A↑j
-                move.w  ($FF55AA).l,d0
+                move.w  (s_camera_y_pos).l,d0
                 addi.w  #-$1A,d0
-                move.w  d0,($FF998A).l
-                move.w  ($FF55AA).l,d0
+                move.w  d0,(s_camera_activation_bound_top).l
+                move.w  (s_camera_y_pos).l,d0
                 addi.w  #$112,d0
-                move.w  d0,($FF74E4).l
-                move.w  ($FF5754).l,d0
+                move.w  d0,(s_camera_activation_bound_bottom).l
+                move.w  (s_camera_x_pos).l,d0
                 addi.w  #-$32,d0
-                move.w  d0,($FFEDB4).l
-                move.w  ($FF5754).l,d0
+                move.w  d0,(s_camera_activation_bound_left).l
+                move.w  (s_camera_x_pos).l,d0
                 addi.w  #$172,d0
-                move.w  d0,($FFEDA8).l
-                movea.l #$FFAD24,a2
+                move.w  d0,(s_camera_activation_bound_right).l
+                movea.l #s_animated_game_object_array,a2
                 clr.w   d2
 
 loc_D57A8:                              ; CODE XREF: RunAnimatedObjectsUpdate+13E↓j
@@ -3765,7 +3765,7 @@ loc_D5882:                              ; CODE XREF: RunAnimatedObjectsUpdate+62
                 adda.l  d0,a2
                 cmpi.w  #$100,d2 ; Number of animated objs to update
                 bcs.w   loc_D57A8
-                tst.b   ($FF3F3A).l
+                tst.b   (s_can_update_rings).l
                 bne.s   loc_D589E
                 jsr     RunUpdate_Rings
 
@@ -3800,7 +3800,7 @@ arg_0           =  4
                 add.l   d1,d0
                 lsl.l   #3,d0
                 add.l   d1,d0
-                movea.l #$FF10A8,a0
+                movea.l #s_active_sprite_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 move.w  $22(a2),d0
@@ -4047,7 +4047,7 @@ loc_D5AE2:                              ; CODE XREF: AnimObj_UpdateTemporaries+1
                 moveq   #0,d0
                 move.b  7(a3),d0
                 lsl.w   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 move.w  $22(a2),d0
@@ -4087,15 +4087,15 @@ arg_4           =  8
                 movem.l d2-d4/a2-a5,-(sp)
                 move.l  $1C+arg_4(sp),d3
                 movea.l $1C+arg_0(sp),a2
-                movea.l #$FF001A,a3
+                movea.l #s_anim_current_processing,a3
                 movea.l #AnimObj_UpdateFlagsAndPositions_2,a4
                 movea.l #IsObjectInsideCameraActivationBorder,a5
                 movea.l (a2),a0
                 move.w  (a0),d0
                 andi.l  #$1F00,d0
                 asr.l   #8,d0
-                move.w  d0,($FF0014).l
-                cmpi.w  #$D,($FF0014).l
+                move.w  d0,(s_anim_command_type).l
+                cmpi.w  #$D,(s_anim_command_type).l
                 bne.s   loc_D5B6E
                 moveq   #1,d0
                 bra.w   loc_D5DF2
@@ -4108,7 +4108,7 @@ loc_D5B6E:                              ; CODE XREF: AnimObj_UpdateAnimation+38�
                 addq.l  #4,sp
                 move.w  d0,d2
                 moveq   #0,d0
-                move.w  ($FF0014).l,d0
+                move.w  (s_anim_command_type).l,d0
                 moveq   #$26,d1 ; '&'
                 cmp.l   d1,d0
                 bhi.w   loc_D5DEA
@@ -4192,7 +4192,7 @@ loc_D5C0A:                              ; DATA XREF: AnimObj_UpdateAnimation+6E�
                 addq.b  #1,$2C(a2)
                 move.b  $2C(a2),d0
                 moveq   #0,d1
-                move.w  ($FF0018).l,d1
+                move.w  (s_anim_command_data).l,d1
                 cmp.l   d1,d0
                 blt.s   loc_D5C00
                 clr.b   $2C(a2)
@@ -4259,7 +4259,7 @@ loc_D5C88:                              ; DATA XREF: AnimObj_UpdateAnimation+7C�
 ; ---------------------------------------------------------------------------
 
 loc_D5C90:                              ; DATA XREF: AnimObj_UpdateAnimation+7E↑o
-                cmpi.w  #1,($FF0018).l
+                cmpi.w  #1,(s_anim_command_data).l
                 bne.s   loc_D5CA0
                 move.w  #$400,d3
                 bra.s   loc_D5CA2
@@ -4319,7 +4319,7 @@ loc_D5CFA:                              ; CODE XREF: AnimObj_UpdateAnimation+1A8
                 beq.w   loc_D5DF0
                 move.w  d3,d0
                 lsl.w   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 ori.w   #$40,$22(a0) ; '@'
@@ -4342,7 +4342,7 @@ loc_D5D3C:                              ; CODE XREF: AnimObj_UpdateAnimation+234
 ; ---------------------------------------------------------------------------
 
 loc_D5D50:                              ; DATA XREF: AnimObj_UpdateAnimation+84↑o
-                tst.w   ($FF0016).l
+                tst.w   (s_anim_frame_data_size).l
                 bne.s   loc_D5D5A
                 addq.l  #2,(a2)
 
@@ -4459,9 +4459,9 @@ arg_0           =  4
 
                 movem.l d2-d3/a2-a5,-(sp)
                 movea.l $18+arg_0(sp),a2
-                movea.l #$FF001A,a3
-                movea.l #$FF0018,a4
-                movea.l #$FF0016,a5
+                movea.l #s_anim_current_processing,a3
+                movea.l #s_anim_command_data,a4
+                movea.l #s_anim_frame_data_size,a5
                 movea.l (a2),a0
                 move.w  (a0),d0
                 andi.w  #$FF,d0
@@ -4470,9 +4470,9 @@ arg_0           =  4
                 move.w  (a0),d0
                 andi.w  #$6000,d0
                 move.w  d0,(a5)
-                cmpi.w  #$1F,($FF0014).l
+                cmpi.w  #$1F,(s_anim_command_type).l
                 bne.s   loc_D5E46
-                move.w  (a4),($FF0014).l
+                move.w  (a4),(s_anim_command_type).l
                 addq.l  #2,(a2)
                 movea.l (a2),a0
                 move.w  (a0),(a4)
@@ -4640,7 +4640,7 @@ loc_D5F4A:                              ; CODE XREF: AnimObj_InitialiseInstance+
                 bmi.w   loc_D60E0
                 move.w  d4,d0
                 lsl.w   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 move.l  4(a3),(a2)
@@ -4706,7 +4706,7 @@ loc_D6026:                              ; CODE XREF: AnimObj_InitialiseInstance+
                 add.l   d1,d0
                 lsl.l   #3,d0
                 add.l   d1,d0
-                movea.l #$FF10A8,a0
+                movea.l #s_active_sprite_array,a0
                 adda.l  d0,a0
                 movea.l a0,a4
                 move.l  a4,$3A(a2)
@@ -4812,7 +4812,7 @@ arg_0           =  4
                 moveq   #0,d0
                 move.b  7(a2),d0
                 lsl.w   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 andi.w  #$FFF7,$24(a3)
@@ -4836,7 +4836,7 @@ loc_D6142:                              ; CODE XREF: AnimObj_Reset+46↑j
                 add.l   d1,d0
                 lsl.l   #3,d0
                 add.l   d1,d0
-                movea.l #$FF10A8,a0
+                movea.l #s_active_sprite_array,a0
                 pea     (a0,d0.l)
                 jsr     UpdateSpriteFrameData
                 addq.l  #4,sp
@@ -4964,28 +4964,28 @@ var_4           = -4
 
                 link    a6,#-$14
                 movem.l d2-d7/a2-a5,-(sp)
-                move.w  ($FF5748).l,d6
+                move.w  (s_current_level_camera_max_x).l,d6
                 addi.w  #$13F,d6
-                move.w  ($FF55A2).l,d4
+                move.w  (s_current_level_camera_max_y).l,d4
                 addi.w  #$DF,d4
-                move.w  ($FF55AA).l,d2
+                move.w  (s_camera_y_pos).l,d2
                 bpl.s   loc_D6210
                 clr.w   d2
 
 loc_D6210:                              ; CODE XREF: AnimObj_UpdateActivationStates+22↑j
-                move.w  ($FF55AA).l,d3
+                move.w  (s_camera_y_pos).l,d3
                 addi.w  #$DF,d3
                 cmp.w   d4,d3
                 ble.s   loc_D6220
                 move.w  d4,d3
 
 loc_D6220:                              ; CODE XREF: AnimObj_UpdateActivationStates+32↑j
-                move.w  ($FF5754).l,d4
+                move.w  (s_camera_x_pos).l,d4
                 bpl.s   loc_D622A
                 clr.w   d4
 
 loc_D622A:                              ; CODE XREF: AnimObj_UpdateActivationStates+3C↑j
-                move.w  ($FF5754).l,d5
+                move.w  (s_camera_x_pos).l,d5
                 addi.w  #$13F,d5
                 cmp.w   d6,d5
                 ble.s   loc_D623A
@@ -5151,7 +5151,7 @@ loc_D63BA:                              ; CODE XREF: AnimObj_UpdateActivationSta
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 movea.l (a0,d0.l),a2
                 move.l  a2,d0
                 beq.s   loc_D63EC
@@ -5201,7 +5201,7 @@ loc_D6428:                              ; CODE XREF: AnimObj_UpdateActivationSta
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 movea.l (a0,d0.l),a2
                 move.l  a2,d0
                 beq.w   loc_D653C
@@ -5342,7 +5342,7 @@ AnimObj_UpdatePosition_InlineForA1:                              ; CODE XREF: An
                 moveq   #0,d0
                 move.b  6(a1),d0
                 move.l  d0,d1
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 asl.w   #6,d0
                 adda.w  d0,a0
                 btst    #7,$22(a0)
@@ -5393,10 +5393,10 @@ loc_D65BE:                              ; CODE XREF: AnimObj_UpdateFlagsAndPosit
                 movea.l $3A(a1),a0
                 move.w  $A(a1),d0
                 add.w   $20(a1),d0
-                sub.w   ($FF55AA).l,d0
+                sub.w   (s_camera_y_pos).l,d0
                 move.w  d0,2(a0)
                 move.w  8(a1),d0
-                sub.w   ($FF5754).l,d0
+                sub.w   (s_camera_x_pos).l,d0
                 move.w  $1E(a1),d1
                 btst    #6,$22(a1)
                 beq.s   loc_D65EC
@@ -5460,14 +5460,14 @@ arg_0           =  4
 loc_D6660:                              ; CODE XREF: AnimObj_UpdateSprite+1E↑j
                 movea.l $3A(a1),a0
                 move.w  $A(a1),d0
-                sub.w   ($FF55AA).l,d0
+                sub.w   (s_camera_y_pos).l,d0
                 move.w  d0,2(a0)
                 blt.s   loc_D66A6
                 sub.w   $38(a1),d0
                 cmpi.w  #$DF,d0
                 bge.s   loc_D66A6
                 move.w  8(a1),d1
-                sub.w   ($FF5754).l,d1
+                sub.w   (s_camera_x_pos).l,d1
                 move.w  d1,(a0)
                 move.w  $36(a1),d0
                 lsr.w   #1,d0
@@ -5526,7 +5526,7 @@ loc_D66EA:                              ; CODE XREF: Animation_SetFrameSpriteInd
                 bcc.s   loc_D6708
                 moveq   #0,d0
                 move.b  6(a1),d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 asl.w   #6,d0
                 adda.w  d0,a0
                 move.b  $2E(a0,d1.w),d0
@@ -5537,7 +5537,7 @@ loc_D6708:                              ; CODE XREF: Animation_SetFrameSpriteInd
                 subq.w  #6,d1
                 moveq   #0,d0
                 move.b  7(a1),d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 asl.w   #6,d0
                 adda.w  d0,a0
                 move.b  $2E(a0,d1.w),d0
@@ -5589,7 +5589,7 @@ loc_D6760:                              ; CODE XREF: AnimObj_AssignAnimFrameToSl
                 bcc.s   loc_D677E
                 moveq   #0,d0
                 move.b  6(a0),d0
-                movea.l #$FFAD24,a1
+                movea.l #s_animated_game_object_array,a1
                 asl.w   #6,d0
                 adda.w  d0,a1
                 move.b  d0,$2E(a1,d1.w)
@@ -5600,7 +5600,7 @@ loc_D677E:                              ; CODE XREF: AnimObj_AssignAnimFrameToSl
                 subq.w  #6,d1
                 moveq   #0,d0
                 move.b  7(a0),d0
-                movea.l #$FFAD24,a1
+                movea.l #s_animated_game_object_array,a1
                 asl.w   #6,d0
                 adda.w  d0,a1
                 move.b  d0,$2E(a1,d1.w)
@@ -5618,20 +5618,20 @@ arg_0           =  4
 
                 movea.l arg_0(sp),a0
                 move.w  $A(a0),d1
-                cmp.w   ($FF998A).l,d1
+                cmp.w   (s_camera_activation_bound_top).l,d1
                 blt.s   loc_D67D6
                 sub.w   $38(a0),d1
-                cmp.w   ($FF74E4).l,d1
+                cmp.w   (s_camera_activation_bound_bottom).l,d1
                 bge.s   loc_D67D6
                 move.w  $36(a0),d0
                 lsr.w   #1,d0
                 move.w  8(a0),d1
                 add.w   d0,d1
-                cmp.w   ($FFEDB4).l,d1
+                cmp.w   (s_camera_activation_bound_left).l,d1
                 blt.s   loc_D67D6
                 sub.w   d0,d1
                 sub.w   d0,d1
-                cmp.w   ($FFEDA8).l,d1
+                cmp.w   (s_camera_activation_bound_right).l,d1
                 bgt.s   loc_D67D6
                 moveq   #1,d0
                 rts
@@ -6266,7 +6266,7 @@ lc1_destVRAMAddr=  8
 
                 movem.l d2-d7/a2,-(sp)
                 move.w  #$8F02,($C00004).l
-                lea     ($FF58D4).l,a2
+                lea     (s_level_tile_working_data).l,a2
                 movea.l $1C+lc1_srcAddress(sp),a0
                 move.l  $1C+lc1_destVRAMAddr(sp),d0
                 lsl.l   #7,d0
@@ -6364,17 +6364,17 @@ off_D6C48:      dc.w loc_D6C50-*        ; DATA XREF: VDPPalette_UpdateAnimations
 ; ---------------------------------------------------------------------------
 
 loc_D6C50:                              ; DATA XREF: VDPPalette_UpdateAnimations:off_D6C48↑o
-                cmpi.w  #$690,($FF55AA).l
+                cmpi.w  #$690,(s_camera_y_pos).l
                 ble.w   loc_D6DF6
                 subq.w  #1,($FF0030).l
                 bgt.w   loc_D6D1E
-                addq.w  #1,($FF0040).l
-                cmpi.w  #8,($FF0040).l
+                addq.w  #1,(s_palette_animation_state_idx).l
+                cmpi.w  #8,(s_palette_animation_state_idx).l
                 blt.s   loc_D6C7C
-                clr.w   ($FF0040).l
+                clr.w   (s_palette_animation_state_idx).l
 
 loc_D6C7C:                              ; CODE XREF: VDPPalette_UpdateAnimations+4A↑j
-                move.w  ($FF0040).l,d0
+                move.w  (s_palette_animation_state_idx).l,d0
                 ext.l   d0
                 moveq   #7,d1
                 cmp.l   d1,d0
@@ -6555,13 +6555,13 @@ loc_D6DEA:                              ; DATA XREF: VDPPalette_UpdateAnimations
 loc_D6DF6:                              ; CODE XREF: VDPPalette_UpdateAnimations+2E↑j
                 subq.w  #1,($FF0030).l
                 bgt.w   loc_D6EB8
-                addq.w  #1,($FF0040).l
-                cmpi.w  #8,($FF0040).l
+                addq.w  #1,(s_palette_animation_state_idx).l
+                cmpi.w  #8,(s_palette_animation_state_idx).l
                 blt.s   loc_D6E16
-                clr.w   ($FF0040).l
+                clr.w   (s_palette_animation_state_idx).l
 
 loc_D6E16:                              ; CODE XREF: VDPPalette_UpdateAnimations+1E4↑j
-                move.w  ($FF0040).l,d0
+                move.w  (s_palette_animation_state_idx).l,d0
                 ext.l   d0
                 moveq   #7,d1
                 cmp.l   d1,d0
@@ -6844,7 +6844,7 @@ loc_D7066:                              ; CODE XREF: VDPPalette_UpdateAnimations
                 addq.l  #4,sp
 
 loc_D7072:                              ; CODE XREF: VDPPalette_UpdateAnimations+378↑j
-                cmpi.w  #$6C0,($FF55AA).l
+                cmpi.w  #$6C0,(s_camera_y_pos).l
                 ble.s   loc_D7098
                 move.w  #6,($FF0042).l
                 move.w  #$B,($FF0044).l
@@ -6853,7 +6853,7 @@ loc_D7072:                              ; CODE XREF: VDPPalette_UpdateAnimations
 ; ---------------------------------------------------------------------------
 
 loc_D7098:                              ; CODE XREF: VDPPalette_UpdateAnimations+450↑j
-                cmpi.w  #$664,($FF55AA).l
+                cmpi.w  #$664,(s_camera_y_pos).l
                 ble.s   loc_D70BC
                 move.w  #7,($FF0042).l
                 move.w  #$C,($FF0044).l
@@ -6862,7 +6862,7 @@ loc_D7098:                              ; CODE XREF: VDPPalette_UpdateAnimations
 ; ---------------------------------------------------------------------------
 
 loc_D70BC:                              ; CODE XREF: VDPPalette_UpdateAnimations+476↑j
-                cmpi.w  #$60A,($FF55AA).l
+                cmpi.w  #$60A,(s_camera_y_pos).l
                 ble.s   loc_D70E0
                 move.w  #8,($FF0042).l
                 move.w  #$D,($FF0044).l
@@ -6871,7 +6871,7 @@ loc_D70BC:                              ; CODE XREF: VDPPalette_UpdateAnimations
 ; ---------------------------------------------------------------------------
 
 loc_D70E0:                              ; CODE XREF: VDPPalette_UpdateAnimations+49A↑j
-                cmpi.w  #$5B0,($FF55AA).l
+                cmpi.w  #$5B0,(s_camera_y_pos).l
                 ble.s   loc_D7104
                 move.w  #9,($FF0042).l
                 move.w  #$E,($FF0044).l
@@ -6893,7 +6893,7 @@ loc_D711C:                              ; CODE XREF: VDPPalette_UpdateAnimations
                 move.w  ($FF0042).l,d0
                 lsl.l   #5,d0
                 addi.l  #$DFC,d0
-                movea.l #$FF41C4,a1
+                movea.l #s_palette_colour_data_array,a1
                 movea.l d0,a0
                 moveq   #7,d0
 
@@ -6967,7 +6967,7 @@ loc_D7214:                              ; CODE XREF: VDPPalette_UpdateAnimations
                 pea     (1).w
                 jsr     VDP_SetPaletteUploadRequestFlag
                 addq.l  #4,sp
-                cmpi.w  #$400,($FF55AA).l
+                cmpi.w  #$400,(s_camera_y_pos).l
                 blt.s   loc_D7236
                 move.w  #$A,($FF0022).l
                 bra.w   loc_D7AB2
@@ -7333,13 +7333,13 @@ loc_D75A2:                              ; CODE XREF: VDPPalette_UpdateAnimations
 loc_D75B4:                              ; CODE XREF: VDPPalette_UpdateAnimations+8DA↑j
                 subq.w  #1,($FF0030).l
                 bgt.w   loc_D7AB2
-                addq.w  #1,($FF0040).l
-                cmpi.w  #2,($FF0040).l
+                addq.w  #1,(s_palette_animation_state_idx).l
+                cmpi.w  #2,(s_palette_animation_state_idx).l
                 blt.s   loc_D75D4
-                clr.w   ($FF0040).l
+                clr.w   (s_palette_animation_state_idx).l
 
 loc_D75D4:                              ; CODE XREF: VDPPalette_UpdateAnimations+9A2↑j
-                move.w  ($FF0040).l,d0
+                move.w  (s_palette_animation_state_idx).l,d0
                 ext.l   d0
                 tst.w   d0
                 beq.s   loc_D75E8
@@ -7366,7 +7366,7 @@ loc_D7602:                              ; CODE XREF: VDPPalette_UpdateAnimations
 ; ---------------------------------------------------------------------------
 
 loc_D760A:                              ; DATA XREF: VDPPalette_UpdateAnimations+24↑o
-                cmpi.w  #$1C1,($FF55AA).l
+                cmpi.w  #$1C1,(s_camera_y_pos).l
                 bgt.s   loc_D7650
                 tst.w   ($FF0042).l
                 bne.s   loc_D7650
@@ -7383,7 +7383,7 @@ loc_D760A:                              ; DATA XREF: VDPPalette_UpdateAnimations
 
 loc_D7650:                              ; CODE XREF: VDPPalette_UpdateAnimations+9E8↑j
                                         ; VDPPalette_UpdateAnimations+9F0↑j
-                cmpi.w  #$1C1,($FF55AA).l
+                cmpi.w  #$1C1,(s_camera_y_pos).l
                 ble.s   loc_D768A
                 tst.w   ($FF0042).l
                 beq.s   loc_D768A
@@ -7397,7 +7397,7 @@ loc_D7650:                              ; CODE XREF: VDPPalette_UpdateAnimations
 
 loc_D768A:                              ; CODE XREF: VDPPalette_UpdateAnimations+A24↑j
                                         ; VDPPalette_UpdateAnimations+A2E↑j ...
-                cmpi.w  #$3E8,($FF55AA).l
+                cmpi.w  #$3E8,(s_camera_y_pos).l
                 ble.w   loc_D7720
                 subq.w  #1,($FF0022).l
                 bgt.w   loc_D7720
@@ -7508,7 +7508,7 @@ loc_D777A:                              ; CODE XREF: VDPPalette_UpdateAnimations
                 move.w  #2,($FF0024).l
 
 loc_D778C:                              ; CODE XREF: VDPPalette_UpdateAnimations+AFC↑j
-                cmpi.w  #$690,($FF55AA).l
+                cmpi.w  #$690,(s_camera_y_pos).l
                 bgt.s   loc_D77CC
                 tst.w   ($FF0044).l
                 bne.s   loc_D77CC
@@ -7524,7 +7524,7 @@ loc_D778C:                              ; CODE XREF: VDPPalette_UpdateAnimations
 
 loc_D77CC:                              ; CODE XREF: VDPPalette_UpdateAnimations+B6A↑j
                                         ; VDPPalette_UpdateAnimations+B72↑j
-                cmpi.w  #$690,($FF55AA).l
+                cmpi.w  #$690,(s_camera_y_pos).l
                 ble.s   loc_D7808
                 tst.w   ($FF0044).l
                 beq.s   loc_D7808
@@ -7538,7 +7538,7 @@ loc_D77CC:                              ; CODE XREF: VDPPalette_UpdateAnimations
 
 loc_D7808:                              ; CODE XREF: VDPPalette_UpdateAnimations+BA0↑j
                                         ; VDPPalette_UpdateAnimations+BAA↑j ...
-                cmpi.w  #$690,($FF55AA).l
+                cmpi.w  #$690,(s_camera_y_pos).l
                 ble.s   loc_D784E
                 subq.w  #1,($FF0026).l
                 bgt.s   loc_D784E
@@ -7553,7 +7553,7 @@ loc_D7808:                              ; CODE XREF: VDPPalette_UpdateAnimations
 
 loc_D784E:                              ; CODE XREF: VDPPalette_UpdateAnimations+BE6↑j
                                         ; VDPPalette_UpdateAnimations+BEE↑j
-                cmpi.w  #$320,($FF55AA).l
+                cmpi.w  #$320,(s_camera_y_pos).l
                 bge.s   loc_D78BE
                 addq.w  #1,($FF0036).l
                 cmpi.w  #6,($FF0036).l
@@ -7580,7 +7580,7 @@ loc_D786E:                              ; CODE XREF: VDPPalette_UpdateAnimations
 ; ---------------------------------------------------------------------------
 
 loc_D78BE:                              ; CODE XREF: VDPPalette_UpdateAnimations+C2C↑j
-                cmpi.w  #$320,($FF55AA).l
+                cmpi.w  #$320,(s_camera_y_pos).l
                 blt.s   loc_D78FE
                 cmpi.w  #$A,($FF0036).l
                 beq.s   loc_D78FE
@@ -7620,7 +7620,7 @@ loc_D791C:                              ; CODE XREF: VDPPalette_UpdateAnimations
                 move.w  #6,($FF0028).l
 
 loc_D7972:                              ; CODE XREF: VDPPalette_UpdateAnimations+CDA↑j
-                cmpi.w  #$2E0,($FF55AA).l
+                cmpi.w  #$2E0,(s_camera_y_pos).l
                 bgt.s   loc_D79D0
                 subq.w  #1,($FF002C).l
                 bgt.s   loc_D79D0
@@ -7644,7 +7644,7 @@ loc_D799A:                              ; CODE XREF: VDPPalette_UpdateAnimations
 
 loc_D79D0:                              ; CODE XREF: VDPPalette_UpdateAnimations+D50↑j
                                         ; VDPPalette_UpdateAnimations+D58↑j
-                cmpi.w  #$2E0,($FF55AA).l
+                cmpi.w  #$2E0,(s_camera_y_pos).l
                 ble.s   loc_D7A08
                 cmpi.w  #$A,($FF003C).l
                 beq.s   loc_D7A08
@@ -7659,42 +7659,42 @@ loc_D79FC:                              ; CODE XREF: VDPPalette_UpdateAnimations
 
 loc_D7A08:                              ; CODE XREF: VDPPalette_UpdateAnimations+DAE↑j
                                         ; VDPPalette_UpdateAnimations+DB8↑j
-                cmpi.w  #$48F,($FF55AA).l
+                cmpi.w  #$48F,(s_camera_y_pos).l
                 bge.s   loc_D7A1A
                 clr.w   ($FF003A).l
                 bra.s   loc_D7A86
 ; ---------------------------------------------------------------------------
 
 loc_D7A1A:                              ; CODE XREF: VDPPalette_UpdateAnimations+DE6↑j
-                cmpi.w  #$499,($FF55AA).l
+                cmpi.w  #$499,(s_camera_y_pos).l
                 bge.s   loc_D7A2E
                 move.w  #2,($FF003A).l
                 bra.s   loc_D7A86
 ; ---------------------------------------------------------------------------
 
 loc_D7A2E:                              ; CODE XREF: VDPPalette_UpdateAnimations+DF8↑j
-                cmpi.w  #$4A3,($FF55AA).l
+                cmpi.w  #$4A3,(s_camera_y_pos).l
                 bge.s   loc_D7A42
                 move.w  #4,($FF003A).l
                 bra.s   loc_D7A86
 ; ---------------------------------------------------------------------------
 
 loc_D7A42:                              ; CODE XREF: VDPPalette_UpdateAnimations+E0C↑j
-                cmpi.w  #$4AD,($FF55AA).l
+                cmpi.w  #$4AD,(s_camera_y_pos).l
                 bge.s   loc_D7A56
                 move.w  #6,($FF003A).l
                 bra.s   loc_D7A86
 ; ---------------------------------------------------------------------------
 
 loc_D7A56:                              ; CODE XREF: VDPPalette_UpdateAnimations+E20↑j
-                cmpi.w  #$4B7,($FF55AA).l
+                cmpi.w  #$4B7,(s_camera_y_pos).l
                 bge.s   loc_D7A6A
                 move.w  #8,($FF003A).l
                 bra.s   loc_D7A86
 ; ---------------------------------------------------------------------------
 
 loc_D7A6A:                              ; CODE XREF: VDPPalette_UpdateAnimations+E34↑j
-                cmpi.w  #$4C1,($FF55AA).l
+                cmpi.w  #$4C1,(s_camera_y_pos).l
                 bge.s   loc_D7A7E
                 move.w  #$2A,($FF003A).l ; '*'
                 bra.s   loc_D7A86
@@ -7708,7 +7708,7 @@ loc_D7A86:                              ; CODE XREF: VDPPalette_UpdateAnimations
                 move.w  ($FF003A).l,d0
                 cmp.w   ($FF003E).l,d0
                 beq.s   loc_D7AB2
-                move.w  ($FF003A).l,($FF41C4).l
+                move.w  ($FF003A).l,(s_palette_colour_data_array).l
                 clr.l   -(sp)
                 jsr     VDP_SetPaletteUploadRequestFlag
                 addq.l  #4,sp
@@ -7741,7 +7741,7 @@ Level_InitialisePersistentVars_Common:                              ; CODE XREF:
                 clr.w   ($FF003A).l
                 clr.w   ($FF003C).l
                 clr.w   ($FF003E).l
-                clr.w   ($FF0040).l
+                clr.w   (s_palette_animation_state_idx).l
                 clr.w   ($FF0042).l
                 clr.w   ($FF0044).l
                 clr.w   ($FF0046).l
@@ -7783,16 +7783,16 @@ arg_4           =  8
 GameSpriteList_DefragmentListQuestion:                              ; CODE XREF: GameSprite_Update+36A↓p
                                         ; RunUpdate_Rings+DE↓p
                 movem.l d2/a2,-(sp)
-                move.b  ($FF004A).l,d2
+                move.b  (s_current_vdp_sprite).l,d2
                 cmpi.b  #$FF,d2
                 beq.s   loc_D7BA6
                 moveq   #0,d0
                 move.b  d2,d0
                 lsl.w   #3,d0
-                movea.l #$FFA8F4,a0
+                movea.l #s_loaded_vdp_sprites,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
-                move.b  6(a2),($FF004A).l
+                move.b  6(a2),(s_current_vdp_sprite).l
                 move.b  #1,(a2)
                 move.b  d2,d0
                 move.l  d0,-(sp)
@@ -7822,7 +7822,7 @@ arg_0           =  4
                 moveq   #0,d0
                 move.b  d2,d0
                 lsl.w   #3,d0
-                movea.l #$FFA8F4,a0
+                movea.l #s_loaded_vdp_sprites,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 move.b  5(a2),d0
@@ -7836,28 +7836,28 @@ arg_0           =  4
                 move.b  1(a2),($FF5684).l
 
 loc_D7BE8:                              ; CODE XREF: VDPSpriteArray_InitialiseEntry+30↑j
-                tst.w   ($FF9986).l
+                tst.w   (s_alternating_sprite_buffer_index_question).l
                 beq.s   loc_D7C0E
-                move.w  ($FF5888).l,d0
-                addq.w  #1,($FF5888).l
+                move.w  (s_sprite_buffer_B_size).l,d0
+                addq.w  #1,(s_sprite_buffer_B_size).l
                 move.w  d0,d1
                 add.w   d1,d1
                 add.w   d1,d0
                 lsl.w   #3,d0
                 sub.w   d1,d0
-                movea.l #$FF0370,a0
+                movea.l #s_sprite_buffer_B_unknown,a0
                 bra.s   loc_D7C2A
 ; ---------------------------------------------------------------------------
 
 loc_D7C0E:                              ; CODE XREF: VDPSpriteArray_InitialiseEntry+40↑j
-                move.w  ($FF588A).l,d0
-                addq.w  #1,($FF588A).l
+                move.w  (s_sprite_buffer_A_size).l,d0
+                addq.w  #1,(s_sprite_buffer_A_size).l
                 move.w  d0,d1
                 add.w   d1,d1
                 add.w   d1,d0
                 lsl.w   #3,d0
                 sub.w   d1,d0
-                movea.l #$FF998C,a0
+                movea.l #s_sprite_buffer_A_unknown,a0
 
 loc_D7C2A:                              ; CODE XREF: VDPSpriteArray_InitialiseEntry+5E↑j
                 lea     (a0,d0.w),a0
@@ -7872,8 +7872,8 @@ loc_D7C2A:                              ; CODE XREF: VDPSpriteArray_InitialiseEn
                 clr.w   $12(a3)
                 clr.b   (a2)
                 clr.b   5(a2)
-                move.b  ($FF004A).l,6(a2)
-                move.b  d2,($FF004A).l
+                move.b  (s_current_vdp_sprite).l,6(a2)
+                move.b  d2,(s_current_vdp_sprite).l
                 movem.l (sp)+,d2/a2-a3
                 rts
 ; End of function VDPSpriteArray_InitialiseEntry
@@ -7894,7 +7894,7 @@ arg_0           =  4
                 moveq   #0,d0
                 move.b  $22(a2),d0
                 lsl.w   #4,d0
-                movea.l #$FF4244,a0
+                movea.l #s_vdp_sprite_pool,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a1
                 tst.l   $28(a2)
@@ -8067,7 +8067,7 @@ loc_D7DDA:                              ; CODE XREF: GameSprite_Update+F4↑j
                 moveq   #0,d0
                 move.b  d3,d0
                 lsl.w   #4,d0
-                movea.l #$FF4244,a0
+                movea.l #s_vdp_sprite_pool,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 clr.l   $28(a4)
@@ -8096,7 +8096,7 @@ loc_D7E2A:                              ; CODE XREF: GameSprite_Update+11E↑j
                 moveq   #0,d0
                 move.b  $22(a4),d0
                 lsl.w   #4,d0
-                movea.l #$FF4244,a0
+                movea.l #s_vdp_sprite_pool,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 tst.b   1(a0)
@@ -8123,7 +8123,7 @@ GameSprite_Update_LoopEnd:                              ; CODE XREF: GameSprite_
                 moveq   #0,d0
                 move.b  d3,d0
                 lsl.w   #4,d0
-                movea.l #$FF4244,a0
+                movea.l #s_vdp_sprite_pool,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 move.l  d5,8(a2)
@@ -8159,28 +8159,28 @@ loc_D7EF0:                              ; CODE XREF: GameSprite_Update+2B2↓j
                 ext.l   d7
                 addq.l  #7,d7
                 asr.l   #3,d7
-                tst.w   ($FF9986).l
+                tst.w   (s_alternating_sprite_buffer_index_question).l
                 beq.s   loc_D7F34
-                move.w  ($FF5888).l,d0
-                addq.w  #1,($FF5888).l
+                move.w  (s_sprite_buffer_B_size).l,d0
+                addq.w  #1,(s_sprite_buffer_B_size).l
                 move.w  d0,d1
                 add.w   d1,d1
                 add.w   d1,d0
                 lsl.w   #3,d0
                 sub.w   d1,d0
-                movea.l #$FF0370,a0
+                movea.l #s_sprite_buffer_B_unknown,a0
                 bra.s   loc_D7F50
 ; ---------------------------------------------------------------------------
 
 loc_D7F34:                              ; CODE XREF: GameSprite_Update+248↑j
-                move.w  ($FF588A).l,d0
-                addq.w  #1,($FF588A).l
+                move.w  (s_sprite_buffer_A_size).l,d0
+                addq.w  #1,(s_sprite_buffer_A_size).l
                 move.w  d0,d1
                 add.w   d1,d1
                 add.w   d1,d0
                 lsl.w   #3,d0
                 sub.w   d1,d0
-                movea.l #$FF998C,a0
+                movea.l #s_sprite_buffer_A_unknown,a0
 
 loc_D7F50:                              ; CODE XREF: GameSprite_Update+266↑j
                 lea     (a0,d0.w),a0
@@ -8284,31 +8284,31 @@ loc_D8044:                              ; CODE XREF: GameSprite_Update+368↑j
                 moveq   #0,d0
                 move.b  (a2),d0
                 lsl.w   #3,d0
-                movea.l #$FFA8F4,a0
+                movea.l #s_loaded_vdp_sprites,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a5
-                tst.w   ($FF9986).l
+                tst.w   (s_alternating_sprite_buffer_index_question).l
                 beq.s   loc_D807C
-                move.w  ($FF5888).l,d0
-                addq.w  #1,($FF5888).l
+                move.w  (s_sprite_buffer_B_size).l,d0
+                addq.w  #1,(s_sprite_buffer_B_size).l
                 move.w  d0,d1
                 add.w   d1,d1
                 add.w   d1,d0
                 lsl.w   #3,d0
                 sub.w   d1,d0
-                movea.l #$FF0370,a0
+                movea.l #s_sprite_buffer_B_unknown,a0
                 bra.s   loc_D8098
 ; ---------------------------------------------------------------------------
 
 loc_D807C:                              ; CODE XREF: GameSprite_Update+390↑j
-                move.w  ($FF588A).l,d0
-                addq.w  #1,($FF588A).l
+                move.w  (s_sprite_buffer_A_size).l,d0
+                addq.w  #1,(s_sprite_buffer_A_size).l
                 move.w  d0,d1
                 add.w   d1,d1
                 add.w   d1,d0
                 lsl.w   #3,d0
                 sub.w   d1,d0
-                movea.l #$FF998C,a0
+                movea.l #s_sprite_buffer_A_unknown,a0
 
 loc_D8098:                              ; CODE XREF: GameSprite_Update+3AE↑j
                 lea     (a0,d0.w),a0
@@ -8493,7 +8493,7 @@ VDP_LoadSprites:                              ; CODE XREF: LevelInitialise_Activ
                 movea.l #Util_ZeroMemory,a3 ; void Util_ZeroMemory(void *addr, int n);
                                         ; Clears (sets to 0) n bytes of RAM starting at addr.
                 move.w  #$8F02,($C00004).l
-                movea.l #$FFA8F4,a2
+                movea.l #s_loaded_vdp_sprites,a2
                 pea     ($140).w
                 move.l  a2,-(sp)
                 jsr     (a3)
@@ -8542,8 +8542,8 @@ loc_D8260:                              ; CODE XREF: VDP_LoadSprites+66↑j
                 bcs.s   loc_D8202
                 move.b  #$FF,-2(a2)
                 move.b  #1,($FF5684).l
-                move.b  #2,($FF004A).l
-                movea.l #$FF4244,a2
+                move.b  #2,(s_current_vdp_sprite).l
+                movea.l #s_vdp_sprite_pool,a2
                 pea     (unk_7F8).w
                 move.l  a2,-(sp)
                 jsr     (a3)
@@ -8578,7 +8578,7 @@ loc_D82E2:                              ; CODE XREF: VDP_LoadSprites+11E↓j
                 cmpi.w  #$FE,d2
                 bcs.s   loc_D82E2
                 move.b  #$FF,3(a2)
-                move.b  #1,($FFEDA6).l
+                move.b  #1,(s_sprite_frame_pool_end).l
                 pea     (off_50).w
                 pea     ($FFAC78).l
                 jsr     (a3)
@@ -8594,17 +8594,17 @@ loc_D82E2:                              ; CODE XREF: VDP_LoadSprites+11E↓j
 LevelInitialise_ActiveSpriteArray:                              ; CODE XREF: PlayPlayerVictoryAnimation+24↑p
                                         ; VDP_InitialiseSpriteData_Internal+A↓p
                 movem.l d2/a2,-(sp)
-                movea.l #$FF559E,a2
+                movea.l #s_level_data_load_status_flags,a2
                 move.w  (a2),d2
                 clr.w   (a2)
                 bsr.w   VDP_LoadSprites
                 pea     (dword_1600).w
-                pea     ($FF10A8).l
+                pea     (s_active_sprite_array).l
                 jsr     Util_ZeroMemory   ; void Util_ZeroMemory(void *addr, int n);
                                         ; Clears (sets to 0) n bytes of RAM starting at addr.
                 addq.l  #8,sp
-                clr.w   ($FF588A).l
-                clr.w   ($FF5888).l
+                clr.w   (s_sprite_buffer_A_size).l
+                clr.w   (s_sprite_buffer_B_size).l
                 jsr     LevelInitialise_AnimObjectActiveStates
                 move.w  d2,(a2)
                 movem.l (sp)+,d2/a2
@@ -8617,11 +8617,11 @@ LevelInitialise_ActiveSpriteArray:                              ; CODE XREF: Pla
 
 Initialise_ActiveSpriteArray:                              ; CODE XREF: LoadLevelTileData+A0↑p
                 movem.l d2-d4/a2-a4,-(sp)
-                movea.l #$FF559E,a4
+                movea.l #s_level_data_load_status_flags,a4
                 move.w  (a4),d4
                 clr.w   (a4)
                 bsr.w   VDP_LoadSprites
-                movea.l #$FF10A8,a2
+                movea.l #s_active_sprite_array,a2
                 clr.w   d3
 
 loc_D8374:                              ; CODE XREF: Initialise_ActiveSpriteArray+4E↓j
@@ -8747,15 +8747,15 @@ loc_D844E:                              ; CODE XREF: Anim_LoadSpriteTiles_Questi
 VDP_CopyThenFlipSpriteBuffer:                              ; CODE XREF: Application_StartLevelForCurrentPlayer+1DC↑p
                                         ; LoadLevelTileData+AC↑p ...
                 movem.l d2/a2-a3,-(sp)
-                movea.l #$FF9986,a1
+                movea.l #s_alternating_sprite_buffer_index_question,a1
                 tst.w   (a1)
                 beq.s   loc_D8472
-                move.l  #$FFEDD4,d0
+                move.l  #s_sprite_data_buffer_B,d0
                 bra.s   loc_D8478
 ; ---------------------------------------------------------------------------
 
 loc_D8472:                              ; CODE XREF: VDP_CopyThenFlipSpriteBuffer+C↑j
-                move.l  #$FF5694,d0
+                move.l  #s_sprite_data_buffer_A,d0
 
 loc_D8478:                              ; CODE XREF: VDP_CopyThenFlipSpriteBuffer+14↑j
                 movea.l d0,a3
@@ -8776,17 +8776,17 @@ loc_D848C:                              ; CODE XREF: VDP_CopyThenFlipSpriteBuffe
                 ext.l   d0
                 add.l   d0,d0
                 movea.l #$FF5494,a0
-                move.w  ($FF5754).l,(a0,d0.l)
+                move.w  (s_camera_x_pos).l,(a0,d0.l)
                 move.w  (a1),d0
                 ext.l   d0
                 add.l   d0,d0
                 movea.l #$FF5488,a0
-                move.w  ($FF55AA).l,(a0,d0.l)
+                move.w  (s_camera_y_pos).l,(a0,d0.l)
                 move.w  (a1),d2
 
 loc_D84C2:                              ; CODE XREF: VDP_CopyThenFlipSpriteBuffer+7A↓j
                 moveq   #0,d0
-                move.w  ($FF559E).l,d0
+                move.w  (s_level_data_load_status_flags).l,d0
                 tst.w   d2
                 beq.s   loc_D84D2
                 moveq   #2,d1
@@ -8811,7 +8811,7 @@ loc_D84E4:                              ; CODE XREF: VDP_CopyThenFlipSpriteBuffe
                 moveq   #4,d0
 
 loc_D84E6:                              ; CODE XREF: VDP_CopyThenFlipSpriteBuffer+86↑j
-                or.w    d0,($FF559E).l
+                or.w    d0,(s_level_data_load_status_flags).l
                 movem.l (sp)+,d2/a2-a3
                 rts
 ; End of function VDP_CopyThenFlipSpriteBuffer
@@ -8854,7 +8854,7 @@ VDP_Initialise:                              ; CODE XREF: VDP_InitialiseSpriteDa
 
 
 VDP_InitialiseSpriteData_Internal:                              ; CODE XREF: VDP_InitialiseSpriteData+C↓p
-                clr.l   ($FF0058).l
+                clr.l   (s_palette_fade_cmd).l
                 bsr.w   VDP_Initialise
                 jsr     LevelInitialise_ActiveSpriteArray
                 rts
@@ -8867,7 +8867,7 @@ VDP_InitialiseSpriteData_Internal:                              ; CODE XREF: VDP
 VDP_InitialiseSpriteData:                              ; CODE XREF: Application_StartLevelForCurrentPlayer+32↑p
                                         ; OptionsMenu_Initialise+1C↓p ...
                 clr.b   ($FFF1F9).l
-                clr.w   ($FF9986).l
+                clr.w   (s_alternating_sprite_buffer_index_question).l
                 bsr.w   VDP_InitialiseSpriteData_Internal
                 rts
 ; End of function VDP_InitialiseSpriteData
@@ -8878,7 +8878,7 @@ VDP_InitialiseSpriteData:                              ; CODE XREF: Application_
 
 sub_D857C:
                 clr.w   d1
-                movea.l #$FF0054,a0
+                movea.l #s_palette_upload_flag,a0
                 lea     (a0,d1.w),a0
                 movea.l a0,a1
 
@@ -8888,7 +8888,7 @@ loc_D858A:                              ; CODE XREF: sub_D857C+18↓j
                 cmpi.w  #4,d1
                 blt.s   loc_D858A
                 moveq   #3,d0
-                move.l  d0,($FF0058).l
+                move.l  d0,(s_palette_fade_cmd).l
                 rts
 ; End of function sub_D857C
 
@@ -8907,9 +8907,9 @@ arg_4           =  8
                 move.l  4+arg_4(sp),d1
                 move.w  d2,d0
                 add.w   d0,d0
-                movea.l #$FF004C,a0
+                movea.l #s_palette_active_index_array,a0
                 move.w  d1,(a0,d0.w)
-                movea.l #$FF0054,a0
+                movea.l #s_palette_upload_flag,a0
                 move.b  #1,(a0,d2.w)
                 move.w  d1,d0
                 lsl.w   #5,d0
@@ -8917,7 +8917,7 @@ arg_4           =  8
                 lea     (a0,d0.w),a0
                 move.w  d2,d0
                 lsl.w   #5,d0
-                movea.l #$FF41C4,a1
+                movea.l #s_palette_colour_data_array,a1
                 lea     (a1,d0.w),a1
                 moveq   #7,d0
 
@@ -8925,7 +8925,7 @@ loc_D85E2:                              ; CODE XREF: VDP_Palette_LoadIntoSlot+44
                 move.l  (a0)+,(a1)+
                 dbf     d0,loc_D85E2
                 moveq   #2,d0
-                move.l  d0,($FF0058).l
+                move.l  d0,(s_palette_fade_cmd).l
                 move.l  (sp)+,d2
                 rts
 ; End of function VDP_Palette_LoadIntoSlot
@@ -8939,7 +8939,7 @@ VDP_SetPaletteUploadRequestFlag:                              ; CODE XREF: VDPPa
 
 arg_2           =  6
 
-                movea.l #$FF0058,a1
+                movea.l #s_palette_fade_cmd,a1
                 tst.l   (a1)
                 beq.s   loc_D8604
                 moveq   #2,d0
@@ -8948,7 +8948,7 @@ arg_2           =  6
 
 loc_D8604:                              ; CODE XREF: VDP_SetPaletteUploadRequestFlag+8↑j
                 move.w  arg_2(sp),d0
-                movea.l #$FF0054,a0
+                movea.l #s_palette_upload_flag,a0
                 move.b  #1,(a0,d0.w)
                 moveq   #2,d0
                 move.l  d0,(a1)
@@ -8963,7 +8963,7 @@ locret_D8618:                           ; CODE XREF: VDP_SetPaletteUploadRequest
 
 sub_D861A:
                 clr.w   d1
-                movea.l #$FF0054,a0
+                movea.l #s_palette_upload_flag,a0
                 lea     (a0,d1.w),a0
                 movea.l a0,a1
 
@@ -8973,7 +8973,7 @@ loc_D8628:                              ; CODE XREF: sub_D861A+18↓j
                 cmpi.w  #4,d1
                 blt.s   loc_D8628
                 moveq   #1,d0
-                move.l  d0,($FF0058).l
+                move.l  d0,(s_palette_fade_cmd).l
                 rts
 ; End of function sub_D861A
 
@@ -8989,14 +8989,14 @@ arg_0           =  4
                 move.l  arg_0(sp),d1
                 move.w  d1,d0
                 add.w   d0,d0
-                movea.l #$FF004C,a0
+                movea.l #s_palette_active_index_array,a0
                 move.w  (a0,d0.w),d0
                 lsl.w   #5,d0
                 movea.l #$DFC,a0
                 lea     (a0,d0.w),a0
                 move.w  d1,d0
                 lsl.w   #5,d0
-                movea.l #$FF41C4,a1
+                movea.l #s_palette_colour_data_array,a1
                 lea     (a1,d0.w),a1
                 moveq   #7,d0
 
@@ -9018,7 +9018,7 @@ arg_6           =  $A
 
                 move.w  arg_2(sp),d0
                 add.w   d0,d0
-                movea.l #$FF004C,a0
+                movea.l #s_palette_active_index_array,a0
                 move.w  arg_6(sp),(a0,d0.w)
                 rts
 ; End of function VDPPalette_AssignPaletteToSlot
@@ -9045,14 +9045,14 @@ arg_2           =  6
 ScreenTransition_FromBlack:                              ; CODE XREF: Application_StartLevelForCurrentPlayer+230↑p
                                         ; LoadLevelTileData+142↑p ...
                 move.l  a2,-(sp)
-                movea.l #$FF0058,a2
+                movea.l #s_palette_fade_cmd,a2
                 clr.l   (a2)
                 pea     (off_40).w
-                pea     ($FF41C4).l
+                pea     (s_palette_colour_data_array).l
                 jsr     Util_ZeroMemory   ; void Util_ZeroMemory(void *addr, int n);
                                         ; Clears (sets to 0) n bytes of RAM starting at addr.
                 addq.l  #8,sp
-                move.w  #8,($FF005C).l
+                move.w  #8,(s_palette_fade_cmd_frames_remaining).l
                 moveq   #4,d0
                 move.l  d0,(a2)
 
@@ -9070,13 +9070,13 @@ loc_D86C0:                              ; CODE XREF: ScreenTransition_FromBlack+
 
 ScreenTransition_ToBlack:                              ; CODE XREF: MainMenu_BeginNewGame+C4↑p
                                         ; RunUpdate_TallyScoreAndEndLevel+4DE↑p ...
-                move.w  #8,($FF005C).l
+                move.w  #8,(s_palette_fade_cmd_frames_remaining).l
                 moveq   #5,d0
-                move.l  d0,($FF0058).l
+                move.l  d0,(s_palette_fade_cmd).l
 
 loc_D86DA:                              ; CODE XREF: ScreenTransition_ToBlack+18↓j
                 moveq   #5,d0
-                cmp.l   ($FF0058).l,d0
+                cmp.l   (s_palette_fade_cmd).l,d0
                 beq.s   loc_D86DA
                 rts
 ; End of function ScreenTransition_ToBlack
@@ -9087,13 +9087,13 @@ loc_D86DA:                              ; CODE XREF: ScreenTransition_ToBlack+18
 
 ScreenTransition_ToWhiteExcludingPlayer:                              ; CODE XREF: PlayPlayerVictoryAnimation+66↑p
                                         ; RunPlayerUpdate+BCC↓p
-                move.w  #8,($FF005C).l
+                move.w  #8,(s_palette_fade_cmd_frames_remaining).l
                 moveq   #6,d0
-                move.l  d0,($FF0058).l
+                move.l  d0,(s_palette_fade_cmd).l
 
 loc_D86F6:                              ; CODE XREF: ScreenTransition_ToWhiteExcludingPlayer+18↓j
                 moveq   #6,d0
-                cmp.l   ($FF0058).l,d0
+                cmp.l   (s_palette_fade_cmd).l,d0
                 beq.s   loc_D86F6
                 rts
 ; End of function ScreenTransition_ToWhiteExcludingPlayer
@@ -9103,13 +9103,13 @@ loc_D86F6:                              ; CODE XREF: ScreenTransition_ToWhiteExc
 
 
 ScreenTransition_FromWhite:                              ; CODE XREF: RunPlayerUpdate+BD2↓p
-                move.w  #8,($FF005C).l
+                move.w  #8,(s_palette_fade_cmd_frames_remaining).l
                 moveq   #7,d0
-                move.l  d0,($FF0058).l
+                move.l  d0,(s_palette_fade_cmd).l
 
 loc_D8712:                              ; CODE XREF: ScreenTransition_FromWhite+18↓j
                 moveq   #7,d0
-                cmp.l   ($FF0058).l,d0
+                cmp.l   (s_palette_fade_cmd).l,d0
                 beq.s   loc_D8712
                 rts
 ; End of function ScreenTransition_FromWhite
@@ -9119,13 +9119,13 @@ loc_D8712:                              ; CODE XREF: ScreenTransition_FromWhite+
 
 
 ScreenTranstion_ToBlackExcludingPlayer:                              ; CODE XREF: Application_MainLoop+268↑p
-                move.w  #8,($FF005C).l
+                move.w  #8,(s_palette_fade_cmd_frames_remaining).l
                 moveq   #8,d0
-                move.l  d0,($FF0058).l
+                move.l  d0,(s_palette_fade_cmd).l
 
 loc_D872E:                              ; CODE XREF: ScreenTranstion_ToBlackExcludingPlayer+18↓j
                 moveq   #8,d0
-                cmp.l   ($FF0058).l,d0
+                cmp.l   (s_palette_fade_cmd).l,d0
                 beq.s   loc_D872E
                 rts
 ; End of function ScreenTranstion_ToBlackExcludingPlayer
@@ -9142,10 +9142,10 @@ var_4           = -4
 
                 link    a6,#-4
                 movem.l d2-d4/a2-a5,-(sp)
-                move.w  ($FF559E).l,d0
+                move.w  (s_level_data_load_status_flags).l,d0
                 andi.w  #1,d0
                 beq.w   loc_D8BAC
-                move.l  ($FF0058).l,d0
+                move.l  (s_palette_fade_cmd).l,d0
                 subq.l  #1,d0
                 moveq   #7,d1
                 cmp.l   d1,d0
@@ -9168,12 +9168,12 @@ off_D876A:      dc.w loc_D877A-*        ; DATA XREF: VDP_UpdatePaletteData+28↑
 loc_D877A:                              ; DATA XREF: VDP_UpdatePaletteData:off_D876A↑o
                 move.w  #$8F02,($C00004).l
                 clr.w   d3
-                movea.l #$FF0054,a0
+                movea.l #s_palette_upload_flag,a0
                 lea     (a0,d3.w),a0
                 movea.l a0,a2
                 move.w  d3,d0
                 add.w   d0,d0
-                movea.l #$FF004C,a0
+                movea.l #s_palette_active_index_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
 
@@ -9214,7 +9214,7 @@ loc_D87DE:                              ; CODE XREF: VDP_UpdatePaletteData+68↑
 loc_D87EE:                              ; DATA XREF: VDP_UpdatePaletteData+32↑o
                 move.w  #$8F02,($C00004).l
                 clr.w   d3
-                movea.l #$FF0054,a0
+                movea.l #s_palette_upload_flag,a0
                 lea     (a0,d3.w),a0
                 movea.l a0,a4
                 move.w  d3,d0
@@ -9224,7 +9224,7 @@ loc_D87EE:                              ; DATA XREF: VDP_UpdatePaletteData+32↑
                 movea.l #$FFED24,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a5
-                movea.l #$FF41C4,a0
+                movea.l #s_palette_colour_data_array,a0
                 lea     (a0,d2.w),a0
                 move.l  a0,var_4(a6)
 
@@ -9282,7 +9282,7 @@ loc_D888C:                              ; DATA XREF: VDP_UpdatePaletteData+34↑
                 move.w  #$8F02,($C00004).l
                 clr.w   d4
                 clr.w   d3
-                movea.l #$FF0054,a0
+                movea.l #s_palette_upload_flag,a0
                 lea     (a0,d3.w),a0
                 movea.l a0,a2
 
@@ -9321,12 +9321,12 @@ loc_D88DC:                              ; DATA XREF: VDP_UpdatePaletteData+36↑
                 clr.w   d3
                 move.w  d3,d0
                 lsl.w   #5,d0
-                movea.l #$FF41C4,a0
+                movea.l #s_palette_colour_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a4
                 move.w  d3,d0
                 add.w   d0,d0
-                movea.l #$FF004C,a0
+                movea.l #s_palette_active_index_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a5
 
@@ -9394,7 +9394,7 @@ loc_D89A6:                              ; DATA XREF: VDP_UpdatePaletteData+38↑
                 clr.w   d3
                 move.w  d3,d0
                 lsl.w   #5,d0
-                movea.l #$FF41C4,a0
+                movea.l #s_palette_colour_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
 
@@ -9447,7 +9447,7 @@ loc_D8A28:                              ; DATA XREF: VDP_UpdatePaletteData+3A↑
                 clr.w   d3
                 move.w  d3,d0
                 lsl.w   #5,d0
-                movea.l #$FF41C4,a0
+                movea.l #s_palette_colour_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
 
@@ -9509,12 +9509,12 @@ loc_D8AC6:                              ; DATA XREF: VDP_UpdatePaletteData+3C↑
                 clr.w   d3
                 move.w  d3,d0
                 lsl.w   #5,d0
-                movea.l #$FF41C4,a0
+                movea.l #s_palette_colour_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a4
                 move.w  d3,d0
                 add.w   d0,d0
-                movea.l #$FF004C,a0
+                movea.l #s_palette_active_index_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a5
 
@@ -9536,7 +9536,7 @@ loc_D8B28:                              ; CODE XREF: VDP_UpdatePaletteData+454�
                 cmpi.w  #2,d3
                 beq.s   loc_D8B86
                 moveq   #8,d0
-                cmp.l   ($FF0058).l,d0
+                cmp.l   (s_palette_fade_cmd).l,d0
                 beq.s   loc_D8B40
                 move.w  (a3)+,d4
 
@@ -9581,12 +9581,12 @@ loc_D8B86:                              ; CODE XREF: VDP_UpdatePaletteData+3F8�
 
 loc_D8B9E:                              ; CODE XREF: VDP_UpdatePaletteData+268↑j
                                         ; VDP_UpdatePaletteData+2EA↑j ...
-                subq.w  #1,($FF005C).l
+                subq.w  #1,(s_palette_fade_cmd_frames_remaining).l
                 bne.s   loc_D8BAC
 
 loc_D8BA6:                              ; CODE XREF: VDP_UpdatePaletteData+B0↑j
                                         ; VDP_UpdatePaletteData+14E↑j ...
-                clr.l   ($FF0058).l
+                clr.l   (s_palette_fade_cmd).l
 
 loc_D8BAC:                              ; CODE XREF: VDP_UpdatePaletteData+12↑j
                                         ; VDP_UpdatePaletteData+22↑j ...
@@ -9810,8 +9810,8 @@ arg_6           =  $A
 arg_A           =  $E
 
                 movem.l d2-d7/a2-a4,-(sp)
-                movea.l ($FF3CAC).l,a0
-                movea.l ($FF58CC).l,a1
+                movea.l (s_tile_layout_ptr).l,a0
+                movea.l (s_tile_brushes_ptr).l,a1
                 move.w  $24+arg_2(sp),d0
                 move.w  d0,d6
                 move.w  $24+arg_6(sp),d1
@@ -9912,7 +9912,7 @@ loc_D8DE6:                              ; CODE XREF: VDP_LoadTilesetToVRAM+9E↑
 
 loc_D8DF8:                              ; CODE XREF: VDP_LoadTilesetToVRAM+DC↑j
                 move.w  (a4,d0.w),d7
-                add.w   ($FFAD1C).l,d7
+                add.w   (s_current_level_tileset_ptr).l,d7
                 eor.w   d4,d7
                 move.w  d7,(a2)
                 addq.w  #1,d6
@@ -9933,8 +9933,8 @@ arg_6           =  $A
 arg_A           =  $E
 
                 movem.l d2-d7/a2-a4,-(sp)
-                movea.l ($FF3CAC).l,a0
-                movea.l ($FF58CC).l,a1
+                movea.l (s_tile_layout_ptr).l,a0
+                movea.l (s_tile_brushes_ptr).l,a1
                 move.w  ($FF75B0).l,d3
                 add.w   d3,d3
                 lea     rom_level_data_BG_tile_vdp_offsets(pc),a2
@@ -10041,7 +10041,7 @@ loc_D8EF6:                              ; CODE XREF: VDP_LoadCurrentLevelBGTiles
 
 loc_D8F08:                              ; CODE XREF: VDP_LoadCurrentLevelBGTilesToDestinationPlane+E8↑j
                 move.w  (a4,d1.w),d7
-                add.w   ($FFAD1C).l,d7
+                add.w   (s_current_level_tileset_ptr).l,d7
                 eor.w   d4,d7
                 move.w  d7,(a2)
                 addq.w  #1,d6
@@ -10056,13 +10056,13 @@ loc_D8F08:                              ; CODE XREF: VDP_LoadCurrentLevelBGTiles
 
 RunUpdate_ToxicCaves:                              ; CODE XREF: RunCurrentLevelUpdate:loc_D446A↑p
                 movem.l d2-d4/a2-a5,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a4
                 clr.w   d4
@@ -10073,14 +10073,14 @@ loc_D8F48:                              ; CODE XREF: RunUpdate_ToxicCaves+2308�
                 move.w  d4,d0
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 move.w  (a0,d0.l),d0
                 ext.l   d0
                 move.l  d0,d1
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l (a2),a3
@@ -10340,7 +10340,7 @@ loc_D91F8:                              ; DATA XREF: RunUpdate_ToxicCaves+AE↑o
                 tst.b   $30(a0)
                 bne.s   loc_D9268
                 moveq   #2,d0
-                cmp.l   ($FF3CB4).l,d0
+                cmp.l   (s_current_game_state).l,d0
                 bne.s   loc_D9268
                 pea     (2).w
                 pea     ($17).w
@@ -10399,9 +10399,9 @@ off_D928A:      dc.w loc_D92B6-*        ; DATA XREF: RunUpdate_ToxicCaves+360↑
 ; ---------------------------------------------------------------------------
 
 loc_D92B6:                              ; DATA XREF: RunUpdate_ToxicCaves:off_D928A↑o
-                cmpi.b  #4,($FFEE7D).l
+                cmpi.b  #4,(s_lava_powerhouse_level_mode).l
                 beq.s   loc_D92D2
-                cmpi.b  #5,($FFEE7D).l
+                cmpi.b  #5,(s_lava_powerhouse_level_mode).l
                 beq.s   loc_D92D2
                 movea.l (a2),a0
                 tst.b   $30(a0)
@@ -10647,9 +10647,9 @@ loc_D95C2:                              ; CODE XREF: RunUpdate_ToxicCaves+684↑
 ; ---------------------------------------------------------------------------
 
 loc_D95E4:                              ; DATA XREF: RunUpdate_ToxicCaves+37A↑o
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_DB222
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$7000,d0
                 beq.s   loc_D962A
                 pea     (off_64).w
@@ -10694,7 +10694,7 @@ loc_D9654:                              ; DATA XREF: RunUpdate_ToxicCaves+37C↑
                 pea     ($BE).w
                 jsr     Player_LaunchVertically
                 lea     $10(sp),sp
-                move.w  #$1E,($FFF1FA).l
+                move.w  #$1E,(s_global_timer_countdown).l
                 bra.w   loc_D9526
 ; ---------------------------------------------------------------------------
 
@@ -10781,7 +10781,7 @@ loc_D979C:                              ; CODE XREF: RunUpdate_ToxicCaves+126C�
 ; ---------------------------------------------------------------------------
 
 loc_D97A6:                              ; DATA XREF: RunUpdate_ToxicCaves+7C↑o
-                cmpi.b  #3,($FFEE7D).l
+                cmpi.b  #3,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_DB222
                 move.b  $C(a4),d0
                 btst    #0,d0
@@ -11731,7 +11731,7 @@ off_DA260:      dc.w loc_DA26A-*        ; DATA XREF: RunUpdate_ToxicCaves+1336�
 ; ---------------------------------------------------------------------------
 
 loc_DA26A:                              ; DATA XREF: RunUpdate_ToxicCaves:off_DA260↑o
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_DA4D8
                 andi.b  #$FB,$C(a4)
                 ori.b   #$40,$C(a4) ; '@'
@@ -11743,7 +11743,7 @@ loc_DA26A:                              ; DATA XREF: RunUpdate_ToxicCaves:off_DA
 ; ---------------------------------------------------------------------------
 
 loc_DA29C:                              ; DATA XREF: RunUpdate_ToxicCaves+1340↑o
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$C,d0
                 beq.s   loc_DA2B2
                 move.b  #4,9(a2)
@@ -11754,7 +11754,7 @@ loc_DA2B2:                              ; CODE XREF: RunUpdate_ToxicCaves+1384�
                 addq.w  #1,$C(a2)
                 cmpi.w  #$A,$C(a2)
                 blt.w   loc_DA4D8
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$70,d0 ; 'p'
                 beq.w   loc_DA4D8
                 clr.b   9(a2)
@@ -11769,7 +11769,7 @@ loc_DA2B2:                              ; CODE XREF: RunUpdate_ToxicCaves+1384�
                 pea     (off_C).w
                 jsr     SetPlayerAnimation
                 lea     $14(sp),sp
-                move.w  #$1E,($FFF1FA).l
+                move.w  #$1E,(s_global_timer_countdown).l
                 clr.l   $1E(a4)
                 move.l  #$FFFA0000,$22(a4)
                 bra.w   loc_DA4D8
@@ -11777,7 +11777,7 @@ loc_DA2B2:                              ; CODE XREF: RunUpdate_ToxicCaves+1384�
 
 loc_DA31E:                              ; DATA XREF: RunUpdate_ToxicCaves+1342↑o
                                         ; RunUpdate_ToxicCaves+1344↑o ...
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$70,d0 ; 'p'
                 beq.s   loc_DA37A
                 clr.b   9(a2)
@@ -11792,14 +11792,14 @@ loc_DA31E:                              ; DATA XREF: RunUpdate_ToxicCaves+1342�
                 pea     (off_C).w
                 jsr     SetPlayerAnimation
                 lea     $14(sp),sp
-                move.w  #$1E,($FFF1FA).l
+                move.w  #$1E,(s_global_timer_countdown).l
                 clr.l   $1E(a4)
                 move.l  #$FFFA0000,$22(a4)
                 bra.w   loc_DA426
 ; ---------------------------------------------------------------------------
 
 loc_DA37A:                              ; CODE XREF: RunUpdate_ToxicCaves+1406↑j
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #4,d0
                 beq.s   loc_DA3BA
                 cmpi.b  #2,9(a2)
@@ -11817,7 +11817,7 @@ loc_DA37A:                              ; CODE XREF: RunUpdate_ToxicCaves+1406�
 ; ---------------------------------------------------------------------------
 
 loc_DA3BA:                              ; CODE XREF: RunUpdate_ToxicCaves+1462↑j
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #8,d0
                 beq.s   loc_DA408
                 cmpi.b  #3,9(a2)
@@ -12123,7 +12123,7 @@ off_DA6EA:      dc.w loc_DA70A-*        ; DATA XREF: RunUpdate_ToxicCaves+17C0�
 ; ---------------------------------------------------------------------------
 
 loc_DA70A:                              ; DATA XREF: RunUpdate_ToxicCaves:off_DA6EA↑o
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_DA826
                 addq.w  #1,$C(a2)
                 cmpi.w  #$78,$C(a2) ; 'x'
@@ -12152,10 +12152,10 @@ loc_DA70A:                              ; DATA XREF: RunUpdate_ToxicCaves:off_DA
                 clr.w   $C(a2)
 
 loc_DA772:                              ; CODE XREF: RunUpdate_ToxicCaves+17FC↑j
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$C,d0
                 beq.w   loc_DB222
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #4,d0
                 beq.s   loc_DA79C
                 move.b  #2,9(a2)
@@ -12541,7 +12541,7 @@ loc_DABEA:                              ; CODE XREF: RunUpdate_ToxicCaves+1CC0�
 ; ---------------------------------------------------------------------------
 
 loc_DAC2C:                              ; DATA XREF: RunUpdate_ToxicCaves+17D8↑o
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_DB222
                 move.b  #2,$C(a4)
                 pea     (2).w
@@ -12862,7 +12862,7 @@ loc_DB004:                              ; CODE XREF: RunUpdate_ToxicCaves+20CE�
                 pea     ($33).w
                 jsr     Level_TriggerOSDMessage
                 lea     $28(sp),sp
-                clr.w   ($FFF214).l
+                clr.w   (s_current_level_camera_min_x).l
                 bra.w   loc_DB222
 ; ---------------------------------------------------------------------------
 
@@ -12891,7 +12891,7 @@ loc_DB0A4:                              ; CODE XREF: RunUpdate_ToxicCaves+217C�
                 move.l  d0,-(sp)
                 jsr     Player_LaunchVertically
                 lea     $10(sp),sp
-                move.w  #$1E,($FFF1FA).l
+                move.w  #$1E,(s_global_timer_countdown).l
                 move.b  #3,9(a2)
                 cmpa.l  #$FF896E,a2
                 beq.s   loc_DB0D0
@@ -12997,7 +12997,7 @@ loc_DB1CC:                              ; CODE XREF: RunUpdate_ToxicCaves+22A0�
 
 loc_DB1D2:                              ; CODE XREF: RunUpdate_ToxicCaves+22A8↑j
                 moveq   #0,d0
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 move.w  d2,d1
                 ext.l   d1
                 and.l   d1,d0
@@ -13012,7 +13012,7 @@ loc_DB1F6:                              ; CODE XREF: RunUpdate_ToxicCaves+22BE�
                 cmpi.b  #2,$2E(a3)
                 bne.s   loc_DB222
                 moveq   #0,d0
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 move.w  d3,d1
                 ext.l   d1
                 and.l   d1,d0
@@ -13032,7 +13032,7 @@ loc_DB222:                              ; CODE XREF: RunUpdate_ToxicCaves+58↑j
                 addq.w  #1,d4
 
 loc_DB224:                              ; CODE XREF: RunUpdate_ToxicCaves+22↑j
-                cmp.w   ($FF5686).l,d4
+                cmp.w   (s_level_num_game_objs_to_update).l,d4
                 blt.w   loc_D8F48
                 movem.l (sp)+,d2-d4/a2-a5
                 rts
@@ -13379,7 +13379,7 @@ arg_4           =  8
                 movem.l d2-d4/a2-a3,-(sp)
                 move.l  $14+arg_4(sp),d3
                 movea.l $14+arg_0(sp),a2
-                movea.l #$FF559E,a3
+                movea.l #s_level_data_load_status_flags,a3
                 movea.l (a2),a2
                 move.w  $A(a2),d0
                 andi.w  #7,d0
@@ -13443,7 +13443,7 @@ loc_DB64E:                              ; CODE XREF: sub_DB5B8+1C↑j
 sub_DB654:                              ; CODE XREF: RunUpdate_ToxicCaves:loc_DA0DA↑p
                                         ; ToxicCaves_InitialiseGameObjectsForLevel+2E8↓p
                 movem.l d2-d3/a2-a3,-(sp)
-                movea.l #$FF559E,a2
+                movea.l #s_level_data_load_status_flags,a2
                 movea.l #$FFA670,a3
                 move.w  (a2),d3
                 clr.w   (a2)
@@ -13473,7 +13473,7 @@ loc_DB686:                              ; CODE XREF: sub_DB654+3E↓j
 
 sub_DB69C:                              ; CODE XREF: RunTriggerDetection_ToxicCaves:loc_E78F6↓p
                 movem.l d2/a2-a5,-(sp)
-                movea.l #$FF784C,a4
+                movea.l #s_game_object_array,a4
                 movea.l #AnimObj_PlayAnimation,a5
                 tst.b   $D0C(a4)
                 beq.s   loc_DB6BA
@@ -13538,13 +13538,13 @@ loc_DB73E:                              ; CODE XREF: sub_DB69C+1A↑j
 
 Player_Initialise:                              ; CODE XREF: Application_StartLevelForCurrentPlayer+F4↑p
                 move.l  a2,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 move.w  ($FF75B0).l,d0
@@ -13565,7 +13565,7 @@ Player_Initialise:                              ; CODE XREF: Application_StartLe
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,(a2)
                 move.w  #$50,$36(a0) ; 'P'
@@ -13589,13 +13589,13 @@ arg_7           =  $B
 
                 move.l  d2,-(sp)
                 move.l  4+arg_0(sp),d2
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 movea.l (a0,d0.w),a1
                 move.b  d2,$2E(a1)
                 move.b  4+arg_7(sp),$2B(a1)
@@ -13613,7 +13613,7 @@ arg_7           =  $B
                 moveq   #0,d0
                 move.b  $30(a1),d0
                 lsl.l   #6,d0
-                movea.l #$FFAD46,a0
+                movea.l #s_animated_obj_array,a0
                 ori.w   #$8000,(a0,d0.l)
                 clr.b   $30(a1)
 
@@ -13628,13 +13628,13 @@ loc_DB832:                              ; CODE XREF: SetPlayerAnimation+4C↑j
 
 Player_UpdateFacingFlag:                              ; CODE XREF: RunLevelIntro+1E6↑p
                                         ; Level_SetState+6C↑p ...
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a1
                 move.b  $C(a1),d0
@@ -13666,13 +13666,13 @@ loc_DB86E:                              ; CODE XREF: Player_UpdateFacingFlag+24�
 RunTrigger_PlayerFallingIntoDanger:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+61A↓p
                                         ; RunCollisionAndLogic_LavaPowerhouse+B2C↓p ...
                 move.l  a2,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 movea.l (a2),a0
@@ -13684,7 +13684,7 @@ RunTrigger_PlayerFallingIntoDanger:                              ; CODE XREF: Ru
                 bsr.w   SetPlayerAnimation
                 addq.l  #8,sp
                 move.b  #$10,$C(a2)
-                move.w  #$3C,($FFF1FA).l ; '<'
+                move.w  #$3C,(s_global_timer_countdown).l ; '<'
 
 loc_DB8C8:                              ; CODE XREF: RunTrigger_PlayerFallingIntoDanger+26↑j
                 movea.l (sp)+,a2
@@ -13697,7 +13697,7 @@ loc_DB8C8:                              ; CODE XREF: RunTrigger_PlayerFallingInt
 
 ResetPlayerWaitingStates:                              ; CODE XREF: RunLevelIntro+13C↑p
                                         ; RunPlayerUpdate:loc_DD280↓p ...
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -13709,7 +13709,7 @@ ResetPlayerWaitingStates:                              ; CODE XREF: RunLevelIntr
                 pea     (5).w
                 bsr.w   SetPlayerAnimation
                 addq.l  #8,sp
-                move.w  #$78,($FFF1FA).l ; 'x'
+                move.w  #$78,(s_global_timer_countdown).l ; 'x'
                 rts
 ; End of function ResetPlayerWaitingStates
 
@@ -14416,13 +14416,13 @@ arg_4           =  8
 
                 move.l  d2,-(sp)
                 move.l  4+arg_4(sp),d2
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a1
                 clr.w   $10(a1)
@@ -14461,13 +14461,13 @@ arg_4           =  8
                 move.l  $20+arg_4(sp),d6
                 move.l  $20+arg_0(sp),d7
                 movea.l #Math_Multiply_s16,a3
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 move.w  d7,d0
@@ -14490,7 +14490,7 @@ arg_4           =  8
                 move.w  d0,d2
                 move.w  d3,d0
                 move.l  d0,-(sp)
-                move.w  ($FFF8D8).l,d0
+                move.w  (s_flipper_force_value).l,d0
                 move.l  d0,-(sp)
                 jsr     (a3)
                 lea     $14(sp),sp
@@ -14503,7 +14503,7 @@ arg_4           =  8
                 move.l  d0,$22(a2)
                 move.w  d2,d0
                 move.l  d0,-(sp)
-                move.w  ($FFF8D8).l,d0
+                move.w  (s_flipper_force_value).l,d0
                 move.l  d0,-(sp)
                 jsr     (a3)
                 lsl.l   #2,d0
@@ -14516,7 +14516,7 @@ arg_4           =  8
                 ext.l   d1
                 add.l   d1,d1
                 jsr     Math_Divide
-                move.l  d0,($FF574C).l
+                move.l  d0,(s_gravity).l
                 bra.s   loc_DC0CA
 ; ---------------------------------------------------------------------------
 
@@ -14577,51 +14577,51 @@ arg_8           =  $C
                 move.l  $1C+arg_0(sp),d2
                 move.l  $1C+arg_8(sp),d3
                 move.l  $1C+arg_4(sp),d4
-                movea.l #$FF55AA,a3
-                movea.l #$FF5754,a4
-                movea.l #$FF008E,a5
-                move.w  ($FF5736).l,d0
+                movea.l #s_camera_y_pos,a3
+                movea.l #s_camera_x_pos,a4
+                movea.l #s_camera_remaining_y_move,a5
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
-                clr.l   ($FF0086).l
+                clr.l   (s_camera_remaining_x_move).l
                 tst.w   d2
                 blt.s   loc_DC172
                 move.w  $26(a2),d0
                 sub.w   d2,d0
                 sub.w   (a4),d0
-                move.w  d0,($FF0086).l
-                move.w  ($FF0086).l,d2
+                move.w  d0,(s_camera_remaining_x_move).l
+                move.w  (s_camera_remaining_x_move).l,d2
                 add.w   (a4),d2
-                cmp.w   ($FFF214).l,d2
+                cmp.w   (s_current_level_camera_min_x).l,d2
                 bge.s   loc_DC146
-                move.w  ($FFF214).l,d0
+                move.w  (s_current_level_camera_min_x).l,d0
                 bra.s   loc_DC154
 ; ---------------------------------------------------------------------------
 
 loc_DC146:                              ; CODE XREF: Camera_MoveToLocationAtSpeed+64↑j
-                cmp.w   ($FF5748).l,d2
+                cmp.w   (s_current_level_camera_max_x).l,d2
                 ble.s   loc_DC15C
-                move.w  ($FF5748).l,d0
+                move.w  (s_current_level_camera_max_x).l,d0
 
 loc_DC154:                              ; CODE XREF: Camera_MoveToLocationAtSpeed+6C↑j
                 sub.w   (a4),d0
-                move.w  d0,($FF0086).l
+                move.w  d0,(s_camera_remaining_x_move).l
 
 loc_DC15C:                              ; CODE XREF: Camera_MoveToLocationAtSpeed+74↑j
                 move.w  d3,d1
                 ext.l   d1
-                move.l  ($FF0086).l,d0
+                move.l  (s_camera_remaining_x_move).l,d0
                 jsr     Math_Divide
-                move.l  d0,($FF0086).l
+                move.l  d0,(s_camera_remaining_x_move).l
 
 loc_DC172:                              ; CODE XREF: Camera_MoveToLocationAtSpeed+46↑j
-                clr.l   ($FF008E).l
+                clr.l   (s_camera_remaining_y_move).l
                 tst.w   d4
                 blt.s   loc_DC1BA
                 move.w  $28(a2),d0
@@ -14637,9 +14637,9 @@ loc_DC172:                              ; CODE XREF: Camera_MoveToLocationAtSpee
 ; ---------------------------------------------------------------------------
 
 loc_DC192:                              ; CODE XREF: Camera_MoveToLocationAtSpeed+B2↑j
-                cmp.w   ($FF55A2).l,d2
+                cmp.w   (s_current_level_camera_max_y).l,d2
                 ble.s   loc_DC1A4
-                move.w  ($FF55A2).l,d0
+                move.w  (s_current_level_camera_max_y).l,d0
                 sub.w   (a3),d0
 
 loc_DC1A2:                              ; CODE XREF: Camera_MoveToLocationAtSpeed+B8↑j
@@ -14648,16 +14648,16 @@ loc_DC1A2:                              ; CODE XREF: Camera_MoveToLocationAtSpee
 loc_DC1A4:                              ; CODE XREF: Camera_MoveToLocationAtSpeed+C0↑j
                 move.w  d3,d1
                 ext.l   d1
-                move.l  ($FF008E).l,d0
+                move.l  (s_camera_remaining_y_move).l,d0
                 jsr     Math_Divide
-                move.l  d0,($FF008E).l
+                move.l  d0,(s_camera_remaining_y_move).l
 
 loc_DC1BA:                              ; CODE XREF: Camera_MoveToLocationAtSpeed+A2↑j
                 move.w  (a4),($FF0082).l
                 move.w  (a3),($FF008A).l
                 clr.w   ($FF0084).l
                 clr.w   ($FF008C).l
-                move.w  d3,($FF9988).l
+                move.w  d3,(s_camera_move_timer_remaining).l
                 movem.l (sp)+,d2-d4/a2-a5
                 rts
 ; End of function Camera_MoveToLocationAtSpeed
@@ -14669,13 +14669,13 @@ loc_DC1BA:                              ; CODE XREF: Camera_MoveToLocationAtSpee
 Trigger_OnPlayerDeath:                               ; CODE XREF: RunUpdate_ToxicCaves+4CA↑p
                                         ; RunPlayerPinballPhysics:loc_DCA7E↓p ...
                 move.l  a2,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 tst.l   $1E(a2)
@@ -14739,13 +14739,13 @@ arg_0           =  4
 
                 movem.l a2-a3,-(sp)
                 movea.l 8+arg_0(sp),a3
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 move.w  $10(a3),d0
@@ -14777,7 +14777,7 @@ loc_DC2EE:                              ; CODE XREF: Trigger_OnEmeraldCollected+
                 pea     (off_A0).w
                 bsr.w   Camera_MoveToLocationAtSpeed
                 lea     $10(sp),sp
-                clr.w   ($FF55A0).l
+                clr.w   (s_level_intro_outro_state).l
                 movem.l (sp)+,a2-a3
                 rts
 ; End of function Trigger_OnEmeraldCollected
@@ -14793,13 +14793,13 @@ arg_0           =  4
 
                 movem.l d2-d5/a2,-(sp)
                 move.l  $14+arg_0(sp),d5
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 move.l  $1E(a2),-(sp)
@@ -14826,7 +14826,7 @@ loc_DC36E:                              ; CODE XREF: Player_ApplyFlipperForce+40
 
 loc_DC374:                              ; CODE XREF: Player_ApplyFlipperForce+48↑j
                 move.l  d0,$2A(a2)
-                move.w  ($FFF8D8).l,d2
+                move.w  (s_flipper_force_value).l,d2
                 cmp.w   $2A(a2),d2
                 ble.s   loc_DC38C
                 move.w  d5,d2
@@ -14907,19 +14907,19 @@ loc_DC406:                              ; CODE XREF: RunPlayerPinballPhysics+22�
                 lsl.l   #4,d0
                 add.l   (sp)+,d0
                 add.l   d0,d0
-                add.l   ($FFF1F4).l,d0
+                add.l   (s_current_level_data_collision_sector_array).l,d0
                 movea.l d0,a0
                 move.w  (a0),d2
                 move.w  d2,d0
                 ext.l   d0
                 add.l   d0,d0
-                add.l   ($FFF1F4).l,d0
+                add.l   (s_current_level_data_collision_sector_array).l,d0
                 movea.l d0,a0
-                move.w  (a0),($FFA672).l
+                move.w  (a0),(s_collision_sector_num_objs).l
                 move.w  d2,d0
                 ext.l   d0
                 add.l   d0,d0
-                add.l   ($FFF1F4).l,d0
+                add.l   (s_current_level_data_collision_sector_array).l,d0
                 addq.l  #2,d0
                 movea.l d0,a2
                 move.w  $26(a3),d0
@@ -15076,7 +15076,7 @@ loc_DC584:                              ; CODE XREF: RunPlayerPinballPhysics+1A0
                 move.w  8(a2),d0
                 andi.w  #$200,d0
                 beq.s   loc_DC5E0
-                tst.w   ($FF783C).l
+                tst.w   (s_global_timer_used_in_level_update).l
                 beq.s   loc_DC5CE
                 move.w  $A(a2),d0
                 cmp.w   ($FF783E).l,d0
@@ -15114,7 +15114,7 @@ loc_DC60E:                              ; CODE XREF: RunPlayerPinballPhysics+C4�
                 adda.l  d0,a2
 
 loc_DC614:                              ; CODE XREF: RunPlayerPinballPhysics+9E↑j
-                cmp.w   ($FFA672).l,d4
+                cmp.w   (s_collision_sector_num_objs).l,d4
                 blt.w   loc_DC480
                 move.l  a4,d0
                 beq.s   loc_DC634
@@ -15146,7 +15146,7 @@ loc_DC652:                              ; CODE XREF: RunPlayerPinballPhysics+26A
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 move.w  8(a4),d0
@@ -15777,13 +15777,13 @@ loc_DCC58:                              ; CODE XREF: Player_UpdateCollisions+A2�
                 lsl.l   #4,d0
                 add.l   (sp)+,d0
                 add.l   d0,d0
-                add.l   ($FFF1F4).l,d0
+                add.l   (s_current_level_data_collision_sector_array).l,d0
                 movea.l d0,a0
                 move.w  (a0),d3
                 move.w  d3,d0
                 ext.l   d0
                 add.l   d0,d0
-                add.l   ($FFF1F4).l,d0
+                add.l   (s_current_level_data_collision_sector_array).l,d0
                 movea.l d0,a0
                 move.w  (a0),d6
                 moveq   #0,d0
@@ -15791,7 +15791,7 @@ loc_DCC58:                              ; CODE XREF: Player_UpdateCollisions+A2�
                 move.w  d3,d0
                 ext.l   d0
                 add.l   d0,d0
-                add.l   ($FFF1F4).l,d0
+                add.l   (s_current_level_data_collision_sector_array).l,d0
                 addq.l  #2,d0
                 movea.l d0,a2
                 clr.w   d3
@@ -16045,14 +16045,14 @@ arg_0           =  4
                 movea.l (a1),a0
                 move.w  $22(a0),d1
                 andi.w  #$4000,d1
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #4,d0
                 beq.s   loc_DCE5E
                 tst.w   d1
                 beq.s   loc_DCE6E
 
 loc_DCE5E:                              ; CODE XREF: Player_UpdateAnimObjFacingFlag+18↑j
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #8,d0
                 beq.s   loc_DCE78
                 tst.w   d1
@@ -16138,7 +16138,7 @@ loc_DCEFE:                              ; CODE XREF: RunPlayerSurfaceCollisions+
 loc_DCF14:                              ; CODE XREF: RunPlayerSurfaceCollisions+46↑j
                                         ; RunPlayerSurfaceCollisions+58↑j
                 move.w  #$1009,$C(a2)
-                move.w  #$1E,($FFF1FA).l
+                move.w  #$1E,(s_global_timer_countdown).l
                 bra.s   loc_DCF86
 ; ---------------------------------------------------------------------------
 
@@ -16178,7 +16178,7 @@ loc_DCF5A:                              ; CODE XREF: RunPlayerSurfaceCollisions+
                 bsr.w   Player_UpdateSignedPosValues
                 lea     $C(sp),sp
                 move.b  #$C,$D(a2)
-                move.w  #$B4,($FFF1FA).l
+                move.w  #$B4,(s_global_timer_countdown).l
                 bra.s   loc_DCF86
 ; ---------------------------------------------------------------------------
 
@@ -16197,7 +16197,7 @@ loc_DCF86:                              ; CODE XREF: RunPlayerSurfaceCollisions+
 
 Player_BeginJumping:                              ; CODE XREF: RunPlayerUpdate+1E4↓p
                                         ; RunPlayerUpdate+5B6↓p ...
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -16209,7 +16209,7 @@ Player_BeginJumping:                              ; CODE XREF: RunPlayerUpdate+1
                 pea     ($A).w
                 bsr.w   SetPlayerAnimation
                 addq.l  #8,sp
-                move.w  #6,($FFF1FA).l
+                move.w  #6,(s_global_timer_countdown).l
                 rts
 ; End of function Player_BeginJumping
 
@@ -16220,15 +16220,15 @@ Player_BeginJumping:                              ; CODE XREF: RunPlayerUpdate+1
 RunPlayerUpdate:                              ; CODE XREF: RunUpdate↑p
                                         ; Application_MainLoop:GAME_STATE_LEVEL_COMPLETE_OUTRO↑p
                 movem.l d2-d6/a2-a5,-(sp)
-                movea.l #$FF573C,a4
-                movea.l #$FFF1FA,a5
-                move.w  ($FF5736).l,d0
+                movea.l #s_gamepad_input,a4
+                movea.l #s_global_timer_countdown,a5
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 movea.l (a2),a3
@@ -16258,10 +16258,10 @@ loc_DD000:                              ; DATA XREF: ROM:00010878↑o
 
 loc_DD036:                              ; CODE XREF: RunPlayerUpdate+32↑j
                                         ; RunPlayerUpdate+38↑j ...
-                move.w  ($FF55AA).l,d0
+                move.w  (s_camera_y_pos).l,d0
                 addi.w  #$A8,d0
                 move.l  d0,-(sp)
-                move.w  ($FF5754).l,d0
+                move.w  (s_camera_x_pos).l,d0
                 addi.w  #$A0,d0
                 move.l  d0,-(sp)
                 bsr.w   SetPlayerPosition
@@ -16373,7 +16373,7 @@ loc_DD144:                              ; CODE XREF: RunPlayerUpdate+162↑j
                 bsr.w   SetPlayerAnimation
                 addq.l  #8,sp
                 move.w  #$502,$C(a2)
-                move.w  ($FF55AA).l,($FF007A).l
+                move.w  (s_camera_y_pos).l,($FF007A).l
                 bra.w   loc_DD6D8
 ; ---------------------------------------------------------------------------
 
@@ -16386,7 +16386,7 @@ loc_DD16E:                              ; CODE XREF: RunPlayerUpdate+18A↑j
                 bsr.w   SetPlayerAnimation
                 addq.l  #8,sp
                 move.b  #3,$D(a2)
-                move.w  ($FF55AA).l,($FF007A).l
+                move.w  (s_camera_y_pos).l,($FF007A).l
                 move.w  #$3C,(a5) ; '<'
                 bra.w   loc_DD6D8
 ; ---------------------------------------------------------------------------
@@ -16455,7 +16455,7 @@ loc_DD212:                              ; DATA XREF: RunPlayerUpdate+104↑o
                 jsr     AnimObj_InitialiseInstance
                 lea     $1C(sp),sp
                 move.b  d0,$30(a3)
-                move.l  #dword_80000,($FF007C).l
+                move.l  #dword_80000,(s_player_spindash_pitch).l
                 move.b  #4,$D(a2)
                 move.w  #$1E,(a5)
                 pea     ($6F).w
@@ -16482,38 +16482,38 @@ loc_DD288:                              ; CODE XREF: RunPlayerUpdate+254↑j
                 beq.s   loc_DD2D2
                 move.w  $28(a2),d0
                 ext.l   d0
-                move.w  ($FF55AA).l,d1
+                move.w  (s_camera_y_pos).l,d1
                 ext.l   d1
                 sub.l   d1,d0
                 moveq   #$26,d1 ; '&'
                 cmp.l   d0,d1
                 bge.s   loc_DD2C8
-                move.w  ($FF55AA).l,d0
+                move.w  (s_camera_y_pos).l,d0
                 ext.l   d0
-                move.w  ($FF55A2).l,d1
+                move.w  (s_current_level_camera_max_y).l,d1
                 ext.l   d1
                 subq.l  #6,d1
                 cmp.l   d1,d0
                 bgt.s   loc_DD2C8
                 ori.b   #4,$C(a2)
-                addq.w  #6,($FF55AA).l
+                addq.w  #6,(s_camera_y_pos).l
 
 loc_DD2C8:                              ; CODE XREF: RunPlayerUpdate+2E4↑j
                                         ; RunPlayerUpdate+2FA↑j ...
                 clr.w   (a5)
-                clr.w   ($FF9988).l
+                clr.w   (s_camera_move_timer_remaining).l
                 bra.s   loc_DD306
 ; ---------------------------------------------------------------------------
 
 loc_DD2D2:                              ; CODE XREF: RunPlayerUpdate+2CE↑j
-                move.w  ($FF55AA).l,d0
+                move.w  (s_camera_y_pos).l,d0
                 cmp.w   ($FF007A).l,d0
                 ble.s   loc_DD302
-                subi.w  #$A,($FF55AA).l
-                move.w  ($FF55AA).l,d0
+                subi.w  #$A,(s_camera_y_pos).l
+                move.w  (s_camera_y_pos).l,d0
                 cmp.w   ($FF007A).l,d0
                 bge.s   loc_DD2C8
-                move.w  ($FF007A).l,($FF55AA).l
+                move.w  ($FF007A).l,(s_camera_y_pos).l
                 bra.s   loc_DD2C8
 ; ---------------------------------------------------------------------------
 
@@ -16529,32 +16529,32 @@ loc_DD306:                              ; CODE XREF: RunPlayerUpdate+310↑j
 ; ---------------------------------------------------------------------------
 
 loc_DD310:                              ; DATA XREF: RunPlayerUpdate+102↑o
-                clr.w   ($FF9988).l
+                clr.w   (s_camera_move_timer_remaining).l
                 move.w  (a4),d0
                 andi.w  #1,d0
                 beq.s   loc_DD348
                 move.w  $28(a2),d0
                 ext.l   d0
-                move.w  ($FF55AA).l,d1
+                move.w  (s_camera_y_pos).l,d1
                 ext.l   d1
                 sub.l   d1,d0
                 cmpi.l  #$CA,d0
                 bgt.s   loc_DD306
-                cmpi.w  #6,($FF55AA).l
+                cmpi.w  #6,(s_camera_y_pos).l
                 blt.s   loc_DD306
-                subq.w  #6,($FF55AA).l
+                subq.w  #6,(s_camera_y_pos).l
                 bra.s   loc_DD306
 ; ---------------------------------------------------------------------------
 
 loc_DD348:                              ; CODE XREF: RunPlayerUpdate+35C↑j
-                move.w  ($FF55AA).l,d0
+                move.w  (s_camera_y_pos).l,d0
                 cmp.w   ($FF007A).l,d0
                 bge.s   loc_DD302
-                addi.w  #$A,($FF55AA).l
-                move.w  ($FF55AA).l,d0
+                addi.w  #$A,(s_camera_y_pos).l
+                move.w  (s_camera_y_pos).l,d0
                 cmp.w   ($FF007A).l,d0
                 ble.s   loc_DD306
-                move.w  ($FF007A).l,($FF55AA).l
+                move.w  ($FF007A).l,(s_camera_y_pos).l
                 bra.s   loc_DD306
 ; ---------------------------------------------------------------------------
 
@@ -16562,7 +16562,7 @@ loc_DD378:                              ; DATA XREF: RunPlayerUpdate+106↑o
                 move.w  (a4),d0
                 andi.w  #2,d0
                 bne.s   loc_DD3BA
-                move.l  ($FF007C).l,$1E(a2)
+                move.l  (s_player_spindash_pitch).l,$1E(a2)
                 tst.w   d2
                 beq.s   loc_DD390
                 neg.l   $1E(a2)
@@ -16588,11 +16588,11 @@ loc_DD3BA:                              ; CODE XREF: RunPlayerUpdate+3BE↑j
                 beq.w   loc_DD6E0
 
 loc_DD3C8:                              ; CODE XREF: RunPlayerUpdate+3FC↑j
-                addi.l  #off_10000,($FF007C).l
-                move.l  ($FF007C).l,d0
+                addi.l  #off_10000,(s_player_spindash_pitch).l
+                move.l  (s_player_spindash_pitch).l,d0
                 cmpi.l  #$100000,d0
                 ble.s   loc_DD3EC
-                move.l  #$100000,($FF007C).l
+                move.l  #$100000,(s_player_spindash_pitch).l
                 bra.s   loc_DD446
 ; ---------------------------------------------------------------------------
 
@@ -16606,7 +16606,7 @@ loc_DD3EC:                              ; CODE XREF: RunPlayerUpdate+41E↑j
                 moveq   #0,d0
                 move.b  $30(a3),d0
                 lsl.l   #6,d0
-                movea.l #$FFAD4F,a0
+                movea.l #s_first_anim_obj_anim_speed,a0
                 subq.b  #1,(a0,d0.l)
 
 loc_DD412:                              ; CODE XREF: RunPlayerUpdate+438↑j
@@ -16949,20 +16949,20 @@ loc_DD71E:                              ; CODE XREF: RunPlayerUpdate+726↑j
 loc_DD732:                              ; CODE XREF: RunPlayerUpdate+D8↑j
                 tst.l   $22(a2)
                 blt.s   loc_DD744
-                move.l  #$3838,($FF574C).l
+                move.l  #$3838,(s_gravity).l
                 bra.s   loc_DD75A
 ; ---------------------------------------------------------------------------
 
 loc_DD744:                              ; CODE XREF: RunPlayerUpdate+776↑j
-                cmpi.l  #$257B,($FF574C).l
+                cmpi.l  #$257B,(s_gravity).l
                 ble.s   loc_DD75A
-                move.l  #$257B,($FF574C).l
+                move.l  #$257B,(s_gravity).l
 
 loc_DD75A:                              ; CODE XREF: RunPlayerUpdate+782↑j
                                         ; RunPlayerUpdate+78E↑j
-                tst.b   ($FF5745).l
+                tst.b   (s_player_is_motionless).l
                 bne.s   loc_DD76E
-                move.l  ($FF574C).l,d0
+                move.l  (s_gravity).l,d0
                 add.l   d0,$22(a2)
                 bra.s   loc_DD77C
 ; ---------------------------------------------------------------------------
@@ -16970,7 +16970,7 @@ loc_DD75A:                              ; CODE XREF: RunPlayerUpdate+782↑j
 loc_DD76E:                              ; CODE XREF: RunPlayerUpdate+7A0↑j
                 clr.l   $1E(a2)
                 clr.l   $22(a2)
-                clr.l   ($FF574C).l
+                clr.l   (s_gravity).l
 
 loc_DD77C:                              ; CODE XREF: RunPlayerUpdate+7AC↑j
                 move.l  $1E(a2),d0
@@ -17248,7 +17248,7 @@ loc_DDA3A:                              ; CODE XREF: RunPlayerUpdate+A74↑j
 
 loc_DDA3C:                              ; CODE XREF: RunPlayerUpdate+A78↑j
                 move.b  d0,$2B(a3)
-                tst.b   ($FF5745).l
+                tst.b   (s_player_is_motionless).l
                 beq.s   loc_DDA4E
                 move.b  #8,$2B(a3)
 
@@ -17285,7 +17285,7 @@ loc_DDA7A:                              ; CODE XREF: RunPlayerUpdate+AA4↑j
                 move.w  (a4),d0
                 andi.w  #4,d0
                 beq.s   loc_DDAC0
-                move.l  ($FF574C).l,d0
+                move.l  (s_gravity).l,d0
                 add.l   d0,d0
                 moveq   #5,d1
                 jsr     Math_Divide
@@ -17297,7 +17297,7 @@ loc_DDAC0:                              ; CODE XREF: RunPlayerUpdate+AE8↑j
                 move.w  (a4),d0
                 andi.w  #8,d0
                 beq.s   loc_DDADC
-                move.l  ($FF574C).l,d0
+                move.l  (s_gravity).l,d0
                 add.l   d0,d0
                 moveq   #5,d1
                 jsr     Math_Divide
@@ -17310,7 +17310,7 @@ loc_DDADC:                              ; CODE XREF: RunPlayerUpdate+AE0↑j
                 move.w  (a4),d0
                 andi.w  #2,d0
                 beq.w   loc_DDC96
-                move.l  ($FF574C).l,d0
+                move.l  (s_gravity).l,d0
                 add.l   d0,d0
                 add.l   d0,$22(a2)
                 bra.w   loc_DDC96
@@ -17332,7 +17332,7 @@ loc_DDB28:                              ; CODE XREF: RunPlayerUpdate+B46↑j
                                         ; RunPlayerUpdate+B5A↑j
                 cmpi.b  #$11,$D(a2)
                 bne.w   loc_DDC46
-                move.w  ($FF55A0).l,d0
+                move.w  (s_level_intro_outro_state).l,d0
                 ext.l   d0
                 moveq   #5,d1
                 cmp.l   d1,d0
@@ -17351,14 +17351,14 @@ off_DDB4C:      dc.w loc_DDB58-*        ; DATA XREF: RunPlayerUpdate+B84↑r
 ; ---------------------------------------------------------------------------
 
 loc_DDB58:                              ; DATA XREF: RunPlayerUpdate:off_DDB4C↑o
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
 
 loc_DDB5E:                              ; CODE XREF: RunPlayerUpdate+C26↓j
                 bne.w   loc_DDC46
 
 loc_DDB62:                              ; CODE XREF: RunPlayerUpdate+BC4↓j
                                         ; RunPlayerUpdate+C00↓j ...
-                addq.w  #1,($FF55A0).l
+                addq.w  #1,(s_level_intro_outro_state).l
                 bra.w   loc_DDC46
 ; ---------------------------------------------------------------------------
 
@@ -17455,9 +17455,9 @@ loc_DDC84:                              ; CODE XREF: RunPlayerUpdate+C90↑j
 
 loc_DDC96:                              ; CODE XREF: RunPlayerUpdate+ABE↑j
                                         ; RunPlayerUpdate+ACA↑j ...
-                tst.w   ($FFF214).l
+                tst.w   (s_current_level_camera_min_x).l
                 beq.s   loc_DDCBE
-                move.w  ($FFF214).l,d6
+                move.w  (s_current_level_camera_min_x).l,d6
                 addi.w  #$C,d6
                 cmp.w   $26(a2),d6
                 ble.s   loc_DDCBE
@@ -17490,15 +17490,15 @@ var_4           = -4
 
 loc_DDCCC:                              ; DATA XREF: ROM:off_10801↑o
                 lea     var_4(a6),a3
-                movea.l #$FF9988,a4
-                movea.l #$FF55AA,a5
-                move.w  ($FF5736).l,d0
+                movea.l #s_camera_move_timer_remaining,a4
+                movea.l #s_camera_y_pos,a5
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 tst.w   ($FFF1EA).l
@@ -17519,13 +17519,13 @@ loc_DDD18:                              ; CODE XREF: RunCameraUpdate+3A↑j
                 tst.w   (a4)
                 beq.s   loc_DDD5E
                 subq.w  #1,(a4)
-                move.l  ($FF0086).l,d0
+                move.l  (s_camera_remaining_x_move).l,d0
                 add.l   d0,($FF0082).l
                 move.l  ($FF0082).l,d0
                 addi.l  #$8000,d0
                 move.l  d0,var_4(a6)
-                move.w  (a3),($FF5754).l
-                move.l  ($FF008E).l,d0
+                move.w  (a3),(s_camera_x_pos).l
+                move.l  (s_camera_remaining_y_move).l,d0
                 add.l   d0,($FF008A).l
                 move.l  ($FF008A).l,d0
                 addi.l  #$8000,d0
@@ -17560,9 +17560,9 @@ loc_DDD96:                              ; CODE XREF: RunCameraUpdate+C6↑j
 ; ---------------------------------------------------------------------------
 
 loc_DDD9E:                              ; CODE XREF: RunCameraUpdate+D4↑j
-                cmp.w   ($FF55A2).l,d2
+                cmp.w   (s_current_level_camera_max_y).l,d2
                 ble.s   loc_DDDAC
-                move.w  ($FF55A2).l,d2
+                move.w  (s_current_level_camera_max_y).l,d2
 
 loc_DDDAC:                              ; CODE XREF: RunCameraUpdate+D8↑j
                                         ; RunCameraUpdate+E0↑j
@@ -17580,28 +17580,28 @@ loc_DDDB0:                              ; CODE XREF: RunCameraUpdate+AE↑j
                 move.l  d0,var_4(a6)
                 move.w  (a3),d2
                 addi.w  #-$100,d2
-                cmp.w   ($FF5754).l,d2
+                cmp.w   (s_camera_x_pos).l,d2
                 bgt.s   loc_DDDE6
                 move.w  (a3),d2
                 addi.w  #-$40,d2
-                cmp.w   ($FF5754).l,d2
+                cmp.w   (s_camera_x_pos).l,d2
                 bge.s   loc_DDE0C
 
 loc_DDDE6:                              ; CODE XREF: RunCameraUpdate+112↑j
-                cmp.w   ($FFF214).l,d2
+                cmp.w   (s_current_level_camera_min_x).l,d2
                 bge.s   loc_DDDF6
-                move.w  ($FFF214).l,d2
+                move.w  (s_current_level_camera_min_x).l,d2
                 bra.s   loc_DDE04
 ; ---------------------------------------------------------------------------
 
 loc_DDDF6:                              ; CODE XREF: RunCameraUpdate+128↑j
-                cmp.w   ($FF5748).l,d2
+                cmp.w   (s_current_level_camera_max_x).l,d2
                 ble.s   loc_DDE04
-                move.w  ($FF5748).l,d2
+                move.w  (s_current_level_camera_max_x).l,d2
 
 loc_DDE04:                              ; CODE XREF: RunCameraUpdate+130↑j
                                         ; RunCameraUpdate+138↑j
-                move.w  d2,($FF5754).l
+                move.w  d2,(s_camera_x_pos).l
                 bra.s   loc_DDE60
 ; ---------------------------------------------------------------------------
 
@@ -17616,7 +17616,7 @@ loc_DDE0C:                              ; CODE XREF: RunCameraUpdate+120↑j
                 bne.s   loc_DDE62
                 move.w  $26(a2),d0
                 ext.l   d0
-                move.w  ($FF5754).l,d1
+                move.w  (s_camera_x_pos).l,d1
                 ext.l   d1
                 sub.l   d1,d0
                 subi.l  #$A0,d0
@@ -17655,7 +17655,7 @@ Level_InstantiateFlippers:                              ; CODE XREF: Application
                 movea.l #$FF75B0,a5
                 cmpi.w  #3,(a5)
                 bne.s   loc_DDEC4
-                movea.l #$FF74E8,a2
+                movea.l #s_flipper_instance_ptr_table,a2
                 move.w  (a5),d0
                 lsl.w   #2,d0
                 movea.l #rom_level_data_flippers_array,a0
@@ -17680,8 +17680,8 @@ loc_DDEC4:                              ; CODE XREF: Level_InstantiateFlippers+E
                 move.w  (a5),d0
                 add.w   d0,d0
                 movea.l #rom_level_data_flipper_count_array,a0
-                move.w  (a0,d0.w),($FF58C4).l
-                movea.l #$FF74E8,a2
+                move.w  (a0,d0.w),(s_current_level_number_of_flippers).l
+                movea.l #s_flipper_instance_ptr_table,a2
                 move.w  (a5),d0
                 lsl.w   #2,d0
 
@@ -17716,7 +17716,7 @@ loc_DDEF8:                              ; CODE XREF: Level_InstantiateFlippers+8
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 move.l  a3,(a2)
@@ -17727,7 +17727,7 @@ loc_DDEF8:                              ; CODE XREF: Level_InstantiateFlippers+8
                 addq.w  #1,d2
 
 loc_DDF4C:                              ; CODE XREF: Level_InstantiateFlippers+80↑j
-                cmp.w   ($FF58C4).l,d2
+                cmp.w   (s_current_level_number_of_flippers).l,d2
                 blt.s   loc_DDEEE
                 movem.l (sp)+,d2/a2-a5
                 rts
@@ -17774,7 +17774,7 @@ RunFlippersUpdate:                              ; CODE XREF: RunUpdate+6↑p
                                         ; RunUpdate_TallyScoreAndEndLevel+E↑p
                 movem.l d2-d6/a2-a4,-(sp)
                 clr.b   d6
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -17783,9 +17783,9 @@ RunFlippersUpdate:                              ; CODE XREF: RunUpdate+6↑p
                 movea.l #$FF5764,a0
                 move.b  (a0,d0.w),d5
                 andi.b  #1,d5
-                movea.l #$FF74E8,a2
+                movea.l #s_flipper_instance_ptr_table,a2
                 clr.w   d2
-                movea.l #$FFAB86,a4
+                movea.l #s_showdown_flippers_enabled,a4
                 movea.l #$FFAB82,a3
                 bra.w   loc_DE06E
 ; ---------------------------------------------------------------------------
@@ -17817,7 +17817,7 @@ loc_DE006:                              ; CODE XREF: RunFlippersUpdate+5C↑j
                 cmpi.b  #2,$2E(a0)
                 beq.s   loc_DE03E
                 moveq   #0,d0
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 move.w  d4,d1
                 ext.l   d1
                 and.l   d1,d0
@@ -17842,7 +17842,7 @@ loc_DE03E:                              ; CODE XREF: RunFlippersUpdate+66↑j
                 tst.b   d5
                 bne.s   loc_DE05C
                 moveq   #0,d0
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 move.w  d3,d1
                 ext.l   d1
                 and.l   d1,d0
@@ -17861,7 +17861,7 @@ loc_DE068:                              ; CODE XREF: RunFlippersUpdate+A8↑j
                 addq.w  #1,d2
 
 loc_DE06E:                              ; CODE XREF: RunFlippersUpdate+38↑j
-                cmp.w   ($FF58C4).l,d2
+                cmp.w   (s_current_level_number_of_flippers).l,d2
                 blt.w   loc_DDFDA
                 tst.b   d6
                 beq.s   loc_DE088
@@ -17937,7 +17937,7 @@ loc_DE0D2:                              ; CODE XREF: RunFlipperCollision+12↑j
                 moveq   #0,d0
                 movea.l d0,a5
                 move.w  #$7FFF,d4
-                tst.b   ($FF5745).l
+                tst.b   (s_player_is_motionless).l
                 beq.s   loc_DE142
                 move.b  ($FF5744).l,d0
                 ext.w   d0
@@ -17945,7 +17945,7 @@ loc_DE0D2:                              ; CODE XREF: RunFlipperCollision+12↑j
                 lsl.w   #2,d0
                 add.w   d1,d0
                 add.w   d0,d0
-                movea.l #$FF74E8,a1
+                movea.l #s_flipper_instance_ptr_table,a1
                 movea.l (a1,d0.w),a0
                 cmpi.b  #2,$2E(a0)
                 bne.s   loc_DE13C
@@ -17953,13 +17953,13 @@ loc_DE0D2:                              ; CODE XREF: RunFlipperCollision+12↑j
                 blt.s   loc_DE142
 
 loc_DE13C:                              ; CODE XREF: RunFlipperCollision+A4↑j
-                clr.b   ($FF5745).l
+                clr.b   (s_player_is_motionless).l
 
 loc_DE142:                              ; CODE XREF: RunFlipperCollision+82↑j
                                         ; RunFlipperCollision+AC↑j
-                movea.l #$FF74E8,a2
+                movea.l #s_flipper_instance_ptr_table,a2
                 clr.w   d2
-                move.w  ($FF58C4).l,var_32(a6)
+                move.w  (s_current_level_number_of_flippers).l,var_32(a6)
                 cmpi.w  #3,($FF75B0).l
                 bne.w   loc_DE212
                 cmpi.w  #$F0,$E(a4)
@@ -17968,12 +17968,12 @@ loc_DE142:                              ; CODE XREF: RunFlipperCollision+82↑j
                 ble.s   loc_DE176
 
 loc_DE16E:                              ; CODE XREF: RunFlipperCollision+D6↑j
-                clr.w   ($FFAB86).l
+                clr.w   (s_showdown_flippers_enabled).l
                 bra.s   loc_DE17E
 ; ---------------------------------------------------------------------------
 
 loc_DE176:                              ; CODE XREF: RunFlipperCollision+DE↑j
-                move.w  #1,($FFAB86).l
+                move.w  #1,(s_showdown_flippers_enabled).l
 
 loc_DE17E:                              ; CODE XREF: RunFlipperCollision+E6↑j
                 cmpi.w  #$140,$E(a4)
@@ -18110,7 +18110,7 @@ loc_DE2C0:                              ; CODE XREF: RunFlipperCollision+222↑j
 loc_DE2C2:                              ; CODE XREF: RunFlipperCollision+226↑j
                 tst.l   d0
                 beq.s   loc_DE2D4
-                move.b  #1,($FF5745).l
+                move.b  #1,(s_player_is_motionless).l
                 move.b  d5,($FF5744).l
 
 loc_DE2D4:                              ; CODE XREF: RunFlipperCollision+1E6↑j
@@ -18125,9 +18125,9 @@ loc_DE2D4:                              ; CODE XREF: RunFlipperCollision+1E6↑j
 ; ---------------------------------------------------------------------------
 
 loc_DE2F4:                              ; CODE XREF: RunFlipperCollision+24E↑j
-                movea.l ($FF74E8).l,a0
+                movea.l (s_flipper_instance_ptr_table).l,a0
                 move.b  $2E(a0),($FF588C).l
-                movea.l ($FF74E8).l,a0
+                movea.l (s_flipper_instance_ptr_table).l,a0
 
 loc_DE308:                              ; CODE XREF: RunFlipperCollision+264↑j
                 move.b  $2F(a0),d3
@@ -18513,7 +18513,7 @@ loc_DE6BC:                              ; CODE XREF: RunFlipperCollision+186↑j
 ; ---------------------------------------------------------------------------
 
 loc_DE6E0:                              ; CODE XREF: RunFlipperCollision+648↑j
-                movea.l ($FF74E8).l,a0
+                movea.l (s_flipper_instance_ptr_table).l,a0
 
 loc_DE6E6:                              ; CODE XREF: RunFlipperCollision+650↑j
                 move.b  $2E(a0),d0
@@ -18562,7 +18562,7 @@ loc_DE74C:                              ; CODE XREF: RunFlipperCollision+6B8↑j
 
 loc_DE74E:                              ; CODE XREF: RunFlipperCollision+696↑j
                 sub.l   d0,$22(a4)
-                tst.b   ($FF5745).l
+                tst.b   (s_player_is_motionless).l
                 beq.s   loc_DE762
                 clr.l   $1E(a4)
                 clr.l   $22(a4)
@@ -18723,7 +18723,7 @@ arg_A           =  $12
                 addq.l  #4,sp
                 move.w  arg_A(a6),d1
                 add.w   d1,d1
-                move.w  ($FFF210).l,d2
+                move.w  (s_OSD_msg_width_in_tiles).l,d2
                 sub.w   d1,d2
                 sub.w   d0,d2
                 sub.l   (sp)+,d2
@@ -18767,13 +18767,13 @@ arg_0           =  4
 
                 movem.l a2-a3,-(sp)
                 movea.l 8+arg_0(sp),a2
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.b  #$50,(a2) ; 'P'
@@ -18822,12 +18822,12 @@ arg_3           =  $B
                 movea.l #$FF009C,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
-                move.w  ($FFF210).l,d0
+                move.w  (s_OSD_msg_width_in_tiles).l,d0
                 ext.l   d0
                 add.l   d0,d0
                 lea     (a3,d0.l),a0
                 movea.l a0,a2
-                move.w  ($FFF210).l,d0
+                move.w  (s_OSD_msg_width_in_tiles).l,d0
                 ext.l   d0
                 add.l   d0,d0
                 lea     (a2,d0.l),a0
@@ -18846,13 +18846,13 @@ arg_3           =  $B
                 add.l   d1,d0
                 move.l  d0,var_8(a6)
                 move.w  (a1),d3
-                add.w   ($FF5690).l,d3
+                add.w   (s_num_tiles_to_load).l,d3
                 movea.l var_4(a6),a0
                 move.w  (a0),d5
-                add.w   ($FF5690).l,d5
+                add.w   (s_num_tiles_to_load).l,d5
                 movea.l var_8(a6),a0
                 move.w  (a0),d4
-                add.w   ($FF5690).l,d4
+                add.w   (s_num_tiles_to_load).l,d4
                 bra.s   loc_DE984
 ; ---------------------------------------------------------------------------
 
@@ -18863,7 +18863,7 @@ loc_DE97C:                              ; CODE XREF: OSD_UpdateTilesInRAM+9E↓j
                 addq.w  #1,d2
 
 loc_DE984:                              ; CODE XREF: OSD_UpdateTilesInRAM+8E↑j
-                cmp.w   ($FFF210).l,d2
+                cmp.w   (s_OSD_msg_width_in_tiles).l,d2
                 blt.s   loc_DE97C
                 movem.l var_24(a6),d2-d5/a2-a4
                 unlk    a6
@@ -18877,16 +18877,16 @@ loc_DE984:                              ; CODE XREF: OSD_UpdateTilesInRAM+8E↑j
 OSD_ClearMessageQueue:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel:loc_D496C↑p
                                         ; RunUpdate_TallyScoreAndEndLevel+138↑p ...
                 move.l  d2,-(sp)
-                clr.b   ($FF009A).l
-                clr.b   ($FF41C2).l
-                clr.w   ($FF5490).l
+                clr.b   (s_OSD_should_update_tile_data_flag).l
+                clr.b   (s_is_osd_message_in_progress).l
+                clr.w   (s_OSD_current_msg_id).l
                 clr.w   d2
                 move.w  d2,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #$FF55AC,a0
+                movea.l #s_OSD_msg_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a1
 
@@ -18922,8 +18922,8 @@ arg_14          =  $1C
                 move.l  arg_0(a6),d6
                 move.l  arg_10(a6),d7
                 movea.l arg_14(a6),a3
-                movea.l #$FF41C4,a4
-                movea.l #$FFF210,a5
+                movea.l #s_palette_colour_data_array,a4
+                movea.l #s_OSD_msg_width_in_tiles,a5
                 moveq   #4,d4
                 cmp.l   d6,d4
                 beq.s   loc_DEA00
@@ -18940,7 +18940,7 @@ loc_DEA04:                              ; CODE XREF: OSD_QueueMessage+2A↑j
                 moveq   #1,d4
 
 loc_DEA06:                              ; CODE XREF: OSD_QueueMessage+2E↑j
-                move.w  ($FF5490).l,d2
+                move.w  (s_OSD_current_msg_id).l,d2
                 clr.w   d3
 
 loc_DEA0E:                              ; CODE XREF: OSD_QueueMessage+1D0↓j
@@ -18949,7 +18949,7 @@ loc_DEA0E:                              ; CODE XREF: OSD_QueueMessage+1D0↓j
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #$FF55AC,a0
+                movea.l #s_OSD_msg_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 moveq   #4,d5
@@ -19073,9 +19073,9 @@ loc_DEAFE:                              ; CODE XREF: OSD_QueueMessage+E4↑j
 
 loc_DEB0A:                              ; CODE XREF: OSD_QueueMessage+108↑j
                                         ; OSD_QueueMessage+10E↑j ...
-                tst.b   ($FF41C2).l
+                tst.b   (s_is_osd_message_in_progress).l
                 beq.s   loc_DEB1A
-                cmp.w   ($FF5490).l,d2
+                cmp.w   (s_OSD_current_msg_id).l,d2
                 bne.s   loc_DEB8C
 
 loc_DEB1A:                              ; CODE XREF: OSD_QueueMessage+13C↑j
@@ -19104,8 +19104,8 @@ loc_DEB1A:                              ; CODE XREF: OSD_QueueMessage+13C↑j
 
 loc_DEB72:                              ; CODE XREF: OSD_QueueMessage+14C↑j
                                         ; OSD_QueueMessage+154↑j
-                move.w  d2,($FF5490).l
-                move.b  #1,($FF41C2).l
+                move.w  d2,(s_OSD_current_msg_id).l
+                move.b  #1,(s_is_osd_message_in_progress).l
                 clr.w   ($FF9982).l
                 clr.w   ($FF5734).l
 
@@ -19153,7 +19153,7 @@ arg_0           =  4
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #$FF55AC,a0
+                movea.l #s_OSD_msg_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
 
@@ -19183,7 +19183,7 @@ loc_DEBD4:                              ; CODE XREF: sub_DEBB4+AE↓j
                 bsr.w   Util_strlen
                 addq.l  #8,sp
                 move.w  d0,$3E(a2)
-                move.w  ($FFF210).l,d0
+                move.w  (s_OSD_msg_width_in_tiles).l,d0
                 ext.l   d0
                 move.w  $3E(a2),d1
                 ext.l   d1
@@ -19192,8 +19192,8 @@ loc_DEBD4:                              ; CODE XREF: sub_DEBB4+AE↓j
                 move.w  d0,$40(a2)
                 clr.w   ($FF9982).l
                 clr.w   ($FF5734).l
-                move.b  #1,($FF41C2).l
-                move.w  d2,($FF5490).l
+                move.b  #1,(s_is_osd_message_in_progress).l
+                move.w  d2,(s_OSD_current_msg_id).l
                 moveq   #$FFFFFFFF,d0
                 move.l  d0,($FF5738).l
                 bra.s   loc_DEC66
@@ -19218,9 +19218,9 @@ loc_DEC66:                              ; CODE XREF: sub_DEBB4+A2↑j
 RunOSDUpdate:                              ; CODE XREF: OSD_RunAnimationUpdate+2E4↓p
                                         ; OSD_RunAnimationUpdate+55E↓p
                 movem.l d2/a2-a4,-(sp)
-                movea.l #$FF41C4,a3
-                movea.l #$FF5490,a4
-                tst.w   ($FF3CA8).l
+                movea.l #s_palette_colour_data_array,a3
+                movea.l #s_OSD_current_msg_id,a4
+                tst.w   (s_OSD_first_line_mode).l
                 bne.s   loc_DEC90
                 pea     (2).w
                 jsr     VDPPalette_Swap_Question
@@ -19241,7 +19241,7 @@ loc_DEC9C:                              ; CODE XREF: RunOSDUpdate+2C↑j
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #$FF55AC,a0
+                movea.l #s_OSD_msg_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 tst.l   (a2)
@@ -19284,7 +19284,7 @@ loc_DED1E:                              ; CODE XREF: RunOSDUpdate+48↑j
                 addq.w  #1,d2
                 cmpi.w  #3,d2
                 blt.w   loc_DEC92
-                tst.w   ($FF3CA8).l
+                tst.w   (s_OSD_first_line_mode).l
                 beq.s   loc_DED38
                 jsr     BonusStage_OSD_Update_Queue
                 bra.s   loc_DED1A
@@ -19292,10 +19292,10 @@ loc_DED1E:                              ; CODE XREF: RunOSDUpdate+48↑j
 
 loc_DED38:                              ; CODE XREF: RunOSDUpdate+C2↑j
                 moveq   #2,d0
-                cmp.l   ($FF3CB4).l,d0
+                cmp.l   (s_current_game_state).l,d0
                 beq.s   loc_DED4C
                 moveq   #4,d0
-                cmp.l   ($FF3CB4).l,d0
+                cmp.l   (s_current_game_state).l,d0
                 bne.s   loc_DED58
 
 loc_DED4C:                              ; CODE XREF: RunOSDUpdate+D4↑j
@@ -19306,11 +19306,11 @@ loc_DED4C:                              ; CODE XREF: RunOSDUpdate+D4↑j
 ; ---------------------------------------------------------------------------
 
 loc_DED58:                              ; CODE XREF: RunOSDUpdate+DE↑j
-                clr.b   ($FF41C2).l
+                clr.b   (s_is_osd_message_in_progress).l
                 pea     (off_20).w
                 bsr.w   OSD_UpdateTilesInRAM
                 addq.l  #4,sp
-                move.b  #1,($FF009A).l
+                move.b  #1,(s_OSD_should_update_tile_data_flag).l
                 moveq   #0,d0
 
 loc_DED72:                              ; CODE XREF: RunOSDUpdate+B0↑j
@@ -19335,11 +19335,11 @@ arg_4           =  $C
                 movem.l d2-d7/a2-a5,-(sp)
                 move.l  arg_4(a6),d5
                 movea.l arg_0(a6),a4
-                move.w  ($FF5690).l,d3
+                move.w  (s_num_tiles_to_load).l,d3
                 ext.l   d3
-                move.w  ($FFF210).l,d4
+                move.w  (s_OSD_msg_width_in_tiles).l,d4
                 ext.l   d4
-                move.b  #1,($FF009A).l
+                move.b  #1,(s_OSD_should_update_tile_data_flag).l
                 pea     (off_20).w
                 bsr.w   OSD_UpdateTilesInRAM
                 addq.l  #4,sp
@@ -19885,18 +19885,18 @@ var_4           = -4
 
                 link    a6,#-8
                 movem.l d2-d3/a2-a5,-(sp)
-                tst.b   ($FF41C2).l
+                tst.b   (s_is_osd_message_in_progress).l
                 beq.w   loc_DF79C
-                andi.w  #$FFF7,($FF559E).l
+                andi.w  #$FFF7,(s_level_data_load_status_flags).l
                 subq.w  #1,($FF9982).l
                 bgt.w   loc_DF52E
                 move.w  #1,($FF9982).l
-                move.w  ($FF5490).l,d0
+                move.w  (s_OSD_current_msg_id).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #$FF55AC,a0
+                movea.l #s_OSD_msg_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.l  $3A(a3),d0
@@ -20040,10 +20040,10 @@ loc_DF384:                              ; CODE XREF: OSD_RunAnimationUpdate+50�
                 moveq   #3,d0
                 cmp.l   4(a3),d0
                 bne.s   loc_DF3FE
-                tst.w   ($FF3CA8).l
+                tst.w   (s_OSD_first_line_mode).l
                 beq.s   loc_DF3CC
                 move.l  ($FF5738).l,d0
-                cmp.l   ($FF3CB8).l,d0
+                cmp.l   (s_bonus_stage_score).l,d0
                 beq.w   loc_DF52E
                 move.l  a3,d0
                 moveq   #$12,d1
@@ -20064,7 +20064,7 @@ loc_DF3B2:                              ; CODE XREF: OSD_RunAnimationUpdate+1CA�
 ; ---------------------------------------------------------------------------
 
 loc_DF3CC:                              ; CODE XREF: OSD_RunAnimationUpdate+160↑j
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -20119,7 +20119,7 @@ off_DF44A:      dc.w loc_DF458-*        ; DATA XREF: OSD_RunAnimationUpdate+210�
 ; ---------------------------------------------------------------------------
 
 loc_DF458:                              ; DATA XREF: OSD_RunAnimationUpdate:off_DF44A↑o
-                move.w  ($FFF210).l,d3
+                move.w  (s_OSD_msg_width_in_tiles).l,d3
 
 loc_DF45E:                              ; CODE XREF: OSD_RunAnimationUpdate+254↓j
                                         ; OSD_RunAnimationUpdate+27E↓j
@@ -20140,7 +20140,7 @@ loc_DF474:                              ; CODE XREF: OSD_RunAnimationUpdate+236�
                 move.w  $44(a3),d3
 
 loc_DF47C:                              ; CODE XREF: OSD_RunAnimationUpdate+240↑j
-                cmp.w   ($FFF210).l,d3
+                cmp.w   (s_OSD_msg_width_in_tiles).l,d3
                 ble.w   loc_DF512
                 bra.s   loc_DF45E
 ; ---------------------------------------------------------------------------
@@ -20247,12 +20247,12 @@ loc_DF52E:                              ; CODE XREF: OSD_RunAnimationUpdate+20�
                 subq.w  #1,($FF5734).l
                 bgt.w   loc_DF794
                 move.w  #1,($FF5734).l
-                move.w  ($FF5490).l,d0
+                move.w  (s_OSD_current_msg_id).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #$FF55AC,a0
+                movea.l #s_OSD_msg_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 movea.l #$FF4204,a2
@@ -20510,7 +20510,7 @@ loc_DF78C:                              ; CODE XREF: OSD_RunAnimationUpdate+3D4�
 
 loc_DF794:                              ; CODE XREF: OSD_RunAnimationUpdate+2EC↑j
                                         ; OSD_RunAnimationUpdate+302↑j ...
-                ori.w   #8,($FF559E).l
+                ori.w   #8,(s_level_data_load_status_flags).l
 
 loc_DF79C:                              ; CODE XREF: OSD_RunAnimationUpdate+E↑j
                 movem.l var_20(a6),d2-d3/a2-a5
@@ -20533,17 +20533,17 @@ arg_8           =  $C
                 move.l  $10+arg_8(sp),d2
                 move.l  $10+arg_0(sp),d3
                 move.l  $10+arg_4(sp),d4
-                movea.l #$FF5690,a2
+                movea.l #s_num_tiles_to_load,a2
                 pea     (off_78).w
                 pea     ($FF018C).l
                 jsr     Util_ZeroMemory   ; void Util_ZeroMemory(void *addr, int n);
                                         ; Clears (sets to 0) n bytes of RAM starting at addr.
-                move.w  d3,($FFF210).l
+                move.w  d3,(s_OSD_msg_width_in_tiles).l
                 move.w  d3,d0
                 move.w  d0,d1
                 add.w   d0,d0
                 add.w   d1,d0
-                move.w  d0,($FFF20E).l
+                move.w  d0,(s_OSD_msg_tile_y_as_index).l
                 move.w  d4,($FFF212).l
                 bsr.w   OSD_ClearMessageQueue
                 tst.b   d2
@@ -20583,7 +20583,7 @@ loc_DF830:                              ; CODE XREF: VDP_UploadOSDTileset+76↑j
                 pea     (off_20).w
                 bsr.w   OSD_UpdateTilesInRAM
                 lea     $14(sp),sp
-                move.b  #1,($FF009A).l
+                move.b  #1,(s_OSD_should_update_tile_data_flag).l
                 movem.l (sp)+,d2-d4/a2
                 rts
 ; End of function VDP_UploadOSDTileset
@@ -20606,12 +20606,12 @@ arg_4           =  8
                 jsr     Util_ZeroMemory   ; void Util_ZeroMemory(void *addr, int n);
                                         ; Clears (sets to 0) n bytes of RAM starting at addr.
                 addq.l  #8,sp
-                move.w  d2,($FFF210).l
+                move.w  d2,(s_OSD_msg_width_in_tiles).l
                 move.w  d2,d0
                 move.w  d0,d1
                 add.w   d0,d0
                 add.w   d1,d0
-                move.w  d0,($FFF20E).l
+                move.w  d0,(s_OSD_msg_tile_y_as_index).l
                 move.w  d3,($FFF212).l
                 bsr.w   OSD_ClearMessageQueue
                 movem.l (sp)+,d2-d3
@@ -20626,13 +20626,13 @@ VDP_UpdateOSDTileData:                              ; CODE XREF: IRQ_VBlank+32�
                 movem.l d2-d4/a2-a5,-(sp)
                 movea.l #$FF009C,a3
                 movea.l #SetVRAMWriteAddr,a4
-                movea.l #$FF009A,a5
-                move.w  ($FF559E).l,d0
+                movea.l #s_OSD_should_update_tile_data_flag,a5
+                move.w  (s_level_data_load_status_flags).l,d0
                 andi.w  #8,d0
                 beq.w   loc_DFADA
-                tst.w   ($FF3CA8).l
+                tst.w   (s_OSD_first_line_mode).l
                 beq.w   loc_DFA2A
-                andi.w  #$FFF7,($FF559E).l
+                andi.w  #$FFF7,(s_level_data_load_status_flags).l
                 pea     (2).w
                 jsr     VDP_SetPaletteUploadRequestFlag
                 addq.l  #4,sp
@@ -20774,7 +20774,7 @@ loc_DFA10:                              ; CODE XREF: VDP_UpdateOSDTileData+188�
 ; ---------------------------------------------------------------------------
 
 loc_DFA2A:                              ; CODE XREF: VDP_UpdateOSDTileData+2A↑j
-                andi.w  #$FFF7,($FF559E).l
+                andi.w  #$FFF7,(s_level_data_load_status_flags).l
                 pea     (2).w
                 jsr     VDP_SetPaletteUploadRequestFlag
                 addq.l  #4,sp
@@ -20802,7 +20802,7 @@ loc_DFA6C:                              ; CODE XREF: VDP_UpdateOSDTileData+1E0�
                 addq.w  #1,d3
 
 loc_DFA76:                              ; CODE XREF: VDP_UpdateOSDTileData+1CE↑j
-                cmp.w   ($FFF210).l,d2
+                cmp.w   (s_OSD_msg_width_in_tiles).l,d2
                 blt.s   loc_DFA6C
                 addi.w  #$80,d4
                 move.w  d4,d0
@@ -20823,7 +20823,7 @@ loc_DFA98:                              ; CODE XREF: VDP_UpdateOSDTileData+20C�
                 addq.w  #1,d3
 
 loc_DFAA2:                              ; CODE XREF: VDP_UpdateOSDTileData+1FA↑j
-                cmp.w   ($FFF210).l,d2
+                cmp.w   (s_OSD_msg_width_in_tiles).l,d2
                 blt.s   loc_DFA98
                 addi.w  #$80,d4
                 move.w  d4,d0
@@ -20845,7 +20845,7 @@ loc_DFAC8:                              ; CODE XREF: VDP_UpdateOSDTileData+23C�
                 addq.w  #1,d3
 
 loc_DFAD2:                              ; CODE XREF: VDP_UpdateOSDTileData+22A↑j
-                cmp.w   ($FFF210).l,d2
+                cmp.w   (s_OSD_msg_width_in_tiles).l,d2
                 blt.s   loc_DFAC8
 
 loc_DFADA:                              ; CODE XREF: VDP_UpdateOSDTileData+20↑j
@@ -20872,7 +20872,7 @@ arg_0           =  8
                 movea.l #OSD_QueueMessage,a3
                 movea.l #GEMS_PlayExclusiveAudio,a4
                 lea     var_3C(a6),a5
-                cmp.w   ($FF027C).l,d4
+                cmp.w   (s_previously_triggered_osd_message_id).l,d4
                 bne.s   loc_DFB08
                 moveq   #0,d3
                 bra.s   loc_DFB0A
@@ -20953,7 +20953,7 @@ loc_DFBC4:                              ; CODE XREF: Level_TriggerOSDMessage+800
 Alert_NotEnoughEmeralds:                ; CODE XREF: Level_TriggerOSDMessage+48↑j
                 tst.b   d3
                 beq.s   loc_DFC3E
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -23697,7 +23697,7 @@ loc_E157A:                              ; DATA XREF: Level_TriggerOSDMessage+168
                 clr.l   -(sp)
                 pea     (6).w
                 jsr     (a3)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -24059,7 +24059,7 @@ loc_E193E:                              ; CODE XREF: Level_TriggerOSDMessage+4C�
                                         ; Level_TriggerOSDMessage+9E↑j ...
                 move.l  d2,-(sp)
                 jsr     AwardScore
-                move.w  d4,($FF027C).l
+                move.w  d4,(s_previously_triggered_osd_message_id).l
                 movem.l var_58(a6),d2-d4/a2-a5
                 unlk    a6
                 rts
@@ -24080,7 +24080,7 @@ ls_messageBuffer= -$3C
                 movem.l d2/a2-a3,-(sp)
                 lea     ls_messageBuffer(a6),a2
                 movea.l #OSD_QueueMessage,a3
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 ext.l   d0
                 addq.l  #1,d0
                 move.l  d0,-(sp)
@@ -24106,7 +24106,7 @@ ls_messageBuffer= -$3C
                 pea     (2).w
                 pea     (7).w
                 jsr     (a3)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -24165,10 +24165,10 @@ loc_E1A2C:                              ; CODE XREF: Level_QueueLevelStartOSDMes
 
 Level_InitialiseGameObjects:                              ; CODE XREF: Application_StartLevelForCurrentPlayer+100↑p
                 clr.w   ($FF5688).l
-                clr.w   ($FF5686).l
+                clr.w   (s_level_num_game_objs_to_update).l
                 clr.w   ($FFF1E8).l
                 pea     (word_109A).w
-                pea     ($FF784C).l
+                pea     (s_game_object_array).l
                 jsr     Util_ZeroMemory   ; void Util_ZeroMemory(void *addr, int n);
                                         ; Clears (sets to 0) n bytes of RAM starting at addr.
                 pea     ($61).w
@@ -24373,21 +24373,21 @@ arg_0           =  4
                 move.l  8+arg_0(sp),d2
                 move.w  d2,d0
                 add.w   d0,d0
-                movea.l #$FF3CC8,a0
+                movea.l #s_ring_instance_ids,a0
                 move.w  (a0,d0.w),d0
                 lsl.w   #3,d0
-                movea.l #$FFEE80,a0
+                movea.l #s_ring_obj_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 tst.b   6(a2)
                 bne.w   loc_E1CA8
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 move.l  d2,-(sp)
@@ -24424,7 +24424,7 @@ arg_0           =  4
                 lea     $1C(sp),sp
                 move.w  $C(a2),($FF55A8).l
                 move.w  #$212,$C(a2)
-                move.w  #$B4,($FFF1FA).l
+                move.w  #$B4,(s_global_timer_countdown).l
 
 loc_E1CA8:                              ; CODE XREF: Trigger_OnRingCollected+28↑j
                                         ; Trigger_OnRingCollected+74↑j
@@ -24460,8 +24460,8 @@ arg_0           =  4
                 jsr     SetPlayerPosition
                 lea     $24(sp),sp
                 moveq   #3,d0
-                move.l  d0,($FF3CB4).l
-                move.w  #$78,($FFF1FA).l ; 'x'
+                move.l  d0,(s_current_game_state).l
+                move.w  #$78,(s_global_timer_countdown).l ; 'x'
                 movea.l (sp)+,a2
                 rts
 ; End of function Level_BeginTransitionToMultiballStage
@@ -24480,7 +24480,7 @@ arg_0           =  8
                 link    a6,#-4
                 movem.l d2-d3/a2-a5,-(sp)
                 movea.l arg_0(a6),a4
-                movea.l #$FFF1F4,a5
+                movea.l #s_current_level_data_collision_sector_array,a5
                 clr.b   d2
                 move.w  ($FF75B0).l,d0
                 ext.l   d0
@@ -24565,7 +24565,7 @@ loc_E1D9C:                              ; CODE XREF: Player_UpdateCollisions_2+1
                 lsl.w   #4,d0
                 add.w   d1,d0
                 add.w   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.w  8(a2),d0
@@ -24683,7 +24683,7 @@ arg_4           =  8
                 blt.s   loc_E1F40
                 move.l  d2,d0
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,(a2)
                 moveq   #0,d0
@@ -24771,7 +24771,7 @@ arg_18          =  $1C
                 blt.s   loc_E1FBC
                 move.l  d2,d0
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.w  d5,$36(a0)
@@ -24824,7 +24824,7 @@ arg_0           =  4
                 lsl.w   #4,d0
                 add.w   d1,d0
                 add.w   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a1
                 move.w  $14(a1),d0
@@ -24893,25 +24893,25 @@ var_2           = -2
 
                 link    a6,#-$C
                 movem.l d2-d7/a2-a5,-(sp)
-                move.w  ($FF55AA).l,d0
+                move.w  (s_camera_y_pos).l,d0
                 addi.w  #-4,d0
                 move.w  d0,var_8(a6)
-                move.w  ($FF55AA).l,d0
+                move.w  (s_camera_y_pos).l,d0
                 addi.w  #$FC,d0
                 move.w  d0,var_A(a6)
-                move.w  ($FF5754).l,d0
+                move.w  (s_camera_x_pos).l,d0
                 addi.w  #-$28,d0
                 move.w  d0,var_4(a6)
-                move.w  ($FF5754).l,d0
+                move.w  (s_camera_x_pos).l,d0
                 addi.w  #$15C,d0
                 move.w  d0,var_6(a6)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a4
                 tst.l   ($FF74E0).l
@@ -24950,14 +24950,14 @@ loc_E2126:                              ; CODE XREF: RunUpdate_LavaPowerhouse+F1
                 move.w  var_2(a6),d0
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 move.w  (a0,d0.l),d0
                 ext.l   d0
                 move.l  d0,d1
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l (a2),a3
@@ -25062,7 +25062,7 @@ loc_E2214:                              ; CODE XREF: RunUpdate_LavaPowerhouse+1B
 ; ---------------------------------------------------------------------------
 
 loc_E222C:                              ; DATA XREF: RunUpdate_LavaPowerhouse+108↑o
-                cmpi.b  #6,($FFEE7D).l
+                cmpi.b  #6,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_E2F78
                 tst.w   $10(a2)
                 bne.w   loc_E22C4
@@ -25583,10 +25583,10 @@ loc_E275E:                              ; DATA XREF: RunUpdate_LavaPowerhouse+6A
 ; ---------------------------------------------------------------------------
 
 loc_E27BE:                              ; DATA XREF: RunUpdate_LavaPowerhouse+6A6↑o
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$70,d0 ; 'p'
                 bne.w   LavaPowerhouse_EscapedFromChain
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$C,d0
                 beq.s   loc_E27E2
 
@@ -25626,20 +25626,20 @@ loc_E27E2:                              ; CODE XREF: RunUpdate_LavaPowerhouse+76
 ; ---------------------------------------------------------------------------
 
 loc_E284E:                              ; DATA XREF: RunUpdate_LavaPowerhouse+6A8↑o
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$70,d0 ; 'p'
                 bne.w   LavaPowerhouse_EscapedFromChain
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$C,d0
                 beq.w   loc_E2948
                 bra.w   loc_E27D8
 ; ---------------------------------------------------------------------------
 
 loc_E286E:                              ; DATA XREF: RunUpdate_LavaPowerhouse+6AA↑o
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$70,d0 ; 'p'
                 bne.w   LavaPowerhouse_EscapedFromChain
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #8,d0
                 beq.s   loc_E28A2
                 pea     (1).w
@@ -25663,13 +25663,13 @@ loc_E28BA:                              ; CODE XREF: RunUpdate_LavaPowerhouse+83
                 move.l  a3,-(sp)
                 jsr     AnimObj_PlayAnimation
                 lea     $C(sp),sp
-                clr.w   ($FF9988).l
+                clr.w   (s_camera_move_timer_remaining).l
                 move.b  #6,8(a2)
                 bra.w   loc_E2F78
 ; ---------------------------------------------------------------------------
 
 loc_E28D6:                              ; DATA XREF: RunUpdate_LavaPowerhouse+6AC↑o
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$70,d0 ; 'p'
                 bne.w   LavaPowerhouse_EscapedFromChain
                 cmpi.b  #1,$2F(a3)
@@ -25677,7 +25677,7 @@ loc_E28D6:                              ; DATA XREF: RunUpdate_LavaPowerhouse+6A
                 tst.b   $A(a2)
                 blt.s   loc_E292C
                 moveq   #0,d0
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 move.b  $A(a2),d1
                 ext.w   d1
                 andi.w  #1,d1
@@ -25712,7 +25712,7 @@ loc_E292C:                              ; CODE XREF: RunUpdate_LavaPowerhouse+88
 
 loc_E2942:                              ; CODE XREF: RunUpdate_LavaPowerhouse+8A4↑j
                                         ; RunUpdate_LavaPowerhouse+8C0↑j ...
-                clr.w   ($FF9988).l
+                clr.w   (s_camera_move_timer_remaining).l
 
 loc_E2948:                              ; CODE XREF: RunUpdate_LavaPowerhouse+7FC↑j
                 addq.w  #1,$C(a2)
@@ -26022,7 +26022,7 @@ loc_E2C5C:                              ; CODE XREF: RunUpdate_LavaPowerhouse+BB
                 addq.l  #8,sp
                 addq.b  #1,8(a2)
                 move.w  #$1200,$C(a4)
-                move.w  #$A,($FFF1FA).l
+                move.w  #$A,(s_global_timer_countdown).l
                 pea     ($6A).w
 
 loc_E2C82:                              ; CODE XREF: RunUpdate_LavaPowerhouse+CBC↓j
@@ -26060,7 +26060,7 @@ off_E2CBA:      dc.w loc_E2CC6-*        ; DATA XREF: RunUpdate_LavaPowerhouse+C4
 ; ---------------------------------------------------------------------------
 
 loc_E2CC6:                              ; DATA XREF: RunUpdate_LavaPowerhouse:off_E2CBA↑o
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_E2F78
                 tst.w   $10(a2)
                 bne.s   loc_E2CE0
@@ -26129,7 +26129,7 @@ loc_E2D7E:                              ; CODE XREF: RunUpdate_LavaPowerhouse+CF
 ; ---------------------------------------------------------------------------
 
 loc_E2D92:                              ; DATA XREF: RunUpdate_LavaPowerhouse+C56↑o
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_E2F78
                 pea     (off_4).w
                 pea     ($19).w
@@ -26166,7 +26166,7 @@ loc_E2E0A:                              ; DATA XREF: RunUpdate_LavaPowerhouse+C5
 ; ---------------------------------------------------------------------------
 
 loc_E2E1A:                              ; DATA XREF: RunUpdate_LavaPowerhouse+11C↑o
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$7070,d0
                 bra.w   loc_E24A8
 ; ---------------------------------------------------------------------------
@@ -26272,7 +26272,7 @@ loc_E2F46:                              ; CODE XREF: RunUpdate_LavaPowerhouse+ED
                 bge.s   loc_E2F78
                 cmpi.w  #$41A,$28(a4)
                 ble.s   loc_E2F6C
-                move.l  ($FF574C).l,d0
+                move.l  (s_gravity).l,d0
                 add.l   d0,$22(a4)
 
 loc_E2F6C:                              ; CODE XREF: RunUpdate_LavaPowerhouse+EF6↑j
@@ -26286,7 +26286,7 @@ loc_E2F78:                              ; CODE XREF: RunUpdate_LavaPowerhouse+F2
 
 loc_E2F7C:                              ; CODE XREF: RunUpdate_LavaPowerhouse+B8↑j
                 move.w  var_2(a6),d0
-                cmp.w   ($FF5686).l,d0
+                cmp.w   (s_level_num_game_objs_to_update).l,d0
                 blt.w   loc_E2126
 
 loc_E2F8A:                              ; CODE XREF: RunUpdate_LavaPowerhouse+2EA↑j
@@ -26344,13 +26344,13 @@ arg_0           =  4
 
                 movem.l d2/a2,-(sp)
                 move.l  8+arg_0(sp),d2
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 jsr     Player_UpdateFacingFlag
@@ -26361,7 +26361,7 @@ arg_0           =  4
                 lsl.l   #4,d0
                 add.l   d2,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 move.l  (a0,d0.l),-(sp)
                 jsr     AnimObj_PlayAnimation
                 pea     (off_60).w
@@ -26512,16 +26512,16 @@ loc_E313C:                              ; CODE XREF: sub_E312A+E↑j
 RunCollisionAndLogic_LavaPowerhouse:                              ; CODE XREF: RunCurrentLevelUpdate+76↑p
                 movem.l d2-d3/a2-a5,-(sp)
                 movea.l #$FF3FFC,a5
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a4
-                cmpi.w  #$220,($FF55AA).l
+                cmpi.w  #$220,(s_camera_y_pos).l
                 bgt.s   loc_E31B2
                 tst.b   ($FF7845).l
                 bne.s   loc_E31A8
@@ -26555,8 +26555,8 @@ loc_E31DA:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 loc_E31E0:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+60↑j
                 cmpi.w  #$26C,$28(a4)
                 bge.s   loc_E320C
-                move.b  #6,($FFEE7D).l
-                cmpi.b  #6,($FF5685).l
+                move.b  #6,(s_lava_powerhouse_level_mode).l
+                cmpi.b  #6,(s_player_previous_lava_powerhouse_level_mode).l
                 beq.w   loc_E328E
                 pea     (off_4).w
                 jsr     GEMS_PlayAudio
@@ -26569,12 +26569,12 @@ loc_E320C:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 bge.s   loc_E322E
                 cmpi.w  #$569,$28(a4)
                 ble.s   loc_E3224
-                clr.b   ($FFEE7D).l
+                clr.b   (s_lava_powerhouse_level_mode).l
                 bra.s   loc_E328E
 ; ---------------------------------------------------------------------------
 
 loc_E3224:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+CA↑j
-                move.b  #2,($FFEE7D).l
+                move.b  #2,(s_lava_powerhouse_level_mode).l
                 bra.s   loc_E328E
 ; ---------------------------------------------------------------------------
 
@@ -26583,12 +26583,12 @@ loc_E322E:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 ble.s   loc_E3252
                 cmpi.w  #$569,$28(a4)
                 ble.s   loc_E3248
-                move.b  #1,($FFEE7D).l
+                move.b  #1,(s_lava_powerhouse_level_mode).l
                 bra.s   loc_E328E
 ; ---------------------------------------------------------------------------
 
 loc_E3248:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+EC↑j
-                move.b  #3,($FFEE7D).l
+                move.b  #3,(s_lava_powerhouse_level_mode).l
                 bra.s   loc_E328E
 ; ---------------------------------------------------------------------------
 
@@ -26597,7 +26597,7 @@ loc_E3252:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 bge.s   loc_E326C
                 cmpi.w  #$26C,$28(a4)
                 blt.s   loc_E326C
-                move.b  #5,($FFEE7D).l
+                move.b  #5,(s_lava_powerhouse_level_mode).l
                 bra.s   loc_E328E
 ; ---------------------------------------------------------------------------
 
@@ -26607,19 +26607,19 @@ loc_E326C:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 bge.s   loc_E3286
                 cmpi.w  #$5DF,$28(a4)
                 ble.s   loc_E3286
-                move.b  #4,($FFEE7D).l
+                move.b  #4,(s_lava_powerhouse_level_mode).l
                 bra.s   loc_E328E
 ; ---------------------------------------------------------------------------
 
 loc_E3286:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+122↑j
                                         ; RunCollisionAndLogic_LavaPowerhouse+12A↑j
-                move.b  #7,($FFEE7D).l
+                move.b  #7,(s_lava_powerhouse_level_mode).l
 
 loc_E328E:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+A8↑j
                                         ; RunCollisionAndLogic_LavaPowerhouse+B8↑j ...
-                tst.b   ($FFEE7D).l
+                tst.b   (s_lava_powerhouse_level_mode).l
                 bne.s   loc_E32AC
-                tst.b   ($FF5685).l
+                tst.b   (s_player_previous_lava_powerhouse_level_mode).l
                 beq.s   loc_E32AC
                 pea     ($FF7CD0).l
                 jsr     LavaPowerhouse_ActivateHipAndHop_Question(pc)
@@ -26628,9 +26628,9 @@ loc_E328E:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 
 loc_E32AC:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+144↑j
                                         ; RunCollisionAndLogic_LavaPowerhouse+14C↑j
-                cmpi.b  #1,($FFEE7D).l
+                cmpi.b  #1,(s_lava_powerhouse_level_mode).l
                 bne.s   loc_E32CE
-                cmpi.b  #1,($FF5685).l
+                cmpi.b  #1,(s_player_previous_lava_powerhouse_level_mode).l
                 beq.s   loc_E32CE
                 pea     ($FF7CF2).l
                 jsr     LavaPowerhouse_ActivateHipAndHop_Question(pc)
@@ -26639,9 +26639,9 @@ loc_E32AC:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 
 loc_E32CE:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+164↑j
                                         ; RunCollisionAndLogic_LavaPowerhouse+16E↑j
-                cmpi.b  #2,($FFEE7D).l
+                cmpi.b  #2,(s_lava_powerhouse_level_mode).l
                 bne.s   loc_E32F0
-                cmpi.b  #2,($FF5685).l
+                cmpi.b  #2,(s_player_previous_lava_powerhouse_level_mode).l
                 beq.s   loc_E32F0
                 pea     ($FF7C8C).l
                 jsr     LavaPowerhouse_ActivateHipAndHop_Question(pc)
@@ -26650,9 +26650,9 @@ loc_E32CE:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 
 loc_E32F0:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+186↑j
                                         ; RunCollisionAndLogic_LavaPowerhouse+190↑j
-                cmpi.b  #3,($FFEE7D).l
+                cmpi.b  #3,(s_lava_powerhouse_level_mode).l
                 bne.s   loc_E3312
-                cmpi.b  #3,($FF5685).l
+                cmpi.b  #3,(s_player_previous_lava_powerhouse_level_mode).l
                 beq.s   loc_E3312
                 pea     ($FF7CAE).l
                 jsr     LavaPowerhouse_ActivateHipAndHop_Question(pc)
@@ -26669,9 +26669,9 @@ loc_E3312:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 
 loc_E332A:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+1C8↑j
                                         ; RunCollisionAndLogic_LavaPowerhouse+1D0↑j
-                cmpi.b  #6,($FFEE7D).l
+                cmpi.b  #6,(s_lava_powerhouse_level_mode).l
                 beq.s   loc_E334E
-                cmpi.b  #6,($FF5685).l
+                cmpi.b  #6,(s_player_previous_lava_powerhouse_level_mode).l
                 bne.s   loc_E334E
                 move.w  (rom_level_data_music_id_array+2).l,d0
                 move.l  d0,-(sp)
@@ -26680,8 +26680,8 @@ loc_E332A:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 
 loc_E334E:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+1E2↑j
                                         ; RunCollisionAndLogic_LavaPowerhouse+1EC↑j
-                move.b  ($FFEE7D).l,($FF5685).l
-                tst.b   ($FFEE7D).l
+                move.b  (s_lava_powerhouse_level_mode).l,(s_player_previous_lava_powerhouse_level_mode).l
+                tst.b   (s_lava_powerhouse_level_mode).l
                 bne.w   loc_E3876
                 movea.l #$FF7AF4,a3
                 cmpi.b  #1,9(a3)
@@ -26853,7 +26853,7 @@ loc_E350C:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 clr.b   $45(a5)
 
 loc_E3518:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+3BA↑j
-                move.w  #$C,($FF783C).l
+                move.w  #$C,(s_global_timer_used_in_level_update).l
                 pea     (byte_1388).w
                 jsr     AwardScore
                 pea     ($39).w
@@ -26883,7 +26883,7 @@ loc_E356C:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 clr.b   $3F(a5)
 
 loc_E3578:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+41A↑j
-                move.w  #$3C,($FF783C).l ; '<'
+                move.w  #$3C,(s_global_timer_used_in_level_update).l ; '<'
                 pea     (off_C0D60).l
                 move.b  ($FF0282).l,d0
                 ext.w   d0
@@ -26942,7 +26942,7 @@ loc_E361C:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 tst.b   $3D(a5)
                 beq.s   loc_E3696
                 move.w  #$3D,($FF783E).l ; '='
-                move.w  #$3C,($FF783C).l ; '<'
+                move.w  #$3C,(s_global_timer_used_in_level_update).l ; '<'
                 clr.b   $3D(a5)
                 pea     (off_C0D60).l
                 move.b  ($FF027E).l,d0
@@ -27099,7 +27099,7 @@ loc_E37B2:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 loc_E37CE:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+64C↑j
                 cmpi.b  #2,8(a3)
                 bne.s   loc_E37F8
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E37F8
                 clr.b   8(a3)
                 move.b  #1,($FF10A4).l
@@ -27132,7 +27132,7 @@ loc_E37F8:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 loc_E383A:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+6C0↑j
                 cmpi.b  #5,8(a3)
                 bne.s   loc_E3876
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E3876
                 clr.b   8(a3)
                 clr.b   9(a3)
@@ -27146,7 +27146,7 @@ loc_E383A:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 
 loc_E3876:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+20E↑j
                                         ; RunCollisionAndLogic_LavaPowerhouse+6E8↑j ...
-                cmpi.b  #1,($FFEE7D).l
+                cmpi.b  #1,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_E3D88
                 movea.l #$FF7A6C,a3
                 cmpi.b  #1,9(a3)
@@ -27310,7 +27310,7 @@ loc_E3A2E:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 clr.b   $50(a5)
 
 loc_E3A3A:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+8DC↑j
-                move.w  #$C,($FF783C).l
+                move.w  #$C,(s_global_timer_used_in_level_update).l
                 pea     (byte_1388).w
                 jsr     AwardScore
                 pea     ($39).w
@@ -27340,7 +27340,7 @@ loc_E3A8E:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 clr.b   $4A(a5)
 
 loc_E3A9A:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+93C↑j
-                move.w  #$3C,($FF783C).l ; '<'
+                move.w  #$3C,(s_global_timer_used_in_level_update).l ; '<'
                 pea     (off_C0D60).l
                 move.b  ($FF0283).l,d0
                 ext.w   d0
@@ -27399,7 +27399,7 @@ loc_E3B3E:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 tst.b   $48(a5)
                 beq.s   loc_E3BB8
                 move.w  #$48,($FF783E).l ; 'H'
-                move.w  #$3C,($FF783C).l ; '<'
+                move.w  #$3C,(s_global_timer_used_in_level_update).l ; '<'
                 clr.b   $48(a5)
                 pea     (off_C0D60).l
                 move.b  ($FF027F).l,d0
@@ -27551,7 +27551,7 @@ loc_E3CC4:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 loc_E3CE0:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+B5E↑j
                 cmpi.b  #2,8(a3)
                 bne.s   loc_E3D0A
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E3D0A
                 clr.b   8(a3)
                 move.b  #1,($FFEDAA).l
@@ -27584,7 +27584,7 @@ loc_E3D0A:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 loc_E3D4C:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+BD2↑j
                 cmpi.b  #5,8(a3)
                 bne.s   loc_E3D88
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E3D88
                 clr.b   8(a3)
                 clr.b   9(a3)
@@ -27598,7 +27598,7 @@ loc_E3D4C:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 
 loc_E3D88:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+72E↑j
                                         ; RunCollisionAndLogic_LavaPowerhouse+BFA↑j ...
-                cmpi.b  #2,($FFEE7D).l
+                cmpi.b  #2,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_E4046
                 movea.l #$FF7B7C,a3
                 cmpi.b  #1,9(a3)
@@ -27668,7 +27668,7 @@ loc_E3E30:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 clr.b   $5D(a5)
 
 loc_E3E3C:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+CDE↑j
-                move.w  #$C,($FF783C).l
+                move.w  #$C,(s_global_timer_used_in_level_update).l
                 tst.b   $5A(a5)
                 beq.s   loc_E3E5C
                 clr.b   $5A(a5)
@@ -27707,7 +27707,7 @@ loc_E3E94:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 clr.b   $57(a5)
 
 loc_E3EA0:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+D42↑j
-                move.w  #$3C,($FF783C).l ; '<'
+                move.w  #$3C,(s_global_timer_used_in_level_update).l ; '<'
                 pea     ($19).w
                 jsr     Level_TriggerOSDMessage
                 addq.l  #4,sp
@@ -27717,7 +27717,7 @@ loc_E3EB4:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 tst.b   $55(a5)
                 beq.s   loc_E3F2E
                 move.w  #$55,($FF783E).l ; 'U'
-                move.w  #$3C,($FF783C).l ; '<'
+                move.w  #$3C,(s_global_timer_used_in_level_update).l ; '<'
                 clr.b   $55(a5)
                 pea     (off_C0D60).l
                 move.b  ($FF0280).l,d0
@@ -27827,7 +27827,7 @@ loc_E3FD6:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 loc_E3FFA:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+E72↑j
                 cmpi.b  #5,8(a3)
                 bne.s   loc_E4046
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E4046
                 cmpi.b  #3,$47(a4)
                 bne.s   loc_E401A
@@ -27850,7 +27850,7 @@ loc_E4020:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 
 loc_E4046:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+C40↑j
                                         ; RunCollisionAndLogic_LavaPowerhouse+EA8↑j ...
-                cmpi.b  #3,($FFEE7D).l
+                cmpi.b  #3,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_E4380
                 movea.l #$FF7BE2,a3
                 cmpi.b  #1,9(a3)
@@ -27920,7 +27920,7 @@ loc_E40EE:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 clr.b   $65(a5)
 
 loc_E40FA:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+F9C↑j
-                move.w  #$C,($FF783C).l
+                move.w  #$C,(s_global_timer_used_in_level_update).l
                 tst.b   $62(a5)
                 beq.s   loc_E411A
                 clr.b   $62(a5)
@@ -27945,7 +27945,7 @@ loc_E4132:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 tst.b   $61(a5)
                 beq.s   loc_E41B2
                 move.w  #$61,($FF783E).l ; 'a'
-                move.w  #$3C,($FF783C).l ; '<'
+                move.w  #$3C,(s_global_timer_used_in_level_update).l ; '<'
                 clr.b   $61(a5)
                 pea     (off_C0D60).l
                 move.b  ($FF0284).l,d0
@@ -28005,7 +28005,7 @@ loc_E41EE:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 tst.b   $60(a5)
                 beq.s   loc_E4268
                 move.w  #$60,($FF783E).l ; '`'
-                move.w  #$3C,($FF783C).l ; '<'
+                move.w  #$3C,(s_global_timer_used_in_level_update).l ; '<'
                 clr.b   $60(a5)
                 pea     (off_C0D60).l
                 move.b  ($FF0281).l,d0
@@ -28115,7 +28115,7 @@ loc_E4310:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 loc_E4334:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+11AC↑j
                 cmpi.b  #5,8(a3)
                 bne.s   loc_E4380
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E4380
                 cmpi.b  #3,$47(a4)
                 bne.s   loc_E4354
@@ -28153,7 +28153,7 @@ loc_E4380:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 nop
                 pea     ($FF8F46).l
                 bsr.w   sub_E3086
-                pea     ($FF8FAC).l
+                pea     (s_showdown_anim_obj_location).l
                 bsr.w   sub_E3086
                 lea     $C(sp),sp
                 tst.b   ($FF8CC8).l
@@ -28200,7 +28200,7 @@ loc_E4446:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 
 loc_E4448:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+1236↑j
                                         ; RunCollisionAndLogic_LavaPowerhouse+1240↑j ...
-                cmpi.b  #6,($FFEE7D).l
+                cmpi.b  #6,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_E462E
                 movea.l ($FF9166).l,a0
                 tst.b   $2F(a0)
@@ -28367,7 +28367,7 @@ loc_E45AE:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 loc_E45E4:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+146A↑j
                 cmpi.b  #2,8(a3)
                 bne.s   loc_E4604
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E4604
                 clr.b   8(a3)
                 move.w  d3,d0
@@ -28393,7 +28393,7 @@ loc_E4604:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 
 loc_E462E:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+1300↑j
                                         ; RunCollisionAndLogic_LavaPowerhouse+14C6↑j
-                cmpi.b  #5,($FFEE7D).l
+                cmpi.b  #5,(s_lava_powerhouse_level_mode).l
                 bne.s   loc_E4668
                 movea.l #$FF8AA0,a3
                 clr.w   d2
@@ -28441,7 +28441,7 @@ loc_E4676:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
 loc_E46B0:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+1536↑j
                 cmpi.b  #2,8(a3)
                 bne.s   loc_E46D4
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E46D4
                 clr.b   8(a3)
                 move.w  d3,d0
@@ -28629,7 +28629,7 @@ loc_E4856:                              ; CODE XREF: sub_E482A+1A↑j
                 blt.w   loc_E4930
                 move.l  d3,d0
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,(a2)
                 moveq   #0,d0
@@ -28757,7 +28757,7 @@ loc_E499A:                              ; CODE XREF: LavaPowerhouse_SteamArena_C
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 move.l  (a0,d0.l),-(sp)
                 jsr     AnimObj_PlayAnimation
                 pea     (off_C0D84).l
@@ -28827,7 +28827,7 @@ loc_E4A46:                              ; CODE XREF: ResetStruct_Unknown1+A↑j
 sub_E4A4A:                              ; CODE XREF: RunUpdate_LavaPowerhouse:loc_E2D64↑p
                                         ; RunUpdate_LavaPowerhouse:loc_E2D78↑p ...
                 movem.l d2/a2-a3,-(sp)
-                movea.l #$FF784C,a3
+                movea.l #s_game_object_array,a3
                 movea.l a3,a2
                 lea     $594(a2),a2
                 clr.w   $C(a2)
@@ -28893,13 +28893,13 @@ loc_E4AC0:                              ; CODE XREF: sub_E4A8C+12↑j
 
 LavaPowerhouse_BossRoomExploding_Begin:                              ; CODE XREF: Level_SetState:SetGameState_BOSS_ROOM_EXPLODING_LEVEL_LAVA_POWERHOUSE↑p
                 movem.l d2/a2-a3,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 pea     ($FF7D14).l
@@ -28907,7 +28907,7 @@ LavaPowerhouse_BossRoomExploding_Begin:                              ; CODE XREF
                 clr.w   ($FFAD1E).l
                 clr.w   ($FF5234).l
                 clr.w   ($FF783A).l
-                movea.l #$FFAD24,a2
+                movea.l #s_animated_game_object_array,a2
                 clr.w   d2
 
 loc_E4B0A:                              ; CODE XREF: LavaPowerhouse_BossRoomExploding_Begin+6A↓j
@@ -28935,7 +28935,7 @@ loc_E4B26:                              ; CODE XREF: LavaPowerhouse_BossRoomExpl
                 move.l  a3,-(sp)
                 jsr     Player_UpdateSignedPosValues
                 lea     $14(sp),sp
-                move.b  #1,($FF7848).l
+                move.b  #1,(s_level_completion_in_progress).l
                 movem.l (sp)+,d2/a2-a3
                 rts
 ; End of function LavaPowerhouse_BossRoomExploding_Begin
@@ -28947,7 +28947,7 @@ loc_E4B26:                              ; CODE XREF: LavaPowerhouse_BossRoomExpl
 RunBossDestruction_LavaPowerhouse:                              ; CODE XREF: Application_MainLoop:BossRoomExploding_LavaPowerhouse↑p
                 movem.l d2-d4/a2-a5,-(sp)
                 movea.l #Util_RandomInRange,a4
-                movea.l #$FF559E,a5
+                movea.l #s_level_data_load_status_flags,a5
                 addq.w  #1,($FFAD1E).l
                 cmpi.w  #$12C,($FFAD1E).l
                 bge.w   loc_E4DBE
@@ -29044,7 +29044,7 @@ loc_E4C1A:                              ; CODE XREF: RunBossDestruction_LavaPowe
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 clr.l   (a3)
@@ -29124,7 +29124,7 @@ loc_E4D36:                              ; CODE XREF: RunBossDestruction_LavaPowe
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 bra.s   loc_E4DB4
@@ -29190,13 +29190,13 @@ loc_E4DCA:                              ; CODE XREF: RunBossDestruction_LavaPowe
 
 LavaPowerhouse_InitialiseGameObjectsForLevel:                              ; CODE XREF: Level_InitialiseGameObjects:loc_E1AA6↑p
                 movem.l d2-d3/a2-a5,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a5
                 clr.w   d3
@@ -29218,7 +29218,7 @@ loc_E4E08:                              ; CODE XREF: RunBossDestruction_LavaPowe
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l a4,a0
@@ -29252,7 +29252,7 @@ loc_E4E52:                              ; CODE XREF: RunBossDestruction_LavaPowe
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 move.l  a3,(a2)
@@ -29364,21 +29364,21 @@ off_E4F32:      dc.w loc_E4F60-*        ; DATA XREF: RunBossDestruction_LavaPowe
 
 loc_E4F60:                              ; DATA XREF: RunBossDestruction_LavaPowerhouse:off_E4F32↑o
                                         ; RunBossDestruction_LavaPowerhouse+3D6↑o ...
-                move.w  ($FF5686).l,d0
-                addq.w  #1,($FF5686).l
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                addq.w  #1,(s_level_num_game_objs_to_update).l
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 bra.s   loc_E4FE0
 ; ---------------------------------------------------------------------------
 
 loc_E4F78:                              ; DATA XREF: RunBossDestruction_LavaPowerhouse+3DA↑o
                                         ; RunBossDestruction_LavaPowerhouse+3F6↑o
-                move.w  ($FF5686).l,d0
-                addq.w  #1,($FF5686).l
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                addq.w  #1,(s_level_num_game_objs_to_update).l
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 move.w  d2,(a0,d0.l)
                 move.w  ($FFF1E8).l,d0
                 addq.w  #1,($FFF1E8).l
@@ -29389,11 +29389,11 @@ loc_E4F78:                              ; DATA XREF: RunBossDestruction_LavaPowe
 ; ---------------------------------------------------------------------------
 
 loc_E4FAA:                              ; DATA XREF: RunBossDestruction_LavaPowerhouse+3E8↑o
-                move.w  ($FF5686).l,d0
-                addq.w  #1,($FF5686).l
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                addq.w  #1,(s_level_num_game_objs_to_update).l
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 move.w  d2,(a0,d0.l)
 
 loc_E4FC4:                              ; DATA XREF: RunBossDestruction_LavaPowerhouse+3FA↑o
@@ -29469,13 +29469,13 @@ arg_0           =  4
 
                 movem.l a2-a3,-(sp)
                 movea.l 8+arg_0(sp),a3
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 cmpi.b  #$A,$D(a2)
@@ -29484,7 +29484,7 @@ arg_0           =  4
                 pea     (off_14).w
                 pea     (off_C).w
                 jsr     SetPlayerAnimation
-                move.w  #$1E,($FFF1FA).l
+                move.w  #$1E,(s_global_timer_countdown).l
                 clr.l   $1E(a2)
                 move.l  #$FFF48000,$22(a2)
                 move.b  #1,8(a3)
@@ -29597,7 +29597,7 @@ loc_E51CA:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l $1C(a2),a3
@@ -30109,7 +30109,7 @@ loc_E5760:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 loc_E5768:                              ; DATA XREF: RunPlayerCollision_LavaPowerhouse+17C↑o
                 tst.b   9(a2)
                 bne.s   loc_E577A
-                move.w  ($FF573C).l,d3
+                move.w  (s_gamepad_input).l,d3
                 andi.w  #$7070,d3
                 bne.s   loc_E577E
 
@@ -30297,7 +30297,7 @@ loc_E5920:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 loc_E592A:                              ; DATA XREF: RunPlayerCollision_LavaPowerhouse+18A↑o
                 tst.w   ($FFAB7A).l
                 bne.w   loc_E52DA
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$7000,d0
                 beq.w   loc_E52DA
                 tst.w   $10(a2)
@@ -30752,7 +30752,7 @@ loc_E5E62:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l $1C(a2),a3
@@ -30957,7 +30957,7 @@ loc_E6090:                              ; CODE XREF: PlayerCollidesWithObjectInF
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l $1C(a2),a3
@@ -31109,7 +31109,7 @@ loc_E61D0:                              ; CODE XREF: PlayerCollidesWithObjectInF
                 pea     (off_C).w
                 jsr     SetPlayerAnimation
                 addq.l  #8,sp
-                move.w  #$1E,($FFF1FA).l
+                move.w  #$1E,(s_global_timer_countdown).l
                 clr.l   $1E(a5)
                 tst.b   d2
                 beq.s   loc_E6200
@@ -31160,13 +31160,13 @@ loc_E6236:                              ; CODE XREF: PlayerCollidesWithObjectInF
 
 ToxicCaves_InitialiseGameObjectsForLevel:                              ; CODE XREF: Level_InitialiseGameObjects:loc_E1A9E↑p
                 movem.l d2-d3/a2-a5,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a5
                 clr.w   d2
@@ -31188,7 +31188,7 @@ loc_E6278:                              ; CODE XREF: ToxicCaves_InitialiseGameOb
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l a4,a0
@@ -31222,7 +31222,7 @@ loc_E62C4:                              ; CODE XREF: ToxicCaves_InitialiseGameOb
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 move.l  a3,(a2)
@@ -31413,21 +31413,21 @@ loc_E6450:                              ; DATA XREF: ToxicCaves_InitialiseGameOb
 
 loc_E6458:                              ; DATA XREF: ToxicCaves_InitialiseGameObjectsForLevel:off_E6400↑o
                                         ; ToxicCaves_InitialiseGameObjectsForLevel+1CE↑o ...
-                move.w  ($FF5686).l,d0
-                addq.w  #1,($FF5686).l
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                addq.w  #1,(s_level_num_game_objs_to_update).l
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 bra.s   loc_E64D8
 ; ---------------------------------------------------------------------------
 
 loc_E6470:                              ; DATA XREF: ToxicCaves_InitialiseGameObjectsForLevel+1D6↑o
                                         ; ToxicCaves_InitialiseGameObjectsForLevel+1DA↑o ...
-                move.w  ($FF5686).l,d0
-                addq.w  #1,($FF5686).l
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                addq.w  #1,(s_level_num_game_objs_to_update).l
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 move.w  d3,(a0,d0.l)
 
 loc_E648A:                              ; DATA XREF: ToxicCaves_InitialiseGameObjectsForLevel+1F0↑o
@@ -31440,11 +31440,11 @@ loc_E648A:                              ; DATA XREF: ToxicCaves_InitialiseGameOb
 ; ---------------------------------------------------------------------------
 
 loc_E64A2:                              ; DATA XREF: ToxicCaves_InitialiseGameObjectsForLevel+1FE↑o
-                move.w  ($FF5686).l,d0
-                addq.w  #1,($FF5686).l
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                addq.w  #1,(s_level_num_game_objs_to_update).l
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 move.w  d3,(a0,d0.l)
                 tst.l   $1C(a2)
                 beq.s   loc_E64DC
@@ -31523,7 +31523,7 @@ loc_E6594:                              ; CODE XREF: ToxicCaves_InitialiseGameOb
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 move.w  #8,$36(a3)
@@ -31611,7 +31611,7 @@ loc_E666C:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l $1C(a2),a3
@@ -31823,7 +31823,7 @@ loc_E6806:                              ; DATA XREF: RunPlayerCollision_ToxicCav
                 move.b  #$16,$C(a4)
                 clr.l   $1E(a4)
                 clr.l   $22(a4)
-                move.w  #$3C,($FFF1FA).l ; '<'
+                move.w  #$3C,(s_global_timer_countdown).l ; '<'
                 pea     ($66).w
 
 loc_E688E:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+33A↓j
@@ -32056,7 +32056,7 @@ loc_E6B44:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 pea     ($2A).w
                 jsr     SetPlayerAnimation
                 move.b  #$16,$C(a4)
-                move.w  #$78,($FFF1FA).l ; 'x'
+                move.w  #$78,(s_global_timer_countdown).l ; 'x'
                 clr.l   $1E(a4)
                 clr.l   $22(a4)
                 movea.l (a2),a0
@@ -32136,7 +32136,7 @@ loc_E6C28:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l $1C(a2),a3
@@ -32562,7 +32562,7 @@ loc_E70D8:                              ; CODE XREF: RunPlayerCollision_ToxicCav
 
 loc_E70EE:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+B04↑j
                 move.b  #$16,$C(a4)
-                move.w  #$3C,($FFF1FA).l ; '<'
+                move.w  #$3C,(s_global_timer_countdown).l ; '<'
                 pea     ($336).w
                 move.w  $26(a4),d0
                 move.l  d0,-(sp)
@@ -32638,7 +32638,7 @@ loc_E7198:                              ; CODE XREF: Collision_ToxicCavesDoor+11
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l $1C(a2),a3
@@ -33157,13 +33157,13 @@ Level_InitialisePersistentVars_ToxicCaves:                              ; CODE X
 
 RunTriggerDetection_ToxicCaves:                              ; CODE XREF: RunCurrentLevelUpdate+62↑p
                 movem.l d2-d3/a2-a5,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a5
                 move.b  ($FF89DC).l,d3
@@ -33191,7 +33191,7 @@ RunTriggerDetection_ToxicCaves:                              ; CODE XREF: RunCur
 
 loc_E7620:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+32↑j
                                         ; RunTriggerDetection_ToxicCaves+3A↑j ...
-                cmpi.w  #$222,($FF55AA).l
+                cmpi.w  #$222,(s_camera_y_pos).l
                 bgt.s   loc_E7654
                 tst.b   ($FF7845).l
                 bne.s   loc_E764A
@@ -33226,7 +33226,7 @@ loc_E7672:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 blt.s   loc_E769E
                 cmpi.w  #$1B6,$26(a5)
                 bgt.s   loc_E769E
-                move.b  #4,($FFEE7D).l
+                move.b  #4,(s_lava_powerhouse_level_mode).l
                 bra.w   loc_E7866
 ; ---------------------------------------------------------------------------
 
@@ -33240,7 +33240,7 @@ loc_E769E:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 blt.s   loc_E76CA
                 cmpi.w  #$798,$26(a5)
                 bgt.s   loc_E76CA
-                move.b  #5,($FFEE7D).l
+                move.b  #5,(s_lava_powerhouse_level_mode).l
                 bra.w   loc_E7866
 ; ---------------------------------------------------------------------------
 
@@ -33254,7 +33254,7 @@ loc_E76CA:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 blt.s   loc_E76F4
                 cmpi.w  #$347,$26(a5)
                 bgt.s   loc_E76F4
-                clr.b   ($FFEE7D).l
+                clr.b   (s_lava_powerhouse_level_mode).l
                 bra.w   loc_E7866
 ; ---------------------------------------------------------------------------
 
@@ -33266,7 +33266,7 @@ loc_E76F4:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 bgt.s   loc_E7718
                 cmpi.w  #$1B0,$26(a5)
                 bgt.s   loc_E7718
-                move.b  #1,($FFEE7D).l
+                move.b  #1,(s_lava_powerhouse_level_mode).l
                 bra.w   loc_E7866
 ; ---------------------------------------------------------------------------
 
@@ -33278,7 +33278,7 @@ loc_E7718:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 bgt.s   loc_E773C
                 cmpi.w  #$34F,$26(a5)
                 blt.s   loc_E773C
-                move.b  #2,($FFEE7D).l
+                move.b  #2,(s_lava_powerhouse_level_mode).l
                 bra.w   loc_E7866
 ; ---------------------------------------------------------------------------
 
@@ -33290,7 +33290,7 @@ loc_E773C:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 blt.s   loc_E7782
                 cmpi.w  #$333,$26(a5)
                 bgt.s   loc_E7782
-                move.b  #3,($FFEE7D).l
+                move.b  #3,(s_lava_powerhouse_level_mode).l
                 tst.b   ($FF8976).l
                 beq.w   loc_E7866
                 cmpi.w  #4,($FF548E).l
@@ -33313,7 +33313,7 @@ loc_E7782:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 blt.s   loc_E77B4
                 cmpi.w  #$4C3,$28(a5)
                 bgt.s   loc_E77B4
-                move.b  #8,($FFEE7D).l
+                move.b  #8,(s_lava_powerhouse_level_mode).l
                 move.l  a5,-(sp)
                 jsr     RunPlayerPinballPhysics
                 bra.s   loc_E777C
@@ -33329,7 +33329,7 @@ loc_E77B4:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 blt.s   loc_E77E0
                 cmpi.w  #$758,$28(a5)
                 bgt.s   loc_E77E0
-                move.b  #9,($FFEE7D).l
+                move.b  #9,(s_lava_powerhouse_level_mode).l
                 bra.w   loc_E7866
 ; ---------------------------------------------------------------------------
 
@@ -33343,7 +33343,7 @@ loc_E77E0:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 blt.s   loc_E780A
                 cmpi.w  #$758,$28(a5)
                 bgt.s   loc_E780A
-                move.b  #$A,($FFEE7D).l
+                move.b  #$A,(s_lava_powerhouse_level_mode).l
                 bra.s   loc_E7866
 ; ---------------------------------------------------------------------------
 
@@ -33357,7 +33357,7 @@ loc_E780A:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 blt.s   loc_E7834
                 cmpi.w  #$570,$28(a5)
                 bgt.s   loc_E7834
-                move.b  #6,($FFEE7D).l
+                move.b  #6,(s_lava_powerhouse_level_mode).l
                 bra.s   loc_E7866
 ; ---------------------------------------------------------------------------
 
@@ -33371,13 +33371,13 @@ loc_E7834:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 blt.s   loc_E785E
                 cmpi.w  #$570,$28(a5)
                 bgt.s   loc_E785E
-                move.b  #7,($FFEE7D).l
+                move.b  #7,(s_lava_powerhouse_level_mode).l
                 bra.s   loc_E7866
 ; ---------------------------------------------------------------------------
 
 loc_E785E:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+284↑j
                                         ; RunTriggerDetection_ToxicCaves+28C↑j ...
-                move.b  #$B,($FFEE7D).l
+                move.b  #$B,(s_lava_powerhouse_level_mode).l
 
 loc_E7866:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+E4↑j
                                         ; RunTriggerDetection_ToxicCaves+110↑j ...
@@ -33404,27 +33404,27 @@ loc_E7896:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 moveq   #$FFFFFFFF,d1
                 cmp.l   d0,d1
                 bne.s   loc_E78FC
-                cmpi.b  #9,($FF5685).l
+                cmpi.b  #9,(s_player_previous_lava_powerhouse_level_mode).l
                 beq.s   loc_E78BA
-                cmpi.b  #$A,($FF5685).l
+                cmpi.b  #$A,(s_player_previous_lava_powerhouse_level_mode).l
                 bne.s   loc_E78CE
 
 loc_E78BA:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+2F8↑j
-                cmpi.b  #4,($FFEE7D).l
+                cmpi.b  #4,(s_lava_powerhouse_level_mode).l
                 beq.s   loc_E78F6
-                cmpi.b  #5,($FFEE7D).l
+                cmpi.b  #5,(s_lava_powerhouse_level_mode).l
                 beq.s   loc_E78F6
 
 loc_E78CE:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+302↑j
-                cmpi.b  #1,($FF5685).l
+                cmpi.b  #1,(s_player_previous_lava_powerhouse_level_mode).l
                 bne.s   loc_E78E2
-                cmpi.b  #1,($FFEE7D).l
+                cmpi.b  #1,(s_lava_powerhouse_level_mode).l
                 bne.s   loc_E78F6
 
 loc_E78E2:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+320↑j
-                cmpi.b  #2,($FF5685).l
+                cmpi.b  #2,(s_player_previous_lava_powerhouse_level_mode).l
                 bne.s   loc_E78FC
-                cmpi.b  #2,($FFEE7D).l
+                cmpi.b  #2,(s_lava_powerhouse_level_mode).l
                 beq.s   loc_E78FC
 
 loc_E78F6:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+30C↑j
@@ -33434,11 +33434,11 @@ loc_E78F6:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 loc_E78FC:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+2EE↑j
                                         ; RunTriggerDetection_ToxicCaves+334↑j ...
                 movea.l #$FF8594,a3
-                cmpi.w  #$501,($FF55AA).l
+                cmpi.w  #$501,(s_camera_y_pos).l
                 bgt.s   loc_E7920
-                cmpi.w  #$3F9,($FF55AA).l
+                cmpi.w  #$3F9,(s_camera_y_pos).l
                 blt.s   loc_E7920
-                cmpi.w  #$255,($FF5754).l
+                cmpi.w  #$255,(s_camera_x_pos).l
                 ble.s   loc_E792E
 
 loc_E7920:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+354↑j
@@ -33456,11 +33456,11 @@ loc_E792E:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 
 loc_E7934:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+376↑j
                 movea.l #$FF85D8,a3
-                cmpi.w  #$501,($FF55AA).l
+                cmpi.w  #$501,(s_camera_y_pos).l
                 bgt.s   loc_E7958
-                cmpi.w  #$3F9,($FF55AA).l
+                cmpi.w  #$3F9,(s_camera_y_pos).l
                 blt.s   loc_E7958
-                cmpi.w  #$16F,($FF5754).l
+                cmpi.w  #$16F,(s_camera_x_pos).l
                 bge.s   loc_E7966
 
 loc_E7958:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+38C↑j
@@ -33493,11 +33493,11 @@ loc_E798E:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 
 loc_E7994:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+3BC↑j
                                         ; RunTriggerDetection_ToxicCaves+3D6↑j
-                cmpi.b  #1,($FFEE7D).l
+                cmpi.b  #1,(s_lava_powerhouse_level_mode).l
                 bne.s   loc_E79C0
-                cmpi.w  #$8A,($FF5754).l
+                cmpi.w  #$8A,(s_camera_x_pos).l
                 bgt.s   loc_E79B2
-                cmpi.w  #$2E1,($FF55AA).l
+                cmpi.w  #$2E1,(s_camera_y_pos).l
                 ble.s   loc_E79C0
 
 loc_E79B2:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+3F0↑j
@@ -33508,11 +33508,11 @@ loc_E79B2:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 
 loc_E79C0:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+3E6↑j
                                         ; RunTriggerDetection_ToxicCaves+3FA↑j
-                cmpi.b  #2,($FFEE7D).l
+                cmpi.b  #2,(s_lava_powerhouse_level_mode).l
                 bne.s   loc_E79EC
-                cmpi.w  #$342,($FF5754).l
+                cmpi.w  #$342,(s_camera_x_pos).l
                 blt.s   loc_E79DE
-                cmpi.w  #$2E1,($FF55AA).l
+                cmpi.w  #$2E1,(s_camera_y_pos).l
                 ble.s   loc_E79EC
 
 loc_E79DE:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+41C↑j
@@ -33523,8 +33523,8 @@ loc_E79DE:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 
 loc_E79EC:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+412↑j
                                         ; RunTriggerDetection_ToxicCaves+426↑j
-                move.b  ($FFEE7D).l,($FF5685).l
-                tst.b   ($FFEE7D).l
+                move.b  (s_lava_powerhouse_level_mode).l,(s_player_previous_lava_powerhouse_level_mode).l
+                tst.b   (s_lava_powerhouse_level_mode).l
                 bne.w   loc_E8148
                 tst.b   ($FF4019).l
                 bne.s   loc_E7A10
@@ -33830,7 +33830,7 @@ loc_E7CCA:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 loc_E7D2C:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+6FE↑j
                 cmpi.b  #2,8(a3)
                 bne.s   loc_E7D64
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E7D64
                 clr.b   8(a3)
                 move.l  #$FFFD0000,$22(a5)
@@ -33873,7 +33873,7 @@ loc_E7D88:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 jsr     Camera_MoveToLocationAtSpeed
                 lea     $14(sp),sp
                 move.b  #2,8(a3)
-                movea.l #$FF8D04,a4
+                movea.l #s_the_machine_anim_obj_location,a4
                 move.b  ($FF02A4).l,d0
                 ext.w   d0
                 ext.l   d0
@@ -33948,7 +33948,7 @@ loc_E7E4A:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 loc_E7E8E:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+7D8↑j
                 cmpi.b  #2,8(a3)
                 bne.s   loc_E7EB4
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E7EB4
                 clr.b   8(a3)
                 clr.l   $22(a5)
@@ -33997,7 +33997,7 @@ loc_E7F32:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 addq.w  #1,d2
                 cmpi.w  #2,d2
                 blt.s   loc_E7ED8
-                movea.l #$FF8D04,a3
+                movea.l #s_the_machine_anim_obj_location,a3
                 tst.b   9(a3)
                 beq.s   loc_E7F8C
                 addq.w  #1,$C(a3)
@@ -34030,7 +34030,7 @@ loc_E7F8C:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 movea.l #$FF79C2,a3
                 tst.b   $B(a3)
                 beq.s   loc_E7FC6
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E7FC6
                 clr.b   $B(a3)
                 jsr     Player_UpdateFacingFlag
@@ -34192,7 +34192,7 @@ loc_E813C:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 
 loc_E8148:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+446↑j
                                         ; RunTriggerDetection_ToxicCaves+A96↑j ...
-                cmpi.b  #1,($FFEE7D).l
+                cmpi.b  #1,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_E8826
                 tst.b   ($FF402A).l
                 beq.s   loc_E816E
@@ -34250,7 +34250,7 @@ loc_E81D8:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 beq.s   loc_E828E
                 clr.b   ($FF4097).l
                 move.w  #$9B,($FF783E).l
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 move.b  ($FF02A5).l,d0
                 ext.w   d0
                 ext.l   d0
@@ -34502,7 +34502,7 @@ loc_E849C:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 loc_E850A:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+EEC↑j
                 cmpi.b  #5,8(a3)
                 bne.s   loc_E853C
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E853C
                 clr.b   8(a3)
                 clr.b   9(a3)
@@ -34552,7 +34552,7 @@ loc_E853C:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 loc_E85CA:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+FB4↑j
                 cmpi.b  #5,8(a3)
                 bne.s   loc_E8600
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E8600
                 clr.b   8(a3)
                 clr.b   9(a3)
@@ -34643,7 +34643,7 @@ loc_E86E4:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 clr.b   ($FF4029).l
 
 loc_E86F2:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+112C↑j
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 tst.b   9(a2)
                 beq.s   loc_E8708
                 tst.b   $2B(a2)
@@ -34763,7 +34763,7 @@ loc_E881E:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 ; ---------------------------------------------------------------------------
 
 loc_E8826:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+B9A↑j
-                cmpi.b  #2,($FFEE7D).l
+                cmpi.b  #2,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_E8E72
                 tst.b   ($FF402D).l
                 beq.s   loc_E884C
@@ -34821,7 +34821,7 @@ loc_E88B6:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 beq.s   loc_E896C
                 clr.b   ($FF4098).l
                 move.w  #$9C,($FF783E).l
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 move.b  ($FF02A6).l,d0
                 ext.w   d0
                 ext.l   d0
@@ -35073,7 +35073,7 @@ loc_E8B7A:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 loc_E8BE8:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+15CA↑j
                 cmpi.b  #5,8(a3)
                 bne.s   loc_E8C1A
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E8C1A
                 clr.b   8(a3)
                 clr.b   9(a3)
@@ -35123,7 +35123,7 @@ loc_E8C1A:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 loc_E8CA8:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+1692↑j
                 cmpi.b  #5,8(a3)
                 bne.s   loc_E8CDE
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E8CDE
                 clr.b   8(a3)
                 clr.b   9(a3)
@@ -35214,7 +35214,7 @@ loc_E8DC2:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 clr.b   ($FF402F).l
 
 loc_E8DD0:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+180A↑j
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 tst.b   9(a2)
                 beq.s   loc_E8DE6
                 tst.b   $2B(a2)
@@ -35269,7 +35269,7 @@ loc_E8E42:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 ; ---------------------------------------------------------------------------
 
 loc_E8E72:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+1278↑j
-                cmpi.b  #9,($FFEE7D).l
+                cmpi.b  #9,(s_lava_powerhouse_level_mode).l
                 bne.s   loc_E8EF6
                 movea.l 8(a5),a0
                 move.w  8(a0),d0
@@ -35305,7 +35305,7 @@ loc_E8EB2:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 ; ---------------------------------------------------------------------------
 
 loc_E8EF6:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+18C4↑j
-                cmpi.b  #$A,($FFEE7D).l
+                cmpi.b  #$A,(s_lava_powerhouse_level_mode).l
                 bne.s   loc_E8F7A
                 movea.l 8(a5),a0
                 move.w  8(a0),d0
@@ -35341,12 +35341,12 @@ loc_E8F36:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 ; ---------------------------------------------------------------------------
 
 loc_E8F7A:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+1948↑j
-                cmpi.b  #4,($FFEE7D).l
+                cmpi.b  #4,(s_lava_powerhouse_level_mode).l
                 bne.s   loc_E8FBE
                 movea.l #$FF79E4,a3
                 tst.b   $B(a3)
                 beq.w   loc_E98BA
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_E98BA
                 clr.b   $B(a3)
 
@@ -35362,12 +35362,12 @@ loc_E8FAE:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 ; ---------------------------------------------------------------------------
 
 loc_E8FBE:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+19CC↑j
-                cmpi.b  #5,($FFEE7D).l
+                cmpi.b  #5,(s_lava_powerhouse_level_mode).l
                 bne.s   loc_E8FF4
                 movea.l #$FF7A06,a3
                 tst.b   $B(a3)
                 beq.w   loc_E98BA
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_E98BA
                 clr.b   $B(a3)
                 jsr     Player_UpdateFacingFlag
@@ -35376,12 +35376,12 @@ loc_E8FBE:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 ; ---------------------------------------------------------------------------
 
 loc_E8FF4:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+1A10↑j
-                cmpi.b  #6,($FFEE7D).l
+                cmpi.b  #6,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_E9172
                 movea.l #$FF8BD2,a3
                 tst.b   8(a3)
                 beq.s   loc_E901E
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E901E
                 clr.b   8(a3)
                 jsr     Player_UpdateFacingFlag
@@ -35391,7 +35391,7 @@ loc_E901E:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 movea.l #$FF8BF4,a3
                 tst.b   8(a3)
                 beq.s   loc_E903C
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E903C
                 clr.b   8(a3)
                 jsr     Player_UpdateFacingFlag
@@ -35483,7 +35483,7 @@ loc_E9154:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                                         ; RunTriggerDetection_ToxicCaves+1B88↑j
                 tst.b   $B(a3)
                 beq.w   loc_E98BA
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_E98BA
                 clr.b   $B(a3)
                 clr.w   $C(a3)
@@ -35491,12 +35491,12 @@ loc_E9154:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 ; ---------------------------------------------------------------------------
 
 loc_E9172:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+1A46↑j
-                cmpi.b  #7,($FFEE7D).l
+                cmpi.b  #7,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_E9228
                 movea.l #$FF8C16,a3
                 tst.b   8(a3)
                 beq.s   loc_E919C
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E919C
                 clr.b   8(a3)
                 jsr     Player_UpdateFacingFlag
@@ -35506,7 +35506,7 @@ loc_E919C:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 movea.l #$FF8C38,a3
                 tst.b   8(a3)
                 beq.s   loc_E91BA
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E91BA
                 clr.b   8(a3)
                 jsr     Player_UpdateFacingFlag
@@ -35546,7 +35546,7 @@ loc_E921E:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 ; ---------------------------------------------------------------------------
 
 loc_E9228:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+1BC4↑j
-                cmpi.b  #$B,($FFEE7D).l
+                cmpi.b  #$B,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_E931E
                 movea.l #$FF8A7E,a3
                 tst.b   8(a3)
@@ -35614,7 +35614,7 @@ loc_E92FC:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 ; ---------------------------------------------------------------------------
 
 loc_E931E:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+1C7A↑j
-                cmpi.b  #3,($FFEE7D).l
+                cmpi.b  #3,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_E98BA
                 tst.b   ($FF4043).l
                 bne.s   loc_E933A
@@ -35790,7 +35790,7 @@ loc_E94F6:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 move.b  #1,8(a2)
@@ -35800,7 +35800,7 @@ loc_E94F6:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 jsr     AnimObj_PlayAnimation
                 lea     $C(sp),sp
                 move.b  #$16,$C(a5)
-                move.w  #$118,($FFF1FA).l
+                move.w  #$118,(s_global_timer_countdown).l
                 clr.l   $1E(a5)
                 clr.l   $22(a5)
                 addq.w  #1,d2
@@ -35926,7 +35926,7 @@ loc_E96B0:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                                         ; RunTriggerDetection_ToxicCaves+2076↑j
                 tst.b   $B(a3)
                 beq.s   loc_E96EA
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E96EA
                 clr.b   $B(a3)
                 jsr     Player_UpdateFacingFlag
@@ -36024,7 +36024,7 @@ loc_E97AE:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 loc_E981C:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+21FE↑j
                 cmpi.b  #5,8(a3)
                 blt.s   loc_E985A
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E985A
                 pea     (off_4).w
                 pea     (1).w
@@ -36180,18 +36180,18 @@ arg_0           =  4
 
                 movem.l a2-a3,-(sp)
                 movea.l 8+arg_0(sp),a2
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 tst.b   8(a2)
                 beq.s   loc_E99CC
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_E99CC
                 clr.b   8(a2)
 
@@ -36204,7 +36204,7 @@ loc_E999E:                              ; DATA XREF: ROM:0002A13C↑o
                 pea     ($1E0).w
                 jsr     Player_LaunchVertically
                 lea     $10(sp),sp
-                move.w  #$1E,($FFF1FA).l
+                move.w  #$1E,(s_global_timer_countdown).l
 
 loc_E99CC:                              ; CODE XREF: sub_E9968+28↑j
                                         ; sub_E9968+30↑j
@@ -36222,17 +36222,17 @@ ToxicCaves_BossRoomExploding_Begin:                              ; CODE XREF: Le
                 clr.w   ($FFAD1E).l
                 clr.w   ($FF5234).l
                 clr.w   ($FF783A).l
-                movea.l #$FFAD24,a2
+                movea.l #s_animated_game_object_array,a2
                 clr.w   d2
 
 loc_E99F0:                              ; CODE XREF: ToxicCaves_BossRoomExploding_Begin+5E↓j
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 move.l  (a0,d0.w),d0
                 cmp.l   a2,d0
                 beq.s   loc_E9A26
@@ -36255,7 +36255,7 @@ loc_E9A26:                              ; CODE XREF: ToxicCaves_BossRoomExplodin
                 pea     (off_A0).w
                 jsr     Camera_MoveToLocationAtSpeed
                 lea     $C(sp),sp
-                move.b  #1,($FF7848).l
+                move.b  #1,(s_level_completion_in_progress).l
                 movem.l (sp)+,d2/a2
                 rts
 ; End of function ToxicCaves_BossRoomExploding_Begin
@@ -36266,7 +36266,7 @@ loc_E9A26:                              ; CODE XREF: ToxicCaves_BossRoomExplodin
 
 RunBossDestruction_ToxicCaves:                              ; CODE XREF: Application_MainLoop:BossRoomExploding_ToxicCaves↑p
                 movem.l d2-d4/a2-a5,-(sp)
-                movea.l #$FF559E,a4
+                movea.l #s_level_data_load_status_flags,a4
                 movea.l #SetVRAMWriteAddr,a5
                 addq.w  #1,($FFAD1E).l
                 cmpi.w  #$12C,($FFAD1E).l
@@ -36307,7 +36307,7 @@ RunBossDestruction_ToxicCaves:                              ; CODE XREF: Applica
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 clr.l   (a3)
@@ -36402,7 +36402,7 @@ loc_E9C04:                              ; CODE XREF: RunBossDestruction_ToxicCav
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 bra.s   loc_E9C82
@@ -36474,7 +36474,7 @@ ToxicCavesTrigger_HowAboutARide:                              ; CODE XREF: RunTr
                                         ; RunTriggerDetection_ToxicCaves:loc_E884C↑p
                 move.l  a2,-(sp)
                 movea.l #$FF02A9,a2
-                tst.b   ($FF5745).l
+                tst.b   (s_player_is_motionless).l
                 beq.s   loc_E9CE2
                 tst.b   ($FF8536).l
                 bne.s   loc_E9CE2
@@ -36565,7 +36565,7 @@ loc_E9D52:                              ; CODE XREF: CollisionResponse_PlayAnima
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l (a2),a0
@@ -36601,13 +36601,13 @@ loc_E9DB2:                              ; CODE XREF: CollisionResponse_PlayAnima
 
 Showdown_InitialiseGameObjectsForLevel:                              ; CODE XREF: Level_InitialiseGameObjects:loc_E1AB6↑p
                 movem.l d2-d3/a2-a5,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a5
                 move.w  #$23,($FFAB9A).l ; '#'
@@ -36658,7 +36658,7 @@ loc_E9E8A:                              ; CODE XREF: Showdown_InitialiseGameObje
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l a4,a0
@@ -36694,7 +36694,7 @@ loc_E9EEC:                              ; DATA XREF: ROM:0002A544↑o
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 move.l  a3,(a2)
@@ -36887,11 +36887,11 @@ loc_EA0BE:                              ; DATA XREF: Showdown_InitialiseGameObje
 loc_EA0CE:                              ; DATA XREF: Showdown_InitialiseGameObjectsForLevel+1FC↑o
                                         ; Showdown_InitialiseGameObjectsForLevel+200↑o ...
                 move.b  #1,8(a2)
-                move.w  ($FF5686).l,d0
-                addq.w  #1,($FF5686).l
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                addq.w  #1,(s_level_num_game_objs_to_update).l
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 bra.w   loc_EA23C
 ; ---------------------------------------------------------------------------
 
@@ -36929,7 +36929,7 @@ loc_EA13E:                              ; CODE XREF: Showdown_InitialiseGameObje
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
 
@@ -36959,7 +36959,7 @@ loc_EA176:                              ; DATA XREF: Showdown_InitialiseGameObje
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.b  #1,$B(a2)
@@ -36980,7 +36980,7 @@ loc_EA1C6:                              ; CODE XREF: Showdown_InitialiseGameObje
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 clr.b   $B(a2)
@@ -36993,11 +36993,11 @@ loc_EA206:                              ; CODE XREF: Showdown_InitialiseGameObje
 
 loc_EA20C:                              ; CODE XREF: Showdown_InitialiseGameObjectsForLevel+23C↑j
                                         ; Showdown_InitialiseGameObjectsForLevel+252↑j ...
-                move.w  ($FF5686).l,d0
-                addq.w  #1,($FF5686).l
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                addq.w  #1,(s_level_num_game_objs_to_update).l
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 move.w  d2,(a0,d0.l)
                 move.w  ($FFF1E8).l,d0
                 addq.w  #1,($FFF1E8).l
@@ -37038,7 +37038,7 @@ loc_EA256:                              ; CODE XREF: Showdown_InitialiseGameObje
                 clr.w   ($FFABAE).l
                 clr.w   ($FFABB0).l
                 move.w  #1,($FFABB2).l
-                clr.w   ($FFAB86).l
+                clr.w   (s_showdown_flippers_enabled).l
                 clr.w   ($FFAB88).l
                 clr.w   ($FFAB8A).l
                 movem.l (sp)+,d2-d3/a2-a5
@@ -37158,7 +37158,7 @@ loc_EA3DA:                              ; CODE XREF: RunPlayerCollision_Showdown
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l $1C(a2),a4
@@ -37345,7 +37345,7 @@ loc_EA55A:                              ; DATA XREF: RunPlayerCollision_Showdown
 
 loc_EA582:                              ; CODE XREF: RunPlayerCollision_Showdown+2B6↑j
                 move.w  #$100B,$C(a3)
-                move.w  #$3C,($FFF1FA).l ; '<'
+                move.w  #$3C,(s_global_timer_countdown).l ; '<'
                 subi.l  #unk_18000,$22(a3)
 
 loc_EA598:                              ; CODE XREF: RunPlayerCollision_Showdown+2AE↑j
@@ -38034,7 +38034,7 @@ sub_EAD4A:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 pea     (off_C0D90).l
                 jsr     AnimObj_InitialiseInstance
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.w  #$20,$36(a0) ; ' '
@@ -38075,7 +38075,7 @@ sub_EADCC:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 pea     (off_C0D90).l
                 jsr     AnimObj_InitialiseInstance
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.w  #$20,$36(a0) ; ' '
@@ -38116,7 +38116,7 @@ sub_EAE4C:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 pea     (off_C0D90).l
                 jsr     AnimObj_InitialiseInstance
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.w  #$20,$36(a0) ; ' '
@@ -38157,7 +38157,7 @@ sub_EAECE:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 pea     (off_C0D90).l
                 jsr     AnimObj_InitialiseInstance
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.w  #$20,$36(a0) ; ' '
@@ -38180,7 +38180,7 @@ sub_EAECE:                              ; CODE XREF: RunCollisionAndLogic_Showdo
 sub_EAF4E:                              ; CODE XREF: RunCollisionAndLogic_Showdown:loc_EDA58↓p
                 movem.l a2-a4,-(sp)
                 movea.l #AnimObj_PlayAnimation,a3
-                movea.l #$FF784C,a4
+                movea.l #s_game_object_array,a4
                 movea.l a4,a2
                 lea     $1A6E(a2),a2
                 pea     (1).w
@@ -38218,7 +38218,7 @@ sub_EAF4E:                              ; CODE XREF: RunCollisionAndLogic_Showdo
 sub_EAFB6:                              ; CODE XREF: RunCollisionAndLogic_Showdown:loc_EDA44↓p
                 movem.l a2-a4,-(sp)
                 movea.l #AnimObj_PlayAnimation,a3
-                movea.l #$FF784C,a4
+                movea.l #s_game_object_array,a4
                 movea.l a4,a2
                 lea     $1A6E(a2),a2
                 pea     (2).w
@@ -38256,7 +38256,7 @@ sub_EAFB6:                              ; CODE XREF: RunCollisionAndLogic_Showdo
 sub_EB01C:                              ; CODE XREF: RunCollisionAndLogic_Showdown+486↓p
                 movem.l a2-a4,-(sp)
                 movea.l #AnimObj_PlayAnimation,a3
-                movea.l #$FF784C,a4
+                movea.l #s_game_object_array,a4
                 movea.l a4,a2
                 lea     $1AF6(a2),a2
                 pea     (1).w
@@ -38294,7 +38294,7 @@ sub_EB01C:                              ; CODE XREF: RunCollisionAndLogic_Showdo
 sub_EB084:                              ; CODE XREF: RunCollisionAndLogic_Showdown+472↓p
                 movem.l a2-a4,-(sp)
                 movea.l #AnimObj_PlayAnimation,a3
-                movea.l #$FF784C,a4
+                movea.l #s_game_object_array,a4
                 movea.l a4,a2
                 lea     $1AF6(a2),a2
                 pea     (2).w
@@ -38336,13 +38336,13 @@ arg_0           =  4
 
                 movem.l a2-a3,-(sp)
                 movea.l 8+arg_0(sp),a2
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.b  9(a2),d0
@@ -38499,13 +38499,13 @@ arg_0           =  4
 
                 movem.l a2-a3,-(sp)
                 movea.l 8+arg_0(sp),a2
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.b  9(a2),d0
@@ -38693,7 +38693,7 @@ loc_EB43E:                              ; CODE XREF: Showdown_UpdateUnknownObjec
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.w  #$38,$36(a0) ; '8'
@@ -38722,13 +38722,13 @@ arg_0           =  4
 
                 movem.l d2/a2-a3,-(sp)
                 movea.l $C+arg_0(sp),a2
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.w  $C(a2),d0
@@ -38885,7 +38885,7 @@ loc_EB66E:                              ; DATA XREF: Showdown_UpdateUnknownObjec
                 addi.l  #$1C0000,d0
                 move.l  d0,$12(a3)
                 clr.l   $22(a3)
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$7000,d0
                 beq.s   loc_EB6BC
                 addq.b  #1,9(a2)
@@ -38924,13 +38924,13 @@ arg_0           =  4
 
                 movem.l a2-a3,-(sp)
                 movea.l 8+arg_0(sp),a2
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 cmpi.b  #1,$B(a2)
@@ -38985,13 +38985,13 @@ loc_EB75E:                              ; CODE XREF: sub_EB6C2+2A↑j
 
 RunUpdate_Showdown:                              ; CODE XREF: RunCurrentLevelUpdate:loc_D44A6↑p
                 movem.l d2-d5/a2-a5,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 cmpi.l  #$3C0000,$16(a3)
@@ -39050,7 +39050,7 @@ loc_EB80E:                              ; CODE XREF: RunUpdate_Showdown+84↑j
                 pea     ($39).w
                 jsr     SetPlayerAnimation
                 move.w  #$100B,$C(a3)
-                move.w  #$1E,($FFF1FA).l
+                move.w  #$1E,(s_global_timer_countdown).l
                 pea     ($56).w
                 jsr     Level_TriggerOSDMessage
                 lea     $C(sp),sp
@@ -39177,14 +39177,14 @@ loc_EB9AC:                              ; CODE XREF: RunUpdate_Showdown+18B8↓j
                 move.w  d4,d0
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 move.w  (a0,d0.l),d0
                 ext.l   d0
                 move.l  d0,d1
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 move.b  $E(a2),d0
@@ -39382,7 +39382,7 @@ loc_EBB9E:                              ; CODE XREF: RunUpdate_Showdown+3E0↑j
 
 loc_EBBC6:                              ; CODE XREF: RunUpdate_Showdown+450↑j
                 move.w  #$100B,$C(a3)
-                move.w  #$1E,($FFF1FA).l
+                move.w  #$1E,(s_global_timer_countdown).l
                 move.w  $C(a2),d0
                 andi.l  #1,d0
                 beq.s   loc_EBBE4
@@ -39420,7 +39420,7 @@ loc_EBBF4:                              ; CODE XREF: RunUpdate_Showdown+48C↑j
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.w  #$20,$36(a0) ; ' '
@@ -39589,7 +39589,7 @@ loc_EBDCE:                              ; DATA XREF: RunUpdate_Showdown+5E0↑o
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.w  #$30,$36(a0) ; '0'
@@ -39618,7 +39618,7 @@ loc_EBE22:                              ; DATA XREF: RunUpdate_Showdown+5E2↑o
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.w  #$20,$36(a0) ; ' '
@@ -39789,7 +39789,7 @@ loc_EBFE4:                              ; DATA XREF: RunUpdate_Showdown+7F0↑o
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.w  #$30,$36(a0) ; '0'
@@ -39820,7 +39820,7 @@ loc_EC044:                              ; DATA XREF: RunUpdate_Showdown+7F4↑o
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.w  #$20,$36(a0) ; ' '
@@ -40101,7 +40101,7 @@ loc_EC2F4:                              ; DATA XREF: RunUpdate_Showdown+B48↑o
                 addi.l  #$1C0000,d0
                 move.l  d0,$12(a3)
                 clr.l   $22(a3)
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$7000,d0
                 beq.w   loc_ED018
                 tst.w   ($FFAB82).l
@@ -40329,7 +40329,7 @@ loc_EC55C:                              ; DATA XREF: RunUpdate_Showdown+DBC↑o
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.w  #$20,$36(a0) ; ' '
@@ -40516,7 +40516,7 @@ loc_EC78A:                              ; DATA XREF: RunUpdate_Showdown+F6A↑o
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 move.l  a0,4(a2)
                 move.w  #$20,$36(a0) ; ' '
@@ -40562,7 +40562,7 @@ loc_EC83C:                              ; CODE XREF: RunUpdate_Showdown+10A6↑j
                 pea     ($39).w
                 jsr     SetPlayerAnimation
                 move.w  #$100B,$C(a3)
-                move.w  #$5A,($FFF1FA).l ; 'Z'
+                move.w  #$5A,(s_global_timer_countdown).l ; 'Z'
                 pea     ($3A).w
                 jsr     GEMS_PlayExclusiveAudio
                 pea     ($33).w
@@ -41491,7 +41491,7 @@ arg_6           =  $A
                 bne.s   locret_ED2C0
                 clr.b   (a1)
                 move.w  d1,($FF783E).l
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 move.w  arg_6(sp),d0
                 ext.l   d0
                 add.l   d0,d0
@@ -41585,7 +41585,7 @@ arg_0           =  4
                 add.l   d0,d0
                 addi.l  #$13CA,d0
                 move.l  d0,d4
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 tst.b   9(a2)
@@ -41637,7 +41637,7 @@ loc_ED3F8:                              ; CODE XREF: Showdown_ObjectUpdateUnknow
                 bne.s   loc_ED430
                 clr.b   (a2)
                 move.w  d2,(a4)
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 tst.l   (a3)
                 bne.s   loc_ED424
                 pea     (off_C0D60).l
@@ -41669,7 +41669,7 @@ loc_ED438:                              ; CODE XREF: Showdown_ObjectUpdateUnknow
                 addq.l  #3,d1
                 cmp.l   d1,d0
                 blt.s   loc_ED3F8
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 lea     (a0,d4.l),a2
                 tst.b   9(a2)
                 bne.s   loc_ED478
@@ -41746,7 +41746,7 @@ arg_4           =  8
                 bne.s   loc_ED500
                 clr.b   (a2)
                 move.w  d2,($FF783E).l
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 move.w  d3,d0
                 move.l  d0,-(sp)
                 jsr     Level_TriggerOSDMessage
@@ -41781,7 +41781,7 @@ arg_8           =  $C
                 bne.w   loc_ED5D2
                 clr.b   (a3)
                 move.w  d3,($FF783E).l
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 cmp.b   9(a2),d2
                 ble.s   loc_ED592
                 pea     (off_C0D60).l
@@ -41795,7 +41795,7 @@ arg_8           =  $C
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 pea     (a0,d0.l)
                 jsr     InitialiseAnimationOnGameObject
                 addq.l  #8,sp
@@ -41855,14 +41855,14 @@ loc_ED5D2:                              ; CODE XREF: Level_CheckOSDTrigger_Safet
 RunCollisionAndLogic_Showdown:                              ; CODE XREF: RunCurrentLevelUpdate+9E↑p
                 movem.l a2-a5,-(sp)
                 movea.l #$FFAB78,a4
-                movea.l #$FF784C,a5
-                move.w  ($FF5736).l,d0
+                movea.l #s_game_object_array,a5
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 movea.l a4,a0
@@ -42075,7 +42075,7 @@ loc_ED7EC:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 bne.w   loc_ED9BC
                 clr.b   ($FF40A2).l
                 move.w  #$A6,($FF783E).l
-                move.w  #$1E,($FF783C).l
+                move.w  #$1E,(s_global_timer_used_in_level_update).l
                 pea     ($3A).w
                 jsr     GEMS_PlayExclusiveAudio
                 addq.l  #4,sp
@@ -42219,7 +42219,7 @@ loc_EDA90:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 bne.s   loc_EDAD2
                 clr.b   ($FF40A5).l
                 move.w  #$A9,($FF783E).l
-                move.w  #$A,($FF783C).l
+                move.w  #$A,(s_global_timer_used_in_level_update).l
                 jsr     sub_EACA6
                 pea     ($42).w
                 jsr     Level_TriggerOSDMessage
@@ -42233,7 +42233,7 @@ loc_EDAD2:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 bne.s   loc_EDB14
                 clr.b   ($FF40A4).l
                 move.w  #$A8,($FF783E).l
-                move.w  #$A,($FF783C).l
+                move.w  #$A,(s_global_timer_used_in_level_update).l
                 jsr     sub_EACC2
                 pea     ($42).w
                 jsr     Level_TriggerOSDMessage
@@ -42256,17 +42256,17 @@ Showdown_BossRoomExploding_Begin:                              ; CODE XREF: Leve
                 clr.w   ($FFAD1E).l
                 clr.w   ($FF5234).l
                 clr.w   ($FF783A).l
-                movea.l #$FFAD24,a2
+                movea.l #s_animated_game_object_array,a2
                 clr.w   d2
 
 loc_EDB38:                              ; CODE XREF: Showdown_BossRoomExploding_Begin+5E↓j
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 move.l  (a0,d0.w),d0
                 cmp.l   a2,d0
                 beq.s   loc_EDB6E
@@ -42300,7 +42300,7 @@ loc_EDB82:                              ; CODE XREF: Showdown_BossRoomExploding_
                 pea     ($380).w
                 jsr     Camera_MoveToLocationAtSpeed
                 lea     $C(sp),sp
-                move.b  #1,($FF7848).l
+                move.b  #1,(s_level_completion_in_progress).l
                 movem.l (sp)+,d2/a2
                 rts
 ; End of function Showdown_BossRoomExploding_Begin
@@ -42311,7 +42311,7 @@ loc_EDB82:                              ; CODE XREF: Showdown_BossRoomExploding_
 
 RunBossDestruction_Showdown:                              ; CODE XREF: Application_MainLoop:BossRoomExploding_Showdown↑p
                 movem.l d2-d4/a2-a5,-(sp)
-                movea.l #$FF559E,a4
+                movea.l #s_level_data_load_status_flags,a4
                 movea.l #SetVRAMWriteAddr,a5
                 addq.w  #1,($FFAD1E).l
                 cmpi.w  #$12C,($FFAD1E).l
@@ -42352,7 +42352,7 @@ RunBossDestruction_Showdown:                              ; CODE XREF: Applicati
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 clr.l   (a3)
@@ -42449,7 +42449,7 @@ loc_EDD58:                              ; CODE XREF: RunBossDestruction_Showdown
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 bra.s   loc_EDDD6
@@ -42528,7 +42528,7 @@ var_2           = -2
 
                 link    a6,#-$C
                 movem.l d2-d7/a2-a5,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
 
 loc_EDE00:                              ; DATA XREF: ROM:00010D14↑o
                 move.w  d0,d1
@@ -42536,18 +42536,18 @@ loc_EDE00:                              ; DATA XREF: ROM:00010D14↑o
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a4
-                move.w  ($FF55AA).l,d0
+                move.w  (s_camera_y_pos).l,d0
                 addi.w  #-4,d0
                 move.w  d0,var_6(a6)
-                move.w  ($FF55AA).l,d7
+                move.w  (s_camera_y_pos).l,d7
                 addi.w  #$FC,d7
-                move.w  ($FF5754).l,d0
+                move.w  (s_camera_x_pos).l,d0
                 addi.w  #-$1C,d0
                 move.w  d0,var_2(a6)
-                move.w  ($FF5754).l,d0
+                move.w  (s_camera_x_pos).l,d0
                 addi.w  #$15C,d0
                 move.w  d0,var_4(a6)
                 clr.w   d3
@@ -42558,14 +42558,14 @@ loc_EDE50:                              ; CODE XREF: RunUpdate_TheMachine+165E�
                 move.w  d3,d0
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 move.w  (a0,d0.l),d0
                 ext.l   d0
                 move.l  d0,d1
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l (a2),a3
@@ -42797,7 +42797,7 @@ loc_EE0C2:                              ; CODE XREF: RunUpdate_TheMachine+244↑
 ; ---------------------------------------------------------------------------
 
 loc_EE0D4:                              ; DATA XREF: RunUpdate_TheMachine+224↑o
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_EE0EC
                 move.w  #$14,($FFF1EA).l
                 move.b  #3,8(a2)
@@ -43495,7 +43495,7 @@ off_EE86E:      dc.w loc_EE876-*        ; DATA XREF: RunUpdate_TheMachine+A74↑
 ; ---------------------------------------------------------------------------
 
 loc_EE876:                              ; DATA XREF: RunUpdate_TheMachine:off_EE86E↑o
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_EF448
                 addq.w  #1,$C(a2)
                 cmpi.w  #$1E,$C(a2)
@@ -43621,7 +43621,7 @@ loc_EE996:                              ; CODE XREF: RunUpdate_TheMachine+B94↑
                 lea     $C(sp),sp
                 clr.b   ($FF403D).l
                 move.w  #$41,($FF783E).l ; 'A'
-                move.w  #$C,($FF783C).l
+                move.w  #$C,(s_global_timer_used_in_level_update).l
                 clr.b   9(a2)
 
 loc_EE9CA:                              ; DATA XREF: ROM:00028C14↑o
@@ -44334,7 +44334,7 @@ loc_EF17C:                              ; CODE XREF: RunUpdate_TheMachine+1202�
 loc_EF184:                              ; DATA XREF: RunUpdate_TheMachine+C4↑o
                 tst.b   9(a2)
                 bne.s   loc_EF1DA
-                tst.b   ($FF5745).l
+                tst.b   (s_player_is_motionless).l
                 beq.w   loc_EF448
                 move.b  ($FF5744).l,d0
                 ext.w   d0
@@ -44357,7 +44357,7 @@ loc_EF1C8:                              ; CODE XREF: RunUpdate_TheMachine+1456�
 ; ---------------------------------------------------------------------------
 
 loc_EF1DA:                              ; CODE XREF: RunUpdate_TheMachine+1396↑j
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$60,d0 ; '`'
                 bne.s   loc_EF1F8
                 clr.b   9(a2)
@@ -44375,7 +44375,7 @@ loc_EF1F8:                              ; CODE XREF: RunUpdate_TheMachine+13F2�
                 lsl.l   #2,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF74E8,a0
+                movea.l #s_flipper_instance_ptr_table,a0
                 adda.l  d0,a0
                 movea.l a0,a5
                 cmpi.w  #6,$10(a2)
@@ -44603,7 +44603,7 @@ loc_EF448:                              ; CODE XREF: RunUpdate_TheMachine+92↑j
                 addq.w  #1,d3
 
 loc_EF44A:                              ; CODE XREF: RunUpdate_TheMachine+5A↑j
-                cmp.w   ($FF5686).l,d3
+                cmp.w   (s_level_num_game_objs_to_update).l,d3
                 blt.w   loc_EDE50
                 movem.l var_34(a6),d2-d7/a2-a5
                 unlk    a6
@@ -44623,13 +44623,13 @@ arg_4           =  8
                 movem.l d2/a2-a3,-(sp)
                 move.l  $C+arg_4(sp),d2
                 movea.l $C+arg_0(sp),a3
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 tst.b   9(a3)
@@ -44659,7 +44659,7 @@ loc_EF4AC:                              ; CODE XREF: sub_EF45E+2C↑j
                 add.w   d2,(a0)
                 movea.l 8(a2),a0
                 add.w   d2,4(a0)
-                clr.w   ($FF9988).l
+                clr.w   (s_camera_move_timer_remaining).l
 
 loc_EF4E2:                              ; CODE XREF: sub_EF45E+34↑j
                                         ; sub_EF45E+3C↑j ...
@@ -44721,7 +44721,7 @@ arg_0           =  4
                 pea     (6).w
                 move.l  (a2),-(sp)
                 jsr     AnimObj_PlayAnimation
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -44743,13 +44743,13 @@ arg_0           =  4
 
 RunCollisionAndLogic_TheMachine:                              ; CODE XREF: RunCurrentLevelUpdate+8A↑p
                 movem.l d2/a2-a5,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a5
                 cmpi.w  #$230,$26(a5)
@@ -44807,7 +44807,7 @@ loc_EF642:                              ; CODE XREF: RunCollisionAndLogic_TheMac
                 blt.s   loc_EF65E
                 cmpi.w  #$16F,$26(a5)
                 bgt.s   loc_EF65E
-                move.b  #2,($FFEE7D).l
+                move.b  #2,(s_lava_powerhouse_level_mode).l
                 bra.w   loc_EF6FC
 ; ---------------------------------------------------------------------------
 
@@ -44817,7 +44817,7 @@ loc_EF65E:                              ; CODE XREF: RunCollisionAndLogic_TheMac
                 blt.s   loc_EF67A
                 cmpi.w  #$471,$26(a5)
                 blt.s   loc_EF67A
-                move.b  #3,($FFEE7D).l
+                move.b  #3,(s_lava_powerhouse_level_mode).l
                 bra.w   loc_EF6FC
 ; ---------------------------------------------------------------------------
 
@@ -44829,7 +44829,7 @@ loc_EF67A:                              ; CODE XREF: RunCollisionAndLogic_TheMac
                 ble.s   loc_EF69A
                 cmpi.w  #$2E0,$26(a5)
                 bge.s   loc_EF69A
-                clr.b   ($FFEE7D).l
+                clr.b   (s_lava_powerhouse_level_mode).l
                 bra.s   loc_EF6FC
 ; ---------------------------------------------------------------------------
 
@@ -44841,7 +44841,7 @@ loc_EF69A:                              ; CODE XREF: RunCollisionAndLogic_TheMac
                 blt.s   loc_EF6BC
                 cmpi.w  #$471,$26(a5)
                 bge.s   loc_EF6BC
-                move.b  #1,($FFEE7D).l
+                move.b  #1,(s_lava_powerhouse_level_mode).l
                 bra.s   loc_EF6FC
 ; ---------------------------------------------------------------------------
 
@@ -44853,8 +44853,8 @@ loc_EF6BC:                              ; CODE XREF: RunCollisionAndLogic_TheMac
                 blt.s   loc_EF6F4
                 cmpi.w  #$3FF,$26(a5)
                 bgt.s   loc_EF6F4
-                move.b  #4,($FFEE7D).l
-                cmpi.b  #4,($FF5685).l
+                move.b  #4,(s_lava_powerhouse_level_mode).l
+                cmpi.b  #4,(s_player_previous_lava_powerhouse_level_mode).l
                 beq.s   loc_EF6FC
                 pea     (off_4).w
                 jsr     GEMS_PlayAudio
@@ -44864,33 +44864,33 @@ loc_EF6BC:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 
 loc_EF6F4:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+132↑j
                                         ; RunCollisionAndLogic_TheMachine+13A↑j ...
-                move.b  #5,($FFEE7D).l
+                move.b  #5,(s_lava_powerhouse_level_mode).l
 
 loc_EF6FC:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+CA↑j
                                         ; RunCollisionAndLogic_TheMachine+E6↑j ...
-                tst.b   ($FF5685).l
+                tst.b   (s_player_previous_lava_powerhouse_level_mode).l
                 beq.s   loc_EF70E
-                cmpi.b  #1,($FF5685).l
+                cmpi.b  #1,(s_player_previous_lava_powerhouse_level_mode).l
                 bne.s   loc_EF728
 
 loc_EF70E:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+172↑j
-                tst.b   ($FFEE7D).l
+                tst.b   (s_lava_powerhouse_level_mode).l
                 beq.s   loc_EF728
-                cmpi.b  #1,($FFEE7D).l
+                cmpi.b  #1,(s_lava_powerhouse_level_mode).l
                 beq.s   loc_EF728
                 move.b  #1,($FF10A4).l
 
 loc_EF728:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+17C↑j
                                         ; RunCollisionAndLogic_TheMachine+184↑j ...
-                tst.b   ($FF5685).l
+                tst.b   (s_player_previous_lava_powerhouse_level_mode).l
                 bne.s   loc_EF73A
-                cmpi.b  #1,($FF5685).l
+                cmpi.b  #1,(s_player_previous_lava_powerhouse_level_mode).l
                 beq.s   loc_EF780
 
 loc_EF73A:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+19E↑j
-                tst.b   ($FFEE7D).l
+                tst.b   (s_lava_powerhouse_level_mode).l
                 beq.s   loc_EF74C
-                cmpi.b  #1,($FFEE7D).l
+                cmpi.b  #1,(s_lava_powerhouse_level_mode).l
                 bne.s   loc_EF780
 
 loc_EF74C:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+1B0↑j
@@ -44910,9 +44910,9 @@ loc_EF74C:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 
 loc_EF780:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+1A8↑j
                                         ; RunCollisionAndLogic_TheMachine+1BA↑j
-                cmpi.w  #$2B0,($FF55AA).l
+                cmpi.w  #$2B0,(s_camera_y_pos).l
                 bge.s   loc_EF794
-                cmpi.w  #$107,($FF55AA).l
+                cmpi.w  #$107,(s_camera_y_pos).l
                 bgt.s   loc_EF7AE
 
 loc_EF794:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+1F8↑j
@@ -44925,9 +44925,9 @@ loc_EF794:                              ; CODE XREF: RunCollisionAndLogic_TheMac
                 addq.l  #8,sp
 
 loc_EF7AE:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+202↑j
-                cmpi.b  #4,($FFEE7D).l
+                cmpi.b  #4,(s_lava_powerhouse_level_mode).l
                 beq.s   loc_EF7D2
-                cmpi.b  #4,($FF5685).l
+                cmpi.b  #4,(s_player_previous_lava_powerhouse_level_mode).l
                 bne.s   loc_EF7D2
                 move.w  (word_BFC94).l,d0
                 move.l  d0,-(sp)
@@ -44936,7 +44936,7 @@ loc_EF7AE:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 
 loc_EF7D2:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+226↑j
                                         ; RunCollisionAndLogic_TheMachine+230↑j
-                move.b  ($FFEE7D).l,($FF5685).l
+                move.b  (s_lava_powerhouse_level_mode).l,(s_player_previous_lava_powerhouse_level_mode).l
                 movea.l #$FF4063,a4
                 clr.w   d2
 
@@ -44947,7 +44947,7 @@ loc_EF7E4:                              ; CODE XREF: RunCollisionAndLogic_TheMac
                 move.w  d2,d0
                 addi.w  #$67,d0 ; 'g'
                 move.w  d0,($FF783E).l
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 pea     ($2A).w
                 jsr     Level_TriggerOSDMessage
                 addq.l  #4,sp
@@ -44961,7 +44961,7 @@ loc_EF80C:                              ; CODE XREF: RunCollisionAndLogic_TheMac
                 blt.s   loc_EF7E4
 
 loc_EF816:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+27A↑j
-                tst.b   ($FFEE7D).l
+                tst.b   (s_lava_powerhouse_level_mode).l
                 bne.w   loc_EFC40
                 movea.l #$FF872C,a4
                 tst.b   8(a4)
@@ -45015,7 +45015,7 @@ loc_EF8B8:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 loc_EF8C0:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+326↑j
                 clr.b   ($FF4049).l
                 clr.b   ($FF404A).l
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 pea     ($1A).w
                 jsr     Level_TriggerOSDMessage
                 addq.l  #4,sp
@@ -45141,7 +45141,7 @@ loc_EFA00:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 ; ---------------------------------------------------------------------------
 
 loc_EFA34:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+48E↑j
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_EFB9E
                 movea.l (a4),a0
                 cmpi.b  #4,$31(a0)
@@ -45301,7 +45301,7 @@ loc_EFBF8:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 ; ---------------------------------------------------------------------------
 
 loc_EFC18:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+67C↑j
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_F08DA
                 move.l  a4,-(sp)
                 bsr.w   sub_EF50E
@@ -45317,7 +45317,7 @@ loc_EFC2C:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 ; ---------------------------------------------------------------------------
 
 loc_EFC40:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+28C↑j
-                cmpi.b  #1,($FFEE7D).l
+                cmpi.b  #1,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_F00CE
                 movea.l #$FF86C6,a4
                 movea.l #$FF7B5A,a2
@@ -45400,7 +45400,7 @@ loc_EFD58:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 loc_EFD60:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+7C6↑j
                 clr.b   ($FF404B).l
                 clr.b   ($FF404C).l
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 pea     ($1A).w
                 jsr     Level_TriggerOSDMessage
                 addq.l  #4,sp
@@ -45533,7 +45533,7 @@ loc_EFEBA:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 loc_EFEDE:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+8C0↑j
                 cmpi.b  #5,8(a4)
                 bne.s   loc_EFF0E
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_EFF0E
                 clr.b   8(a4)
                 clr.w   $C(a4)
@@ -45586,7 +45586,7 @@ loc_EFF3C:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 ; ---------------------------------------------------------------------------
 
 loc_EFF80:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+9DC↑j
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_F0076
                 movea.l (a4),a0
                 cmpi.b  #1,$31(a0)
@@ -45693,7 +45693,7 @@ loc_F008C:                              ; DATA XREF: ROM:000D0EC8↑o
 ; ---------------------------------------------------------------------------
 
 loc_F00CE:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+6B8↑j
-                cmpi.b  #2,($FFEE7D).l
+                cmpi.b  #2,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_F03E8
                 tst.b   ($FF405C).l
                 beq.s   loc_F00F4
@@ -45939,7 +45939,7 @@ loc_F036E:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 ; ---------------------------------------------------------------------------
 
 loc_F038A:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+DF0↑j
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_F03AA
                 move.l  a4,-(sp)
                 bsr.w   sub_EF50E
@@ -45974,7 +45974,7 @@ loc_F03AA:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 ; ---------------------------------------------------------------------------
 
 loc_F03E8:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+B46↑j
-                cmpi.b  #3,($FFEE7D).l
+                cmpi.b  #3,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_F05C6
                 tst.b   ($FF4060).l
                 bne.s   loc_F0404
@@ -45993,7 +45993,7 @@ loc_F041C:                              ; CODE XREF: RunCollisionAndLogic_TheMac
                 beq.s   loc_F0454
                 move.w  #$66,($FF783E).l ; 'f'
                 clr.b   ($FF4062).l
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 tst.b   ($FF83C0).l
                 bne.s   loc_F0448
                 pea     ($2B).w
@@ -46139,7 +46139,7 @@ loc_F05A6:                              ; DATA XREF: ROM:000643F8↑o
 ; ---------------------------------------------------------------------------
 
 loc_F05C6:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+E60↑j
-                cmpi.b  #4,($FFEE7D).l
+                cmpi.b  #4,(s_lava_powerhouse_level_mode).l
                 bne.w   loc_F08C6
                 move.l  a5,-(sp)
                 jsr     CollisionResponse_SomeObjInTheMachine(pc)
@@ -46165,7 +46165,7 @@ loc_F05C6:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 ; ---------------------------------------------------------------------------
 
 loc_F0610:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+106C↑j
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_F06EE
                 cmpi.b  #5,$47(a5)
                 beq.s   loc_F0648
@@ -46253,7 +46253,7 @@ loc_F06EE:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 ; ---------------------------------------------------------------------------
 
 loc_F071C:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+1178↑j
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.w   loc_F07FA
                 cmpi.b  #5,$47(a5)
                 beq.s   loc_F0754
@@ -46390,14 +46390,14 @@ loc_F089E:                              ; CODE XREF: RunCollisionAndLogic_TheMac
 loc_F08A6:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+130C↑j
                 clr.b   ($FF4069).l
                 clr.b   ($FF406A).l
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 pea     ($1A).w
                 jsr     Level_TriggerOSDMessage
                 bra.s   loc_F08D8
 ; ---------------------------------------------------------------------------
 
 loc_F08C6:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+103E↑j
-                cmpi.b  #5,($FFEE7D).l
+                cmpi.b  #5,(s_lava_powerhouse_level_mode).l
                 bne.s   loc_F08DA
                 move.l  a5,-(sp)
                 jsr     CollisionResponse_SomeObjInTheMachine(pc)
@@ -46541,8 +46541,8 @@ loc_F0A0C:                              ; CODE XREF: sub_F0948+A↑j
 sub_F0A10:                              ; CODE XREF: RunCollisionAndLogic_TheMachine+412↑p
                                         ; RunCollisionAndLogic_TheMachine:loc_EFF3C↑p
                 movem.l a2-a5,-(sp)
-                movea.l #$FF784C,a5
-                move.w  ($FF5736).l,d0
+                movea.l #s_game_object_array,a5
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
@@ -46550,7 +46550,7 @@ sub_F0A10:                              ; CODE XREF: RunCollisionAndLogic_TheMac
                 sub.w   d1,d0
 
 loc_F0A2A:                              ; DATA XREF: ROM:000CC6D4↑o
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 movea.l a5,a4
@@ -46646,13 +46646,13 @@ arg_0           =  4
 
                 movem.l a2-a3,-(sp)
                 movea.l 8+arg_0(sp),a2
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.w  $14(a2),d0
@@ -46691,16 +46691,16 @@ arg_0           =  4
                 movea.l 8+arg_0(sp),a2
                 cmpi.b  #5,8(a2)
                 bne.s   loc_F0BCC
-                tst.w   ($FF9988).l
+                tst.w   (s_camera_move_timer_remaining).l
                 bne.s   loc_F0BCC
                 clr.b   8(a2)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 clr.l   $1E(a3)
@@ -46746,7 +46746,7 @@ loc_F0C06:                              ; CODE XREF: TheMachine_ObjectUpdate_Unk
 loc_F0C0E:                              ; CODE XREF: TheMachine_ObjectUpdate_Unknown+32↑j
                 clr.b   $4A(a5)
                 clr.b   $53(a5)
-                move.w  #$18,($FF783C).l
+                move.w  #$18,(s_global_timer_used_in_level_update).l
                 move.b  (a4),d0
                 ext.w   d0
                 ext.l   d0
@@ -46933,17 +46933,17 @@ TheMachine_BossRoomExploding_Begin:                              ; CODE XREF: Le
                 clr.w   ($FFAD1E).l
                 clr.w   ($FF5234).l
                 clr.w   ($FF783A).l
-                movea.l #$FFAD24,a2
+                movea.l #s_animated_game_object_array,a2
                 clr.w   d2
 
 loc_F0DF4:                              ; CODE XREF: TheMachine_BossRoomExploding_Begin+5E↓j
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 move.l  (a0,d0.w),d0
                 cmp.l   a2,d0
                 beq.s   loc_F0E2A
@@ -46966,7 +46966,7 @@ loc_F0E2A:                              ; CODE XREF: TheMachine_BossRoomExplodin
                 pea     (off_A0).w
                 jsr     Camera_MoveToLocationAtSpeed
                 lea     $C(sp),sp
-                move.b  #1,($FF7848).l
+                move.b  #1,(s_level_completion_in_progress).l
                 movem.l (sp)+,d2/a2
                 rts
 ; End of function TheMachine_BossRoomExploding_Begin
@@ -46977,7 +46977,7 @@ loc_F0E2A:                              ; CODE XREF: TheMachine_BossRoomExplodin
 
 RunBossDestruction_TheMachine:                              ; CODE XREF: Application_MainLoop:BossRoomExploding_TheMachine↑p
                 movem.l d2-d4/a2-a5,-(sp)
-                movea.l #$FF559E,a4
+                movea.l #s_level_data_load_status_flags,a4
                 movea.l #$FF783A,a5
                 addq.w  #1,($FFAD1E).l
                 cmpi.w  #$12C,($FFAD1E).l
@@ -47018,7 +47018,7 @@ RunBossDestruction_TheMachine:                              ; CODE XREF: Applica
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 clr.l   (a3)
@@ -47098,7 +47098,7 @@ loc_F0FD2:                              ; CODE XREF: RunBossDestruction_TheMachi
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 bra.s   loc_F1050
@@ -47210,13 +47210,13 @@ locret_F10C0:                           ; CODE XREF: CollisionResponse_SomeObjIn
 
 TheMachine_InitialiseGameObjectsForLevel:                              ; CODE XREF: Level_InitialiseGameObjects:loc_E1AAE↑p
                 movem.l d2-d3/a2-a5,-(sp)
-                move.w  ($FF5736).l,d0
+                move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
                 add.w   d1,d0
                 lsl.w   #4,d0
                 sub.w   d1,d0
-                movea.l #$FF5758,a0
+                movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a5
                 clr.w   d2
@@ -47238,7 +47238,7 @@ loc_F10FA:                              ; CODE XREF: TheMachine_InitialiseGameOb
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 movea.l a4,a0
@@ -47272,7 +47272,7 @@ loc_F1144:                              ; CODE XREF: TheMachine_InitialiseGameOb
                 jsr     AnimObj_InitialiseInstance
                 lea     $14(sp),sp
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 move.l  a3,(a2)
@@ -47528,21 +47528,21 @@ loc_F1386:                              ; DATA XREF: TheMachine_InitialiseGameOb
 
 loc_F138C:                              ; DATA XREF: TheMachine_InitialiseGameObjectsForLevel+28E↑o
                                         ; TheMachine_InitialiseGameObjectsForLevel+2A8↑o ...
-                move.w  ($FF5686).l,d0
-                addq.w  #1,($FF5686).l
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                addq.w  #1,(s_level_num_game_objs_to_update).l
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 bra.s   loc_F13D4
 ; ---------------------------------------------------------------------------
 
 loc_F13A4:                              ; DATA XREF: TheMachine_InitialiseGameObjectsForLevel+29A↑o
                                         ; TheMachine_InitialiseGameObjectsForLevel+2AA↑o ...
-                move.w  ($FF5686).l,d0
-                addq.w  #1,($FF5686).l
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                addq.w  #1,(s_level_num_game_objs_to_update).l
                 ext.l   d0
                 add.l   d0,d0
-                movea.l #$FF5498,a0
+                movea.l #s_game_object_id_array,a0
                 move.w  d3,(a0,d0.l)
                 move.w  ($FFF1E8).l,d0
                 addq.w  #1,($FFF1E8).l
@@ -47672,7 +47672,7 @@ loc_F14F6:                              ; CODE XREF: RunPlayerCollision_TheMachi
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 movea.l $1C(a3),a2
@@ -48391,7 +48391,7 @@ loc_F1CE4:                              ; CODE XREF: RunPlayerCollision_TheMachi
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
-                movea.l #$FF784C,a0
+                movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 movea.l $1C(a3),a2
@@ -49210,7 +49210,7 @@ arg_3           =  $B
                 movem.l d2/a2-a3,-(sp)
                 lea     var_4(a6),a3
                 move.l  (dword_FFAB8).l,var_4(a6)
-                movea.l #$FF58D4,a2
+                movea.l #s_level_tile_working_data,a2
                 pea     ($FFFFFFFF).w
                 jsr     VDP_Mutex
                 jsr     VBlankMutex_Lock
@@ -50328,7 +50328,7 @@ loc_F31F6:                              ; CODE XREF: VDP_Mutex+4↑j
                 clr.b   d0
 
 loc_F31F8:                              ; CODE XREF: VDP_Mutex+A↑j
-                move.b  d0,($FFF2C8).l
+                move.b  d0,(s_vdp_mutex).l
                 rts
 ; End of function VDP_Mutex
 
@@ -50703,7 +50703,7 @@ loc_F35DE:                              ; CODE XREF: Cutscene_EndingSequence_Mou
 
 IntroCutscene_ResetTileOffsets:                              ; CODE XREF: IntroCutscene_Prologue+3A↑p
                 move.l  a2,-(sp)
-                movea.l #$FF58D4,a0
+                movea.l #s_level_tile_working_data,a0
                 clr.w   ($FFF8CE).l
                 moveq   #0,d1
                 movea.l a0,a1
@@ -50758,7 +50758,7 @@ arg_0           =  8
                 movem.l d2/a2-a5,-(sp)
                 move.l  arg_0(a6),d2
                 movea.l #VDP_LoadToVRAM_Unknown2,a5
-                movea.l #$FF58D4,a4
+                movea.l #s_level_tile_working_data,a4
                 tst.l   d2
                 bne.s   loc_F36B0
                 move.l  a4,-(sp)
@@ -51048,9 +51048,9 @@ byte_F38C4:     dc.b %00000001          ; DATA XREF: LoadBoogalooTileLayout_1+12
 
 VBlankMutex_Lock:                          ; CODE XREF: IntroCutscene_SegaLogo+18↑p
                                         ; Cutscene_MountMobius+24↑p ...
-                tst.b   ($FFF2C9).l
+                tst.b   (s_wait_for_next_vblank).l
                 bne.s   VBlankMutex_Lock
-                not.b   ($FFF2C9).l
+                not.b   (s_wait_for_next_vblank).l
                 rts
 ; End of function WaitForVBlank
 
@@ -51248,12 +51248,12 @@ Input_GetJoypadState:                         ; CODE XREF: IRQ_VBlank+22576↓p
                                         ; joypad 2 pressed into high byte of d0.w
                 move.l  ($FFF2CA).l,d1
                 move.l  d0,($FFF2CA).l
-                move.l  ($FFF2CE).l,d0
+                move.l  (s_sequencer_flags).l,d0
                 eor.l   d1,d0
                 not.l   d0
                 move.l  ($FFF2CA).l,d1
                 and.l   d1,d0
-                move.l  d0,($FFF2CE).l
+                move.l  d0,(s_sequencer_flags).l
                 movem.l (sp)+,d0-d1
                 rts
 ; End of function Input_GetJoypadState
@@ -51284,10 +51284,10 @@ arg_0           =  4
 
                 move.l  d1,-(sp)
                 move.l  4+arg_0(sp),d1
-                move.l  ($FFF2CE).l,d0
+                move.l  (s_sequencer_flags).l,d0
                 and.l   d1,d0
                 not.l   d1
-                and.l   d1,($FFF2CE).l
+                and.l   d1,(s_sequencer_flags).l
                 move.l  (sp)+,d1
                 rts
 ; End of function Sequencer_UnsetFlags
@@ -51303,7 +51303,7 @@ arg_0           =  4
 
                 move.l  arg_0(sp),d0
                 not.l   d0
-                and.l   d0,($FFF2CE).l
+                and.l   d0,(s_sequencer_flags).l
                 rts
 ; End of function Sequencer_UnsetFlags_ReturnNewFlags
 
@@ -52466,7 +52466,7 @@ arg_0           =  4
 
                 move.l  a1,-(sp)
                 movea.l 4+arg_0(sp),a1
-                lea     ($FFF872).l,a0
+                lea     (s_vblank_function_ptr_linked_list).l,a0
 
 loc_F43A2:                              ; CODE XREF: VBlankFunctionPtr_Add+18↓j
                 move.l  (a0),d0
@@ -52498,7 +52498,7 @@ VBlankFunctionPtr_Remove:                              ; CODE XREF: Cutscene_Mou
 arg_0           =  4
 
                 move.l  a1,-(sp)
-                lea     ($FFF872).l,a0
+                lea     (s_vblank_function_ptr_linked_list).l,a0
                 movea.l 4+arg_0(sp),a1
 
 loc_F43C6:                              ; CODE XREF: VBlankFunctionPtr_Remove+18↓j
@@ -52743,7 +52743,7 @@ Sequencer_UpdateAllVDPSprites:                              ; CODE XREF: Sequenc
                                         ; Sequencer_ExecuteCommand+268↓j ...
                 move.l  d0,-(sp)
                 moveq   #$4F,d1 ; 'O'
-                lea     ($FFF87E).l,a4
+                lea     (s_sequencer_sprite_data_end).l,a4
 
 loc_F457A:                              ; CODE XREF: Sequencer_ExecuteCommand+32↓j
                                         ; Sequencer_ExecuteCommand+48↓j
@@ -52783,7 +52783,7 @@ rom_sequencer_command_jump_table:      dc.l Sequencer_NextCommand          ; DAT
 
 Sequencer_LoadSpriteTile:                              ; DATA XREF: Sequencer_ExecuteCommand+54↑o
                 move.b  (a4)+,d0
-                lea     ($FFF87E).l,a0
+                lea     (s_sequencer_sprite_data_end).l,a0
                 pea     (a0,d0.w)
                 move.w  (a4)+,-(sp)
                 move.w  (a4)+,d0
@@ -52808,7 +52808,7 @@ Sequencer_Unknown1:                              ; DATA XREF: Sequencer_ExecuteC
                 move.b  (a4)+,d2
                 movea.l (a4)+,a1
                 move.b  (a1)+,d0
-                lea     ($FFF87E).l,a0
+                lea     (s_sequencer_sprite_data_end).l,a0
                 pea     (a0,d0.w)
                 moveq   #0,d1
                 move.b  (a1)+,d1
@@ -52851,7 +52851,7 @@ loc_F4678:                              ; CODE XREF: Sequencer_ExecuteCommand+10
 
 loc_F4684:                              ; DATA XREF: Sequencer_ExecuteCommand+5C↑o
                 move.b  (a4)+,d0
-                lea     ($FFF87E).l,a0
+                lea     (s_sequencer_sprite_data_end).l,a0
                 adda.w  d0,a0
                 move.b  (a0),d0
                 clr.b   (a0)
@@ -52868,7 +52868,7 @@ loc_F46A0:                              ; DATA XREF: Sequencer_ExecuteCommand+60
                 move.b  (a1)+,d0
                 moveq   #0,d1
                 move.b  (a1),d1
-                lea     ($FFF87E).l,a1
+                lea     (s_sequencer_sprite_data_end).l,a1
                 adda.w  d0,a1
                 subq.w  #1,d1
 
@@ -52893,7 +52893,7 @@ Sequencer_ExecuteCommand_3:                              ; DATA XREF: Sequencer_
 
 loc_F46DA:                              ; DATA XREF: Sequencer_ExecuteCommand+6C↑o
                 move.b  (a4)+,d0
-                lea     ($FFF87E).l,a0
+                lea     (s_sequencer_sprite_data_end).l,a0
                 pea     (a0,d0.w)
                 move.w  (a4)+,-(sp)
                 move.w  (a4)+,d0
@@ -52920,7 +52920,7 @@ loc_F4714:                              ; DATA XREF: Sequencer_ExecuteCommand+70
                 move.b  (a4)+,d2
                 movea.l (a4)+,a1
                 move.b  (a1)+,d0
-                lea     ($FFF87E).l,a0
+                lea     (s_sequencer_sprite_data_end).l,a0
                 pea     (a0,d0.w)
                 moveq   #0,d1
                 move.b  (a1)+,d1
@@ -53152,7 +53152,7 @@ Jump_GEMSFunctions:      dc.l GEMSStartSong      ; DATA XREF: Sequencer_ExecuteC
 sub_F48FE:
                 move.w  #1,($FFF8CE).l
                 clr.w   ($FF60D4).l
-                pea     ($FF58D4).l
+                pea     (s_level_tile_working_data).l
                 jsr     VDP_LoadToVRAM_Unknown2
                 pea     ($FF60D8).l
                 jsr     sub_F3FE6
@@ -53174,7 +53174,7 @@ arg_0           =  8
                 link    a6,#0
                 movem.l d1-d2,-(sp)
                 move.w  #$AF,d0
-                lea     ($FF58D4).l,a0
+                lea     (s_level_tile_working_data).l,a0
                 move.l  arg_0(a6),d1
                 swap    d1
                 addq.w  #1,d1
@@ -53198,7 +53198,7 @@ loc_F494A:                              ; CODE XREF: sub_F4928+3E↓j
                 bgt.s   loc_F494A
                 addq.w  #1,($FFF8CE).l
                 jsr     VBlankMutex_Lock
-                pea     ($FF58D4).l
+                pea     (s_level_tile_working_data).l
                 jsr     LoadToVRAM_Unknown_1
                 addq.w  #4,sp
                 move.w  ($FF60D4).l,d1
@@ -53665,7 +53665,7 @@ arg_8           =  $10
                 move.l  arg_8(a6),d4
                 movea.l #$FF0336,a4
                 movea.l #$FF0332,a5
-                movea.l #$FF58D4,a2
+                movea.l #s_level_tile_working_data,a2
                 move.l  a2,-(sp)
                 jsr     VDP_LoadToVRAM_Unknown2
                 pea     var_4(a6)
@@ -54909,8 +54909,8 @@ LoadBoogalooCompressedTiles:                 ; CODE XREF: LoadCompressedOrUncomp
                 moveq   #9,d5
                 move.w  #$200,d6
                 lea     (rom_boogaloo_bitmask_table).l,a2
-                lea     ($FF58D4).l,a6
-                lea     ($FF54CC).l,a5
+                lea     (s_level_tile_working_data).l,a6
+                lea     (s_frontend_bg_tile_data_question).l,a5
                 move    #$2700,sr
                 subq.w  #2,a0
                 jsr     VDP_SetVRAMTargetOffset
@@ -54943,7 +54943,7 @@ loc_F5AB6:                              ; CODE XREF: LoadBoogalooCompressedTiles
                 moveq   #9,d5
                 move.w  #$200,d6
                 lea     (rom_boogaloo_bitmask_table).l,a2
-                lea     ($FF58D4).l,a6
+                lea     (s_level_tile_working_data).l,a6
                 move.l  d3,d1
                 lsr.l   #3,d1
                 move.b  1(a0,d1.w),d0
@@ -55128,7 +55128,7 @@ sub_F5C98:                              ; CODE XREF: Cutscene_EndingSequence+8�
                 movem.l d2/a2-a3,-(sp)
                 movea.l #Util_RandomInRange,a3
                 moveq   #0,d2
-                movea.l #$FF58D4,a2
+                movea.l #s_level_tile_working_data,a2
 
 loc_F5CAA:                              ; CODE XREF: sub_F5C98+62↓j
                 subq.l  #2,sp
@@ -55184,7 +55184,7 @@ arg_4           =  $C
                 movea.l #Util_RandomInRange,a4
                 lea     arg_0(a6),a5
                 moveq   #0,d6
-                movea.l #$FF58D4,a2
+                movea.l #s_level_tile_working_data,a2
                 lea     var_8(a6),a3
 
 loc_F5D24:                              ; CODE XREF: sub_F5D02+FE↓j
@@ -55390,7 +55390,7 @@ loc_F5E60:                              ; CODE XREF: Sequencer_UnknownPaletteAni
                 move.w  d2,d0
                 ext.l   d0
                 lsl.l   #2,d0
-                movea.l #$FF58D4,a0
+                movea.l #s_level_tile_working_data,a0
                 adda.l  d0,a0
                 movea.l a0,a2
 
@@ -55437,7 +55437,7 @@ loc_F5F18:                              ; CODE XREF: Sequencer_UnknownPaletteAni
 sub_F5F82:                              ; CODE XREF: Cutscene_EndingSequence+20↑p
                 movem.l d2/a2,-(sp)
                 moveq   #0,d2
-                movea.l #$FF58D4,a2
+                movea.l #s_level_tile_working_data,a2
 
 loc_F5F8E:                              ; CODE XREF: sub_F5F82+1C↓j
                 move.l  (a2)+,-(sp)
@@ -55461,7 +55461,7 @@ VBlank_ExecuteCallbacks:                              ; CODE XREF: IRQ_VBlank:lo
                 jsr     VDP_UpdateUnknown_0x4F_tiles
                 jsr     Input_GetJoypadState  ; void Input_GetJoypadState(void)
                                         ; Grabs the current joypad state into global variables JoypadsPressed and JoypadsHeld.
-                move.l  ($FFF872).l,d0
+                move.l  (s_vblank_function_ptr_linked_list).l,d0
                 beq.s   loc_F62E0
                 move.l  a5,-(sp)
 
@@ -55475,7 +55475,7 @@ loc_F62D2:                              ; CODE XREF: IRQ_VBlank+22590↓j
 
 loc_F62E0:                              ; CODE XREF: IRQ_VBlank+22582↑j
                 addq.l  #1,($FFF2C2).l
-                move.b  #0,($FFF2C9).l
+                move.b  #0,(s_wait_for_next_vblank).l
                 movem.l (sp)+,d0-a5
                 rte
 ; END OF FUNCTION CHUNK FOR IRQ_VBlank
@@ -55645,7 +55645,7 @@ arg_0           =  4
 
                 movem.l d2-d3/a2-a3,-(sp)
                 movea.l $10+arg_0(sp),a3
-                cmpi.w  #1,($FF3CA8).l
+                cmpi.w  #1,(s_OSD_first_line_mode).l
                 bne.s   loc_F644C
                 move.b  #$53,(a3) ; 'S'
                 move.b  #$43,1(a3) ; 'C'
@@ -55665,11 +55665,11 @@ loc_F644C:                              ; CODE XREF: BonusStage_Multiball_Update
 loc_F6468:                              ; CODE XREF: BonusStage_Multiball_UpdateScoreString+2E↑j
                 clr.b   5(a3)
                 pea     (2).w
-                move.l  ($FF3CB8).l,-(sp)
+                move.l  (s_bonus_stage_score).l,-(sp)
                 move.l  a3,-(sp)
                 jsr     Util_NumberValueToString
                 lea     $C(sp),sp
-                move.l  ($FF3CB8).l,($FF5738).l
+                move.l  (s_bonus_stage_score).l,($FF5738).l
                 cmpi.w  #3,($FF3CBC).l
                 bne.s   loc_F64E6
                 moveq   #$A,d2
@@ -55734,7 +55734,7 @@ BonusStage_OSD_Update_Queue:                              ; CODE XREF: RunOSDUpd
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #$FF55AC,a0
+                movea.l #s_OSD_msg_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
 
@@ -55764,7 +55764,7 @@ loc_F6508:                              ; CODE XREF: BonusStage_OSD_Update_Queue
                 jsr     Util_strlen
                 addq.l  #8,sp
                 move.w  d0,$3E(a2)
-                move.w  ($FFF210).l,d0
+                move.w  (s_OSD_msg_width_in_tiles).l,d0
                 ext.l   d0
                 move.w  $3E(a2),d1
                 ext.l   d1
@@ -55773,8 +55773,8 @@ loc_F6508:                              ; CODE XREF: BonusStage_OSD_Update_Queue
                 move.w  d0,$40(a2)
                 clr.w   ($FF9982).l
                 clr.w   ($FF5734).l
-                move.b  #1,($FF41C2).l
-                move.w  d2,($FF5490).l
+                move.b  #1,(s_is_osd_message_in_progress).l
+                move.w  d2,(s_OSD_current_msg_id).l
                 moveq   #$FFFFFFFF,d0
                 move.l  d0,($FF5738).l
                 bra.s   loc_F659C
@@ -56713,7 +56713,7 @@ loc_F6D74:                              ; CODE XREF: BonusStage_EventHandler+BEE
 ; ---------------------------------------------------------------------------
 
 loc_F6D7A:                              ; DATA XREF: BonusStage_EventHandler+36↑o
-                addi.l  #unk_493E0,($FF3CB8).l
+                addi.l  #unk_493E0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 bra.w   loc_F77FE
 ; ---------------------------------------------------------------------------
@@ -57470,7 +57470,7 @@ loc_F776C:                              ; DATA XREF: BonusStage_EventHandler+6C�
                 jsr     GEMS_PlayExclusiveAudio
                 pea     ($18).w
                 bsr.w   BonusStage_DisplayOSDMessage
-                addi.l  #$7D0,($FF3CB8).l
+                addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     GEMS_PlayExclusiveAudio
                 pea     (off_D217E).l
@@ -57834,7 +57834,7 @@ loc_F7AAA:                              ; CODE XREF: BonusStage_Unknown1+112↑j
                 move.w  d0,6(a2)
                 andi.w  #$1FF,d0
                 beq.s   loc_F7AC0
-                addq.l  #1,($FFA8F4).l
+                addq.l  #1,(s_loaded_vdp_sprites).l
                 addq.l  #8,a2
                 addq.l  #8,a5
                 addq.w  #4,d2
@@ -57955,7 +57955,7 @@ loc_F7B86:                              ; CODE XREF: BonusStage_AnimateObject_Qu
                 move.w  d0,6(a2)
                 andi.w  #$1FF,d0
                 beq.s   loc_F7BE8
-                addq.l  #1,($FFA8F4).l
+                addq.l  #1,(s_loaded_vdp_sprites).l
                 addq.l  #8,a2
                 addq.l  #8,a5
                 addq.w  #4,d2
@@ -58463,7 +58463,7 @@ loc_F7FDE:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 asr.l   #8,d0
                 add.l   (sp)+,d0
                 sub.l   d0,$E(a3)
-                addi.l  #$3E8,($FF3CB8).l
+                addi.l  #$3E8,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (off_38).w
@@ -58487,7 +58487,7 @@ loc_F8032:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 pea     (rom_bonus_stage_anim_outer_tooth_spin).l
                 pea     (s_bonus_stage_robo_parts+3*$20).l
                 bsr.w   BonusStage_BeginAnimation
-                addi.l  #$7D0,($FF3CB8).l
+                addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (1).w
@@ -58514,7 +58514,7 @@ loc_F80AE:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 lsl.w   #2,d0
                 movea.l #rom_bonus_stage_tooth_scores,a0
                 move.l  (a0,d0.w),d0
-                add.l   d0,($FF3CB8).l
+                add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
@@ -58547,7 +58547,7 @@ loc_F8136:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 lsl.w   #2,d0
                 movea.l #rom_bonus_stage_ball_in_head_scores,a0
                 move.l  (a0,d0.w),d0
-                add.l   d0,($FF3CB8).l
+                add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (5).w
@@ -58572,7 +58572,7 @@ loc_F8190:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 pea     (rom_bonus_stage_anim_outer_tooth_spin).l
                 pea     (s_bonus_stage_robo_parts+2*$20).l
                 bsr.w   BonusStage_BeginAnimation
-                addi.l  #$7D0,($FF3CB8).l
+                addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (1).w
@@ -58599,7 +58599,7 @@ loc_F81F4:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 lsl.w   #2,d0
                 movea.l #rom_bonus_stage_tooth_scores,a0
                 move.l  (a0,d0.w),d0
-                add.l   d0,($FF3CB8).l
+                add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
@@ -58630,7 +58630,7 @@ loc_F827C:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 lsl.w   #2,d0
                 movea.l #rom_bonus_stage_ball_in_head_scores,a0
                 move.l  (a0,d0.w),d0
-                add.l   d0,($FF3CB8).l
+                add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (5).w
@@ -58659,7 +58659,7 @@ loc_F82D6:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 pea     (rom_bonus_stage_anim_inner_tooth_spin).l
                 pea     (s_bonus_stage_robo_parts+1*$20).l
                 bsr.w   BonusStage_BeginAnimation
-                addi.l  #$7D0,($FF3CB8).l
+                addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (1).w
@@ -58686,7 +58686,7 @@ loc_F8340:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 lsl.w   #2,d0
                 movea.l #rom_bonus_stage_tooth_scores,a0
                 move.l  (a0,d0.w),d0
-                add.l   d0,($FF3CB8).l
+                add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
@@ -58717,7 +58717,7 @@ loc_F83C8:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 lsl.w   #2,d0
                 movea.l #rom_bonus_stage_ball_in_head_scores,a0
                 move.l  (a0,d0.w),d0
-                add.l   d0,($FF3CB8).l
+                add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (5).w
@@ -58744,7 +58744,7 @@ loc_F8422:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 pea     (rom_bonus_stage_anim_inner_tooth_spin).l
                 pea     (s_bonus_stage_robo_parts).l
                 bsr.w   BonusStage_BeginAnimation
-                addi.l  #$7D0,($FF3CB8).l
+                addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (1).w
@@ -58771,7 +58771,7 @@ loc_F8486:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 lsl.w   #2,d0
                 movea.l #rom_bonus_stage_tooth_scores,a0
                 move.l  (a0,d0.w),d0
-                add.l   d0,($FF3CB8).l
+                add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
@@ -58802,7 +58802,7 @@ loc_F850E:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 lsl.w   #2,d0
                 movea.l #rom_bonus_stage_ball_in_head_scores,a0
                 move.l  (a0,d0.w),d0
-                add.l   d0,($FF3CB8).l
+                add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (5).w
@@ -58839,7 +58839,7 @@ arg_0           =  4
                 movea.l $14+arg_0(sp),a2
                 movea.l #GEMS_PlayExclusiveAudio,a3
                 movea.l #s_bonus_stage_targets_down,a4
-                movea.l #$FF3CB8,a5
+                movea.l #s_bonus_stage_score,a5
                 tst.w   (s_bonus_stage_power_off).l
                 bne.w   loc_F8666
                 cmpi.w  #$180,6(a2)
@@ -59162,7 +59162,7 @@ loc_F887E:                              ; DATA XREF: BonusStage_CheckEggCollisio
 
 loc_F888A:                              ; CODE XREF: BonusStage_CheckEggCollision+266↓j
                                         ; BonusStage_CheckEggCollision+282↓j
-                addi.l  #$BB8,($FF3CB8).l
+                addi.l  #$BB8,(s_bonus_stage_score).l
 
 loc_F8894:                              ; CODE XREF: BonusStage_CheckEggCollision+2A8↓j
                 pea     ($2F).w
@@ -59175,7 +59175,7 @@ loc_F889C:                              ; DATA XREF: BonusStage_CheckEggCollisio
 
 loc_F88A8:                              ; CODE XREF: BonusStage_CheckEggCollision+274↓j
                                         ; BonusStage_CheckEggCollision+290↓j
-                addi.l  #$BB8,($FF3CB8).l
+                addi.l  #$BB8,(s_bonus_stage_score).l
 
 loc_F88B2:                              ; CODE XREF: BonusStage_CheckEggCollision+2C2↓j
                 pea     ($2F).w
@@ -59219,14 +59219,14 @@ loc_F88FE:                              ; DATA XREF: BonusStage_CheckEggCollisio
                 clr.w   $50(a5)
 
 loc_F890A:                              ; CODE XREF: BonusStage_CheckEggCollision+2D0↓j
-                addi.l  #$1F40,($FF3CB8).l
+                addi.l  #$1F40,(s_bonus_stage_score).l
                 bra.w   loc_F8894
 ; ---------------------------------------------------------------------------
 
 loc_F8918:                              ; DATA XREF: BonusStage_CheckEggCollision+1FC↑o
                 move.l  #rom_bonus_stage_anim_cage4,$58(a5)
                 clr.w   $50(a5)
-                addi.l  #$1F40,($FF3CB8).l
+                addi.l  #$1F40,(s_bonus_stage_score).l
                 bra.s   loc_F88B2
 ; ---------------------------------------------------------------------------
 
@@ -59240,7 +59240,7 @@ loc_F8930:                              ; DATA XREF: BonusStage_CheckEggCollisio
 loc_F893E:                              ; DATA XREF: BonusStage_CheckEggCollision+202↑o
                 move.l  #rom_bonus_stage_anim_cage5,$38(a5)
                 clr.w   $30(a5)
-                addi.l  #$4E20,($FF3CB8).l
+                addi.l  #$4E20,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     GEMS_PlayExclusiveAudio
                 addq.l  #4,sp
@@ -59277,7 +59277,7 @@ loc_F8992:                              ; CODE XREF: BonusStage_CheckEggCollisio
                 pea     (rom_bonus_stage_anim_egg_wrecked).l
                 move.l  a4,-(sp)
                 bsr.w   BonusStage_BeginAnimation
-                addi.l  #unk_493E0,($FF3CB8).l
+                addi.l  #unk_493E0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     GEMS_PlayExclusiveAudio
                 pea     ($23).w
@@ -59491,7 +59491,7 @@ loc_F8B5E:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 movea.l #rom_bonus_stage_cluck_destroyed_score,a0
                 move.w  (a0,d0.w),d0
                 ext.l   d0
-                add.l   d0,($FF3CB8).l
+                add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a4)
                 move.w  (a5),d0
@@ -59527,7 +59527,7 @@ loc_F8BEC:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 movea.l #rom_bonus_stage_cluck_hit_score,a0
                 move.w  (a0,d0.w),d0
                 ext.l   d0
-                add.l   d0,($FF3CB8).l
+                add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a4)
 
@@ -59710,7 +59710,7 @@ loc_F8D16:                              ; CODE XREF: BonusStage_CheckChamberColl
                 asr.l   #8,d0
                 add.l   (sp)+,d0
                 sub.l   d0,$E(a3)
-                addi.l  #$3E8,($FF3CB8).l
+                addi.l  #$3E8,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     ($79).w
@@ -59776,7 +59776,7 @@ loc_F8E18:                              ; CODE XREF: BonusStage_CheckChamberColl
                 movea.l #rom_bonus_stage_chamber_scores,a0
                 move.w  (a0,d0.w),d0
                 ext.l   d0
-                add.l   d0,($FF3CB8).l
+                add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 lea     $20(sp),sp
@@ -59989,12 +59989,12 @@ loc_F902E:                              ; CODE XREF: BonusStage_CheckThumperColl
                 jsr     sub_FF9A2
                 tst.l   d0
                 beq.s   loc_F9064
-                addi.l  #$BB8,($FF3CB8).l
+                addi.l  #$BB8,(s_bonus_stage_score).l
                 bra.s   loc_F906E
 ; ---------------------------------------------------------------------------
 
 loc_F9064:                              ; CODE XREF: BonusStage_CheckThumperCollision+1A8↑j
-                addi.l  #$1388,($FF3CB8).l
+                addi.l  #$1388,(s_bonus_stage_score).l
 
 loc_F906E:                              ; CODE XREF: BonusStage_CheckThumperCollision+1B4↑j
                 pea     ($2F).w
@@ -60226,7 +60226,7 @@ loc_F924A:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 pea     (rom_bonus_stage_anim_crab_die).l
                 move.l  $18(a2),-(sp)
                 jsr     (a5)
-                addi.l  #unk_493E0,($FF3CB8).l
+                addi.l  #unk_493E0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a4)
                 pea     (off_78).w
@@ -60310,7 +60310,7 @@ loc_F9362:                              ; CODE XREF: BonusStage_CheckSlidingThum
 loc_F9370:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+272↑j
                 pea     ($35).w
                 jsr     (a4)
-                addi.l  #$2710,($FF3CB8).l
+                addi.l  #$2710,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a4)
                 addq.l  #8,sp
@@ -60562,7 +60562,7 @@ loc_F95C8:                              ; CODE XREF: BonusStage_CheckSaucerColli
 loc_F95CC:                              ; CODE XREF: BonusStage_CheckSaucerCollision+19C↑j
                                         ; BonusStage_CheckSaucerCollision+1FA↑j
                                         ; DATA XREF: ...
-                addi.l  #$BB8,($FF3CB8).l
+                addi.l  #$BB8,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     GEMS_PlayExclusiveAudio
                 addq.l  #4,sp
@@ -62282,7 +62282,7 @@ arg_0           =  4
                 move.l  d0,d4
 
 loc_FA54C:                              ; CODE XREF: BonusStage_JackpotRisingTick+4A↓j
-                add.l   d4,($FF3CB8).l
+                add.l   d4,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     GEMS_PlayExclusiveAudio
                 addq.l  #4,sp
@@ -62373,8 +62373,8 @@ loc_FA5C8:                              ; DATA XREF: RunUpdate_BonusStage+22↑o
 
 loc_FA5D0:                              ; CODE XREF: RunUpdate_BonusStage+10↑j
                                         ; RunUpdate_BonusStage+2C↑j ...
-                move.w  #1,($FF3CA8).l
-                clr.l   ($FF3CB8).l
+                move.w  #1,(s_OSD_first_line_mode).l
+                clr.l   (s_bonus_stage_score).l
                 clr.w   (s_bonus_stage_hold_end).l
                 clr.w   ($FFEE7A).l
                 clr.w   (s_bonus_stage_chambers_destroyed).l
@@ -62382,7 +62382,7 @@ loc_FA5D0:                              ; CODE XREF: RunUpdate_BonusStage+10↑j
                 clr.w   ($FF7794).l
                 clr.w   (s_bonus_stage_teeth_destroyed).l
                 clr.w   ($FFF206).l
-                move.w  #$168,($FF546A).l
+                move.w  #$168,(s_bonus_level_intro_timer).l
                 move.w  #1,($FF41C0).l
                 pea     (loc_230).w
                 clr.l   -(sp)
@@ -62409,7 +62409,7 @@ loc_FA5D0:                              ; CODE XREF: RunUpdate_BonusStage+10↑j
                 clr.w   ($FF573E).l
                 clr.w   ($FFF1F0).l
                 clr.w   (s_bonus_stage_targets_down).l
-                clr.l   ($FFA8F4).l
+                clr.l   (s_loaded_vdp_sprites).l
                 move.w  ($FF3CBC).l,d0
                 ext.l   d0
                 moveq   #3,d1
@@ -62478,7 +62478,7 @@ loc_FA746:                              ; CODE XREF: RunUpdate_BonusStage+1C6↓
                 moveq   #$14,d0
                 cmp.l   d3,d0
                 bgt.s   loc_FA746
-                clr.w   ($FF559E).l
+                clr.w   (s_level_data_load_status_flags).l
                 clr.l   -(sp)
                 move.l  #$C014,-(sp)
                 pea     (off_28).w
@@ -62900,7 +62900,7 @@ loc_FABAA:                              ; CODE XREF: RunUpdate_BonusStage+510↑
                 move.w  d2,d0
                 ext.l   d0
                 lsl.l   #5,d0
-                movea.l #$FF41C4,a0
+                movea.l #s_palette_colour_data_array,a0
 
 loc_FABBA:                              ; DATA XREF: ROM:00017530↑o
                 adda.l  d0,a0
@@ -64360,15 +64360,15 @@ loc_FC5E0:                              ; CODE XREF: RunUpdate_BonusStage+3976�
 
 loc_FC610:                              ; CODE XREF: RunUpdate_BonusStage+2060↑j
                                         ; RunUpdate_BonusStage+206A↑j ...
-                move.w  ($FF573C).l,($FF74DC).l
+                move.w  (s_gamepad_input).l,(s_gamepad_input_2).l
                 moveq   #0,d0
-                move.b  ($FF0005).l,d0
-                move.w  d0,($FF573C).l
+                move.b  (s_joystick_port_1).l,d0
+                move.w  d0,(s_gamepad_input).l
                 move.b  ($FF573D).l,d0
-                move.b  ($FF74DD).l,d1
+                move.b  (s_previous_input).l,d1
                 eor.b   d1,d0
                 and.b   ($FF573D).l,d0
-                move.b  d0,($FF573C).l
+                move.b  d0,(s_gamepad_input).l
                 tst.w   (s_bonus_stage_power_off).l
                 bne.w   loc_FC8D6
                 tst.w   ($FF5742).l
@@ -64382,7 +64382,7 @@ loc_FC65A:                              ; CODE XREF: RunUpdate_BonusStage+20CA�
 
 loc_FC668:                              ; CODE XREF: RunUpdate_BonusStage+20D8↑j
                 moveq   #0,d2
-                move.w  ($FF573C).l,d2
+                move.w  (s_gamepad_input).l,d2
                 btst    #7,d2
                 beq.w   loc_FC780
                 jsr     GEMSPauseAll
@@ -64395,17 +64395,17 @@ loc_FC668:                              ; CODE XREF: RunUpdate_BonusStage+20D8�
 ; ---------------------------------------------------------------------------
 
 loc_FC69A:                              ; CODE XREF: RunUpdate_BonusStage+2150↓j
-                move.w  ($FF573C).l,($FF74DC).l
+                move.w  (s_gamepad_input).l,(s_gamepad_input_2).l
                 moveq   #0,d0
-                move.b  ($FF0005).l,d0
-                move.w  d0,($FF573C).l
+                move.b  (s_joystick_port_1).l,d0
+                move.w  d0,(s_gamepad_input).l
                 move.b  ($FF573D).l,d0
-                move.b  ($FF74DD).l,d1
+                move.b  (s_previous_input).l,d1
                 eor.b   d1,d0
                 and.b   ($FF573D).l,d0
-                move.b  d0,($FF573C).l
+                move.b  d0,(s_gamepad_input).l
                 moveq   #0,d2
-                move.w  ($FF573C).l,d2
+                move.w  (s_gamepad_input).l,d2
 
 loc_FC6D4:                              ; CODE XREF: RunUpdate_BonusStage+2110↑j
                 btst    #7,d2
@@ -64414,17 +64414,17 @@ loc_FC6D4:                              ; CODE XREF: RunUpdate_BonusStage+2110�
 ; ---------------------------------------------------------------------------
 
 loc_FC6DC:                              ; CODE XREF: RunUpdate_BonusStage+2192↓j
-                move.w  ($FF573C).l,($FF74DC).l
+                move.w  (s_gamepad_input).l,(s_gamepad_input_2).l
                 moveq   #0,d0
-                move.b  ($FF0005).l,d0
-                move.w  d0,($FF573C).l
+                move.b  (s_joystick_port_1).l,d0
+                move.w  d0,(s_gamepad_input).l
                 move.b  ($FF573D).l,d0
-                move.b  ($FF74DD).l,d1
+                move.b  (s_previous_input).l,d1
                 eor.b   d1,d0
                 and.b   ($FF573D).l,d0
-                move.b  d0,($FF573C).l
+                move.b  d0,(s_gamepad_input).l
                 moveq   #0,d2
-                move.w  ($FF573C).l,d2
+                move.w  (s_gamepad_input).l,d2
 
 loc_FC716:                              ; CODE XREF: RunUpdate_BonusStage+2152↑j
                 btst    #7,d2
@@ -64433,17 +64433,17 @@ loc_FC716:                              ; CODE XREF: RunUpdate_BonusStage+2152�
 ; ---------------------------------------------------------------------------
 
 loc_FC71E:                              ; CODE XREF: RunUpdate_BonusStage+21D4↓j
-                move.w  ($FF573C).l,($FF74DC).l
+                move.w  (s_gamepad_input).l,(s_gamepad_input_2).l
                 moveq   #0,d0
-                move.b  ($FF0005).l,d0
-                move.w  d0,($FF573C).l
+                move.b  (s_joystick_port_1).l,d0
+                move.w  d0,(s_gamepad_input).l
                 move.b  ($FF573D).l,d0
-                move.b  ($FF74DD).l,d1
+                move.b  (s_previous_input).l,d1
                 eor.b   d1,d0
                 and.b   ($FF573D).l,d0
-                move.b  d0,($FF573C).l
+                move.b  d0,(s_gamepad_input).l
                 moveq   #0,d2
-                move.w  ($FF573C).l,d2
+                move.w  (s_gamepad_input).l,d2
 
 loc_FC758:                              ; CODE XREF: RunUpdate_BonusStage+2194↑j
                 btst    #7,d2
@@ -64603,7 +64603,7 @@ loc_FC918:                              ; CODE XREF: RunUpdate_BonusStage+3304�
                 blt.w   loc_FD880
                 move.w  #$FFFF,(a2)
                 subq.w  #1,($FF573E).l
-                clr.w   ($FF546A).l
+                clr.w   (s_bonus_level_intro_timer).l
                 pea     ($C).w
                 bsr.w   BonusStage_DisplayOSDMessage
                 addq.l  #4,sp
@@ -65316,7 +65316,7 @@ loc_FD0BE:                              ; CODE XREF: RunUpdate_BonusStage+2C98�
                 lsl.w   #2,d0
                 movea.l #off_D20F0,a0
                 move.l  (a0,d0.w),d0
-                add.l   d0,($FF3CB8).l
+                add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     GEMS_PlayExclusiveAudio
                 addq.l  #4,sp
@@ -65813,7 +65813,7 @@ loc_FD642:                              ; DATA XREF: RunUpdate_BonusStage+2492�
                 cmpi.w  #3,($FFF1F0).l
                 bne.s   loc_FD682
                 addq.w  #1,($FF036C).l
-                addi.l  #$1388,($FF3CB8).l
+                addi.l  #$1388,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     GEMS_PlayExclusiveAudio
                 pea     ($19).w
@@ -65829,7 +65829,7 @@ loc_FD682:                              ; CODE XREF: RunUpdate_BonusStage+30C0�
                 cmpi.w  #4,($FFF1F0).l
                 bne.s   loc_FD6C2
                 addq.w  #1,($FF036C).l
-                addi.l  #$1388,($FF3CB8).l
+                addi.l  #$1388,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     GEMS_PlayExclusiveAudio
                 pea     ($19).w
@@ -66168,8 +66168,8 @@ loc_FDA24:                              ; CODE XREF: RunUpdate_BonusStage+34E8�
                 moveq   #$50,d0 ; 'P'
                 cmp.l   d3,d0
                 bgt.s   loc_FDA24
-                clr.l   ($FFA8F4).l
-                move.w  #9,($FF559E).l
+                clr.l   (s_loaded_vdp_sprites).l
+                move.w  #9,(s_level_data_load_status_flags).l
                 jsr     OSD_RunAnimationUpdate
                 tst.w   ($FF41C0).l
                 beq.s   loc_FDAF2
@@ -66180,7 +66180,7 @@ loc_FDA24:                              ; CODE XREF: RunUpdate_BonusStage+34E8�
                 move.w  d2,d0
                 ext.l   d0
                 lsl.l   #5,d0
-                movea.l #$FF41C4,a0
+                movea.l #s_palette_colour_data_array,a0
                 adda.l  d0,a0
                 movea.l a0,a4
 
@@ -66305,7 +66305,7 @@ loc_FDC3E:                              ; CODE XREF: RunUpdate_BonusStage+36A4�
 loc_FDC70:                              ; CODE XREF: RunUpdate_BonusStage+36BC↑j
                 tst.w   ($FF036C).l
                 beq.w   loc_FDEF2
-                cmpi.w  #$154,($FF546A).l
+                cmpi.w  #$154,(s_bonus_level_intro_timer).l
                 bne.s   loc_FDCBA
                 move.w  ($FF3CBC).l,d0
                 ext.l   d0
@@ -66344,7 +66344,7 @@ loc_FDCB4:                              ; CODE XREF: RunUpdate_BonusStage+3720�
 
 loc_FDCBA:                              ; CODE XREF: RunUpdate_BonusStage+36FA↑j
                                         ; RunUpdate_BonusStage+3708↑j
-                cmpi.w  #$118,($FF546A).l
+                cmpi.w  #$118,(s_bonus_level_intro_timer).l
                 bne.s   loc_FDD00
                 move.w  ($FF3CBC).l,d0
                 ext.l   d0
@@ -66387,7 +66387,7 @@ loc_FDCFA:                              ; CODE XREF: RunUpdate_BonusStage+3760�
 
 loc_FDD00:                              ; CODE XREF: RunUpdate_BonusStage+373A↑j
                                         ; RunUpdate_BonusStage+3748↑j
-                cmpi.w  #$C8,($FF546A).l
+                cmpi.w  #$C8,(s_bonus_level_intro_timer).l
                 bne.s   loc_FDD46
                 move.w  ($FF3CBC).l,d0
                 ext.l   d0
@@ -66430,11 +66430,11 @@ loc_FDD40:                              ; CODE XREF: RunUpdate_BonusStage+37A6�
 
 loc_FDD46:                              ; CODE XREF: RunUpdate_BonusStage+3780↑j
                                         ; RunUpdate_BonusStage+378E↑j
-                cmpi.w  #$78,($FF546A).l ; 'x'
+                cmpi.w  #$78,(s_bonus_level_intro_timer).l ; 'x'
                 bne.s   loc_FDD74
                 cmpi.w  #1,($FF3CBC).l
                 bne.s   loc_FDD64
-                move.w  #$3C,($FF546A).l ; '<'
+                move.w  #$3C,(s_bonus_level_intro_timer).l ; '<'
                 bra.s   loc_FDD74
 ; ---------------------------------------------------------------------------
 
@@ -66447,14 +66447,14 @@ loc_FDD64:                              ; CODE XREF: RunUpdate_BonusStage+37D0�
 
 loc_FDD74:                              ; CODE XREF: RunUpdate_BonusStage+37C6↑j
                                         ; RunUpdate_BonusStage+37DA↑j
-                cmpi.w  #$3C,($FF546A).l ; '<'
+                cmpi.w  #$3C,(s_bonus_level_intro_timer).l ; '<'
                 bne.s   loc_FDD88
                 pea     ($13).w
                 bsr.w   BonusStage_DisplayOSDMessage
                 addq.l  #4,sp
 
 loc_FDD88:                              ; CODE XREF: RunUpdate_BonusStage+37F4↑j
-                tst.w   ($FF546A).l
+                tst.w   (s_bonus_level_intro_timer).l
                 bne.w   loc_FDEEC
                 tst.w   ($FFF1F0).l
                 bne.s   loc_FDDA4
@@ -66550,12 +66550,12 @@ loc_FDE00:                              ; CODE XREF: RunUpdate_BonusStage+3870�
                 addq.l  #4,sp
                 tst.w   ($FF036C).l
                 beq.s   loc_FDEF2
-                move.w  #$2D,($FF546A).l ; '-'
+                move.w  #$2D,(s_bonus_level_intro_timer).l ; '-'
                 bra.s   loc_FDEF2
 ; ---------------------------------------------------------------------------
 
 loc_FDEEC:                              ; CODE XREF: RunUpdate_BonusStage+3806↑j
-                subq.w  #1,($FF546A).l
+                subq.w  #1,(s_bonus_level_intro_timer).l
 
 loc_FDEF2:                              ; CODE XREF: RunUpdate_BonusStage+36EE↑j
                                         ; RunUpdate_BonusStage+3958↑j ...
@@ -66564,16 +66564,16 @@ loc_FDEF2:                              ; CODE XREF: RunUpdate_BonusStage+36EE�
                 bne.w   loc_FC5E0
                 tst.w   (s_bonus_stage_hold_end).l
                 bne.w   loc_FC5E0
-                tst.w   ($FF546A).l
+                tst.w   (s_bonus_level_intro_timer).l
                 bne.s   loc_FDF2C
-                move.w  #$78,($FF546A).l ; 'x'
+                move.w  #$78,(s_bonus_level_intro_timer).l ; 'x'
                 clr.w   ($FFEE7A).l
                 jsr     OSD_ClearMessageQueue
                 bra.w   loc_FC5E0
 ; ---------------------------------------------------------------------------
 
 loc_FDF2C:                              ; CODE XREF: RunUpdate_BonusStage+398A↑j
-                cmpi.w  #$3C,($FF546A).l ; '<'
+                cmpi.w  #$3C,(s_bonus_level_intro_timer).l ; '<'
                 bne.s   loc_FDF46
                 moveq   #$33,d0 ; '3'
                 sub.w   ($FFF20C).l,d0
@@ -66582,7 +66582,7 @@ loc_FDF2C:                              ; CODE XREF: RunUpdate_BonusStage+398A�
                 addq.l  #4,sp
 
 loc_FDF46:                              ; CODE XREF: RunUpdate_BonusStage+39AC↑j
-                subq.w  #1,($FF546A).l
+                subq.w  #1,(s_bonus_level_intro_timer).l
                 bne.w   loc_FC5E0
                 pea     ($14).w
                 bsr.w   BonusStage_DisplayOSDMessage
@@ -66612,7 +66612,7 @@ loc_FDF46:                              ; CODE XREF: RunUpdate_BonusStage+39AC�
 
 loc_FDFDC:                              ; CODE XREF: RunUpdate_BonusStage+36DA↑j
                                         ; RunUpdate_BonusStage+36E4↑j
-                move.w  #2,($FF3CA8).l
+                move.w  #2,(s_OSD_first_line_mode).l
                 bsr.w   BonusStage_Unknown1
                 clr.w   ($FFEE7A).l
                 jsr     OSD_ClearMessageQueue
@@ -66651,7 +66651,7 @@ loc_FE022:                              ; CODE XREF: RunUpdate_BonusStage+3AE6�
                 moveq   #$50,d0 ; 'P'
                 cmp.l   d3,d0
                 bgt.s   loc_FE022
-                clr.l   ($FFA8F4).l
+                clr.l   (s_loaded_vdp_sprites).l
                 move.w  ($FF3CBC).l,d0
                 ext.l   d0
                 moveq   #3,d1
@@ -66968,22 +66968,22 @@ loc_FE2E4:                              ; CODE XREF: RunUpdate_BonusStage+3D42�
 
 loc_FE2E8:                              ; CODE XREF: RunUpdate_BonusStage+3DAE↓j
                 jsr     WaitForVBlank
-                move.w  ($FF573C).l,($FF74DC).l
+                move.w  (s_gamepad_input).l,(s_gamepad_input_2).l
                 moveq   #0,d0
-                move.b  ($FF0005).l,d0
-                move.w  d0,($FF573C).l
+                move.b  (s_joystick_port_1).l,d0
+                move.w  d0,(s_gamepad_input).l
                 move.b  ($FF573D).l,d0
-                move.b  ($FF74DD).l,d1
+                move.b  (s_previous_input).l,d1
                 eor.b   d1,d0
                 and.b   ($FF573D).l,d0
-                move.b  d0,($FF573C).l
+                move.b  d0,(s_gamepad_input).l
                 jsr     OSD_RunAnimationUpdate
                 addq.l  #1,d3
 
 loc_FE328:                              ; CODE XREF: RunUpdate_BonusStage+3D5E↑j
                 cmp.l   d2,d3
                 bge.s   loc_FE338
-                move.w  ($FF573C).l,d0
+                move.w  (s_gamepad_input).l,d0
                 andi.w  #$FF00,d0
                 beq.s   loc_FE2E8
 
@@ -66992,14 +66992,14 @@ loc_FE338:                              ; CODE XREF: RunUpdate_BonusStage+3DA2�
                 movea.l #$C00004,a0
                 move.l  a0,var_58(a6)
                 move.w  #$9203,(a0)
-                clr.w   ($FF3CA8).l
+                clr.w   (s_OSD_first_line_mode).l
                 tst.w   ($FF547C).l
                 beq.s   loc_FE360
-                neg.l   ($FF3CB8).l
+                neg.l   (s_bonus_stage_score).l
 
 loc_FE360:                              ; CODE XREF: RunUpdate_BonusStage+3DD0↑j
                 jsr     GEMSStopAll
-                move.l  ($FF3CB8).l,d0
+                move.l  (s_bonus_stage_score).l,d0
                 movem.l var_7C(a6),d2-d6/a2-a5
                 unlk    a6
                 rts
@@ -67020,7 +67020,7 @@ var_140         = -$140
                 movem.l d1-d6/a2-a4,-(sp)
                 moveq   #0,d5
                 lea     var_140(a6),a2
-                movea.l #$FFA8F4,a3
+                movea.l #s_loaded_vdp_sprites,a3
                 moveq   #0,d3
                 moveq   #$4F,d0 ; 'O'
 
@@ -67141,7 +67141,7 @@ Ring_InitialiseGlobalData:                              ; CODE XREF: Application
                 moveq   #0,d0
                 move.b  d2,d0
                 lsl.w   #3,d0
-                movea.l #$FFEE80,a0
+                movea.l #s_ring_obj_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
 
@@ -67154,9 +67154,9 @@ loc_FE47E:                              ; CODE XREF: Ring_InitialiseGlobalData+3
                 addq.b  #1,d2
                 cmpi.b  #$51,d2 ; 'Q'
                 bcs.s   loc_FE47E
-                clr.b   ($FF9984).l
-                move.b  #4,($FF547E).l
-                clr.b   ($FFF200).l
+                clr.b   (s_level_num_rings).l
+                move.b  #4,(s_ring_anim_frame_timer).l
+                clr.b   (s_ring_anim_frame).l
                 move.w  #$8F02,($C00004).l
                 movea.l a5,a2
                 moveq   #0,d0
@@ -67171,7 +67171,7 @@ loc_FE47E:                              ; CODE XREF: Ring_InitialiseGlobalData+3
                 moveq   #0,d0
                 move.b  d2,d0
                 lsl.w   #4,d0
-                movea.l #$FF4244,a0
+                movea.l #s_vdp_sprite_pool,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.l  a2,d0
@@ -67184,7 +67184,7 @@ loc_FE47E:                              ; CODE XREF: Ring_InitialiseGlobalData+3
                 move.b  #1,1(a3)
                 move.w  4(a3),d0
                 addi.w  #-$2000,d0
-                move.w  d0,($FFEE74).l
+                move.w  d0,(s_ring_sprite_id_array).l
                 movea.l a5,a2
                 moveq   #0,d0
                 move.w  $18(a5),d0
@@ -67198,7 +67198,7 @@ loc_FE47E:                              ; CODE XREF: Ring_InitialiseGlobalData+3
                 moveq   #0,d0
                 move.b  d2,d0
                 lsl.w   #4,d0
-                movea.l #$FF4244,a0
+                movea.l #s_vdp_sprite_pool,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.l  a2,d0
@@ -67225,7 +67225,7 @@ loc_FE47E:                              ; CODE XREF: Ring_InitialiseGlobalData+3
                 moveq   #0,d0
                 move.b  d2,d0
                 lsl.w   #4,d0
-                movea.l #$FF4244,a0
+                movea.l #s_vdp_sprite_pool,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.l  a2,d0
@@ -67253,7 +67253,7 @@ loc_FE47E:                              ; CODE XREF: Ring_InitialiseGlobalData+3
                 moveq   #0,d0
                 move.b  d2,d0
                 lsl.w   #4,d0
-                movea.l #$FF4244,a0
+                movea.l #s_vdp_sprite_pool,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.l  a2,d0
@@ -67280,7 +67280,7 @@ loc_FE47E:                              ; CODE XREF: Ring_InitialiseGlobalData+3
                 moveq   #0,d0
                 move.b  d2,d0
                 lsl.w   #4,d0
-                movea.l #$FF4244,a0
+                movea.l #s_vdp_sprite_pool,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.l  a2,d0
@@ -67307,7 +67307,7 @@ loc_FE47E:                              ; CODE XREF: Ring_InitialiseGlobalData+3
                 moveq   #0,d0
                 move.b  d2,d0
                 lsl.w   #4,d0
-                movea.l #$FF4244,a0
+                movea.l #s_vdp_sprite_pool,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.l  a2,d0
@@ -67341,18 +67341,18 @@ arg_8           =  $C
                 move.l  $14+arg_8(sp),d3
                 move.l  $14+arg_4(sp),d4
                 move.l  $14+arg_0(sp),d5
-                move.b  ($FF9984).l,d2
-                addq.b  #1,($FF9984).l
+                move.b  (s_level_num_rings).l,d2
+                addq.b  #1,(s_level_num_rings).l
                 moveq   #0,d0
                 move.b  d2,d0
                 move.w  d5,d1
                 add.w   d1,d1
-                movea.l #$FF3CC8,a0
+                movea.l #s_ring_instance_ids,a0
                 move.w  d0,(a0,d1.w)
                 moveq   #0,d0
                 move.b  d2,d0
                 lsl.w   #3,d0
-                movea.l #$FFEE80,a0
+                movea.l #s_ring_obj_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 pea     (rom_level_data_sprite_table_global).l
@@ -67372,7 +67372,7 @@ arg_8           =  $C
                 add.l   d1,d0
                 lsl.l   #3,d0
                 add.l   d1,d0
-                movea.l #$FF10A8,a0
+                movea.l #s_active_sprite_array,a0
                 pea     (a0,d0.l)
                 jsr     InitialiseSpriteObj
                 lea     $18(sp),sp
@@ -67392,10 +67392,10 @@ arg_2           =  6
 
                 move.w  arg_2(sp),d0
                 add.w   d0,d0
-                movea.l #$FF3CC8,a0
+                movea.l #s_ring_instance_ids,a0
                 move.w  (a0,d0.w),d0
                 lsl.w   #3,d0
-                movea.l #$FFEE80,a0
+                movea.l #s_ring_obj_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a1
                 move.b  #1,6(a1)
@@ -67416,30 +67416,30 @@ var_4           = -4
                 link    a6,#-4
                 movem.l d2-d5/a2-a5,-(sp)
                 move.w  #$8F02,($C00004).l
-                subq.b  #1,($FF547E).l
+                subq.b  #1,(s_ring_anim_frame_timer).l
                 bne.s   loc_FE7BA
-                move.b  #4,($FF547E).l
-                addq.b  #1,($FFF200).l
-                cmpi.b  #3,($FFF200).l
+                move.b  #4,(s_ring_anim_frame_timer).l
+                addq.b  #1,(s_ring_anim_frame).l
+                cmpi.b  #3,(s_ring_anim_frame).l
                 bls.s   loc_FE7BA
-                clr.b   ($FFF200).l
+                clr.b   (s_ring_anim_frame).l
 
 loc_FE7BA:                              ; CODE XREF: RunUpdate_Rings+16↑j
                                         ; RunUpdate_Rings+2E↑j
                 moveq   #0,d0
-                move.b  ($FFF200).l,d0
+                move.b  (s_ring_anim_frame).l,d0
                 movea.l #rom_ring_anim_frames,a0
                 move.b  (a0,d0.l),d0
                 andi.l  #$FF,d0
                 add.w   d0,d0
-                movea.l #$FFEE74,a0
+                movea.l #s_ring_sprite_id_array,a0
                 move.w  (a0,d0.w),d5
                 moveq   #0,d0
-                move.b  ($FFF200).l,d0
+                move.b  (s_ring_anim_frame).l,d0
                 add.w   d0,d0
                 movea.l #rom_ring_anim_xoffsets,a0
                 move.w  (a0,d0.w),d3
-                movea.l #$FFEE80,a2
+                movea.l #s_ring_obj_array,a2
                 clr.b   d2
                 bra.w   loc_FEA62
 ; ---------------------------------------------------------------------------
@@ -67454,23 +67454,23 @@ loc_FE7FE:                              ; CODE XREF: RunUpdate_Rings+2E4↓j
                 add.l   d1,d0
                 lsl.l   #3,d0
                 add.l   d1,d0
-                movea.l #$FF10A8,a0
+                movea.l #s_active_sprite_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 movea.l a3,a5
                 moveq   #$E,d0
                 adda.l  d0,a5
                 move.w  4(a2),d0
-                cmp.w   ($FF998A).l,d0
+                cmp.w   (s_camera_activation_bound_top).l,d0
                 ble.w   loc_FE926
                 move.w  4(a2),d0
-                cmp.w   ($FF74E4).l,d0
+                cmp.w   (s_camera_activation_bound_bottom).l,d0
                 bge.w   loc_FE926
                 move.w  2(a2),d0
-                cmp.w   ($FFEDA8).l,d0
+                cmp.w   (s_camera_activation_bound_right).l,d0
                 bge.w   loc_FE926
                 move.w  2(a2),d0
-                cmp.w   ($FFEDB4).l,d0
+                cmp.w   (s_camera_activation_bound_left).l,d0
                 ble.w   loc_FE926
                 cmpi.b  #$FF,(a5)
                 bne.s   loc_FE86A
@@ -67481,39 +67481,39 @@ loc_FE86A:                              ; CODE XREF: RunUpdate_Rings+DC↑j
                 moveq   #0,d0
                 move.b  (a5),d0
                 lsl.w   #3,d0
-                movea.l #$FFA8F4,a0
+                movea.l #s_loaded_vdp_sprites,a0
                 lea     (a0,d0.w),a0
                 move.l  a0,var_4(a6)
                 move.w  2(a2),d0
-                sub.w   ($FF5754).l,d0
+                sub.w   (s_camera_x_pos).l,d0
                 move.w  d0,(a3)
                 move.w  4(a2),d0
-                sub.w   ($FF55AA).l,d0
+                sub.w   (s_camera_y_pos).l,d0
                 move.w  d0,2(a3)
                 movea.l var_4(a6),a0
                 move.b  #5,4(a0)
-                tst.w   ($FF9986).l
+                tst.w   (s_alternating_sprite_buffer_index_question).l
                 beq.s   loc_FE8C8
-                move.w  ($FF5888).l,d0
-                addq.w  #1,($FF5888).l
+                move.w  (s_sprite_buffer_B_size).l,d0
+                addq.w  #1,(s_sprite_buffer_B_size).l
                 move.w  d0,d1
                 add.w   d1,d1
                 add.w   d1,d0
                 lsl.w   #3,d0
                 sub.w   d1,d0
-                movea.l #$FF0370,a0
+                movea.l #s_sprite_buffer_B_unknown,a0
                 bra.s   loc_FE8E4
 ; ---------------------------------------------------------------------------
 
 loc_FE8C8:                              ; CODE XREF: RunUpdate_Rings+124↑j
-                move.w  ($FF588A).l,d0
-                addq.w  #1,($FF588A).l
+                move.w  (s_sprite_buffer_A_size).l,d0
+                addq.w  #1,(s_sprite_buffer_A_size).l
                 move.w  d0,d1
                 add.w   d1,d1
                 add.w   d1,d0
                 lsl.w   #3,d0
                 sub.w   d1,d0
-                movea.l #$FF998C,a0
+                movea.l #s_sprite_buffer_A_unknown,a0
 
 loc_FE8E4:                              ; CODE XREF: RunUpdate_Rings+142↑j
                 lea     (a0,d0.w),a0
@@ -67560,7 +67560,7 @@ loc_FE942:                              ; CODE XREF: RunUpdate_Rings+7E↑j
                 add.l   d1,d0
                 lsl.l   #3,d0
                 add.l   d1,d0
-                movea.l #$FF10A8,a0
+                movea.l #s_active_sprite_array,a0
                 adda.l  d0,a0
                 movea.l a0,a3
                 movea.l a3,a5
@@ -67569,7 +67569,7 @@ loc_FE942:                              ; CODE XREF: RunUpdate_Rings+7E↑j
                 moveq   #0,d0
                 move.b  (a5),d0
                 lsl.w   #3,d0
-                movea.l #$FFA8F4,a0
+                movea.l #s_loaded_vdp_sprites,a0
                 lea     (a0,d0.w),a0
                 move.l  a0,var_4(a6)
                 moveq   #0,d0
@@ -67581,35 +67581,35 @@ loc_FE942:                              ; CODE XREF: RunUpdate_Rings+7E↑j
                 movea.l #$FF3CC0,a0
                 move.w  (a0,d0.w),d4
                 move.w  2(a2),d0
-                sub.w   ($FF5754).l,d0
+                sub.w   (s_camera_x_pos).l,d0
                 move.w  d0,(a3)
                 move.w  4(a2),d0
-                sub.w   ($FF55AA).l,d0
+                sub.w   (s_camera_y_pos).l,d0
                 move.w  d0,2(a3)
                 movea.l var_4(a6),a0
                 move.b  #5,4(a0)
-                tst.w   ($FF9986).l
+                tst.w   (s_alternating_sprite_buffer_index_question).l
                 beq.s   loc_FE9E8
-                move.w  ($FF5888).l,d0
-                addq.w  #1,($FF5888).l
+                move.w  (s_sprite_buffer_B_size).l,d0
+                addq.w  #1,(s_sprite_buffer_B_size).l
                 move.w  d0,d1
                 add.w   d1,d1
                 add.w   d1,d0
                 lsl.w   #3,d0
                 sub.w   d1,d0
-                movea.l #$FF0370,a0
+                movea.l #s_sprite_buffer_B_unknown,a0
                 bra.s   loc_FEA04
 ; ---------------------------------------------------------------------------
 
 loc_FE9E8:                              ; CODE XREF: RunUpdate_Rings+244↑j
-                move.w  ($FF588A).l,d0
-                addq.w  #1,($FF588A).l
+                move.w  (s_sprite_buffer_A_size).l,d0
+                addq.w  #1,(s_sprite_buffer_A_size).l
                 move.w  d0,d1
                 add.w   d1,d1
                 add.w   d1,d0
                 lsl.w   #3,d0
                 sub.w   d1,d0
-                movea.l #$FF998C,a0
+                movea.l #s_sprite_buffer_A_unknown,a0
 
 loc_FEA04:                              ; CODE XREF: RunUpdate_Rings+262↑j
                 lea     (a0,d0.w),a0
@@ -67647,7 +67647,7 @@ loc_FEA5E:                              ; CODE XREF: RunUpdate_Rings+19E↑j
                 addq.b  #1,d2
 
 loc_FEA62:                              ; CODE XREF: RunUpdate_Rings+76↑j
-                cmp.b   ($FF9984).l,d2
+                cmp.b   (s_level_num_rings).l,d2
                 bcs.w   loc_FE7FE
                 movem.l var_24(a6),d2-d5/a2-a5
                 unlk    a6
@@ -67671,7 +67671,7 @@ arg_0           =  4
                 add.w   d1,d0
                 lsl.w   #3,d0
                 add.w   d1,d0
-                movea.l #$FF10A8,a0
+                movea.l #s_active_sprite_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a1
                 move.w  #$100,d1 ; VDP max supported index
@@ -67710,8 +67710,8 @@ arg_0           =  4
 
                 movem.l d2-d6/a2-a4,-(sp)
                 move.l  $20+arg_0(sp),d3
-                movea.l #$FFEDA6,a4
-                movea.l #$FF4244,a1
+                movea.l #s_sprite_frame_pool_end,a4
+                movea.l #s_vdp_sprite_pool,a1
                 move.b  #$FF,d6
                 clr.b   d4
                 addq.w  #3,d3
@@ -67824,7 +67824,7 @@ arg_0           =  4
                 movem.l d2-d3,-(sp)
                 move.l  8+arg_0(sp),d1
                 clr.b   d2
-                movea.l #$FF4244,a0
+                movea.l #s_vdp_sprite_pool,a0
                 move.b  #$FF,d3
 
 loc_FEBAC:                              ; CODE XREF: SpriteFrame_AllocateToPool+2E↓j
@@ -67854,24 +67854,24 @@ loc_FEBC8:                              ; CODE XREF: SpriteFrame_AllocateToPool+
 
 VDP_UpdateSpriteData:                              ; CODE XREF: IRQ_VBlank+2C↑p
                 movem.l d2-d5/a2-a4,-(sp)
-                move.w  ($FF559E).l,d0
+                move.w  (s_level_data_load_status_flags).l,d0
                 andi.w  #6,d0
                 beq.w   loc_FED16
                 moveq   #1,d5
-                sub.w   ($FF9986).l,d5
+                sub.w   (s_alternating_sprite_buffer_index_question).l,d5
                 beq.s   loc_FEC06
-                movea.l #$FF0370,a2
-                move.w  ($FF5888).l,d4
-                clr.w   ($FF5888).l
-                movea.l #$FFEDD4,a3
+                movea.l #s_sprite_buffer_B_unknown,a2
+                move.w  (s_sprite_buffer_B_size).l,d4
+                clr.w   (s_sprite_buffer_B_size).l
+                movea.l #s_sprite_data_buffer_B,a3
                 bra.s   loc_FEC1E
 ; ---------------------------------------------------------------------------
 
 loc_FEC06:                              ; CODE XREF: VDP_UpdateSpriteData+1A↑j
-                movea.l #$FF998C,a2
-                move.w  ($FF588A).l,d4
-                clr.w   ($FF588A).l
-                movea.l #$FF5694,a3
+                movea.l #s_sprite_buffer_A_unknown,a2
+                move.w  (s_sprite_buffer_A_size).l,d4
+                clr.w   (s_sprite_buffer_A_size).l
+                movea.l #s_sprite_data_buffer_A,a3
 
 loc_FEC1E:                              ; CODE XREF: VDP_UpdateSpriteData+34↑j
                 move.w  #$8F02,($C00004).l
@@ -67969,7 +67969,7 @@ loc_FECFE:                              ; CODE XREF: VDP_UpdateSpriteData+112↑
                 subq.w  #2,d0
 
 loc_FED10:                              ; CODE XREF: VDP_UpdateSpriteData+13C↑j
-                and.w   d0,($FF559E).l
+                and.w   d0,(s_level_data_load_status_flags).l
 
 loc_FED16:                              ; CODE XREF: VDP_UpdateSpriteData+E↑j
                 movem.l (sp)+,d2-d5/a2-a4
@@ -67982,10 +67982,10 @@ loc_FED16:                              ; CODE XREF: VDP_UpdateSpriteData+E↑j
 
 ResetOptionsConfig:                              ; CODE XREF: Application_MainLoop+3A↑p
                 movem.l d2-d3/a2-a3,-(sp)
-                move.b  #1,($FFF8D4).l
-                move.b  #1,($FFF8D5).l
-                clr.b   ($FFF8D7).l
-                move.w  #$E,($FFF8D8).l
+                move.b  #1,(s_number_of_players_playing).l
+                move.b  #1,(s_music_enabled).l
+                clr.b   (s_flipper_controls_mode).l
+                move.w  #$E,(s_flipper_force_value).l
                 clr.w   d2
                 move.w  d2,d0
                 ext.l   d0
@@ -68020,20 +68020,20 @@ loc_FED64:                              ; CODE XREF: ResetOptionsConfig+5A↓j
 
 OptionsMenu_Initialise:                              ; CODE XREF: OptionsMenu_Run+1E↓p
                 movem.l d2-d4/a2-a5,-(sp)
-                movea.l #$FF035E,a5
+                movea.l #s_options_num_players,a5
                 jsr     GEMS_MuteAllSounds
                 movea.l #$C00004,a2
-                clr.w   ($FF559E).l
+                clr.w   (s_level_data_load_status_flags).l
                 jsr     VDP_InitialiseSpriteData
                 move.w  #$9200,(a2)
                 move.w  #4,($FF75B0).l
                 clr.l   -(sp)
                 pea     (rom_level_data_tileset_options_menu).l
                 jsr     LoadSSCCompressedTiles
-                move.b  ($FFF8D4).l,d0
+                move.b  (s_number_of_players_playing).l,d0
                 addi.b  #-1,d0
-                move.b  d0,($FF035E).l
-                cmpi.w  #$E,($FFF8D8).l
+                move.b  d0,(s_options_num_players).l
+                cmpi.w  #$E,(s_flipper_force_value).l
                 bne.s   loc_FEDD8
                 moveq   #0,d0
                 bra.s   loc_FEDDA
@@ -68045,18 +68045,18 @@ loc_FEDD8:                              ; CODE XREF: OptionsMenu_Initialise+54�
 loc_FEDDA:                              ; CODE XREF: OptionsMenu_Initialise+58↑j
                                         ; DATA XREF: ROM:00010E88↑o
                 move.b  d0,1(a5)
-                move.b  ($FFF8D5).l,d0
+                move.b  (s_music_enabled).l,d0
                 ext.w   d0
                 ext.l   d0
                 subq.l  #1,d0
                 moveq   #0,d0
                 addx.l  d0,d0
                 move.b  d0,2(a5)
-                move.b  ($FFF8D7).l,3(a5)
-                clr.w   ($FF5754).l
-                clr.w   ($FF55AA).l
-                clr.b   ($FFEDD0).l
-                clr.b   ($FF5750).l
+                move.b  (s_flipper_controls_mode).l,3(a5)
+                clr.w   (s_camera_x_pos).l
+                clr.w   (s_camera_y_pos).l
+                clr.b   (s_cheat_level_select_code_count).l
+                clr.b   (s_cheat_level_select_code_counter).l
                 clr.l   -(sp)
                 clr.l   -(sp)
                 pea     ($B6).w
@@ -68077,9 +68077,9 @@ loc_FEDDA:                              ; CODE XREF: OptionsMenu_Initialise+58�
                 pea     (rom_obj_options_menu_arrow).l
                 jsr     AnimObj_InitialiseInstance
                 lsl.l   #6,d0
-                movea.l #$FFAD24,a0
+                movea.l #s_animated_game_object_array,a0
                 adda.l  d0,a0
-                move.l  a0,($FF035A).l
+                move.l  a0,(s_options_menu_arrow_ptr).l
                 pea     (6).w
                 jsr     OptionsMenu_LoadTileset(pc)
                 nop
@@ -68165,10 +68165,10 @@ loc_FEF0E:                              ; CODE XREF: OptionsMenu_Initialise+180�
 
 OptionsMenu_Run:                              ; CODE XREF: Frontend_MainLoop:loc_D47EA↑p
                 movem.l d2-d3/a2-a5,-(sp)
-                movea.l #$FF573C,a3
-                movea.l #$FF035E,a4
-                movea.l #$FFEDD0,a5     ; Used by CreditsCheatCode as cheat code counter storage ptr
-                move.b  #1,($FF3F3A).l
+                movea.l #s_gamepad_input,a3
+                movea.l #s_options_num_players,a4
+                movea.l #s_cheat_level_select_code_count,a5     ; Used by CreditsCheatCode as cheat code counter storage ptr
+                move.b  #1,(s_can_update_rings).l
                 bsr.w   OptionsMenu_Initialise
                 clr.w   d2
                 clr.b   d3
@@ -68176,15 +68176,15 @@ OptionsMenu_Run:                              ; CODE XREF: Frontend_MainLoop:loc
 ; ---------------------------------------------------------------------------
 
 loc_FEF54:                              ; CODE XREF: OptionsMenu_Run+192↓j
-                move.w  (a3),($FF74DC).l
+                move.w  (a3),(s_gamepad_input_2).l
                 moveq   #0,d0
-                move.b  ($FF0005).l,d0
+                move.b  (s_joystick_port_1).l,d0
                 move.w  d0,(a3)
                 move.b  1(a3),d0
-                move.b  ($FF74DD).l,d1
+                move.b  (s_previous_input).l,d1
                 eor.b   d1,d0
                 and.b   1(a3),d0
-                move.b  d0,($FF573C).l
+                move.b  d0,(s_gamepad_input).l
                 jsr     RunAnimatedObjectsUpdate
                 move.w  (a3),d0
                 andi.w  #$200,d0
@@ -68192,7 +68192,7 @@ loc_FEF54:                              ; CODE XREF: OptionsMenu_Run+192↓j
                 cmpi.w  #3,d2
                 bge.s   loc_FEF9C
                 addq.w  #1,d2
-                movea.l ($FF035A).l,a0
+                movea.l (s_options_menu_arrow_ptr).l,a0
                 addi.w  #$18,$A(a0)
 
 loc_FEF9C:                              ; CODE XREF: OptionsMenu_Run+62↑j
@@ -68207,7 +68207,7 @@ loc_FEFA8:                              ; CODE XREF: OptionsMenu_Run+5C↑j
                 tst.w   d2
                 ble.s   loc_FEFC2
                 subq.w  #1,d2
-                movea.l ($FF035A).l,a0
+                movea.l (s_options_menu_arrow_ptr).l,a0
                 subi.w  #$18,$A(a0)
 
 loc_FEFC2:                              ; CODE XREF: OptionsMenu_Run+88↑j
@@ -68260,7 +68260,7 @@ CheckCheatCode:                         ; CODE XREF: OptionsMenu_Run+AA↑j
                 move.w  (a3),d0
                 andi.w  #$FF00,d0
                 beq.w   loc_FF0B2
-                move.b  ($FF5750).l,d0
+                move.b  (s_cheat_level_select_code_counter).l,d0
                 ext.w   d0
                 add.w   d0,d0
                 movea.l #rom_cheat_code_level_select,a0
@@ -68270,18 +68270,18 @@ CheckCheatCode:                         ; CODE XREF: OptionsMenu_Run+AA↑j
                 move.w  (a3),d1
                 and.l   d1,d0
                 beq.s   ResetLevelSelectCheatCounter
-                addq.b  #1,($FF5750).l  ; Increment Level select cheat code counter
-                cmpi.b  #$F,($FF5750).l ; Once F (15) correct key combos have occurred, set level select enabled flag
+                addq.b  #1,(s_cheat_level_select_code_counter).l  ; Increment Level select cheat code counter
+                cmpi.b  #$F,(s_cheat_level_select_code_counter).l ; Once F (15) correct key combos have occurred, set level select enabled flag
                 bne.s   CreditsCheatCode
                 pea     ($12).w
                 jsr     GEMS_PlayJingle
                 addq.l  #4,sp
-                move.b  #1,($FFF8F8).l  ; Set Level Select Activated bool
+                move.b  #1,(s_cheat_level_select_enabled).l  ; Set Level Select Activated bool
                 bra.s   CreditsCheatCode
 ; ---------------------------------------------------------------------------
 
 ResetLevelSelectCheatCounter:           ; CODE XREF: OptionsMenu_Run+126↑j
-                clr.b   ($FF5750).l
+                clr.b   (s_cheat_level_select_code_counter).l
 
 CreditsCheatCode:                       ; CODE XREF: OptionsMenu_Run+136↑j
                                         ; OptionsMenu_Run+14C↑j
@@ -68310,7 +68310,7 @@ loc_FF0B0:                              ; CODE XREF: OptionsMenu_Run+16C↑j
 
 loc_FF0B2:                              ; CODE XREF: OptionsMenu_Run+26↑j
                                         ; OptionsMenu_Run+106↑j ...
-                move.b  ($FF0005).l,d0
+                move.b  (s_joystick_port_1).l,d0
                 btst    #7,d0
                 beq.w   loc_FEF54
 
@@ -68324,7 +68324,7 @@ loc_FF0C0:                              ; CODE XREF: OptionsMenu_Run+184↑j
                 move.l  d0,-(sp)
                 pea     ($1E).w
                 jsr     OSD_RenderCurrentMsg
-                move.b  ($FF035E).l,d2
+                move.b  (s_options_num_players).l,d2
                 ext.w   d2
                 move.w  d2,d0
                 lsl.w   #2,d0
@@ -68341,9 +68341,9 @@ loc_FF0C0:                              ; CODE XREF: OptionsMenu_Run+184↑j
                 nop
                 lea     $24(sp),sp
                 jsr     GEMS_MuteAllSounds
-                move.b  ($FF035E).l,d0
+                move.b  (s_options_num_players).l,d0
                 addq.b  #1,d0
-                move.b  d0,($FFF8D4).l
+                move.b  d0,(s_number_of_players_playing).l
                 tst.b   1(a4)
                 beq.s   loc_FF13A
                 moveq   #$13,d0
@@ -68354,22 +68354,22 @@ loc_FF13A:                              ; CODE XREF: OptionsMenu_Run+20A↑j
                 moveq   #$E,d0
 
 loc_FF13C:                              ; CODE XREF: OptionsMenu_Run+20E↑j
-                move.w  d0,($FFF8D8).l
+                move.w  d0,(s_flipper_force_value).l
                 move.b  2(a4),d0
                 ext.w   d0
                 ext.l   d0
                 subq.l  #1,d0
                 moveq   #0,d0
                 addx.l  d0,d0
-                move.b  d0,($FFF8D5).l
-                move.b  3(a4),($FFF8D7).l
+                move.b  d0,(s_music_enabled).l
+                move.b  3(a4),(s_flipper_controls_mode).l
                 tst.b   d3
                 beq.s   loc_FF168
                 jsr     Application_RunCreditsSequence(pc)
                 nop
 
 loc_FF168:                              ; CODE XREF: OptionsMenu_Run+236↑j
-                clr.b   ($FF3F3A).l
+                clr.b   (s_can_update_rings).l
                 movem.l (sp)+,d2-d3/a2-a5
                 rts
 ; End of function OptionsMenu_Run
@@ -68382,15 +68382,15 @@ OptionsMenu_Start:                              ; CODE XREF: Application_RunCred
                 move.l  a2,-(sp)
                 jsr     GEMS_MuteAllSounds
                 movea.l #$C00004,a2
-                clr.w   ($FF559E).l
+                clr.w   (s_level_data_load_status_flags).l
                 jsr     VDP_InitialiseSpriteData
                 move.w  #$9200,(a2)
                 move.w  #4,($FF75B0).l
                 clr.l   -(sp)
                 pea     (rom_level_data_tileset_options_menu).l
                 jsr     LoadSSCCompressedTiles
-                clr.w   ($FF5754).l
-                clr.w   ($FF55AA).l
+                clr.w   (s_camera_x_pos).l
+                clr.w   (s_camera_y_pos).l
                 clr.l   -(sp)
                 clr.l   -(sp)
                 pea     ($22).w
@@ -68417,8 +68417,8 @@ OptionsMenu_Start:                              ; CODE XREF: Application_RunCred
 Application_RunCreditsSequence:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+5DC↑p
                                         ; OptionsMenu_Run+238↑p
                 movem.l d2-d4/a2,-(sp)
-                movea.l #$FF573C,a2
-                move.b  #1,($FF3F3A).l
+                movea.l #s_gamepad_input,a2
+                move.b  #1,(s_can_update_rings).l
                 bsr.w   OptionsMenu_Start
                 moveq   #1,d4
                 moveq   #5,d3
@@ -68427,15 +68427,15 @@ Application_RunCreditsSequence:                              ; CODE XREF: RunUpd
 ; ---------------------------------------------------------------------------
 
 loc_FF20E:                              ; CODE XREF: Application_RunCreditsSequence+58↓j
-                move.w  (a2),($FF74DC).l
+                move.w  (a2),(s_gamepad_input_2).l
                 moveq   #0,d0
-                move.b  ($FF0005).l,d0
+                move.b  (s_joystick_port_1).l,d0
                 move.w  d0,(a2)
                 move.b  1(a2),d0
-                move.b  ($FF74DD).l,d1
+                move.b  (s_previous_input).l,d1
                 eor.b   d1,d0
                 and.b   1(a2),d0
-                move.b  d0,($FF573C).l
+                move.b  d0,(s_gamepad_input).l
                 move.w  (a2),d0
                 andi.w  #$F0,d0
                 bne.s   loc_FF24A
@@ -68485,7 +68485,7 @@ loc_FF288:                              ; CODE XREF: Application_RunCreditsSeque
                 nop
                 addq.l  #4,sp
                 jsr     GEMS_MuteAllSounds
-                clr.b   ($FF3F3A).l
+                clr.b   (s_can_update_rings).l
                 movem.l (sp)+,d2-d4/a2
                 rts
 ; End of function Application_RunCreditsSequence
@@ -68497,19 +68497,19 @@ loc_FF288:                              ; CODE XREF: Application_RunCreditsSeque
 ResetGlobals:                              ; CODE XREF: Frontend_MainLoop+44↑p
                                         ; RunUpdate_TallyScoreAndEndLevel+5D2↑p
                 movem.l d2/a2-a3,-(sp)
-                movea.l #$FF573C,a3
-                move.b  #1,($FF3F3A).l
+                movea.l #s_gamepad_input,a3
+                move.b  #1,(s_can_update_rings).l
                 jsr     GEMS_MuteAllSounds
                 movea.l #$C00004,a2
-                clr.w   ($FF559E).l
+                clr.w   (s_level_data_load_status_flags).l
                 jsr     VDP_InitialiseSpriteData
                 move.w  #$9200,(a2)
                 move.w  #4,($FF75B0).l
                 clr.l   -(sp)
                 pea     (rom_level_data_tileset_options_menu).l
                 jsr     LoadSSCCompressedTiles
-                clr.w   ($FF5754).l
-                clr.w   ($FF55AA).l
+                clr.w   (s_camera_x_pos).l
+                clr.w   (s_camera_y_pos).l
                 clr.l   -(sp)
                 clr.l   -(sp)
                 pea     ($22).w
@@ -68528,15 +68528,15 @@ ResetGlobals:                              ; CODE XREF: Frontend_MainLoop+44↑p
 ; ---------------------------------------------------------------------------
 
 loc_FF32C:                              ; CODE XREF: ResetGlobals+C0↓j
-                move.w  (a3),($FF74DC).l
+                move.w  (a3),(s_gamepad_input_2).l
                 moveq   #0,d0
-                move.b  ($FF0005).l,d0
+                move.b  (s_joystick_port_1).l,d0
                 move.w  d0,(a3)
                 move.b  1(a3),d0
-                move.b  ($FF74DD).l,d1
+                move.b  (s_previous_input).l,d1
                 eor.b   d1,d0
                 and.b   1(a3),d0
-                move.b  d0,($FF573C).l
+                move.b  d0,(s_gamepad_input).l
                 move.w  (a3),d0
                 andi.w  #$F0,d0
                 bne.s   loc_FF368
@@ -68553,7 +68553,7 @@ loc_FF368:                              ; CODE XREF: ResetGlobals+B2↑j
                 nop
                 lea     $28(sp),sp
                 jsr     GEMS_MuteAllSounds
-                clr.b   ($FF3F3A).l
+                clr.b   (s_can_update_rings).l
                 move.w  (a3),d0
                 andi.w  #$80,d0
                 beq.s   loc_FF38E
@@ -68599,7 +68599,7 @@ loc_FF3B6:                              ; CODE XREF: PrepareGameForUpcomingPlaye
                 add.w   d0,d0
                 add.w   d1,d0
                 add.w   d0,d0
-                movea.l #$FFF8D4,a0
+                movea.l #s_number_of_players_playing,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 move.w  d3,d0
@@ -68635,7 +68635,7 @@ loc_FF3FC:                              ; CODE XREF: PrepareGameForUpcomingPlaye
                 movea.l a0,a5
                 move.l  4(a4),2(a0)
                 move.l  a4,d0
-                subi.l  #$FF5758,d0
+                subi.l  #s_player_data_array,d0
                 moveq   #$4C,d1 ; 'L'
                 jsr     Math_Divide
                 move.w  d0,(a5)
@@ -68661,9 +68661,9 @@ loc_FF440:                              ; CODE XREF: PrepareGameForUpcomingPlaye
 
 VDP_LoadOptionsBackgroundTiles:                              ; CODE XREF: OptionsMenu_LoadTileset+44↓p
                 move.l  d2,-(sp)
-                move.l  #rom_level_data_BG_tile_layout_options,($FF3CAC).l
-                move.l  #rom_level_data_BG_tile_brushes_options,($FF58CC).l
-                clr.w   ($FFAD1C).l
+                move.l  #rom_level_data_BG_tile_layout_options,(s_tile_layout_ptr).l
+                move.l  #rom_level_data_BG_tile_brushes_options,(s_tile_brushes_ptr).l
+                clr.w   (s_current_level_tileset_ptr).l
                 clr.w   d2
 
 loc_FF464:                              ; CODE XREF: VDP_LoadOptionsBackgroundTiles+3A↓j
@@ -68715,7 +68715,7 @@ arg_0           =  4
                 addq.l  #8,sp
                 cmpi.w  #3,d2
                 bne.s   loc_FF54C
-                move.b  ($FF0361).l,d3
+                move.b  (s_options_flipper_controls_mode).l,d3
                 ext.w   d3
                 move.w  d3,d0
                 add.w   d3,d3
@@ -68755,7 +68755,7 @@ loc_FF54C:                              ; CODE XREF: OptionsMenu_RenderText+3A�
                 movea.l #rom_options_options_data_offsets,a0
                 move.b  (a0,d2.w),d3
                 ext.w   d3
-                movea.l #$FF035E,a0
+                movea.l #s_options_num_players,a0
                 move.b  (a0,d2.w),d0
                 ext.w   d0
                 add.w   d0,d3
@@ -68773,7 +68773,7 @@ loc_FF54C:                              ; CODE XREF: OptionsMenu_RenderText+3A�
                 jsr     OSD_RunAnimationUpdate
 
 loc_FF592:                              ; CODE XREF: OptionsMenu_RenderText+E8↓j
-                move.w  ($FF559E).l,d0
+                move.w  (s_level_data_load_status_flags).l,d0
                 andi.w  #8,d0
                 bne.s   loc_FF592
 
@@ -69002,7 +69002,7 @@ arg_0           =  4
                 bsr.w   VDP_LoadOptionsBackgroundTiles
                 jsr     VDPPalette_UpdateAnimations_2
                 jsr     VDP_CopyThenFlipSpriteBuffer
-                ori.w   #9,($FF559E).l
+                ori.w   #9,(s_level_data_load_status_flags).l
                 clr.l   -(sp)
                 jsr     VDP_SetBackgroundColor
                 lea     $10(sp),sp
@@ -69025,11 +69025,11 @@ loc_FF7B8:                              ; CODE XREF: OptionsMenu_LoadTileset+90�
                 blt.s   loc_FF7B8
 
 loc_FF7D0:                              ; CODE XREF: OptionsMenu_LoadTileset+9C↓j
-                move.w  ($FF559E).l,d0
+                move.w  (s_level_data_load_status_flags).l,d0
                 andi.w  #$A,d0
                 bne.s   loc_FF7D0
                 jsr     ScreenTransition_FromBlack
-                move.b  #1,($FF7848).l
+                move.b  #1,(s_level_completion_in_progress).l
                 movem.l (sp)+,d2/a2
                 rts
 ; End of function OptionsMenu_LoadTileset
@@ -69048,7 +69048,7 @@ arg_0           =  4
                 jsr     OSD_RunAnimationUpdate
 
 loc_FF7FE:                              ; CODE XREF: RenderOptionsText+18↓j
-                move.w  ($FF559E).l,d0
+                move.w  (s_level_data_load_status_flags).l,d0
                 andi.w  #8,d0
                 bne.s   loc_FF7FE
                 addq.w  #3,d2
@@ -69078,13 +69078,13 @@ arg_0           =  4
 
                 movem.l d2/a2,-(sp)
                 move.l  8+arg_0(sp),d2
-                move.w  ($FF5490).l,d0
+                move.w  (s_OSD_current_msg_id).l,d0
                 ext.l   d0
                 move.l  d0,d1
                 lsl.l   #3,d0
                 add.l   d1,d0
                 lsl.l   #3,d0
-                movea.l #$FF55AC,a0
+                movea.l #s_OSD_msg_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 bra.s   loc_FF864

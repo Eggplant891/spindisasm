@@ -6,7 +6,7 @@
 Util_rand:                              ; CODE XREF: Util_RandomInRange↓p
                                         ; Util_RandomMod↓p ...
                 move.w  d2,-(sp)
-                movea.l #$FF001E,a0
+                movea.l #s_rand_seed,a0
                 move.l  (a0),d0
                 bne.s   loc_D69CE
                 movea.l #$C00008,a1

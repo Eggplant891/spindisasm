@@ -13550,7 +13550,7 @@ aPONM:          dc.b 9,'p',9,'o',9,'n',9,'m',0
                 dc.l $9E609E5, $9D809E4, $9E309E2, $9E1019E, $1E801E9
                 dc.l $1EA, $1EB01EC, $1ED01EE, $1EF01F0, $9D609D5, $9D4
                 dcb.l 5,0
-                dc.l rom_country_code+1      ; "               "
+                dc.l $1F1
                 dc.l $1F201F3, $1F401F5, $1F601F7, $1F801F9, $1FA01FB
                 dc.l $1FC01FD, $1FE01FF, $2000201, $2020203, $2040205
                 dc.l $2060A06, $A050A04, $A030A02, $A010A00, $9FF0200
@@ -15793,7 +15793,7 @@ unk_64300:      dc.b   6                ; DATA XREF: ROM:00025B78↑o
                                         ; ROM:00025DF0↑o
                 dc.b $94
                 dcb.b 2,0
-                dc.l dword_490
+                dc.l $490
                 dc.b   6
                 dc.b $94, 4, $84
                 dc.l $69E0100, $280484, $69E0492, $6AD0000, $492, $6AD049C
@@ -25984,13 +25984,13 @@ dword_78B00:    dc.l $8F00877, $8760000, 0
 aWV_1:          dc.b 8,'w',8,'v',0
                 align 4
                 dcb.l 6,0
-                dc.l rom_country_code+5      ; "           "
+                dc.l $1F5
                 dc.l $1F601F7, $1F801F9, $1FA01FB, $1FC0000, $76, $770000
                 dc.l $1FD, $1FE01FF, 0
                 dc.l $9FF09FE, $9FD0000, $877, $8760000, $9FC, $9FB09FA
                 dc.l $9F909F8, $9F709F6, $9F50000
                 dcb.l 5,0
-                dc.l Application_EntryPoint
+                dc.l $200
                 dc.b   2
                 dc.b 1
                 dcb.b 2,2
@@ -26207,14 +26207,14 @@ byte_79111:     dc.b $77                ; DATA XREF: ROM:00033730↑o
                 dcb.l 5,0
                 dc.l $2F602F7, $2F802F9, $2FA02FB, $2FC0000, $2FD, $2FE0000
                 dcb.l 5,0
-                dc.l cstart+3
+                dc.l $2FD
                 dc.l $2FE0000, $AFC, $AFB0AFA, $AF90AF8, $AF70AF6
                 dcb.l $B,0
-                dc.l cstart+5
+                dc.l $2FF
                 dc.b   3
                 align $10
                 dcb.l 5,0
-                dc.l cstart+5
+                dc.l $2FF
                 dc.b   3
                 align 4
                 dcb.l $F,0
@@ -26821,7 +26821,7 @@ word_7AAAA:     dc.w $3E0               ; DATA XREF: ROM:0000891C↑o
                 dc.b   4
                 dc.b $15
                 dcb.b 2,0
-                dc.l Application_EntryPoint+4
+                dc.l $204
                 dc.l $41E01FA, $4160000, $1FC, $4490205, $4410000, $1EE
                 dc.l $44B01FC, $4490000, $1E1, $44701EE, $44B0000, $1E0
                 dc.l $41801BE, $4570000, $1EC, $41501E0, $4180000, $1D1
@@ -27316,7 +27316,7 @@ unk_7BBCC:      dc.b   1                ; DATA XREF: ROM:00027DCC↑o
                 dc.b   6
                 dc.b $6F
                 dcb.b 2,0
-                dc.l VDP_SomeTransfer_Outparams
+                dc.l $3E0
                 dc.l $6000010, $9000, $33001B, $434068E, $42F067E, 0
                 dc.b   4
                 dc.b $2F, 6, $7E
@@ -43526,7 +43526,7 @@ aDCBA_0:        dc.b 9,'d',9,'c',9,'b',9,'a',9,'`',9,'_',9,'^',9,']',9,'\',0
                 dc.b   1
                 dc.b $C3, 1, $C4
                 dc.l $1E801E9, $1FD01FE, $8DA, 0
-                dc.l rom_country_code+$F     ; " "
+                dc.l $1FF
                 dc.b   2
                 align 2
                 dc.b   2
@@ -67055,7 +67055,7 @@ rom_level_data_object_defs_lava_powerhouse:     dc.w $300               ; DATA X
                 dc.b $40 ; @
                 align 2
                 dc.w $D2D
-                dc.l VDP_SomeTransfer_Outparams
+                dc.l $3E0
                 dc.l $2D03030, 0
                 dc.l off_C16C8
                 dc.l asc_427+7          ; "ED FOR USE ONLY WITH"
@@ -67239,7 +67239,7 @@ rom_level_data_object_defs_lava_powerhouse:     dc.w $300               ; DATA X
                 dcb.b 2,$10
                 dcb.l 2,0
                 dc.l asc_451+7          ; "GA DRIVE"
-                dc.l dword_490
+                dc.l $490
                 dc.l $49E1010
                 dcb.l 2,0
                 dc.l asc_451+8          ; "A DRIVE"
@@ -67343,11 +67343,11 @@ rom_level_data_object_defs_lava_powerhouse:     dc.w $300               ; DATA X
                 dc.l dword_201A4+$3B
                 dc.l $4805048, $C0C1C, 0
                 dc.l rom_level_data_sprite_table_player+$96
-                dc.l Application_EntryPoint
+                dc.l $200
                 dc.l $7FF4028, $C0BD4, $C15FC, $40001473, $240, $7FF4028
                 dc.l $C0BE0, 0
                 dc.l off_1A74
-                dc.l rom_country_code+4      ; "            "
+                dc.l $1F4
                 dc.b   7
                 dc.b $F2, $28, $30
                 dc.l dword_C0BD0+$1C
@@ -67480,11 +67480,11 @@ rom_level_data_object_defs_lava_powerhouse:     dc.w $300               ; DATA X
                 dc.l 0
                 dc.l dword_C16B4+8
                 dc.l dword_AA0+$15
-                dc.l VDP_SomeTransfer_Outparams
+                dc.l $3E0
                 dc.l $6BD1818, 0
                 dc.l dword_C16B4+8
                 dc.l dword_AA0+$16
-                dc.l VDP_SomeTransfer_Outparams
+                dc.l $3E0
                 dc.b   5
                 dc.b $D2
                 dcb.b 2,$18
@@ -67503,7 +67503,7 @@ rom_level_data_object_defs_lava_powerhouse:     dc.w $300               ; DATA X
                 dc.l $37A1818, 0
                 dc.l dword_C16B4+8
                 dc.l dword_AA0+$1A
-                dc.l VDP_SomeTransfer_Outparams
+                dc.l $3E0
                 dc.l $37A1818, 0
                 dc.l dword_C16B4+8
                 dc.l dword_AA0+$1B
@@ -67511,7 +67511,7 @@ rom_level_data_object_defs_lava_powerhouse:     dc.w $300               ; DATA X
                 dc.l $2961818, 0
                 dc.l dword_C16B4+8
                 dc.l dword_AA0+$1C
-                dc.l VDP_SomeTransfer_Outparams
+                dc.l $3E0
                 dc.b   2
                 dc.b $96
                 dcb.b 2,$18
@@ -70869,7 +70869,7 @@ off_CC618:      dc.l dword_90020        ; DATA XREF: ROM:off_D2B74↓o
                 dc.l $230010, $F01DE, 0
                 dc.l word_D01EE
                 dc.l unk_80008
-                dc.l rom_country_code+6      ; "          "
+                dc.l $1F6
                 dc.l 8, $801F7, $280010, $A01FA, $200020, $203, $380028
                 dc.l $40204, $200020, $9025D, $20, $90A5D
                 dc.b 0, $18
@@ -77459,7 +77459,7 @@ rom_options_screen_palette_settings:     dc.w $1B                ; DATA XREF: Op
                 dc.w $1D
                 dc.w $1E
 off_D3BA0:      dc.l off_10000          ; DATA XREF: Credits_RenderText+30↓o
-                dc.l Application_EntryPoint+3
+                dc.l $203
                 dc.l 4, $50006, $70800, $600090A, $B06000C, $D0E0F00, $5100011
                 dc.l $121314, $11001516, $171800, $38391718, $191A1B, $1C1D1E
                 dc.l $1F2021, $22002324, $25260027, $28290000, $2A030000

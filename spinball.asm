@@ -256,11 +256,11 @@ loc_244:                                ; DATA XREF: ROM:00033044↓o
                 move.w  d7,(a1)         ; Halt the Z80
                 move.w  d7,(a2)         ; Reset the Z80
 
-Z80_WaitForMutexLock_Inline:                             ; CODE XREF: ROM:loc_24C↓j
+WaitForZ80BusGrant:                             ; CODE XREF: ROM:loc_24C↓j
                 btst    d0,(a1)
 
 loc_24C:                                ; DATA XREF: ROM:000C2800↓o
-                bne.s   Z80_WaitForMutexLock_Inline
+                bne.s   WaitForZ80BusGrant
                 moveq   #$25,d2 ; '%'
 
 loc_250:                                ; CODE XREF: ROM:loc_252↓j
@@ -323,7 +323,7 @@ loc_288:                                ; DATA XREF: ROM:00094120↓o
                 move    #$2700,sr
 
 PortC_OK:                               ; CODE XREF: ROM:PortA_OK↑j
-                bra.s   cstart
+                bra.s   RegionCheck
 ; ---------------------------------------------------------------------------
 SetupValues:    dc.w $8000              ; DATA XREF: ROM:loc_210↑o
                                         ; Initial d5 - Initial VDP Register
@@ -393,7 +393,7 @@ dword_2E8:      dc.l $E9E98104, $8F02C000, $4000, $109FBF
 byte_2F8:       dc.b $DF, $FF           ; DATA XREF: RunBossDestruction_LavaPowerhouse+A8↓o
 ; ---------------------------------------------------------------------------
 
-cstart:                                 ; CODE XREF: ROM:PortC_OK↑j
+RegionCheck:                                 ; CODE XREF: ROM:PortC_OK↑j
                                         ; DATA XREF: ROM:00079324↓o ...
                 tst.w   ($C00004).l
 
@@ -421,14 +421,14 @@ loc_310:                                ; DATA XREF: RunBossDestruction_LavaPowe
                 lea     (rom_country_code).w,a0 ; "U               "
                 moveq   #$F,d1
 
-rom_region_test:                             ; CODE XREF: ROM:00000328↓j
+RegionCheck_CompareLoop:                             ; CODE XREF: ROM:00000328↓j
                                         ; DATA XREF: ROM:0000AF5D↓o ...
                 cmp.b   (a0),d0
-                beq.w   rom_region_matched
+                beq.w   cstart
 
 loc_326:                                ; DATA XREF: ROM:0009C708↓o
                 addq.l  #1,a0
-                dbf     d1,rom_region_test
+                dbf     d1,RegionCheck_CompareLoop
 
 loc_32C:                                ; DATA XREF: ROM:0004CF9C↓o
                 lea     ($C00000).l,a4
@@ -459,7 +459,7 @@ loc_352:                                ; DATA XREF: RunBossDestruction_Showdown
                 move.l  #$40000000,(a5)
 
 loc_35C:                                ; DATA XREF: ROM:0005E7C4↓o
-                lea     dword_490(pc),a0
+                lea     rom_region_lockout_font(pc),a0
                 moveq   #$3A,d0 ; ':'
 
 loc_362:                                ; DATA XREF: ROM:000240BC↓o
@@ -497,7 +497,7 @@ loc_382:                                ; DATA XREF: ROM:0005E8A4↓o
 
 loc_38E:                                ; DATA XREF: ROM:0007A12C↓o
                                         ; ROM:000C2ECC↓o
-                bsr.s   VDP_SomeTransfer_Outparams
+                bsr.s   RegionLockout_PrintString
 
 loc_390:                                ; DATA XREF: ROM:0000AAD0↓o
                                         ; ROM:00094600↓o
@@ -509,7 +509,7 @@ BeginPrintRegionError:                  ; CODE XREF: ROM:000003D2↓j
 
 loc_398:                                ; DATA XREF: ROM:0005E928↓o
                 beq.s   EndPrintRegionError
-                lea     RegionErrorList(pc),a2
+                lea     rom_region_error_list(pc),a2
 
 PrintOneRegion:                         ; CODE XREF: ROM:loc_3CE↓j
                 move.w  (a2)+,d4
@@ -533,7 +533,7 @@ loc_3B0:                                ; DATA XREF: ROM:000C283C↓o
 
 loc_3BE:                                ; DATA XREF: ROM:0004E9E8↓o
                 addq.w  #1,d1
-                bsr.s   VDP_SomeTransfer_Outparams
+                bsr.s   RegionLockout_PrintString
 
 SkipAmpersand:                          ; CODE XREF: ROM:000003AE↑j
                                         ; ROM:000003B6↑j
@@ -542,7 +542,7 @@ SkipAmpersand:                          ; CODE XREF: ROM:000003AE↑j
                 addq.w  #1,d1
 
 loc_3C8:                                ; DATA XREF: ROM:000C2E40↓o
-                bsr.s   VDP_SomeTransfer_Outparams
+                bsr.s   RegionLockout_PrintString
 
 loc_3CA:                                ; DATA XREF: ROM:0004DA24↓o
                 bra.s   NextRegion
@@ -567,7 +567,7 @@ EndPrintRegionError:                    ; CODE XREF: ROM:loc_398↑j
 loc_3D8:                                ; DATA XREF: ROM:000C2E04↓o
                 move.b  (a0)+,d0
                 addq.w  #1,d1
-                bsr.s   VDP_SomeTransfer_Outparams
+                bsr.s   RegionLockout_PrintString
 
 BadRegion:                              ; CODE XREF: ROM:00000316↑j
                                         ; ROM:BadRegion↓j
@@ -576,7 +576,7 @@ BadRegion:                              ; CODE XREF: ROM:00000316↑j
 ; =============== S U B R O U T I N E =======================================
 
 
-VDP_SomeTransfer_Outparams:                           ; CODE XREF: ROM:loc_38E↑p
+RegionLockout_PrintString:                           ; CODE XREF: ROM:loc_38E↑p
                                         ; ROM:000003C0↑p ...
                 moveq   #0,d2
                 move.b  d1,d2
@@ -593,7 +593,7 @@ loc_3E8:                                ; DATA XREF: ROM:000C2E18↓o
                 addi.l  #$40000003,d2
                 move.l  d2,(a5)
 
-loc_3FA:                                ; CODE XREF: VDP_SomeTransfer_Outparams+2A↓j
+loc_3FA:                                ; CODE XREF: RegionLockout_PrintString+2A↓j
                 tst.b   (a0)
                 beq.s   locret_40C
                 move.b  (a0)+,d2
@@ -611,17 +611,17 @@ loc_408:                                ; DATA XREF: ROM:00091425↓o
                 bra.s   loc_3FA
 ; ---------------------------------------------------------------------------
 
-locret_40C:                             ; CODE XREF: VDP_SomeTransfer_Outparams+1C↑j
+locret_40C:                             ; CODE XREF: RegionLockout_PrintString+1C↑j
                                         ; DATA XREF: ROM:000C2850↓o
                 rts
-; End of function VDP_SomeTransfer_Outparams
+; End of function RegionLockout_PrintString
 
 ; ---------------------------------------------------------------------------
 rom_region_codes:    dc.b $4A                ; DATA XREF: ROM:loc_30C↑o
                 align $10
 byte_410:       dc.b $55, $45           ; DATA XREF: ROM:00033700↓o
                                         ; ROM:00033710↓o
-RegionErrorList:dc.w $4A                ; DATA XREF: ROM:0000039A↑o
+rom_region_error_list:dc.w $4A                ; DATA XREF: ROM:0000039A↑o
 off_414:        dc.l MNTSCMD            ; DATA XREF: ROM:0004E22C↓o
                 dc.l $550000, $4610045
 off_420:        dc.l MPALSECAM          ; DATA XREF: ROM:0000CDB4↓o
@@ -657,7 +657,7 @@ asc_470:        dc.b 'PAL AND FRENCH SECAM MEGA DRIVE'
                                         ; DATA XREF: ROM:000C2594↓o
                                         ; ROM:0007D074↓o ...
                 dc.b 0
-dword_490:      dcb.l 2,0               ; DATA XREF: ROM:loc_35C↑o
+rom_region_lockout_font:      dcb.l 2,0               ; DATA XREF: ROM:loc_35C↑o
                                         ; ROM:00064304↓o ...
 unk_498:        dc.b $18                ; DATA XREF: ROM:000C24A4↓o
                 dcb.b 3,$18
@@ -717,7 +717,7 @@ dword_598:      dc.l $1C1C3636, $7F636300, $7E63637E, $63637E00, $3E736060
                 dc.l $7F070E1C, $38707F00
 ; ---------------------------------------------------------------------------
 
-rom_region_matched:                          ; CODE XREF: ROM:00000322↑j
+cstart:                          ; CODE XREF: ROM:00000322↑j
                                         ; DATA XREF: ROM:00012E2C↓o ...
                 move    #$2700,sr
 
@@ -726,7 +726,7 @@ loc_66C:                                ; DATA XREF: ROM:off_20010↓o
 
 loc_672:                                ; DATA XREF: ROM:000090A4↓o
                                         ; ROM:00019CEC↓o
-                lea     ($FFF8D0).l,a0
+                lea     (s_warm_boot_magic).l,a0
                 tst.l   ($A10008).l
                 bne.s   loc_682
                 clr.l   (a0)
@@ -744,17 +744,17 @@ loc_68A:                                ; CODE XREF: ROM:0000068C↓j
                 move.w  d1,-(a0)
                 dbf     d0,loc_68A
                 move.b  ($A10001).l,d0
-Z80_InitialiseGEMS:
+cstart_InitRegionFlagsAndIO:
                 move.b  d0,d1
 
 loc_698:                                ; DATA XREF: ROM:0001A68C↓o
                 andi.b  #$40,d1 ; '@'
-                move.b  d1,($FF0003).l
+                move.b  d1,(s_region_is_pal).l
                 andi.b  #$C0,d0
                 cmpi.b  #$80,d0
-                seq     ($FF0002).l
+                seq     (s_region_is_overseas_ntsc).l
                 tst.b   d0
-                spl     ($FF0004).l
+                spl     (s_region_is_domestic).l
                 moveq   #$40,d0 ; '@'
                 move.b  d0,($A10009).l
                 move.b  d0,($A1000B).l
@@ -3059,9 +3059,9 @@ Application_MainLoop:                                   ; CODE XREF: ROM:000006F
                 movea.l #OSD_RunAnimationUpdate,a3
                 movea.l #OSD_QueueMessage,a4
                 movea.l #s_game_is_paused,a5
-                cmpi.l  #$27182818,($FFF8D0).l
+                cmpi.l  #$27182818,(s_warm_boot_magic).l
                 beq.s   loc_D5270
-                move.l  #$27182818,($FFF8D0).l
+                move.l  #$27182818,(s_warm_boot_magic).l
                 move.b  #1,(s_can_play_audio).l
                 jsr     ResetOptionsConfig
 
@@ -29003,7 +29003,7 @@ loc_E4BEA:                              ; DATA XREF: RunBossDestruction_LavaPowe
 ; ---------------------------------------------------------------------------
 
 loc_E4BF4:                              ; DATA XREF: RunBossDestruction_LavaPowerhouse+76↑o
-                pea     (rom_region_test).w
+                pea     (RegionCheck_CompareLoop).w
                 pea     (unk_2D8).w
                 bra.s   loc_E4C1A
 ; ---------------------------------------------------------------------------

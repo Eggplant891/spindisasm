@@ -776,7 +776,7 @@ rom_level_data_sprite_table_toxic_caves:      dc.b   0                ; DATA XRE
                 dc.b   0
                 dc.l 6
                 dcb.l 3,0
-                dc.l rom_region_matched
+                dc.l $668
                 dcb.l 3,0
                 dc.l byte_66855
                 dc.b   0
@@ -796,7 +796,7 @@ rom_level_data_sprite_table_toxic_caves:      dc.b   0                ; DATA XRE
                 dcb.l 2,0
                 dc.l 6, $68556688
                 dcb.l 2,0
-                dc.l rom_region_matched
+                dc.l $668
                 dc.b $55 ; U
                 dc.b $66, $88, $99
                 dcb.l 2,0
@@ -810,7 +810,7 @@ rom_level_data_sprite_table_toxic_caves:      dc.b   0                ; DATA XRE
                 dc.b $99, $BB, $99
                 dc.l 0
                 dc.l 6, $68558588, $9BBB9955, 0
-                dc.l rom_region_matched
+                dc.l $668
                 dc.b $55 ; U
                 dc.b $66, $88, $99
                 dc.b $BF
@@ -895,7 +895,7 @@ rom_level_data_sprite_table_toxic_caves:      dc.b   0                ; DATA XRE
                 dc.l byte_66855
                 dc.b $66 ; f
                 dc.b $88, $9B, $96
-                dc.l rom_region_matched
+                dc.l $668
                 dc.b $55 ; U
                 dc.b $66, $88, $99
                 dc.b $B5
@@ -13399,7 +13399,7 @@ unk_200E0:      dc.b $77 ; w            ; DATA XREF: ROM:000633E0↓o
                 dc.b $65
                 dcb.b 2,0
                 dcb.l 2,0
-                dc.l rom_region_matched+2
+                dc.l $66A
                 dc.b $AA
                 dc.b $99, $50, 0
                 dcb.l 2,0

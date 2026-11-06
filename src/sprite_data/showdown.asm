@@ -572,7 +572,7 @@ aFffffffff_0:   dc.b 'fffffffff',0
                 align $10
                 dc.b $66 ; f
 aFffffffff_1:   dc.b 'fffffffff',0
-                dc.l Application_EntryPoint
+                dc.l $200
                 dc.b $13
                 dc.l $FFECFFE1, $1D10000C, $FFE11804, $1111111
                 dcb.l 3,$11111111

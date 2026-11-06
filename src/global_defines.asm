@@ -173,3 +173,7 @@ s_can_play_audio                             = $FFF8D6
 s_flipper_controls_mode                      = $FFF8D7
 s_flipper_force_value                        = $FFF8D8
 s_cheat_level_select_enabled                 = $FFF8F8
+s_region_is_overseas_ntsc                    = $FF0002
+s_region_is_pal                              = $FF0003
+s_region_is_domestic                         = $FF0004
+s_warm_boot_magic                            = $FFF8D0

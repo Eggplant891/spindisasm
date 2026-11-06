@@ -2499,7 +2499,7 @@ dword_5454:     dc.l $222655, $5698889B, $55570000, $20, $7176649, $99B16666
                 dc.b   2
                 dc.b $20, $71, $32
                 dc.l $1220000, 0
-                dc.l Application_EntryPoint
+                dc.l $200
                 dc.b   1
                 dc.b $32, 0, $12
                 dc.l $20000000, 0
@@ -3186,7 +3186,7 @@ dword_62FC:     dc.l $5500005, $550     ; DATA XREF: ROM:0002604C↓o
                 dc.l $55555505, $50000555, $55000000, $55, $50005555, $55005555
                 dc.l $55555500, $2000D, $FFF4FFDB, $200CFFFC, $FFFB0604
                 dc.l 0
-                dc.l Application_EntryPoint
+                dc.l $200
                 dcb.l 2,0
                 dc.l $222222
                 dcb.l 2,0
@@ -3475,7 +3475,7 @@ off_66C4:       dc.l unk_1BBA6          ; DATA XREF: ROM:0001F190↓o
                 dc.l $11111111
                 dc.b $11
                 dc.b $10
-                dc.l Application_EntryPoint
+                dc.l $200
                 dc.b $11, $FF, $DE
                 dc.l $FFE21F10, $FFFEFFF5, $7020000, $2222222, $22222200
                 dcb.l 2,0
@@ -5950,11 +5950,11 @@ dword_9FF8:     dcb.l 2,$B100B100       ; DATA XREF: ROM:0000E98C↓o
                 dcb.l 3,0
                 dc.l $200000
                 dcb.l 2,0
-                dc.l Application_EntryPoint
+                dc.l $200
                 dc.b   2
                 dc.b $20, 0, 2
                 dcb.l 2,0
-                dc.l Application_EntryPoint
+                dc.l $200
                 dc.l $2200002
                 dcb.l 2,0
                 dc.l byte_2200
@@ -6459,7 +6459,7 @@ dword_A650:     dc.l $88932332, $22222342, $20000002, $344498B9, $33332212
                 dc.l 0
                 dc.l off_24
                 dc.b $32 ; 2
-                dc.l Application_EntryPoint
+                dc.l $200
                 align 4
                 dc.l loc_234
                 dc.b $32 ; 2
@@ -6730,7 +6730,7 @@ a432:           dc.b '432 ',0
                 dc.l 2, $3200
                 dcb.l 2,0
                 dc.b $20
-                dc.l rom_region_test
+                dc.l $320
                 align 2
                 dc.w $4320
                 dcb.l 2,0
@@ -6814,7 +6814,7 @@ dword_B110:     dc.l 6, $56700000       ; DATA XREF: ROM:0002ECAC↓o
                 dcb.b 2,0
                 dc.l 0
                 dc.b   1
-                dc.l Application_EntryPoint
+                dc.l $200
                 dc.b $11, $FF, $F0
                 dc.l $FFD1200E, $FFF6FFF1, $1020020
                 dcb.l 3,0
@@ -7106,7 +7106,7 @@ dword_B47C:     dc.l 2, $20000222, $22222200, $B11, 9, $22022344, $44322222
                 dcb.l 2,0
                 dc.l $1110000, $1111110, 0
                 dc.l $22000000, $33200000, $22220000, 0
-                dc.l Application_EntryPoint
+                dc.l $200
                 dc.b $22 ; "
                 dc.b $26, $20, 0
                 dc.l $32657000, $22657057, $22556567, $6655670, $95756700
@@ -8058,7 +8058,7 @@ aEuVu:          dc.b 'eU`vU`',0
                 dc.l 0
                 dc.l $766000, 6, $55000000, $75500, 0
                 dc.b $66 ; f
-                dc.l Application_EntryPoint
+                dc.l $200
                 dc.b $18, $FF, $E8
                 dc.l $FFE12010, $8FFE3, $1D080000
                 dcb.l 3,0

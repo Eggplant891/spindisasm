@@ -1053,3 +1053,198 @@ GameSprite_UpdatePieces_Opt:
                 blt.w   @piece
 @done:
                 jmp     loc_D811E
+
+; ---------------------------------------------------------------------------
+; GameSprite_Update fast entry
+;
+; While the camera scrolls, almost every call is for a sprite whose
+; animation frame is unchanged and already has its slot in the sprite frame
+; pool: only the screen position changed. For that case this does the whole
+; update here, in registers and without a stack frame: cull each piece,
+; allocate or free its VDP sprite, and queue a sprite table write. Results
+; are the same as the original. Any other call (new frame, no slot, refresh
+; request, frame out of range) runs the original code unchanged.
+;
+; args: 4(sp) = GameSprite *, $A(sp) = frame header (bit 15 = h flip,
+;       bit 14 = v flip, low 14 bits = frame)
+; ---------------------------------------------------------------------------
+
+GSF_header              = 0             ; locals on the stack (word each)
+GSF_tile_attr           = 2             ; tile index + palette/flip bits of the current piece
+GSF_pieces_left         = 4
+GSF_LOCALS              = 6
+
+GameSprite_Update_Opt:
+                movea.l 4(sp),a0
+                move.l  $A(a0),d1                       ; frame asset
+                beq.s   @return
+                move.w  $A(sp),d0
+                cmpi.w  #$3FFF,d0                       ; refresh request
+                beq.s   @original
+                andi.w  #$3FFF,d0
+                cmpi.b  #$FF,$22(a0)                    ; no slot in the frame pool
+                beq.s   @original
+                move.w  8(a0),d1
+                andi.w  #$3FFF,d1
+                cmp.w   d1,d0                           ; different frame from last time
+                bne.s   @original
+                movea.l $A(a0),a1
+                cmp.w   (a1),d0                         ; frame out of range: original returns
+                bge.s   @original
+                bra.s   @fast
+@return:
+                rts
+@original:
+                link    a6,#-$18
+                movem.l d2-d7/a2-a5,-(sp)
+                jmp     GameSprite_Update_Body
+
+@fast:
+                movem.l d2-d7/a2-a6,-(sp)
+                lea     -GSF_LOCALS(sp),sp
+                movea.l a0,a4                           ; a4 = GameSprite
+                ; d0 = frame, a1 = frame asset
+                move.w  4+GSF_LOCALS+4*11+6(sp),d1      ; header
+                move.w  d1,GSF_header(sp)
+                ; piece list offset: long table if asset flag bit 1, else word table
+                andi.l  #$3FFF,d0
+                btst    #1,3(a1)
+                beq.s   @word_table
+                add.l   d0,d0
+                add.l   d0,d0
+                move.l  4(a1,d0.l),d0
+                bra.s   @have_offset
+@word_table:
+                add.l   d0,d0
+                moveq   #0,d2
+                move.w  4(a1,d0.l),d2
+                move.l  d2,d0
+@have_offset:
+                lea     (a1,d0.l),a3                    ; frame: piece count, tile count, pieces
+                move.w  (a3),GSF_pieces_left(sp)
+                addq.l  #4,a3                           ; a3 = first piece (x.w, y.w, h.b, w.b)
+                ; palette and flip bits, as the original computes them
+                move.w  6(a4),d0
+                moveq   #13,d2
+                lsl.w   d2,d0
+                move.w  d1,d2
+                andi.w  #$8000,d2
+                lsr.w   #4,d2
+                add.w   d2,d0
+                andi.w  #$4000,d1
+                lsr.w   #2,d1
+                add.w   d1,d0
+                moveq   #0,d1
+                move.b  $22(a4),d1
+                lsl.w   #4,d1
+                movea.l #s_vdp_sprite_pool,a0
+                add.w   4(a0,d1.w),d0                   ; + first tile of the frame
+                move.w  d0,GSF_tile_attr(sp)
+                ; sprite table write queue for this frame
+                tst.w   (s_alternating_sprite_buffer_index_question).l
+                beq.s   @buffer_a
+                movea.l #s_sprite_buffer_B_unknown,a5
+                movea.l #s_sprite_buffer_B_size,a6
+                bra.s   @start
+@buffer_a:
+                movea.l #s_sprite_buffer_A_unknown,a5
+                movea.l #s_sprite_buffer_A_size,a6
+@start:
+                lea     $E(a4),a2                       ; a2 = this piece's VDP sprite slot
+                bra.w   @test
+
+@piece:
+                move.b  5(a3),d6                        ; half width (px)
+                ext.w   d6
+                move.w  d6,d4
+                add.w   d4,d4
+                addq.w  #7,d4
+                asr.w   #3,d4                           ; width in tiles
+                move.b  4(a3),d5                        ; height (px)
+                ext.w   d5
+                move.w  d5,d7
+                addq.w  #7,d7
+                asr.w   #3,d7                           ; height in tiles
+                move.w  (a3),d3                         ; x offset
+                tst.w   GSF_header(sp)
+                bge.s   @no_flip
+                neg.w   d3
+                move.w  d4,d1
+                lsl.w   #3,d1
+                sub.w   d1,d3
+@no_flip:
+                add.w   (a4),d3                         ; d3 = screen x
+                move.w  2(a3),d2
+                add.w   2(a4),d2                        ; d2 = screen y
+                tst.b   ($FF74E6).l                     ; culling disabled?
+                bne.s   @on_screen
+                cmpi.w  #$13F,d3
+                bgt.w   @off_screen
+                move.w  d3,d0
+                add.w   d6,d0
+                add.w   d6,d0
+                bmi.w   @off_screen
+                cmpi.w  #$DF,d2
+                bgt.w   @off_screen
+                move.w  d2,d0
+                add.w   d5,d0
+                cmpi.w  #$18,d0
+                ble.w   @off_screen
+@on_screen:
+                moveq   #0,d0
+                move.b  (a2),d0
+                cmpi.b  #$FF,d0
+                bne.s   @have_slot
+                jsr     GameSpriteList_DefragmentListQuestion
+                move.b  d0,(a2)
+                cmpi.b  #$FF,d0
+                beq.w   @done                           ; out of VDP sprites
+                andi.w  #$FF,d0
+@have_slot:
+                lsl.w   #3,d0
+                movea.l #s_loaded_vdp_sprites,a1
+                adda.w  d0,a1
+                move.w  (a6),d1
+                addq.w  #1,(a6)
+                mulu.w  #SPRITE_CMD_SIZE,d1
+                lea     (a5,d1.w),a0                    ; queued sprite table write
+                addi.w  #-$800,d0
+                move.w  d0,$C(a0)                       ; VRAM address of the entry
+                move.b  d4,d0
+                lsl.b   #2,d0
+                add.b   d7,d0
+                subq.b  #5,d0
+                move.b  d0,4(a1)                        ; sprite size
+                moveq   #1,d0
+                move.l  d0,(a0)
+                addi.w  #$80,d2
+                move.w  d2,$E(a0)                       ; y
+                move.w  4(a1),$10(a0)                   ; size and link
+                move.w  GSF_tile_attr(sp),$12(a0)       ; tile and attributes
+                addi.w  #$80,d3
+                move.w  d3,$14(a0)                      ; x
+                move.w  4(a4),2(a1)
+                bra.s   @next
+@off_screen:
+                moveq   #0,d0
+                move.b  (a2),d0
+                cmpi.b  #$FF,d0
+                beq.s   @next
+                move.l  d0,-(sp)
+                jsr     VDPSpriteArray_InitialiseEntry  ; queues its own write; the size is re-read from (a6)
+                addq.l  #4,sp
+                move.b  #$FF,(a2)
+@next:
+                move.w  d7,d0
+                mulu.w  d4,d0
+                add.w   d0,GSF_tile_attr(sp)
+                addq.l  #6,a3
+                addq.l  #1,a2
+@test:
+                subq.w  #1,GSF_pieces_left(sp)
+                bpl.w   @piece
+@done:
+                move.w  GSF_header(sp),8(a4)            ; frame drawn
+                lea     GSF_LOCALS(sp),sp
+                movem.l (sp)+,d2-d7/a2-a6
+                rts

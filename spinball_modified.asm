@@ -7977,8 +7977,9 @@ var_4           = -4
 arg_0           =  8
 arg_6           =  $E
 
-                link    a6,#-$18
-                movem.l d2-d7/a2-a5,-(sp)
+                jmp     GameSprite_Update_Opt ; replaces link a6,#-$18 / movem.l d2-d7/a2-a5,-(sp)
+                dc.w    $FFFF
+GameSprite_Update_Body:
                 movea.l arg_0(a6),a4
 
 GameSprite_Update_Loop:                              ; CODE XREF: GameSprite_Update+1CA↓j

@@ -67043,8 +67043,8 @@ VDPPalette_UpdateAnimations_2:                              ; CODE XREF: Applica
 var_168         = -$168
 var_140         = -$140
 
-                link    a6,#-$144
-                movem.l d1-d6/a2-a4,-(sp)
+                jmp     VDPPalette_UpdateAnimations_2_Opt ; replaces link a6,#-$144 / movem.l d1-d6/a2-a4,-(sp)
+                dc.w    $FFFF
                 moveq   #0,d5
                 lea     var_140(a6),a2
                 movea.l #s_loaded_vdp_sprites,a3

@@ -8793,11 +8793,10 @@ loc_D8478:                              ; CODE XREF: VDP_CopyThenFlipSpriteBuffe
                 movea.l a0,a2
 
 loc_D848C:                              ; CODE XREF: VDP_CopyThenFlipSpriteBuffer+3A↓j
-                move.w  (a2),(a3)+
-                addq.l  #8,a2
-                addq.w  #1,d2
+                jmp     VDP_CopySpriteLinks_Opt ; replaces move.w (a2),(a3)+ / addq.l #8,a2 / addq.w #1,d2
                 cmpi.w  #$50,d2 ; 'P'
                 blt.s   loc_D848C
+VDP_CopyThenFlipSpriteBuffer_CopyDone:
                 move.w  (a1),d0
                 ext.l   d0
                 add.l   d0,d0
@@ -67968,7 +67967,8 @@ loc_FECC4:                              ; CODE XREF: VDP_UpdateSpriteData+70↑j
                 dbf     d4,loc_FEC30
 
 loc_FECCA:                              ; CODE XREF: VDP_UpdateSpriteData+5C↑j
-                move.w  #$8F08,($C00004).l
+                jmp     VDP_UpdateSpriteLinks_Opt ; replaces move.w #$8F08,($C00004).l
+                dc.w    $FFFF
                 move.w  #$F802,d2
                 movea.l #$FFAC78,a4
                 moveq   #$4F,d3 ; 'O'
@@ -67990,6 +67990,7 @@ loc_FECFE:                              ; CODE XREF: VDP_UpdateSpriteData+112↑
                 move.w  (a3)+,(a4)+
                 addq.w  #8,d2
                 dbf     d3,loc_FECDE
+VDP_UpdateSpriteData_LinksDone:
                 move.w  #$FFFD,d0
                 tst.w   d5
                 beq.s   loc_FED10

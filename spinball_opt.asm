@@ -201,7 +201,7 @@ ROAU_Initialisation:
                 addi.w  #$172,d0
                 move.w  d0,(s_camera_activation_bound_right).l
                 movea.l #s_animated_game_object_array,a2 ; #$FFAD24
-                move.w  #$100-1,d2  ; dbf counter: 256 animated object slots
+                move.w  #$100,d2    ; animated object slots left to scan
 
                 move.w (s_camera_activation_bound_top).l,d4
                 move.w (s_camera_activation_bound_bottom).l,d5
@@ -211,9 +211,71 @@ ROAU_Initialisation:
                 move.w (s_camera_x_pos).l,a4
                 move.w (s_camera_y_pos).l,a5
 
-ROAU_LoopBegin:
-                tst.b   $24(a2)     ; bit 15 of the word at $24 (slot active) is the byte's sign bit
-                bpl.w   ROAU_loc_D5882
+; Find the next active slot. Bit 15 of the word at $24 (slot active) is the
+; sign bit of the byte at $24. Eight slots are tested per pass, so an empty
+; slot costs about 24 cycles; d2 = slots left after the one being processed.
+ROAU_Scan:
+                subq.w  #8,d2
+                bmi.s   @fewer_than_8
+                tst.b   $24(a2)
+                bmi.s   @hit0
+                tst.b   $64(a2)
+                bmi.s   @hit1
+                tst.b   $A4(a2)
+                bmi.s   @hit2
+                tst.b   $E4(a2)
+                bmi.s   @hit3
+                tst.b   $124(a2)
+                bmi.s   @hit4
+                tst.b   $164(a2)
+                bmi.s   @hit5
+                tst.b   $1A4(a2)
+                bmi.s   @hit6
+                tst.b   $1E4(a2)
+                bmi.s   @hit7
+                lea     $200(a2),a2
+                bra.s   ROAU_Scan
+@hit7:
+                lea     $1C0(a2),a2
+                bra.s   ROAU_LoopBegin
+@hit6:
+                lea     $180(a2),a2
+                addq.w  #1,d2
+                bra.s   ROAU_LoopBegin
+@hit5:
+                lea     $140(a2),a2
+                addq.w  #2,d2
+                bra.s   ROAU_LoopBegin
+@hit4:
+                lea     $100(a2),a2
+                addq.w  #3,d2
+                bra.s   ROAU_LoopBegin
+@hit3:
+                lea     $C0(a2),a2
+                addq.w  #4,d2
+                bra.s   ROAU_LoopBegin
+@hit2:
+                lea     $80(a2),a2
+                addq.w  #5,d2
+                bra.s   ROAU_LoopBegin
+@hit1:
+                lea     $40(a2),a2
+                addq.w  #6,d2
+                bra.s   ROAU_LoopBegin
+@hit0:
+                addq.w  #7,d2
+                bra.s   ROAU_LoopBegin
+@fewer_than_8:
+                addq.w  #8,d2
+@last:
+                subq.w  #1,d2
+                bmi.w   ROAU_ScanDone
+                tst.b   $24(a2)
+                bmi.s   ROAU_LoopBegin
+                lea     $40(a2),a2
+                bra.s   @last
+
+ROAU_LoopBegin:                         ; a2 = active slot
                 lea     $22(a2),a6
                 andi.w  #$FFF7,(a6)
 
@@ -222,9 +284,25 @@ ROAU_LoopBegin:
                 move.l  (a3),d3
                 tst.b   $2B(a2)
                 beq.s   ROAU_loc_D57F6
-                bsr.w   ROAU_IsObjectInsideCameraActivationBorder
-                tst.b   d0
-                bne.s   ROAU_loc_D57E2
+                ; inline ROAU_IsObjectInsideCameraActivationBorder
+                move.l  8(a2),d1                ; x|y (y = bottom of the bbox)
+                cmp.w   d4,d1                   ; above the top bound?
+                blt.s   @outside
+                move.l  $36(a2),d0              ; width|height
+                sub.w   d0,d1
+                cmp.w   d5,d1                   ; below the bottom bound?
+                bge.s   @outside
+                swap    d0
+                swap    d1
+                lsr.w   #1,d0
+                sub.w   d0,d1                   ; left side
+                cmp.w   d7,d1                   ; past the right bound?
+                bgt.s   @outside
+                add.w   d0,d1
+                add.w   d0,d1                   ; right side
+                cmp.w   d6,d1                   ; before the left bound?
+                bge.s   ROAU_loc_D57E2
+@outside:
                 move.w  (a6),d0
                 btst.l  #$7,d0
                 beq.s   ROAU_loc_D57EC
@@ -244,9 +322,24 @@ ROAU_loc_D57F6:
                 movea.l $3A(a2),a0
                 cmpi.w  #$3FFF,8(a0)
                 beq.s   ROAU_loc_D581A
-                bsr.w   ROAU_IsObjectInsideCameraActivationBorder
-                tst.b   d0
-                beq.s   ROAU_loc_D581A
+                ; inline ROAU_IsObjectInsideCameraActivationBorder
+                move.l  8(a2),d1                ; x|y (y = bottom of the bbox)
+                cmp.w   d4,d1                   ; above the top bound?
+                blt.s   ROAU_loc_D581A
+                move.l  $36(a2),d0              ; width|height
+                sub.w   d0,d1
+                cmp.w   d5,d1                   ; below the bottom bound?
+                bge.s   ROAU_loc_D581A
+                swap    d0
+                swap    d1
+                lsr.w   #1,d0
+                sub.w   d0,d1                   ; left side
+                cmp.w   d7,d1                   ; past the right bound?
+                bgt.s   ROAU_loc_D581A
+                add.w   d0,d1
+                add.w   d0,d1                   ; right side
+                cmp.w   d6,d1                   ; before the left bound?
+                blt.s   ROAU_loc_D581A
                 bsr.w   ROAU_AnimObj_UpdateFlags_ShouldRender
 
 ROAU_loc_D581A:
@@ -297,7 +390,8 @@ ROAU_loc_D5880:
 
 ROAU_loc_D5882:
                 lea     $40(a2),a2  ; sizeof(AnimatedGameObj)
-                dbf     d2,ROAU_LoopBegin ; empty slot: 38 cycles (was 66)
+                bra.w   ROAU_Scan
+ROAU_ScanDone:
                 tst.b   (s_can_update_rings).l
                 bne.s   ROAU_BranchException
                 movem.l (sp)+,d2-d7/a1-a6        ; Restore registers
@@ -317,7 +411,7 @@ var_24          = -$24
 var_4           = -4
 
                 link    a6,#-4
-                movem.l d2-d5/a2-a5,-(sp)
+                movem.l d2-d7/a2-a5,-(sp)
                 move.w  #$8F02,($C00004).l
                 subq.b  #1,(s_ring_anim_frame_timer).l
                 bne.s   @loc_FE7BA
@@ -341,9 +435,18 @@ var_4           = -4
                 add.w   d0,d0
                 movea.l #rom_ring_anim_xoffsets,a0
                 move.w  (a0,d0.w),d3
+                ; Camera activation bounds, packed: d6 = left|top, d7 = right|bottom
+                move.w  (s_camera_activation_bound_left).l,d6
+                swap    d6
+                move.w  (s_camera_activation_bound_top).l,d6
+                move.w  (s_camera_activation_bound_right).l,d7
+                swap    d7
+                move.w  (s_camera_activation_bound_bottom).l,d7
                 movea.l #s_ring_obj_array,a2
-                clr.b   d2
-                bra.w   @loc_FEA62
+                moveq   #0,d2
+                move.b  (s_level_num_rings).l,d2
+                subq.w  #1,d2
+                bmi.w   @done
 ; ---------------------------------------------------------------------------
 
 @loop:
@@ -352,14 +455,18 @@ var_4           = -4
                 ; Test the bounds first: most rings are off screen, and those
                 ; don't need the sprite pointer unless they still own a VDP sprite.
                 move.l  2(a2),d0 ; Pack x-pos | y-pos together
-                cmp.w   (s_camera_activation_bound_top).l,d0
+                cmp.w   d6,d0                   ; top
                 ble.w   @loc_FE926
-                cmp.w   (s_camera_activation_bound_bottom).l,d0
+                cmp.w   d7,d0                   ; bottom
                 bge.w   @loc_FE926
                 swap    d0 ; swap x-pos word for y-pos word
-                cmp.w   (s_camera_activation_bound_right).l,d0
+                move.l  d7,d1
+                swap    d1
+                cmp.w   d1,d0                   ; right
                 bge.w   @loc_FE926
-                cmp.w   (s_camera_activation_bound_left).l,d0
+                move.l  d6,d1
+                swap    d1
+                cmp.w   d1,d0                   ; left
                 ble.w   @loc_FE926
                 moveq   #0,d0
                 move.b  (a2),d0
@@ -371,6 +478,7 @@ var_4           = -4
                 movea.l #s_active_sprite_array,a0
                 lea     (a0,d0.w),a3
                 lea     $E(a3),a5
+                move.b  #1,1(a2)                ; ring may own a VDP sprite (byte 1 is otherwise unused)
                 cmpi.b  #$FF,(a5)
                 bne.s   @loc_FE86A
                 jsr     GameSpriteList_DefragmentListQuestion
@@ -437,6 +545,9 @@ var_4           = -4
 ; ---------------------------------------------------------------------------
 
 @loc_FE926:
+                tst.b   1(a2)                   ; no VDP sprite since it was last off screen?
+                beq.w   @loc_FEA5E
+                clr.b   1(a2)
                 moveq   #0,d0
                 move.b  (a2),d0
                 move.w  d0,d1
@@ -549,12 +660,9 @@ var_4           = -4
 
 @loc_FEA5E:
                 addq.l  #8,a2
-                addq.b  #1,d2
-
-@loc_FEA62:
-                cmp.b   (s_level_num_rings).l,d2
-                bcs.w   @loop
-                movem.l var_24(a6),d2-d5/a2-a5
+                dbf     d2,@loop
+@done:
+                movem.l (sp)+,d2-d7/a2-a5
                 unlk    a6
                 rts
 
@@ -830,8 +938,24 @@ AnimObj_UpdateActivationStates_Opt:
                 move.l  (a3),d4                         ; cached screen x|y
                 tst.b   $2B(a2)
                 beq.s   @untimed
-                bsr.w   @inside_camera
-                bne.s   @update_pos
+                ; inline @inside_camera
+                move.w  $A(a2),d1
+                cmp.w   (s_camera_activation_bound_top).l,d1
+                blt.s   @not_inside_1
+                sub.w   $38(a2),d1
+                cmp.w   (s_camera_activation_bound_bottom).l,d1
+                bge.s   @not_inside_1
+                move.w  $36(a2),d0
+                lsr.w   #1,d0
+                move.w  8(a2),d1
+                add.w   d0,d1
+                cmp.w   (s_camera_activation_bound_left).l,d1
+                blt.s   @not_inside_1
+                sub.w   d0,d1
+                sub.w   d0,d1
+                cmp.w   (s_camera_activation_bound_right).l,d1
+                ble.s   @update_pos
+@not_inside_1:
                 btst    #7,$23(a2)                      ; $22 & $80
                 beq.s   @update_temps
 @update_pos:
@@ -846,8 +970,23 @@ AnimObj_UpdateActivationStates_Opt:
 @untimed:
                 cmpi.w  #$3FFF,8(a3)
                 beq.s   @after_update
-                bsr.w   @inside_camera
-                beq.s   @after_update
+                ; inline @inside_camera
+                move.w  $A(a2),d1
+                cmp.w   (s_camera_activation_bound_top).l,d1
+                blt.s   @after_update
+                sub.w   $38(a2),d1
+                cmp.w   (s_camera_activation_bound_bottom).l,d1
+                bge.s   @after_update
+                move.w  $36(a2),d0
+                lsr.w   #1,d0
+                move.w  8(a2),d1
+                add.w   d0,d1
+                cmp.w   (s_camera_activation_bound_left).l,d1
+                blt.s   @after_update
+                sub.w   d0,d1
+                sub.w   d0,d1
+                cmp.w   (s_camera_activation_bound_right).l,d1
+                bgt.s   @after_update
                 move.l  a2,-(sp)
                 jsr     AnimObj_UpdateSprite
                 addq.l  #4,sp
@@ -1373,3 +1512,41 @@ VDPPalette_UpdateAnimations_2_Opt:
                 lea     80*4(sp),sp
                 movem.l (sp)+,d1-d6/a2-a4
                 rts
+
+; ---------------------------------------------------------------------------
+; VDP_CopyThenFlipSpriteBuffer: copy the 80 size/link words (every 8 bytes
+; from $FFA8F8) into the sprite data buffer, unrolled: 16 cycles per word
+; instead of about 42. d2 is not needed afterwards (it is reloaded).
+; ---------------------------------------------------------------------------
+
+VDP_CopySpriteLinks_Opt:
+LINK_COPY_OFFSET        set 0
+                rept    80
+                move.w  LINK_COPY_OFFSET(a2),(a3)+
+LINK_COPY_OFFSET        set LINK_COPY_OFFSET+8
+                endr
+                jmp     VDP_CopyThenFlipSpriteBuffer_CopyDone
+
+; ---------------------------------------------------------------------------
+; VDP_UpdateSpriteData: write the sprite size/link words that changed since
+; the last frame (a3 = this frame's 80 words, cached at $FFAC78), unrolled
+; with the VRAM write commands as constants. An unchanged word costs about
+; 26 cycles instead of about 52; the VRAM writes are the same as before.
+; ---------------------------------------------------------------------------
+
+VDP_UpdateSpriteLinks_Opt:
+                lea     ($C00004).l,a0
+                lea     ($C00000).l,a1
+                move.w  #$8F08,(a0)
+                movea.l #$FFAC78,a4
+SPRITE_LINK_VRAM        set $F802
+                rept    80
+                move.w  (a3)+,d1
+                cmp.w   (a4)+,d1
+                beq.s   *+2+12                          ; unchanged: skip the next three instructions
+                move.l  #((SPRITE_LINK_VRAM&$3FFF)|$4000)<<16|(SPRITE_LINK_VRAM>>14),(a0)
+                move.w  d1,(a1)
+                move.w  d1,-2(a4)
+SPRITE_LINK_VRAM        set SPRITE_LINK_VRAM+8
+                endr
+                jmp     VDP_UpdateSpriteData_LinksDone

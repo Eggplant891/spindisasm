@@ -1,0 +1,918 @@
+; ===========================================================================
+; Performance optimisations for spinball_modified.asm
+;
+; Replacement routines placed in the extended ROM area. The original code
+; jumps here from patched call sites in spinball_modified.asm.
+; ===========================================================================
+
+s_camera_x_pos = s_camera_x_pos ; $FF5754 + 2
+s_camera_y_pos = s_camera_y_pos ; $FF55AA + 2
+
+ROAU_sub_D65B0:
+                movea.l a2,a1
+                btst    #2,$22(a1)
+                beq.s   ROAU_loc_D65BE
+
+                ; inline of AnimObj_UpdatePosition_InlineForA1:
+                moveq   #0,d0
+                move.b  6(a1),d0
+                move.l  d0,d1
+                movea.l #s_animated_game_object_array,a0
+                asl.w   #6,d0
+                adda.w  d0,a0
+                btst    #7,$22(a0)
+                beq.s   ROAU_loc_D6590_for_sub_D65B0
+                ori.w   #$8000,$22(a1)
+                bra.w   ROAU_loc_D65BE
+ROAU_loc_D6590_for_sub_D65B0:
+                move.w  8(a0),d0
+                add.w   $12(a1),d0
+                move.w  d0,8(a1)
+                move.w  $A(a0),d0
+                add.w   $14(a1),d0
+                move.w  d0,$A(a1)
+                 ; END inline of AnimObj_UpdatePosition_InlineForA1:
+
+ROAU_loc_D65BE:
+                movea.l $3A(a1),a0
+                move.w  $A(a1),d0
+                add.w   $20(a1),d0
+                sub.w   (s_camera_y_pos).l,d0
+                move.w  d0,2(a0)
+                move.w  8(a1),d0
+                sub.w   (s_camera_x_pos).l,d0
+                move.w  $1E(a1),d1
+                btst    #6,$22(a1)
+                beq.s   ROAU_loc_D65EC
+                neg.w   d1
+
+ROAU_loc_D65EC:
+                add.w   d1,d0
+                move.w  d0,(a0)
+                move.w  $22(a1),d0
+                andi.w  #$FFFE,d0
+                move.w  d0,d1
+                andi.w  #2,d0
+                lsr.w   #1,d0
+                or.w    d0,d1
+                move.w  d1,$22(a1)
+                move.w  $36(a1),d0
+                lsr.w   #1,d0
+                move.w  (a0),d1
+                sub.w   d0,d1
+                cmpi.w  #$140,d1
+                bge.s   ROAU_loc_D6634
+                add.w   d0,d1
+                add.w   d0,d1
+                blt.s   ROAU_loc_D6634
+                move.w  2(a0),d0
+                blt.s   ROAU_loc_D6634
+                sub.w   $38(a1),d0
+                cmpi.w  #$DF,d0
+                bge.s   ROAU_loc_D6634
+                ori.w   #2,$22(a1)
+                rts
+; ---------------------------------------------------------------------------
+
+ROAU_loc_D6634:
+                andi.w  #$FFFD,$22(a1)
+                rts
+; End of function ROAU_sub_D65B0
+
+ROAU_AnimObj_UpdateFlags_ShouldRender:
+                move.w  $22(a2),d0
+                andi.w  #$FFFE,d0
+                move.w  d0,d1
+                andi.w  #2,d0
+                lsr.w   #1,d0
+                or.w    d0,d1
+                move.w  d1,$22(a2)
+                btst    #$A,d1
+                beq.s   ROAU_loc_D6660
+ROAU_sub_D656E: ; inline of AnimObj_UpdatePosition_InlineForA1:
+                moveq   #0,d0
+                move.b  6(a2),d0
+                move.l  d0,d1
+                movea.l #s_animated_game_object_array,a0
+                asl.w   #6,d0
+                adda.w  d0,a0
+                btst    #7,$22(a0)
+                beq.s   ROAU_loc_D6590
+                ori.w   #$8000,$22(a2)
+                bra.w   ROAU_loc_D6660
+ROAU_loc_D6590:
+                move.w  8(a0),d0
+                add.w   $12(a2),d0
+                move.w  d0,8(a2)
+                move.w  $A(a0),d0
+                add.w   $14(a2),d0
+                move.w  d0,$A(a2)
+                 ; END inline of AnimObj_UpdatePosition_InlineForA1:
+ROAU_loc_D6660:                              ; CODE XREF: AnimObj_UpdateSprite+1E↑j
+                movea.l $3A(a2),a0
+                move.w  $A(a2),d0
+                sub.w   a5,d0
+                move.w  d0,2(a0)
+                blt.s   ROAU_loc_D66A6
+                sub.w   $38(a2),d0
+                cmpi.w  #$DF,d0
+                bge.s   ROAU_loc_D66A6
+                move.w  8(a2),d1
+                sub.w   a4,d1
+                move.w  d1,(a0)
+                move.w  $36(a2),d0
+                lsr.w   #1,d0
+                sub.w   d0,d1
+                cmpi.w  #$140,d1
+                bge.s   ROAU_loc_D66A6
+                add.w   d0,d1
+                add.w   d0,d1
+                blt.s   ROAU_loc_D66A6
+                ori.w   #2,$22(a2)
+                rts
+; ---------------------------------------------------------------------------
+
+ROAU_loc_D66A6:                              ; CODE XREF: AnimObj_UpdateSprite+36↑j
+                                        ; AnimObj_UpdateSprite+40↑j ...
+                andi.w  #$FFFD,$22(a2)
+                rts
+; End of function AnimObj_UpdateSprite
+
+s_camera_activation_bound_top = s_camera_activation_bound_top
+s_camera_activation_bound_bottom = s_camera_activation_bound_bottom
+s_camera_activation_bound_left = s_camera_activation_bound_left
+s_camera_activation_bound_right = s_camera_activation_bound_right
+
+ROAU_IsObjectInsideCameraActivationBorder:
+                ; d4|d5 = CameraTop|CameraBottom
+                ; d6|d7 = CameraLeft|CameraRight
+
+                ; Top Camera Bounds
+                move.l  8(a2),d1           ; Load position details: x_pos (upper word) y_pos (lower word) - Seems to be bottom of bbox
+                cmp.w   d4,d1               ; if y_pos above screen top <= due to y-positive being downwards
+                blt.s   ROAU_ReturnFalse
+
+                move.l  $36(a2),d0          ; Load bbox details : bbox_width (upper word) bbox_height (lower word)
+
+                ; Bottom Camera Bounds
+                sub.w   d0,d1               ; bbox_height
+                cmp.w   d5,d1
+                bge.s   ROAU_ReturnFalse
+
+                swap    d0                  ; swap to get bbox_width
+                swap    d1                  ; swap to get x_pos
+
+                lsr.w   #1,d0               ; x_pos is middle, so need half bbox_width
+                sub.w   d0,d1               ; Get left side of bbox (subtract half the bbox width)
+
+                ; Right Camera Bounds
+                cmp.w   d7,d1               ; left side past the right bound => outside
+                bgt.s   ROAU_ReturnFalse
+
+                ; Left Camera Bounds
+                add.w   d0,d1               ; move up 2 halves to get right-side of bbox
+                add.w   d0,d1               ;
+                cmp.w   d6,d1               ; right side before the left bound => outside
+                bge.s   ROAU_ReturnTrue
+
+ROAU_ReturnFalse:
+                moveq   #0,d0               ; Set return to False
+                rts
+
+
+ROAU_ReturnTrue:
+                moveq   #1,d0               ; Set return to True
+                rts
+
+RunOptimisedAnimationsUpdate:
+                movem.l d2-d7/a1-a6,-(sp) ; Store registers
+
+ROAU_Initialisation:
+                move.w  (s_camera_y_pos).l,d0
+                addi.w  #-$1A,d0
+                move.w  d0,(s_camera_activation_bound_top).l
+                move.w  (s_camera_y_pos).l,d0
+                addi.w  #$112,d0
+                move.w  d0,(s_camera_activation_bound_bottom).l
+                move.w  (s_camera_x_pos).l,d0
+                addi.w  #-$32,d0
+                move.w  d0,(s_camera_activation_bound_left).l
+                move.w  (s_camera_x_pos).l,d0
+                addi.w  #$172,d0
+                move.w  d0,(s_camera_activation_bound_right).l
+                movea.l #s_animated_game_object_array,a2 ; #$FFAD24
+                move.w  #$100-1,d2  ; dbf counter: 256 animated object slots
+
+                move.w (s_camera_activation_bound_top).l,d4
+                move.w (s_camera_activation_bound_bottom).l,d5
+                move.w (s_camera_activation_bound_left).l,d6
+                move.w (s_camera_activation_bound_right).l,d7
+
+                move.w (s_camera_x_pos).l,a4
+                move.w (s_camera_y_pos).l,a5
+
+ROAU_LoopBegin:
+                tst.b   $24(a2)     ; bit 15 of the word at $24 (slot active) is the byte's sign bit
+                bpl.w   ROAU_loc_D5882
+                lea     $22(a2),a6
+                andi.w  #$FFF7,(a6)
+
+                movea.l $3A(a2),a3      ; game_sprite ptr
+                ;move.w  (a3),d4         ; cached screen xpos|ypos
+                move.l  (a3),d3
+                tst.b   $2B(a2)
+                beq.s   ROAU_loc_D57F6
+                bsr.w   ROAU_IsObjectInsideCameraActivationBorder
+                tst.b   d0
+                bne.s   ROAU_loc_D57E2
+                move.w  (a6),d0
+                btst.l  #$7,d0
+                beq.s   ROAU_loc_D57EC
+
+ROAU_loc_D57E2:
+                bsr.w    ROAU_sub_D65B0
+
+ROAU_loc_D57EC:
+                move.l  a2,-(sp)
+                jsr     AnimObj_UpdateTemporaries
+                nop
+                addq.l  #4,sp
+                bra.s   ROAU_loc_D581A
+; ---------------------------------------------------------------------------
+
+ROAU_loc_D57F6:
+                movea.l $3A(a2),a0
+                cmpi.w  #$3FFF,8(a0)
+                beq.s   ROAU_loc_D581A
+                bsr.w   ROAU_IsObjectInsideCameraActivationBorder
+                tst.b   d0
+                beq.s   ROAU_loc_D581A
+                bsr.w   ROAU_AnimObj_UpdateFlags_ShouldRender
+
+ROAU_loc_D581A:
+                andi.w  #$FFBF,(a6)
+                move.w  (a6),d0
+                btst.l  #$7,d0
+                beq.s   ROAU_loc_D5834
+                move.l  a2,-(sp)
+                jsr     AnimObj_UpdateGameSprite
+                nop
+                addq.l  #4,sp
+
+ROAU_loc_D5834:
+                move.w  (a6),d0
+                btst.l  #$F,d0
+                bne.s   ROAU_loc_D5878
+                cmp.l   (a3),d3
+                bne.s   ROAU_loc_D5848
+                bra.s   ROAU_loc_D5882
+
+ROAU_loc_D5848:
+                move.w  (a6),d0
+                btst.l  #$3,d0
+                bne.s   ROAU_loc_D5882
+                andi.w  #3,d0
+                beq.s   ROAU_loc_D586E
+                move.w  8(a3),d0
+                move.l  d0,-(sp)
+                move.l  a3,-(sp)
+                jsr     GameSprite_Update
+                addq.l  #8,sp
+                bra.s   ROAU_loc_D5882
+; ---------------------------------------------------------------------------
+
+ROAU_loc_D586E:
+                move.l  a3,-(sp)
+                jsr     GameSprite_RefreshVDPSpriteData
+                bra.s   ROAU_loc_D5880
+; ---------------------------------------------------------------------------
+
+ROAU_loc_D5878:
+                move.l  a2,-(sp)
+                jsr     AnimObj_Reset
+                nop
+
+ROAU_loc_D5880:
+                addq.l  #4,sp
+
+ROAU_loc_D5882:
+                lea     $40(a2),a2  ; sizeof(AnimatedGameObj)
+                dbf     d2,ROAU_LoopBegin ; empty slot: 38 cycles (was 66)
+                tst.b   (s_can_update_rings).l
+                bne.s   ROAU_BranchException
+                movem.l (sp)+,d2-d7/a1-a6        ; Restore registers
+                jmp     ReturnFrom_RunOptimisedAnimationsUpdate
+ROAU_BranchException:
+                movem.l (sp)+,d2-d7/a1-a6        ; Restore registers
+                jmp     loc_D589E
+; End of function RunAnimatedObjectsUpdate
+
+; =============== S U B R O U T I N E =======================================
+
+; Attributes: bp-based frame
+
+ROAU_RunUpdate_Rings:
+
+var_24          = -$24
+var_4           = -4
+
+                link    a6,#-4
+                movem.l d2-d5/a2-a5,-(sp)
+                move.w  #$8F02,($C00004).l
+                subq.b  #1,(s_ring_anim_frame_timer).l
+                bne.s   @loc_FE7BA
+                move.b  #4,(s_ring_anim_frame_timer).l
+                addq.b  #1,(s_ring_anim_frame).l
+                cmpi.b  #3,(s_ring_anim_frame).l
+                bls.s   @loc_FE7BA
+                clr.b   (s_ring_anim_frame).l
+
+@loc_FE7BA:
+                moveq   #0,d0
+                move.b  (s_ring_anim_frame).l,d0
+                movea.l #rom_ring_anim_frames,a0
+                move.b  (a0,d0.l),d0
+                andi.l  #$FF,d0
+                add.w   d0,d0
+                movea.l #s_ring_sprite_id_array,a0
+                move.w  (a0,d0.w),d5
+                moveq   #0,d0
+                move.b  (s_ring_anim_frame).l,d0
+                add.w   d0,d0
+                movea.l #rom_ring_anim_xoffsets,a0
+                move.w  (a0,d0.w),d3
+                movea.l #s_ring_obj_array,a2
+                clr.b   d2
+                bra.w   @loc_FEA62
+; ---------------------------------------------------------------------------
+
+@loop:
+                tst.b   6(a2)
+                bne.w   @loc_FE942
+                ; Test the bounds first: most rings are off screen, and those
+                ; don't need the sprite pointer unless they still own a VDP sprite.
+                move.l  2(a2),d0 ; Pack x-pos | y-pos together
+                cmp.w   (s_camera_activation_bound_top).l,d0
+                ble.w   @loc_FE926
+                cmp.w   (s_camera_activation_bound_bottom).l,d0
+                bge.w   @loc_FE926
+                swap    d0 ; swap x-pos word for y-pos word
+                cmp.w   (s_camera_activation_bound_right).l,d0
+                bge.w   @loc_FE926
+                cmp.w   (s_camera_activation_bound_left).l,d0
+                ble.w   @loc_FE926
+                moveq   #0,d0
+                move.b  (a2),d0
+                move.w  d0,d1
+                lsl.w   #2,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                add.w   d1,d0                   ; * sizeof(GameSprite) ($2C)
+                movea.l #s_active_sprite_array,a0
+                lea     (a0,d0.w),a3
+                lea     $E(a3),a5
+                cmpi.b  #$FF,(a5)
+                bne.s   @loc_FE86A
+                jsr     GameSpriteList_DefragmentListQuestion
+                move.b  d0,(a5)
+@loc_FE86A:
+                moveq   #0,d0
+                move.b  (a5),d0
+                lsl.w   #3,d0
+                movea.l #s_loaded_vdp_sprites,a0
+                lea     (a0,d0.w),a0
+                move.l  a0,var_4(a6)
+                move.w  2(a2),d0
+                sub.w   (s_camera_x_pos).l,d0
+                move.w  d0,(a3)
+                move.w  4(a2),d0
+                sub.w   (s_camera_y_pos).l,d0
+                move.w  d0,2(a3)
+                movea.l var_4(a6),a0
+                move.b  #5,4(a0)
+                tst.w   (s_alternating_sprite_buffer_index_question).l
+                beq.s   @loc_FE8C8
+                move.w  (s_sprite_buffer_B_size).l,d0
+                addq.w  #1,(s_sprite_buffer_B_size).l
+                move.w  d0,d1
+                add.w   d1,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                sub.w   d1,d0
+                movea.l #s_sprite_buffer_B_unknown,a0
+                bra.s   @loc_FE8E4
+; ---------------------------------------------------------------------------
+
+@loc_FE8C8:
+                move.w  (s_sprite_buffer_A_size).l,d0
+                addq.w  #1,(s_sprite_buffer_A_size).l
+                move.w  d0,d1
+                add.w   d1,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                sub.w   d1,d0
+                movea.l #s_sprite_buffer_A_unknown,a0
+
+@loc_FE8E4:
+                lea     (a0,d0.w),a0
+                movea.l a0,a4
+                moveq   #1,d0
+                move.l  d0,(a4)
+                moveq   #0,d0
+                move.b  (a5),d0
+                lsl.w   #3,d0
+                addi.w  #-$800,d0
+                move.w  d0,$C(a4)
+                move.w  2(a3),d0
+                addi.w  #$70,d0 ; 'p'
+                move.w  d0,$E(a4)
+                move.w  (a3),d0
+                add.w   d3,d0
+                addi.w  #$78,d0 ; 'x'
+                move.w  d0,$14(a4)
+                move.w  d5,$12(a4)
+                movea.l var_4(a6),a0
+                move.w  4(a3),2(a0)
+                bra.w   @loc_FEA5E
+; ---------------------------------------------------------------------------
+
+@loc_FE926:
+                moveq   #0,d0
+                move.b  (a2),d0
+                move.w  d0,d1
+                lsl.w   #2,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                add.w   d1,d0                   ; * sizeof(GameSprite) ($2C)
+                movea.l #s_active_sprite_array,a0
+                lea     $E(a0,d0.w),a5
+                cmpi.b  #$FF,(a5)
+                beq.w   @loc_FEA5E
+                move.b  (a5),d0
+                move.l  d0,-(sp)
+                jsr     VDPSpriteArray_InitialiseEntry
+                addq.l  #4,sp
+                move.b  #$FF,(a5)
+                bra.w   @loc_FEA5E
+; ---------------------------------------------------------------------------
+
+@loc_FE942:
+                tst.b   7(a2)
+                beq.w   @loc_FEA5E
+                moveq   #0,d0
+                move.b  (a2),d0
+                move.l  d0,d1
+                lsl.l   #2,d1
+                add.l   d1,d0
+                lsl.l   #3,d0
+                add.l   d1,d0
+                movea.l #s_active_sprite_array,a0
+                adda.l  d0,a0
+                movea.l a0,a3
+                movea.l a3,a5
+                moveq   #$E,d0
+                adda.l  d0,a5
+                moveq   #0,d0
+                move.b  (a5),d0
+                lsl.w   #3,d0
+                movea.l #s_loaded_vdp_sprites,a0
+                lea     (a0,d0.w),a0
+                move.l  a0,var_4(a6)
+                moveq   #0,d0
+                move.b  7(a2),d0
+                movea.l #rom_ring_collected_anim_frames,a0
+                move.b  (a0,d0.w),d0
+                andi.l  #$FF,d0
+                add.w   d0,d0
+                movea.l #$FF3CC0,a0
+                move.w  (a0,d0.w),d4
+                move.w  2(a2),d0
+                sub.w   (s_camera_x_pos).l,d0
+                move.w  d0,(a3)
+                move.w  4(a2),d0
+                sub.w   (s_camera_y_pos).l,d0
+                move.w  d0,2(a3)
+                movea.l var_4(a6),a0
+                move.b  #5,4(a0)
+                tst.w   (s_alternating_sprite_buffer_index_question).l
+                beq.s   @loc_FE9E8
+                move.w  (s_sprite_buffer_B_size).l,d0
+                addq.w  #1,(s_sprite_buffer_B_size).l
+                move.w  d0,d1
+                add.w   d1,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                sub.w   d1,d0
+                movea.l #s_sprite_buffer_B_unknown,a0
+                bra.s   @loc_FEA04
+; ---------------------------------------------------------------------------
+
+@loc_FE9E8:
+                move.w  (s_sprite_buffer_A_size).l,d0
+                addq.w  #1,(s_sprite_buffer_A_size).l
+                move.w  d0,d1
+                add.w   d1,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                sub.w   d1,d0
+                movea.l #s_sprite_buffer_A_unknown,a0
+
+@loc_FEA04:
+                lea     (a0,d0.w),a0
+                movea.l a0,a4
+                moveq   #1,d0
+                move.l  d0,(a4)
+                moveq   #0,d0
+                move.b  (a5),d0
+                lsl.w   #3,d0
+                addi.w  #-$800,d0
+                move.w  d0,$C(a4)
+                move.w  2(a3),d0
+                addi.w  #$70,d0 ; 'p'
+                move.w  d0,$E(a4)
+                move.w  (a3),d0
+                add.w   d3,d0
+                addi.w  #$78,d0 ; 'x'
+                move.w  d0,$14(a4)
+                move.w  d4,$12(a4)
+                movea.l var_4(a6),a0
+                move.w  4(a3),2(a0)
+                subq.b  #1,7(a2)
+                bne.s   @loc_FEA5E
+                clr.b   (a2)
+                move.b  (a5),d0
+                move.l  d0,-(sp)
+                jsr     VDPSpriteArray_InitialiseEntry
+                addq.l  #4,sp
+                clr.l   $A(a3)
+                clr.b   7(a2)
+
+@loc_FEA5E:
+                addq.l  #8,a2
+                addq.b  #1,d2
+
+@loc_FEA62:
+                cmp.b   (s_level_num_rings).l,d2
+                bcs.w   @loop
+                movem.l var_24(a6),d2-d5/a2-a5
+                unlk    a6
+                rts
+
+GameSprite_UpdateVisible_Optimised:                              ; CODE XREF: LoadLevelTileData+9A↑p
+                movem.l d2-d3/a2-a5,-(sp)
+                moveq   #0,d2
+                movea.l #s_animated_game_object_array,a2
+                movea.l $24(a2),a3
+                movea.l $3A(a2),a4
+                movea.l $8(a4),a5
+
+@loop:                         ; CODE XREF: GameSprite_UpdateVisible+4C↓j
+                move.w  (a3),d3
+                btst.l  #$F,d3
+                beq.s   @loc_D5724
+                btst.l  #$D,d3
+                beq.s   @loc_D573A
+
+@loc_D5724:                              ; CODE XREF: GameSprite_UpdateVisible+14↑j
+                movea.l (a4),a0
+                move.w  (a5),d0
+                move.l  d0,-(sp)
+                move.l  (a4),-(sp)
+                jsr     GameSprite_Update
+                addq.l  #8,sp
+
+@loc_D573A:                              ; CODE XREF: GameSprite_UpdateVisible+1E↑j
+                                        ; GameSprite_UpdateVisible+28↑j
+                moveq   #$40,d0 ; '@'
+                adda.l  d0,a2
+                addq.l  #1,d2
+                cmpi.l  #$100,d2 ; Animated obj iteration of some kind
+                blt.s   @loop
+                movem.l (sp)+,d2-d5/a2-a5
+                jmp     GameSprite_UpdateVisible_Optimised_Return
+; End of function GameSprite_Optimised_UpdateVisible
+; End of function RunUpdate_Rings
+
+CalculateCameraSectorIndicesOpt:
+locals          = $8
+bottom_right   = -$E
+bottom_left    = -$10
+top_right      = -$12
+top_left       = -$14
+
+                movem.l d5-d7,-(sp)
+
+                movea.l #rom_level_data_camera_sector_data,a0   ; rom_level_data_camera_sector_data
+                movea.l (a0,d0.w),a4    ; Current level camera sector data
+                move.w  d4,d0           ; Camera Left
+                ext.l   d0
+                move.l  #$168,d1
+                jsr     Math_Divide
+                move.l  d0,d6           ; X-Sector index
+                move.w  d2,d0           ; Camera Top
+                ext.l   d0
+                move.l  #$108,d1
+                jsr     Math_Divide
+                move.l  d0,d7           ; Y-Sector index
+                add.l   d0,d0           ; *2 (2x) |
+                add.l   d7,d0           ; +1 (3x) | Y-Sector * 6
+                add.l   d0,d0           ; *2 (6x) |
+                add.l   d6,d0           ; Add X-sector index offset (so (Y-sector * 6) + X-sector. Max width of level is 6 sectors.
+                move.l  d0,d5
+                clr.w   d0
+                movea.l d5,a0
+                move.b  (a4,a0.l),d0
+                andi.l  #$FF,d0
+                move.w  d0,top_left(a6)     ; camera_activation_sectors.top_left (left)
+
+                addi.w  #$1,d5              ; +1 to sector to go from top-left to top-right
+                movea.l d5,a0
+                move.b  (a4,a0.l),d0
+                andi.l  #$FF,d0
+                move.w  d0,top_right(a6)    ; camera_activation_sectors.top_right (top)
+
+                addi.w  #$5,d5              ; +5 to sector to go from top-right to bottom left (+6 is +1 Y sector. +5 is +1 Y sector and -1 X sector)
+                movea.l d5,a0
+                move.b  (a4,a0.l),d0
+                andi.l  #$FF,d0
+                move.w  d0,bottom_left(a6)   ; camera_activation_sectors.bottom_left (right)
+
+                addi.w  #$1,d5              ; +1 to sector to go from bottom-left to bottom-right
+                movea.l d5,a0
+                move.b  (a4,a0.l),d0
+                andi.l  #$FF,d0
+                move.w  d0,bottom_right(a6)    ; camera_activation_sectors.y_max (bottom)
+
+                movem.l (sp)+,d5-d7
+                jmp     CalculateCameraSectorIndicesOpt_Return
+
+; ---------------------------------------------------------------------------
+; AnimObj_UpdateActivationStates replacement
+;
+; Same behaviour as the original C routine: find the camera activation
+; sectors under the four corners of the (clamped) camera rectangle, clear the
+; "activated" flag ($4000) on every object listed in them, then run the
+; per-object update for each listed object that is dormant ($2000 set,
+; $8000/$4000 clear). Differences are only in how it is computed:
+; - 4 divs.w instead of 8 calls to Math_Divide
+; - 16-bit index maths for the sector lists and s_game_object_array
+; - the camera border test is inlined (it reads the bounds set by the
+;   previous RunAnimatedObjectsUpdate, as the original does)
+; ---------------------------------------------------------------------------
+
+CAM_SECTOR_WIDTH        = $168          ; 360 px
+CAM_SECTOR_HEIGHT       = $108          ; 264 px
+CAM_SECTORS_PER_ROW     = 6
+GAME_OBJ_SIZE           = $22           ; sizeof(GameObject)
+
+AnimObj_UpdateActivationStates_Opt:
+                movem.l d2-d7/a2-a6,-(sp)
+
+                ; Camera rectangle, clamped as in the original
+                move.w  (s_camera_y_pos).l,d2           ; top
+                bpl.s   @top_ok
+                clr.w   d2
+@top_ok:
+                move.w  (s_current_level_camera_max_y).l,d0
+                addi.w  #$DF,d0
+                move.w  (s_camera_y_pos).l,d3           ; bottom
+                addi.w  #$DF,d3
+                cmp.w   d0,d3
+                ble.s   @bottom_ok
+                move.w  d0,d3
+@bottom_ok:
+                move.w  (s_camera_x_pos).l,d4           ; left
+                bpl.s   @left_ok
+                clr.w   d4
+@left_ok:
+                move.w  (s_current_level_camera_max_x).l,d0
+                addi.w  #$13F,d0
+                move.w  (s_camera_x_pos).l,d5           ; right
+                addi.w  #$13F,d5
+                cmp.w   d0,d5
+                ble.s   @right_ok
+                move.w  d0,d5
+@right_ok:
+                ; Sector coordinates (signed division truncates towards zero, like Math_Divide)
+                ext.l   d2
+                divs.w  #CAM_SECTOR_HEIGHT,d2
+                ext.l   d3
+                divs.w  #CAM_SECTOR_HEIGHT,d3
+                ext.l   d4
+                divs.w  #CAM_SECTOR_WIDTH,d4
+                ext.l   d5
+                divs.w  #CAM_SECTOR_WIDTH,d5
+                muls.w  #CAM_SECTORS_PER_ROW,d2         ; top row offset
+                muls.w  #CAM_SECTORS_PER_ROW,d3         ; bottom row offset
+                ext.l   d4
+                ext.l   d5
+
+                move.w  (s_current_level).l,d0
+                lsl.w   #2,d0
+                movea.l #rom_level_data_camera_sector_data,a0
+                movea.l (a0,d0.w),a4                    ; a4 = sector map; list offsets index into it too
+
+                ; d6-d7 = sector list offsets: TL|TR in d6, BL|BR in d7 (high|low word)
+                moveq   #0,d0
+                move.l  d2,d1
+                add.l   d4,d1
+                move.b  (a4,d1.l),d0                    ; top-left
+                move.w  d0,d6
+                swap    d6
+                move.l  d2,d1
+                add.l   d5,d1
+                move.b  (a4,d1.l),d0                    ; top-right
+                move.w  d0,d6
+                move.l  d3,d1
+                add.l   d4,d1
+                move.b  (a4,d1.l),d0                    ; bottom-left
+                move.w  d0,d7
+                swap    d7
+                move.l  d3,d1
+                add.l   d5,d1
+                move.b  (a4,d1.l),d0                    ; bottom-right
+                move.w  d0,d7
+
+                ; Build the list of sectors to visit on the stack, skipping the
+                ; same repeats the original skips: TR if == TL; BL if == TR or TL;
+                ; BR if == BL or TR.
+                lea     -8(sp),sp
+                movea.l sp,a0
+                moveq   #0,d5                           ; number of sectors
+                move.l  d6,d0
+                swap    d0                              ; d0 = TL
+                move.w  d0,(a0)+
+                addq.w  #1,d5
+                cmp.w   d6,d0                           ; TR == TL?
+                beq.s   @skip_tr
+                move.w  d6,(a0)+
+                addq.w  #1,d5
+@skip_tr:
+                move.l  d7,d1
+                swap    d1                              ; d1 = BL
+                cmp.w   d6,d1                           ; BL == TR?
+                beq.s   @skip_bl
+                cmp.w   d0,d1                           ; BL == TL?
+                beq.s   @skip_bl
+                move.w  d1,(a0)+
+                addq.w  #1,d5
+@skip_bl:
+                cmp.w   d1,d7                           ; BR == BL?
+                beq.s   @skip_br
+                cmp.w   d6,d7                           ; BR == TR?
+                beq.s   @skip_br
+                move.w  d7,(a0)+
+                addq.w  #1,d5
+@skip_br:
+                movea.l #s_game_object_array,a5
+
+                ; Pass 1: clear the activated flag on every listed object
+                movea.l sp,a1
+                move.w  d5,d4
+                subq.w  #1,d4
+@clear_sector:
+                movea.w (a1)+,a0
+                adda.l  a4,a0                           ; a0 = sector list: count, then object indices
+                moveq   #0,d6
+                move.b  (a0)+,d6
+                subq.w  #1,d6
+                bmi.s   @clear_next_sector
+@clear_obj:
+                moveq   #0,d0
+                move.b  (a0)+,d0
+                move.w  d0,d1
+                lsl.w   #4,d0
+                add.w   d1,d0
+                add.w   d0,d0                           ; * GAME_OBJ_SIZE
+                move.l  (a5,d0.w),d0                    ; GameObject.anim_obj_ptr
+                beq.s   @clear_obj_next
+                movea.l d0,a2
+                andi.w  #$BFFF,$24(a2)
+@clear_obj_next:
+                dbf     d6,@clear_obj
+@clear_next_sector:
+                dbf     d4,@clear_sector
+
+                ; Pass 2: activate and update the dormant objects.
+                ; The callees are C routines that may clobber d0-d1/a0-a1, so
+                ; the sector list pointer is kept in d5.
+                move.w  d5,d7
+                subq.w  #1,d7
+                move.l  sp,d5
+@act_sector:
+                movea.l d5,a0
+                movea.w (a0),a6
+                addq.l  #2,d5
+                adda.l  a4,a6
+                moveq   #0,d6
+                move.b  (a6)+,d6
+                subq.w  #1,d6
+                bmi.w   @act_next_sector
+@act_obj:
+                moveq   #0,d0
+                move.b  (a6)+,d0
+                move.w  d0,d1
+                lsl.w   #4,d0
+                add.w   d1,d0
+                add.w   d0,d0                           ; * GAME_OBJ_SIZE
+                move.l  (a5,d0.w),d0
+                beq.w   @act_obj_next
+                movea.l d0,a2
+                move.w  $24(a2),d0
+                move.w  d0,d1
+                andi.w  #$C000,d1                       ; already active or activated this frame
+                bne.w   @act_obj_next
+                btst    #13,d0                          ; dormant object waiting for activation
+                beq.w   @act_obj_next
+                ori.w   #$4000,$24(a2)
+                andi.w  #$FFF7,$22(a2)
+                movea.l $3A(a2),a3                      ; game sprite
+                move.l  (a3),d4                         ; cached screen x|y
+                tst.b   $2B(a2)
+                beq.s   @untimed
+                bsr.w   @inside_camera
+                bne.s   @update_pos
+                btst    #7,$23(a2)                      ; $22 & $80
+                beq.s   @update_temps
+@update_pos:
+                move.l  a2,-(sp)
+                jsr     AnimObj_UpdateFlagsAndPositions_2
+                addq.l  #4,sp
+@update_temps:
+                move.l  a2,-(sp)
+                jsr     AnimObj_UpdateTemporaries
+                addq.l  #4,sp
+                bra.s   @after_update
+@untimed:
+                cmpi.w  #$3FFF,8(a3)
+                beq.s   @after_update
+                bsr.w   @inside_camera
+                beq.s   @after_update
+                move.l  a2,-(sp)
+                jsr     AnimObj_UpdateSprite
+                addq.l  #4,sp
+@after_update:
+                andi.w  #$FFBF,$22(a2)
+                btst    #7,$23(a2)                      ; $22 & $80
+                beq.s   @check_sprite
+                move.l  a2,-(sp)
+                jsr     AnimObj_UpdateGameSprite
+                addq.l  #4,sp
+@check_sprite:
+                move.w  $22(a2),d0
+                bmi.s   @reset                          ; $22 & $8000
+                cmp.l   (a3),d4                         ; screen position unchanged?
+                beq.s   @act_obj_next
+                btst    #3,d0
+                bne.s   @act_obj_next
+                andi.w  #3,d0
+                beq.s   @refresh
+                moveq   #0,d0
+                move.w  8(a3),d0
+                move.l  d0,-(sp)
+                move.l  a3,-(sp)
+                jsr     GameSprite_Update
+                addq.l  #8,sp
+                bra.s   @act_obj_next
+@refresh:
+                move.l  a3,-(sp)
+                jsr     GameSprite_RefreshVDPSpriteData
+                addq.l  #4,sp
+                bra.s   @act_obj_next
+@reset:
+                move.l  a2,-(sp)
+                jsr     AnimObj_Reset
+                addq.l  #4,sp
+@act_obj_next:
+                dbf     d6,@act_obj
+@act_next_sector:
+                dbf     d7,@act_sector
+
+                lea     8(sp),sp
+                movem.l (sp)+,d2-d7/a2-a6
+                rts
+
+; IsObjectInsideCameraActivationBorder for the object in a2.
+; Returns d0 = 1 (Z clear) when inside, 0 (Z set) otherwise. Uses d0-d1.
+@inside_camera:
+                move.w  $A(a2),d1
+                cmp.w   (s_camera_activation_bound_top).l,d1
+                blt.s   @outside
+                sub.w   $38(a2),d1
+                cmp.w   (s_camera_activation_bound_bottom).l,d1
+                bge.s   @outside
+                move.w  $36(a2),d0
+                lsr.w   #1,d0
+                move.w  8(a2),d1
+                add.w   d0,d1
+                cmp.w   (s_camera_activation_bound_left).l,d1
+                blt.s   @outside
+                sub.w   d0,d1
+                sub.w   d0,d1
+                cmp.w   (s_camera_activation_bound_right).l,d1
+                bgt.s   @outside
+                moveq   #1,d0
+                rts
+@outside:
+                moveq   #0,d0
+                rts

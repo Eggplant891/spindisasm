@@ -916,3 +916,140 @@ AnimObj_UpdateActivationStates_Opt:
 @outside:
                 moveq   #0,d0
                 rts
+
+; ---------------------------------------------------------------------------
+; GameSprite_Update piece loop replacement
+;
+; Runs from loc_D7F82 inside GameSprite_Update (same stack frame), once the
+; sprite's frame has a slot in the sprite frame pool. For every piece of the
+; frame it culls the piece against the screen, allocates or frees its VDP
+; sprite, and queues a sprite table write with the piece's screen position.
+; This is the work repeated for every visible object whenever the camera
+; scrolls. Same results as the original loop, with the piece record and
+; per-piece values kept in registers and 16-bit maths. Returns to loc_D811E
+; with d2 = pieces processed, as the original does.
+; ---------------------------------------------------------------------------
+
+; GameSprite_Update's frame variables
+GSU_piece_ptr           = -4            ; var_4:  current piece record (x.w, y.w, h.b, w.b)
+GSU_num_pieces          = -6            ; var_6
+GSU_piece_y             = -8            ; var_8
+GSU_buffer_size_ptr     = -$C           ; var_C/var_A: unused temporaries in the original loop
+GSU_attributes          = -$E           ; var_E:  palette and flip bits
+GSU_tile_index          = -$10          ; var_10
+GSU_header              = $E            ; arg_6:  frame header, bit 15 = horizontal flip
+SPRITE_CMD_SIZE         = $16
+
+GameSprite_UpdatePieces_Opt:
+                movea.l GSU_piece_ptr(a6),a3
+                tst.w   (s_alternating_sprite_buffer_index_question).l
+                beq.s   @buffer_a
+                movea.l #s_sprite_buffer_B_unknown,a5
+                move.l  #s_sprite_buffer_B_size,GSU_buffer_size_ptr(a6)
+                bra.s   @start
+@buffer_a:
+                movea.l #s_sprite_buffer_A_unknown,a5
+                move.l  #s_sprite_buffer_A_size,GSU_buffer_size_ptr(a6)
+@start:
+                clr.w   d2
+                bra.w   @test
+
+@piece:
+                move.w  (a3)+,d3                        ; x offset
+                move.w  (a3)+,GSU_piece_y(a6)           ; y offset
+                move.b  (a3)+,d5                        ; height (px)
+                ext.w   d5
+                move.b  (a3)+,d6                        ; half width (px)
+                ext.w   d6
+                move.w  d6,d4
+                add.w   d4,d4
+                addq.w  #7,d4
+                asr.w   #3,d4                           ; width in tiles
+                move.w  d5,d7
+                addq.w  #7,d7
+                asr.w   #3,d7                           ; height in tiles
+                tst.w   GSU_header(a6)
+                bge.s   @no_flip
+                neg.w   d3
+                move.w  d4,d1
+                lsl.w   #3,d1
+                sub.w   d1,d3
+@no_flip:
+                lea     $E(a4,d2.w),a2                  ; this piece's VDP sprite slot
+                tst.b   ($FF74E6).l                     ; culling disabled?
+                bne.s   @on_screen
+                move.w  (a4),d0
+                add.w   d3,d0                           ; screen x
+                cmpi.w  #$13F,d0
+                bgt.w   @off_screen
+                add.w   d6,d0
+                add.w   d6,d0
+                bmi.w   @off_screen
+                move.w  2(a4),d0
+                add.w   GSU_piece_y(a6),d0              ; screen y
+                cmpi.w  #$DF,d0
+                bgt.w   @off_screen
+                add.w   d5,d0
+                cmpi.w  #$18,d0
+                ble.w   @off_screen
+@on_screen:
+                moveq   #0,d0
+                move.b  (a2),d0
+                cmpi.b  #$FF,d0
+                bne.s   @have_slot
+                jsr     GameSpriteList_DefragmentListQuestion
+                move.b  d0,(a2)
+                cmpi.b  #$FF,d0
+                beq.w   @done                           ; out of VDP sprites
+                andi.w  #$FF,d0
+@have_slot:
+                lsl.w   #3,d0
+                movea.l #s_loaded_vdp_sprites,a1
+                adda.w  d0,a1
+                movea.l GSU_buffer_size_ptr(a6),a0
+                move.w  (a0),d1
+                addq.w  #1,(a0)
+                mulu.w  #SPRITE_CMD_SIZE,d1
+                lea     (a5,d1.w),a0                    ; queued sprite table write
+                addi.w  #-$800,d0
+                move.w  d0,$C(a0)                       ; VRAM address of the entry
+                move.b  d4,d0
+                lsl.b   #2,d0
+                add.b   d7,d0
+                subq.b  #5,d0
+                move.b  d0,4(a1)                        ; sprite size
+                moveq   #1,d0
+                move.l  d0,(a0)
+                move.w  2(a4),d0
+                add.w   GSU_piece_y(a6),d0
+                addi.w  #$80,d0
+                move.w  d0,$E(a0)                       ; y
+                move.w  4(a1),$10(a0)                   ; size and link
+                move.w  GSU_tile_index(a6),d0
+                add.w   GSU_attributes(a6),d0
+                move.w  d0,$12(a0)                      ; tile and attributes
+                move.w  (a4),d0
+                add.w   d3,d0
+                addi.w  #$80,d0
+                move.w  d0,$14(a0)                      ; x
+                move.w  4(a4),2(a1)
+                bra.s   @next
+@off_screen:
+                moveq   #0,d0
+                move.b  (a2),d0
+                cmpi.b  #$FF,d0
+                beq.s   @next
+                move.l  d0,-(sp)
+                jsr     VDPSpriteArray_InitialiseEntry  ; queues its own write, so the size is re-read each piece
+                addq.l  #4,sp
+                move.b  #$FF,(a2)
+@next:
+                move.w  d7,d0
+                mulu.w  d4,d0
+                add.w   d0,GSU_tile_index(a6)
+                addq.w  #1,d2
+@test:
+                cmp.w   GSU_num_pieces(a6),d2
+                blt.w   @piece
+@done:
+                jmp     loc_D811E

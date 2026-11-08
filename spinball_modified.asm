@@ -8233,8 +8233,7 @@ loc_D7F7A:                              ; CODE XREF: GameSprite_Update+220↑j
 
 loc_D7F82:                              ; CODE XREF: GameSprite_Update+10A↑j
                                         ; GameSprite_Update+15A↑j
-                clr.w   d2
-                bra.w   loc_D8116
+                jmp     GameSprite_UpdatePieces_Opt ; replaces clr.w d2 / bra.w loc_D8116
 ; ---------------------------------------------------------------------------
 
 loc_D7F88:                              ; CODE XREF: GameSprite_Update+44E↓j

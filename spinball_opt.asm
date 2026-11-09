@@ -277,13 +277,11 @@ ROAU_Scan:
 
 ROAU_LoopBegin:                         ; a2 = active slot
                 lea     $22(a2),a6
-                andi.w  #$FFF7,(a6)
-
                 movea.l $3A(a2),a3      ; game_sprite ptr
-                ;move.w  (a3),d4         ; cached screen xpos|ypos
-                move.l  (a3),d3
                 tst.b   $2B(a2)
                 beq.s   ROAU_loc_D57F6
+                move.l  (a3),d3         ; cached screen xpos|ypos
+                andi.w  #$FFF7,(a6)     ; (untimed objects clear it at ROAU_Untimed_Done)
                 ; inline ROAU_IsObjectInsideCameraActivationBorder
                 move.l  8(a2),d1                ; x|y (y = bottom of the bbox)
                 cmp.w   d4,d1                   ; above the top bound?
@@ -329,34 +327,65 @@ ROAU_loc_D57EC:
 ; ---------------------------------------------------------------------------
 
 ROAU_loc_D57F6:
-                movea.l $3A(a2),a0
-                cmpi.w  #$3FFF,8(a0)
-                beq.s   ROAU_loc_D581A
+                ; Untimed object (most of them). Clearing bit 3 is deferred to
+                ; ROAU_Untimed_Skip, where it is cleared together with bit 6:
+                ; nothing in between reads it.
+                cmpi.w  #$3FFF,8(a3)
+                beq.s   ROAU_Untimed_Skip
                 ; inline ROAU_IsObjectInsideCameraActivationBorder
                 move.l  8(a2),d1                ; x|y (y = bottom of the bbox)
                 cmp.w   d4,d1                   ; above the top bound?
-                blt.s   ROAU_loc_D581A
+                blt.s   ROAU_Untimed_Skip
                 move.l  $36(a2),d0              ; width|height
                 sub.w   d0,d1
                 cmp.w   d5,d1                   ; below the bottom bound?
-                bge.s   ROAU_loc_D581A
+                bge.s   ROAU_Untimed_Skip
                 swap    d0
                 swap    d1
                 lsr.w   #1,d0
                 sub.w   d0,d1                   ; left side
                 cmp.w   d7,d1                   ; past the right bound?
-                bgt.s   ROAU_loc_D581A
+                bgt.s   ROAU_Untimed_Skip
                 add.w   d0,d1
                 add.w   d0,d1                   ; right side
                 cmp.w   d6,d1                   ; before the left bound?
-                blt.s   ROAU_loc_D581A
+                blt.s   ROAU_Untimed_Skip
+                move.l  (a3),d3         ; cached screen xpos|ypos
                 bsr.w   ROAU_AnimObj_UpdateFlags_ShouldRender
+                bra.s   ROAU_Untimed_Done
+
+; Hidden or outside the camera border: nothing has written the game sprite
+; in this pass, so its screen position is unchanged (the original's
+; cmp.l (a3),d3 at ROAU_loc_D5834 is always equal here)
+ROAU_Untimed_Skip:
+                andi.w  #$FFB7,(a6)     ; bits 3 and 6, as at ROAU_Untimed_Done
+                move.w  (a6),d0
+                btst.l  #$7,d0
+                bne.s   @call_ugs
+                tst.w   d0
+                bmi.w   ROAU_loc_D5878  ; $8000: reset
+                bra.w   ROAU_loc_D5882
+@call_ugs:
+                move.l  (a3),d3         ; needed by the comparison after the call
+                bra.s   ROAU_CallUpdateGameSprite
+
+ROAU_Untimed_Done:
+                andi.w  #$FFB7,(a6)     ; bit 3 (from ROAU_LoopBegin) and bit 6 (ROAU_loc_D581A)
+                move.w  (a6),d0
+                btst.l  #$7,d0
+                bne.s   ROAU_CallUpdateGameSprite
+                tst.w   d0
+                bmi.w   ROAU_loc_D5878  ; $8000: reset
+                cmp.l   (a3),d3
+                beq.w   ROAU_loc_D5882  ; screen position unchanged
+                bra.w   ROAU_loc_D5848
 
 ROAU_loc_D581A:
                 andi.w  #$FFBF,(a6)
                 move.w  (a6),d0
                 btst.l  #$7,d0
                 beq.s   ROAU_loc_D5834
+ROAU_CallUpdateGameSprite:
                 move.l  a2,-(sp)
                 jsr     AnimObj_UpdateGameSprite
                 nop

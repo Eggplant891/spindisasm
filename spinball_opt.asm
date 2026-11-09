@@ -1737,3 +1737,112 @@ OSD_ScrollMsgLoop_Opt:
                 bne.s   @char
 @done:
                 jmp     loc_DF228
+
+; ---------------------------------------------------------------------------
+; RunFlippersUpdate fast path
+;
+; With none of the flipper buttons held (s_gamepad_input & $7070 = 0: the
+; original masks are $3000/$6000 for pressing and $30/$60 for holding), the
+; original loop can only do one thing per flipper: play the release
+; animation (3) for a flipper in state 2. No press, so no sound. Do just
+; that; otherwise run the original.
+; ---------------------------------------------------------------------------
+
+RunFlippersUpdate_Opt:
+                move.w  (s_gamepad_input).l,d0
+                andi.w  #$7070,d0
+                bne.s   @original
+                move.w  (s_current_level_number_of_flippers).l,d0
+                ble.s   @return
+                movem.l d2/a2,-(sp)
+                move.w  d0,d2
+                subq.w  #1,d2
+                movea.l #s_flipper_instance_ptr_table,a2
+@flipper:
+                movea.l (a2),a0
+                cmpi.b  #2,$2E(a0)
+                bne.s   @next
+                pea     (3).w
+                move.l  a2,-(sp)
+                jsr     Flippers_PlayAnimation
+                addq.l  #8,sp
+@next:
+                lea     $A(a2),a2
+                dbf     d2,@flipper
+                movem.l (sp)+,d2/a2
+@return:
+                rts
+@original:
+                movem.l d2-d6/a2-a4,-(sp)
+                clr.b   d6
+                jmp     RunFlippersUpdate_Body
+
+; ---------------------------------------------------------------------------
+; RunPlayerCollision_Showdown: object loop and bounding box rejection
+; (loc_EA3DA up to the type dispatch). For each game object in the ball's
+; zone, skip it unless it has a collision box ($1C), is enabled (8) and its
+; box overlaps the ball's box (var_E left, var_C top, var_A right, var_8
+; bottom, from the start of the function). Same tests as the original, in
+; word arithmetic. On a hit, jumps to the dispatch with the same registers:
+; a2 = game object, a4 = collision box, a0 = (a2), d2/d5 = box x, d4/d3 = box y.
+; ---------------------------------------------------------------------------
+
+RunPlayerCollision_Showdown_Loop_Opt:
+                move.w  d6,d0
+                add.w   d0,d0
+                movea.l #$FFF10C,a0                     ; zone object ids
+                move.w  (a0,d0.w),d0
+                move.w  d0,d1
+                lsl.w   #4,d0
+                add.w   d1,d0
+                add.w   d0,d0                           ; * sizeof(GameObject) ($22)
+                movea.l #s_game_object_array,a2
+                adda.w  d0,a2
+                movea.l $1C(a2),a4                      ; collision box
+                move.l  a4,d0
+                beq.s   @next
+                tst.b   8(a2)
+                beq.s   @next
+                movea.l (a2),a0
+                move.w  8(a0),d2
+                move.w  d2,d5
+                add.w   (a4),d2
+                add.w   4(a4),d5
+                move.w  $A(a0),d4
+                move.w  d4,d3
+                add.w   2(a4),d4
+                add.w   6(a4),d3
+                move.w  d2,d0                           ; max x > left
+                cmp.w   d5,d0
+                bgt.s   @max_x
+                move.w  d5,d0
+@max_x:
+                cmp.w   -$E(a6),d0
+                ble.s   @next
+                move.w  d2,d0                           ; min x < right
+                cmp.w   d5,d0
+                blt.s   @min_x
+                move.w  d5,d0
+@min_x:
+                cmp.w   -$A(a6),d0
+                bge.s   @next
+                move.w  d4,d0                           ; max y > top
+                cmp.w   d3,d0
+                bgt.s   @max_y
+                move.w  d3,d0
+@max_y:
+                cmp.w   -$C(a6),d0
+                ble.s   @next
+                move.w  d4,d0                           ; min y < bottom
+                cmp.w   d3,d0
+                blt.s   @min_y
+                move.w  d3,d0
+@min_y:
+                cmp.w   -8(a6),d0
+                bge.s   @next
+                jmp     RunPlayerCollision_Showdown_Dispatch
+@next:
+                addq.w  #1,d6
+                cmp.w   d7,d6
+                blt.w   RunPlayerCollision_Showdown_Loop_Opt
+                jmp     RunPlayerCollision_Showdown_LoopDone

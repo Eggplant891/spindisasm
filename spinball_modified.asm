@@ -17800,8 +17800,8 @@ arg_4           =  8
 
 RunFlippersUpdate:                              ; CODE XREF: RunUpdate+6↑p
                                         ; RunUpdate_TallyScoreAndEndLevel+E↑p
-                movem.l d2-d6/a2-a4,-(sp)
-                clr.b   d6
+                jmp     RunFlippersUpdate_Opt   ; replaces movem.l d2-d6/a2-a4,-(sp) / clr.b d6
+RunFlippersUpdate_Body:
                 move.w  (s_current_player_index).l,d0
                 move.w  d0,d1
                 lsl.w   #2,d1
@@ -37184,9 +37184,7 @@ loc_EA3CE:                              ; CODE XREF: RunPlayerCollision_Showdown
 ; ---------------------------------------------------------------------------
 
 loc_EA3DA:                              ; CODE XREF: RunPlayerCollision_Showdown+9DC↓j
-                move.w  d6,d0
-                ext.l   d0
-                add.l   d0,d0
+                jmp     RunPlayerCollision_Showdown_Loop_Opt ; replaces move.w d6,d0 / ext.l d0 / add.l d0,d0
                 movea.l #$FFF10C,a0
                 move.w  (a0,d0.l),d0
                 ext.l   d0
@@ -37274,6 +37272,7 @@ loc_EA488:                              ; CODE XREF: RunPlayerCollision_Showdown
                 ext.l   d1
                 cmp.l   d1,d0
                 bge.w   loc_EAC92
+RunPlayerCollision_Showdown_Dispatch:
                 move.b  $E(a2),d0
                 ext.w   d0
                 ext.l   d0
@@ -37965,6 +37964,7 @@ loc_EAC92:                              ; CODE XREF: RunPlayerCollision_Showdown
 loc_EAC94:                              ; CODE XREF: RunPlayerCollision_Showdown+11C↑j
                 cmp.w   d7,d6
                 blt.w   loc_EA3DA
+RunPlayerCollision_Showdown_LoopDone:
                 moveq   #0,d0
 
 loc_EAC9C:                              ; CODE XREF: RunPlayerCollision_Showdown+344↑j

@@ -10095,29 +10095,30 @@ RunUpdate_ToxicCaves:                              ; CODE XREF: RunCurrentLevelU
 ; ---------------------------------------------------------------------------
 
 loc_D8F48:                              ; CODE XREF: RunUpdate_ToxicCaves+2308↓j
+; Optimised object dispatch (spinball_opt): word arithmetic and a
+; zero-extended type replace the long ext/shift sequence, same registers
+; on entry to each handler (a0 = a2 = object, a3 = (a2), d1 = max type).
                 move.w  d4,d0
-                ext.l   d0
-                add.l   d0,d0
+                add.w   d0,d0
                 movea.l #s_game_object_id_array,a0
-                move.w  (a0,d0.l),d0
-                ext.l   d0
-                move.l  d0,d1
-                lsl.l   #4,d0
-                add.l   d1,d0
-                add.l   d0,d0
+                move.w  (a0,d0.w),d0
+                move.w  d0,d1
+                lsl.w   #4,d0
+                add.w   d1,d0
+                add.w   d0,d0
                 movea.l #s_game_object_array,a0
-                adda.l  d0,a0
+                adda.w  d0,a0
                 movea.l a0,a2
                 movea.l (a2),a3
+                moveq   #0,d0
                 move.b  $E(a2),d0
-                ext.w   d0
-                ext.l   d0
-                moveq   #$27,d1 ; '''
-                cmp.l   d1,d0
+                moveq   #$27,d1
+                cmp.w   d1,d0
                 bhi.w   loc_DB222
-                add.l   d0,d0
-                move.w  off_D8F88(pc,d0.l),d0
+                add.w   d0,d0
+                move.w  off_D8F88(pc,d0.w),d0
                 jmp     off_D8F88(pc,d0.w)
+                dcb.w   3,$FFFF
 ; ---------------------------------------------------------------------------
 off_D8F88:      dc.w loc_DB1AE-*        ; DATA XREF: RunUpdate_ToxicCaves+5E↑r
                                         ; RunUpdate_ToxicCaves:off_D8F88↓o ...
@@ -18880,6 +18881,9 @@ arg_3           =  $B
                 movea.l var_8(a6),a0
                 move.w  (a0),d4
                 add.w   (s_num_tiles_to_load).l,d4
+                ; Optimised: dbf loop in the same 18 bytes (was a cmp.w with the
+                ; width in memory on every tile); d2 is not used afterwards
+                move.w  (s_OSD_msg_width_in_tiles).l,d0
                 bra.s   loc_DE984
 ; ---------------------------------------------------------------------------
 
@@ -18887,11 +18891,9 @@ loc_DE97C:                              ; CODE XREF: OSD_UpdateTilesInRAM+9E↓j
                 move.w  d3,(a3)+
                 move.w  d5,(a2)+
                 move.w  d4,(a4)+
-                addq.w  #1,d2
 
 loc_DE984:                              ; CODE XREF: OSD_UpdateTilesInRAM+8E↑j
-                cmp.w   (s_OSD_msg_width_in_tiles).l,d2
-                blt.s   loc_DE97C
+                dbf     d0,loc_DE97C
                 movem.l var_24(a6),d2-d5/a2-a4
                 unlk    a6
                 rts
@@ -19888,8 +19890,7 @@ loc_DF21E:                              ; CODE XREF: OSD_ProcessAnimationForMsg+
 
 loc_DF222:                              ; CODE XREF: OSD_ProcessAnimationForMsg+2F2↑j
                                         ; OSD_ProcessAnimationForMsg+2FC↑j ...
-                move.b  (a5)+,d5
-                bne.w   loc_DF170
+                jmp     OSD_ScrollMsgLoop_Opt   ; replaces move.b (a5)+,d5 / bne.w loc_DF170
 
 loc_DF228:                              ; CODE XREF: OSD_ProcessAnimationForMsg+F6↑j
                                         ; OSD_ProcessAnimationForMsg+14A↑j ...
@@ -24981,30 +24982,31 @@ loc_E211E:                              ; CODE XREF: RunUpdate_LavaPowerhouse+62
 ; ---------------------------------------------------------------------------
 
 loc_E2126:                              ; CODE XREF: RunUpdate_LavaPowerhouse+F1C↓j
+; Optimised object dispatch (spinball_opt): word arithmetic and a
+; zero-extended type replace the long ext/shift sequence, same registers
+; on entry to each handler (a0 = a2 = object, a3 = (a2), d1 = max type).
                 move.w  var_2(a6),d0
-                ext.l   d0
-                add.l   d0,d0
+                add.w   d0,d0
                 movea.l #s_game_object_id_array,a0
-                move.w  (a0,d0.l),d0
-                ext.l   d0
-                move.l  d0,d1
-                lsl.l   #4,d0
-                add.l   d1,d0
-                add.l   d0,d0
+                move.w  (a0,d0.w),d0
+                move.w  d0,d1
+                lsl.w   #4,d0
+                add.w   d1,d0
+                add.w   d0,d0
                 movea.l #s_game_object_array,a0
-                adda.l  d0,a0
+                adda.w  d0,a0
                 movea.l a0,a2
                 movea.l (a2),a3
+                moveq   #0,d0
                 move.b  $E(a2),d0
-                ext.w   d0
-                ext.l   d0
-                subq.l  #7,d0
+                subq.w  #7,d0
                 moveq   #$14,d1
-                cmp.l   d1,d0
+                cmp.w   d1,d0
                 bhi.w   loc_E2F78
-                add.l   d0,d0
-                move.w  off_E216A(pc,d0.l),d0
+                add.w   d0,d0
+                move.w  off_E216A(pc,d0.w),d0
                 jmp     off_E216A(pc,d0.w)
+                dcb.w   3,$FFFF
 ; ---------------------------------------------------------------------------
 off_E216A:      dc.w loc_E2A5E-*        ; DATA XREF: RunUpdate_LavaPowerhouse+F8↑r
                                         ; RunUpdate_LavaPowerhouse:off_E216A↓o ...
@@ -42589,30 +42591,31 @@ loc_EDE00:                              ; DATA XREF: ROM:00010D14↑o
 ; ---------------------------------------------------------------------------
 
 loc_EDE50:                              ; CODE XREF: RunUpdate_TheMachine+165E↓j
+; Optimised object dispatch (spinball_opt): word arithmetic and a
+; zero-extended type replace the long ext/shift sequence, same registers
+; on entry to each handler (a0 = a2 = object, a3 = (a2), d1 = max type).
                 move.w  d3,d0
-                ext.l   d0
-                add.l   d0,d0
+                add.w   d0,d0
                 movea.l #s_game_object_id_array,a0
-                move.w  (a0,d0.l),d0
-                ext.l   d0
-                move.l  d0,d1
-                lsl.l   #4,d0
-                add.l   d1,d0
-                add.l   d0,d0
+                move.w  (a0,d0.w),d0
+                move.w  d0,d1
+                lsl.w   #4,d0
+                add.w   d1,d0
+                add.w   d0,d0
                 movea.l #s_game_object_array,a0
-                adda.l  d0,a0
+                adda.w  d0,a0
                 movea.l a0,a2
                 movea.l (a2),a3
+                moveq   #0,d0
                 move.b  $E(a2),d0
-                ext.w   d0
-                ext.l   d0
-                subq.l  #3,d0
+                subq.w  #3,d0
                 moveq   #$1E,d1
-                cmp.l   d1,d0
+                cmp.w   d1,d0
                 bhi.w   loc_EF448
-                add.l   d0,d0
-                move.w  off_EDE92(pc,d0.l),d0
+                add.w   d0,d0
+                move.w  off_EDE92(pc,d0.w),d0
                 jmp     off_EDE92(pc,d0.w)
+                dcb.w   3,$FFFF
 ; ---------------------------------------------------------------------------
 off_EDE92:      dc.w loc_EEC3E-*        ; DATA XREF: RunUpdate_TheMachine+98↑r
                                         ; RunUpdate_TheMachine:off_EDE92↓o ...

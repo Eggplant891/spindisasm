@@ -311,6 +311,16 @@ ROAU_loc_D57E2:
                 bsr.w    ROAU_sub_D65B0
 
 ROAU_loc_D57EC:
+                ; AnimObj_UpdateTemporaries returns at once when none of flags
+                ; $870 are set and the animation timer at $2A was not 0 (it only
+                ; decrements it), so test that here and call it only otherwise
+                move.w  (a6),d0
+                andi.w  #$870,d0
+                bne.s   @temps_call
+                subq.b  #1,$2A(a2)
+                bcc.s   ROAU_loc_D581A                  ; timer was not 0
+                addq.b  #1,$2A(a2)                      ; it was 0: let the routine run
+@temps_call:
                 move.l  a2,-(sp)
                 jsr     AnimObj_UpdateTemporaries
                 nop
@@ -801,15 +811,50 @@ AnimObj_UpdateActivationStates_Opt:
                 ble.s   @right_ok
                 move.w  d0,d5
 @right_ok:
-                ; Sector coordinates (signed division truncates towards zero, like Math_Divide)
+                ; Sector coordinates (signed division truncates towards zero, like
+                ; Math_Divide). For 0-32767, x / 264 = (x * 993) >> 18 and
+                ; x / 360 = (x * 11651) >> 22 exactly (checked for every value);
+                ; negative values use divs. Only the low word is used afterwards.
+                tst.w   d2
+                bmi.s   @div_top
+                mulu.w  #993,d2
+                swap    d2
+                lsr.w   #2,d2
+                bra.s   @top_done
+@div_top:
                 ext.l   d2
                 divs.w  #CAM_SECTOR_HEIGHT,d2
+@top_done:
+                tst.w   d3
+                bmi.s   @div_bottom
+                mulu.w  #993,d3
+                swap    d3
+                lsr.w   #2,d3
+                bra.s   @bottom_done
+@div_bottom:
                 ext.l   d3
                 divs.w  #CAM_SECTOR_HEIGHT,d3
+@bottom_done:
+                tst.w   d4
+                bmi.s   @div_left
+                mulu.w  #11651,d4
+                swap    d4
+                lsr.w   #6,d4
+                bra.s   @left_done
+@div_left:
                 ext.l   d4
                 divs.w  #CAM_SECTOR_WIDTH,d4
+@left_done:
+                tst.w   d5
+                bmi.s   @div_right
+                mulu.w  #11651,d5
+                swap    d5
+                lsr.w   #6,d5
+                bra.s   @right_done
+@div_right:
                 ext.l   d5
                 divs.w  #CAM_SECTOR_WIDTH,d5
+@right_done:
                 muls.w  #CAM_SECTORS_PER_ROW,d2         ; top row offset
                 muls.w  #CAM_SECTORS_PER_ROW,d3         ; bottom row offset
                 ext.l   d4
@@ -963,6 +1008,13 @@ AnimObj_UpdateActivationStates_Opt:
                 jsr     AnimObj_UpdateFlagsAndPositions_2
                 addq.l  #4,sp
 @update_temps:
+                move.w  $22(a2),d0                      ; early return of AnimObj_UpdateTemporaries,
+                andi.w  #$870,d0                        ; tested here (see ROAU_loc_D57EC)
+                bne.s   @temps_call
+                subq.b  #1,$2A(a2)
+                bcc.s   @after_update
+                addq.b  #1,$2A(a2)
+@temps_call:
                 move.l  a2,-(sp)
                 jsr     AnimObj_UpdateTemporaries
                 addq.l  #4,sp
@@ -1191,7 +1243,27 @@ GameSprite_UpdatePieces_Opt:
                 cmp.w   GSU_num_pieces(a6),d2
                 blt.w   @piece
 @done:
-                jmp     loc_D811E
+                ; Free the VDP sprites of slots past the last piece (new frame only),
+                ; as the original loop at loc_D811E does
+                tst.b   -$11(a6)                        ; var_11: same frame, slots kept
+                bne.s   @keep
+                moveq   #$13,d3
+                sub.w   d2,d3                           ; slots left - 1
+                bmi.s   @keep
+                lea     $E(a4,d2.w),a2
+@clear:
+                cmpi.b  #$FF,(a2)+
+                beq.s   @clear_next
+                moveq   #0,d0
+                move.b  -1(a2),d0
+                move.l  d0,-(sp)
+                jsr     VDPSpriteArray_InitialiseEntry
+                addq.l  #4,sp
+                move.b  #$FF,-1(a2)
+@clear_next:
+                dbf     d3,@clear
+@keep:
+                jmp     loc_D814C
 
 ; ---------------------------------------------------------------------------
 ; GameSprite_Update fast entry
@@ -1211,7 +1283,8 @@ GameSprite_UpdatePieces_Opt:
 GSF_header              = 0             ; locals on the stack (word each)
 GSF_tile_attr           = 2             ; tile index + palette/flip bits of the current piece
 GSF_pieces_left         = 4
-GSF_LOCALS              = 6
+GSF_queue_base          = 6             ; long: start of this frame's sprite write queue
+GSF_LOCALS              = 10
 
 GameSprite_Update_Opt:
                 movea.l 4(sp),a0
@@ -1230,6 +1303,8 @@ GameSprite_Update_Opt:
                 movea.l $A(a0),a1
                 cmp.w   (a1),d0                         ; frame out of range: original returns
                 bge.s   @original
+                tst.b   ($FF74E6).l                     ; culling disabled: original
+                bne.s   @original
                 bra.s   @fast
 @return:
                 rts
@@ -1289,6 +1364,10 @@ GameSprite_Update_Opt:
                 movea.l #s_sprite_buffer_A_unknown,a5
                 movea.l #s_sprite_buffer_A_size,a6
 @start:
+                move.l  a5,GSF_queue_base(sp)
+                move.w  (a6),d1
+                mulu.w  #SPRITE_CMD_SIZE,d1
+                adda.w  d1,a5                           ; a5 = next queued write
                 lea     $E(a4),a2                       ; a2 = this piece's VDP sprite slot
                 bra.w   @test
 
@@ -1315,8 +1394,6 @@ GameSprite_Update_Opt:
                 add.w   (a4),d3                         ; d3 = screen x
                 move.w  2(a3),d2
                 add.w   2(a4),d2                        ; d2 = screen y
-                tst.b   ($FF74E6).l                     ; culling disabled?
-                bne.s   @on_screen
                 cmpi.w  #$13F,d3
                 bgt.w   @off_screen
                 move.w  d3,d0
@@ -1335,6 +1412,10 @@ GameSprite_Update_Opt:
                 cmpi.b  #$FF,d0
                 bne.s   @have_slot
                 jsr     GameSpriteList_DefragmentListQuestion
+                move.w  (a6),d1                         ; it may queue writes: find the end again
+                mulu.w  #SPRITE_CMD_SIZE,d1
+                movea.l GSF_queue_base(sp),a5
+                adda.w  d1,a5
                 move.b  d0,(a2)
                 cmpi.b  #$FF,d0
                 beq.w   @done                           ; out of VDP sprites
@@ -1343,10 +1424,9 @@ GameSprite_Update_Opt:
                 lsl.w   #3,d0
                 movea.l #s_loaded_vdp_sprites,a1
                 adda.w  d0,a1
-                move.w  (a6),d1
+                movea.l a5,a0                           ; queued sprite table write
+                lea     SPRITE_CMD_SIZE(a5),a5
                 addq.w  #1,(a6)
-                mulu.w  #SPRITE_CMD_SIZE,d1
-                lea     (a5,d1.w),a0                    ; queued sprite table write
                 addi.w  #-$800,d0
                 move.w  d0,$C(a0)                       ; VRAM address of the entry
                 move.b  d4,d0
@@ -1370,8 +1450,12 @@ GameSprite_Update_Opt:
                 cmpi.b  #$FF,d0
                 beq.s   @next
                 move.l  d0,-(sp)
-                jsr     VDPSpriteArray_InitialiseEntry  ; queues its own write; the size is re-read from (a6)
+                jsr     VDPSpriteArray_InitialiseEntry  ; queues its own write
                 addq.l  #4,sp
+                move.w  (a6),d1                         ; find the end of the queue again
+                mulu.w  #SPRITE_CMD_SIZE,d1
+                movea.l GSF_queue_base(sp),a5
+                adda.w  d1,a5
                 move.b  #$FF,(a2)
 @next:
                 move.w  d7,d0
@@ -1537,7 +1621,7 @@ LINK_COPY_OFFSET        set LINK_COPY_OFFSET+8
 VDP_UpdateSpriteLinks_Opt:
                 lea     ($C00004).l,a0
                 lea     ($C00000).l,a1
-                move.w  #$8F08,(a0)
+                move.w  #$8F02,(a0)                     ; auto-increment 2, as the original leaves it (each write sets its own address)
                 movea.l #$FFAC78,a4
 SPRITE_LINK_VRAM        set $F802
                 rept    80
@@ -1550,3 +1634,77 @@ SPRITE_LINK_VRAM        set $F802
 SPRITE_LINK_VRAM        set SPRITE_LINK_VRAM+8
                 endr
                 jmp     VDP_UpdateSpriteData_LinksDone
+
+; ---------------------------------------------------------------------------
+; OSD_ProcessAnimationForMsg: character loop of the scrolling message
+; (loc_DF170-loc_DF222). For each character, look up its glyph and width
+; (1 or 2 columns), then write the glyph's three rows of tiles into the
+; message tilemap for each column that is inside it. Same writes as the
+; original, with the table bases and row strides held in registers and
+; word arithmetic in place of long. d6, d7, a4 are free here: the
+; function restores them on return.
+;
+; In: d2 = column, d3 = first tile of the font, d4 = message width in
+;     tiles, a2 = tilemap row 0 at column d2, a5 = next character
+; ---------------------------------------------------------------------------
+
+OSD_ScrollMsgLoop_Opt:
+                move.w  d4,d6
+                add.w   d6,d6                           ; d6 = row 1 offset
+                move.w  d6,d7
+                add.w   d7,d7                           ; d7 = row 2 offset
+                movea.l #word_7E45A,a1                  ; glyph index per character
+                movea.l #dword_C1430,a0                 ; columns per character
+                movea.l #unk_7DE1A,a4                   ; glyph tiles
+                bra.s   @next
+@char:
+                ext.w   d5
+                move.b  (a0,d5.w),d1
+                add.w   d5,d5
+                move.w  (a1,d5.w),d0
+                ext.l   d0
+                add.l   d0,d0
+                lea     (a4,d0.l),a3                    ; rows at +0, +8, +$10
+                subq.b  #1,d1
+                beq.s   @column                         ; one column
+                subq.b  #1,d1
+                bne.s   @next                           ; no columns
+                tst.w   d2                              ; two columns: first one
+                blt.s   @skip_first
+                cmp.w   d4,d2
+                bge.s   @done
+                move.w  (a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2)
+                move.w  8(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2,d6.w)
+                move.w  $10(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2,d7.w)
+@skip_first:
+                addq.l  #2,a2
+                addq.l  #2,a3
+                addq.w  #1,d2
+@column:
+                tst.w   d2
+                blt.s   @skip
+                cmp.w   d4,d2
+                bge.s   @done
+                move.w  (a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2)
+                move.w  8(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2,d6.w)
+                move.w  $10(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2,d7.w)
+@skip:
+                addq.l  #2,a2
+                addq.w  #1,d2
+@next:
+                move.b  (a5)+,d5
+                bne.s   @char
+@done:
+                jmp     loc_DF228

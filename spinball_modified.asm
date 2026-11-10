@@ -3786,7 +3786,7 @@ loc_D5882:                              ; CODE XREF: RunAnimatedObjectsUpdate+62
 ReturnFrom_RunOptimisedAnimationsUpdate:
                 tst.b   (s_can_update_rings).l
                 bne.s   loc_D589E
-                jsr     ROAU_RunUpdate_Rings	;jsr     RunUpdate_Rings ;
+                jsr     RunUpdate_Rings_Opt	; was ROAU_RunUpdate_Rings (kept in spinball_opt.asm, unused); originally RunUpdate_Rings
 ;ReturnFrom_RunOptimisedAnimationsUpdate:
 loc_D589E:                              ; CODE XREF: RunAnimatedObjectsUpdate+148↑j
                 jsr     VDPPalette_UpdateAnimations_2

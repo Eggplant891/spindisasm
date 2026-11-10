@@ -1309,11 +1309,9 @@ GameSprite_UpdatePieces_Opt:
 ;       bit 14 = v flip, low 14 bits = frame)
 ; ---------------------------------------------------------------------------
 
-GSF_header              = 0             ; locals on the stack (word each)
-GSF_tile_attr           = 2             ; tile index + palette/flip bits of the current piece
-GSF_pieces_left         = 4
-GSF_queue_base          = 6             ; long: start of this frame's sprite write queue
-GSF_LOCALS              = 10
+GSF_header              = 0             ; locals on the stack
+GSF_queue_base          = 2             ; long: start of this frame's sprite write queue
+GSF_LOCALS              = 6
 
 GameSprite_Update_Opt:
                 movea.l 4(sp),a0
@@ -1364,12 +1362,12 @@ GameSprite_Update_Opt:
                 move.l  d2,d0
 @have_offset:
                 lea     (a1,d0.l),a3                    ; frame: piece count, tile count, pieces
-                move.w  (a3),GSF_pieces_left(sp)
+                move.w  (a3),d5                         ; d5 = pieces left
                 addq.l  #4,a3                           ; a3 = first piece (x.w, y.w, h.b, w.b)
                 ; palette and flip bits, as the original computes them
                 move.w  6(a4),d0
-                moveq   #13,d2
-                lsl.w   d2,d0
+                ror.w   #3,d0                           ; = lsl.w #13: bits 0-2 to 13-15
+                andi.w  #$E000,d0
                 move.w  d1,d2
                 andi.w  #$8000,d2
                 lsr.w   #4,d2
@@ -1382,7 +1380,7 @@ GameSprite_Update_Opt:
                 lsl.w   #4,d1
                 movea.l #s_vdp_sprite_pool,a0
                 add.w   4(a0,d1.w),d0                   ; + first tile of the frame
-                move.w  d0,GSF_tile_attr(sp)
+                move.w  d0,d6                           ; d6 = tile and attributes of the piece
                 ; sprite table write queue for this frame
                 tst.w   (s_alternating_sprite_buffer_index_question).l
                 beq.s   @buffer_a
@@ -1398,41 +1396,40 @@ GameSprite_Update_Opt:
                 mulu.w  #SPRITE_CMD_SIZE,d1
                 adda.w  d1,a5                           ; a5 = next queued write
                 lea     $E(a4),a2                       ; a2 = this piece's VDP sprite slot
+                tst.w   d5                              ; no pieces (or a negative count, which
+                ble.w   @done                           ; the original loop also skips)
                 bra.w   @test
 
 @piece:
-                move.b  5(a3),d6                        ; half width (px)
-                ext.w   d6
-                move.w  d6,d4
-                add.w   d4,d4
+                move.b  5(a3),d1                        ; half width (px)
+                ext.w   d1
+                add.w   d1,d1                           ; d1 = width (px)
+                move.w  d1,d4
                 addq.w  #7,d4
                 asr.w   #3,d4                           ; width in tiles
-                move.b  4(a3),d5                        ; height (px)
-                ext.w   d5
-                move.w  d5,d7
+                move.b  4(a3),d0                        ; d0 = height (px)
+                ext.w   d0
+                move.w  d0,d7
                 addq.w  #7,d7
                 asr.w   #3,d7                           ; height in tiles
                 move.w  (a3),d3                         ; x offset
                 tst.w   GSF_header(sp)
                 bge.s   @no_flip
                 neg.w   d3
-                move.w  d4,d1
-                lsl.w   #3,d1
-                sub.w   d1,d3
+                move.w  d4,d2
+                lsl.w   #3,d2
+                sub.w   d2,d3
 @no_flip:
                 add.w   (a4),d3                         ; d3 = screen x
                 move.w  2(a3),d2
                 add.w   2(a4),d2                        ; d2 = screen y
                 cmpi.w  #$13F,d3
                 bgt.w   @off_screen
-                move.w  d3,d0
-                add.w   d6,d0
-                add.w   d6,d0
+                add.w   d3,d1                           ; right edge
                 bmi.w   @off_screen
                 cmpi.w  #$DF,d2
                 bgt.w   @off_screen
-                move.w  d2,d0
-                add.w   d5,d0
+                add.w   d2,d0                           ; bottom edge
                 cmpi.w  #$18,d0
                 ble.w   @off_screen
 @on_screen:
@@ -1468,7 +1465,7 @@ GameSprite_Update_Opt:
                 addi.w  #$80,d2
                 move.w  d2,$E(a0)                       ; y
                 move.w  4(a1),$10(a0)                   ; size and link
-                move.w  GSF_tile_attr(sp),$12(a0)       ; tile and attributes
+                move.w  d6,$12(a0)                      ; tile and attributes
                 addi.w  #$80,d3
                 move.w  d3,$14(a0)                      ; x
                 move.w  4(a4),2(a1)
@@ -1489,17 +1486,18 @@ GameSprite_Update_Opt:
 @next:
                 move.w  d7,d0
                 mulu.w  d4,d0
-                add.w   d0,GSF_tile_attr(sp)
+                add.w   d0,d6
                 addq.l  #6,a3
                 addq.l  #1,a2
 @test:
-                subq.w  #1,GSF_pieces_left(sp)
-                bpl.w   @piece
+                dbf     d5,@piece
 @done:
                 move.w  GSF_header(sp),8(a4)            ; frame drawn
                 lea     GSF_LOCALS(sp),sp
                 movem.l (sp)+,d2-d7/a2-a6
                 rts
+                dcb.w   5,$FFFF                         ; padding: keeps the routines below at the
+                                                        ; addresses existing save states expect
 
 ; ---------------------------------------------------------------------------
 ; Sprite priority sort (VDPPalette_UpdateAnimations_2 replacement)

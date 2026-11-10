@@ -67904,7 +67904,8 @@ loc_FEC06:                              ; CODE XREF: VDP_UpdateSpriteData+1A↑j
                 movea.l #s_sprite_data_buffer_A,a3
 
 loc_FEC1E:                              ; CODE XREF: VDP_UpdateSpriteData+34↑j
-                move.w  #$8F02,($C00004).l
+                jmp     VDP_SpriteQueue_Opt     ; replaces move.w #$8F02,($C00004).l
+                dc.w    $FFFF
                 moveq   #$16,d2
                 subq.w  #1,d4
                 tst.w   d4

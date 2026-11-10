@@ -2248,3 +2248,90 @@ VDPPalette_UploadChanged_Opt:
                 addi.l  #$20<<16,d2
                 dbf     d3,@palette
                 jmp     loc_D8BA6
+
+; ---------------------------------------------------------------------------
+; VDP_UpdateSpriteData: queued sprite writes (loc_FEC1E-loc_FECC4), run in
+; VBlank. Same VDP writes in the same order as the original:
+;   type 1: SAT entry - y at $C(a2), then tile/attributes and x at +4
+;   type 2: one word ($12) at $C(a2)
+;   type 0: tile upload (VDP_SendSpriteData)
+; The VDP ports are kept in a0/a1, type 1 is tested first, and the command
+; for address+4 is the first command + $40000 (falling back to the full
+; conversion if that would carry out of the address field).
+; In: a2 = queue, d4 = number of entries. a0-a1/d0-d1 are saved by
+; IRQ_VBlank, d2-d5/a2-a4 by VDP_UpdateSpriteData.
+; ---------------------------------------------------------------------------
+
+VDP_SpriteQueue_Opt:
+                move.w  #$8F02,($C00004).l
+                moveq   #$16,d2                         ; as the original leaves it
+                subq.w  #1,d4
+                bmi.w   @done
+                lea     ($C00004).l,a0
+                lea     ($C00000).l,a1
+@entry:
+                move.l  (a2),d0
+                subq.l  #1,d0
+                beq.s   @sat
+                addq.l  #1,d0
+                beq.w   @tiles
+                subq.l  #2,d0
+                beq.s   @word
+@next:
+                lea     $16(a2),a2
+                dbf     d4,@entry
+                bra.w   @done
+
+@sat:
+                move.w  $C(a2),d3
+                moveq   #0,d0
+                move.w  d3,d0
+                lsl.l   #2,d0
+                lsr.w   #2,d0
+                ori.w   #$4000,d0
+                swap    d0                              ; VRAM write command for d3
+                move.l  d0,(a0)
+                move.w  $E(a2),(a1)                     ; y
+                addi.l  #$40000,d0                      ; command for d3 + 4
+                bmi.s   @sat_carry
+@sat_second:
+                move.l  d0,(a0)
+                move.w  $12(a2),(a1)                    ; tile and attributes
+                move.w  $14(a2),(a1)                    ; x
+                lea     $16(a2),a2
+                dbf     d4,@entry
+                bra.s   @done
+@sat_carry:
+                addq.w  #4,d3
+                moveq   #0,d0
+                move.w  d3,d0
+                lsl.l   #2,d0
+                lsr.w   #2,d0
+                ori.w   #$4000,d0
+                swap    d0
+                bra.s   @sat_second
+
+@word:
+                moveq   #0,d0
+                move.w  $C(a2),d0
+                lsl.l   #2,d0
+                lsr.w   #2,d0
+                ori.w   #$4000,d0
+                swap    d0
+                move.l  d0,(a0)
+                move.w  $12(a2),(a1)
+                bra.s   @next
+
+@tiles:
+                move.l  8(a2),-(sp)
+                move.l  4(a2),-(sp)
+                move.w  $12(a2),d0                      ; d0 is 0 here, as in the original
+                move.l  d0,-(sp)
+                jsr     VDP_SendSpriteData
+                lea     $C(sp),sp
+                lea     ($C00004).l,a0
+                lea     ($C00000).l,a1
+                bra.w   @next
+
+@done:
+                jmp     loc_FECCA

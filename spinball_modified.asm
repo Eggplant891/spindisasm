@@ -803,10 +803,11 @@ IRQ_VBlank:                                 ; DATA XREF: ROM:off_78↑o
                 subq.w  #1,(s_global_timer_countdown).l
 
 loc_D3D6C:                              ; CODE XREF: IRQ_VBlank+18↑j
-                jsr     VDP_UpdatePaletteData
-                jsr     VDP_UpdateVisibleTileData
-                jsr     VDP_UpdateSpriteData
-                jsr     VDP_UpdateOSDTileData
+                ; The four updates below now run from VBlank_RunUpdates_Opt, with
+                ; the sprite update first (see spinball_opt.asm)
+                jsr     VBlank_RunUpdates_Opt   ; was jsr VDP_UpdatePaletteData
+                bra.s   *+2+16                  ; skip the rest of the old call list
+                dcb.w   8,$FFFF                 ; was jsr VDP_UpdateVisibleTileData / VDP_UpdateSpriteData / VDP_UpdateOSDTileData
                 lea     ($A11100).l,a1
                 move.w  #$100,(a1)
                 lea     ($A10003).l,a0
@@ -68001,7 +68002,8 @@ VDP_UpdateSpriteData_LinksDone:
                 subq.w  #2,d0
 
 loc_FED10:                              ; CODE XREF: VDP_UpdateSpriteData+13C↑j
-                and.w   d0,(s_level_data_load_status_flags).l
+                bra.s   *+2+4                   ; was and.w d0,(s_level_data_load_status_flags).l:
+                dc.w    $FFFF,$FFFF             ; VBlank_RunUpdates_Opt clears the bit later
 
 loc_FED16:                              ; CODE XREF: VDP_UpdateSpriteData+E↑j
                 movem.l (sp)+,d2-d5/a2-a4

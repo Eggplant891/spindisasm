@@ -2377,3 +2377,42 @@ VDP_SendSpriteData_Column_Opt:
                 adda.w  d0,a1
                 dbf     d2,@row
                 jmp     loc_D8C9C
+
+; ---------------------------------------------------------------------------
+; VBlank updates, reordered (called from IRQ_VBlank)
+;
+; The sprite update (SAT writes and sprite tile uploads: dense VDP writes)
+; now runs first, so it uses the vertical blank, where VDP writes are fast.
+; The palette, plane tile (scrolling) and OSD updates follow in their
+; original order. The plane tile update is CPU-heavy with one VDP write per
+; tilemap entry, so it barely stalls if it runs on into active display.
+;
+; VDP_UpdateVisibleTileData only runs while bit 1 or 2 of
+; s_level_data_load_status_flags is set, and VDP_UpdateSpriteData used to
+; clear one of them at its end, so that clear now happens here after the
+; plane tile update (VDP_UpdateSpriteData's own clear is disabled), with the
+; same mask: $FFFD when 1 - s_alternating_sprite_buffer_index_question is 0,
+; else $FFFB.
+; d0-d1/a0-a1 are saved by IRQ_VBlank.
+; ---------------------------------------------------------------------------
+
+VBlank_RunUpdates_Opt:
+                move.l  d2,-(sp)
+                move.w  (s_level_data_load_status_flags).l,d2
+                andi.w  #6,d2                           ; will VDP_UpdateSpriteData run?
+                jsr     VDP_UpdateSpriteData
+                jsr     VDP_UpdatePaletteData
+                jsr     VDP_UpdateVisibleTileData
+                tst.w   d2
+                beq.s   @flags_done
+                move.w  #$FFFD,d0
+                moveq   #1,d1
+                sub.w   (s_alternating_sprite_buffer_index_question).l,d1
+                beq.s   @mask
+                subq.w  #2,d0
+@mask:
+                and.w   d0,(s_level_data_load_status_flags).l
+@flags_done:
+                jsr     VDP_UpdateOSDTileData
+                move.l  (sp)+,d2
+                rts

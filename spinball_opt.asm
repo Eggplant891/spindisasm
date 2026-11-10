@@ -2335,3 +2335,45 @@ VDP_SpriteQueue_Opt:
 
 @done:
                 jmp     loc_FECCA
+
+; ---------------------------------------------------------------------------
+; VDP_SendSpriteData: one full column of sprite tile data (loc_D8C94).
+; Copies d3 rows of one long each, from (a1) with a stride of d0 bytes, to
+; the VDP data port in a2: whole groups of 8 rows in an unrolled loop, then
+; the rest one at a time. Same writes in the same order. A row count of 0
+; runs the original loop (which then copies 65536 rows, as before). Uses
+; only the registers the original loop uses (this runs in VBlank).
+; In: d2 = d3 - 1, as set by the original before each column.
+; ---------------------------------------------------------------------------
+
+VDP_SendSpriteData_Column_Opt:
+                move.w  d3,d2
+                beq.s   @original
+                lsr.w   #3,d2                           ; groups of 8 rows
+                beq.s   @rest
+                subq.w  #1,d2
+@tile:
+                rept    8
+                move.l  (a1),(a2)
+                adda.w  d0,a1
+                endr
+                dbf     d2,@tile
+@rest:
+                move.w  d3,d2
+                andi.w  #7,d2                           ; rows left over
+                beq.s   @done
+                subq.w  #1,d2
+@rest_row:
+                move.l  (a1),(a2)
+                adda.w  d0,a1
+                dbf     d2,@rest_row
+@done:
+                jmp     loc_D8C9C
+@original:
+                move.w  d3,d2
+                subq.w  #1,d2
+@row:
+                move.l  (a1),(a2)
+                adda.w  d0,a1
+                dbf     d2,@row
+                jmp     loc_D8C9C

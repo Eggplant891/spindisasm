@@ -9760,9 +9760,8 @@ loc_D8C88:                              ; CODE XREF: VDP_SendSpriteData+56↓j
 
 loc_D8C94:                              ; CODE XREF: VDP_SendSpriteData+4A↑j
                                         ; VDP_SendSpriteData+4E↑j ...
-                move.l  (a1),(a2)
-                adda.w  d0,a1
-                dbf     d2,loc_D8C94
+                jmp     VDP_SendSpriteData_Column_Opt ; replaces move.l (a1),(a2) / adda.w d0,a1 / dbf d2,loc_D8C94
+                dc.w    $FFFF
 
 loc_D8C9C:                              ; CODE XREF: VDP_SendSpriteData+5A↑j
                 move.w  d3,d2

@@ -2087,3 +2087,164 @@ RunUpdate_Rings_Opt:
                 movea.l RUR_QUEUE_BASE(a6),a4
                 adda.w  d0,a4
                 rts
+
+; ---------------------------------------------------------------------------
+; VDP_UpdatePaletteData, command 2 (loc_D87EE): for each of the 4 palettes
+; whose upload flag is set, clear the flag and send to CRAM each colour that
+; differs from the copy last sent ($FFED24), updating the copy. Same CRAM
+; writes in the same order as the original; the colours are compared in an
+; unrolled loop and the CRAM write command is built inline instead of by
+; SetCRAMWriteAddr. a0-a1/d0-d1 are saved by IRQ_VBlank, d2-d4/a2-a5 by
+; VDP_UpdatePaletteData.
+; ---------------------------------------------------------------------------
+
+VDPPalette_UploadChanged_Opt:
+                move.w  #$8F02,($C00004).l
+                lea     ($C00004).l,a0
+                lea     ($C00000).l,a1
+                movea.l #s_palette_upload_flag,a4
+                movea.l #s_palette_colour_data_array,a3 ; colours wanted
+                movea.l #$FFED24,a5                     ; colours last sent to CRAM
+                moveq   #0,d2                           ; palette * $20, in the command's address field
+                moveq   #3,d3
+@palette:
+                tst.b   (a4)
+                beq.w   @skip
+                clr.b   (a4)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(0<<16),d1         ; CRAM write, colour 0
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(2<<16),d1         ; CRAM write, colour 1
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(4<<16),d1         ; CRAM write, colour 2
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(6<<16),d1         ; CRAM write, colour 3
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(8<<16),d1         ; CRAM write, colour 4
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(10<<16),d1         ; CRAM write, colour 5
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(12<<16),d1         ; CRAM write, colour 6
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(14<<16),d1         ; CRAM write, colour 7
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(16<<16),d1         ; CRAM write, colour 8
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(18<<16),d1         ; CRAM write, colour 9
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(20<<16),d1         ; CRAM write, colour 10
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(22<<16),d1         ; CRAM write, colour 11
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(24<<16),d1         ; CRAM write, colour 12
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(26<<16),d1         ; CRAM write, colour 13
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(28<<16),d1         ; CRAM write, colour 14
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                move.w  (a3)+,d0
+                cmp.w   (a5)+,d0
+                beq.s   *+2+16                          ; unchanged: skip the next five instructions
+                move.l  #$C0000000+(30<<16),d1         ; CRAM write, colour 15
+                add.l   d2,d1
+                move.l  d1,(a0)
+                move.w  d0,(a1)
+                move.w  d0,-2(a5)
+                bra.s   @next
+@skip:
+                lea     $20(a3),a3
+                lea     $20(a5),a5
+@next:
+                addq.l  #1,a4
+                addi.l  #$20<<16,d2
+                dbf     d3,@palette
+                jmp     loc_D8BA6

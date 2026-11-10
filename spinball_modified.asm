@@ -9237,7 +9237,8 @@ loc_D87DE:                              ; CODE XREF: VDP_UpdatePaletteData+68↑
 ; ---------------------------------------------------------------------------
 
 loc_D87EE:                              ; DATA XREF: VDP_UpdatePaletteData+32↑o
-                move.w  #$8F02,($C00004).l
+                jmp     VDPPalette_UploadChanged_Opt ; replaces move.w #$8F02,($C00004).l
+                dc.w    $FFFF
                 clr.w   d3
                 movea.l #s_palette_upload_flag,a0
                 lea     (a0,d3.w),a0

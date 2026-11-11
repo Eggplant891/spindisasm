@@ -126,7 +126,7 @@ dword_132C:     dc.l $2E0028, $8AE026A, $C440A22, $EE00CE, $EEE, $AAA0666
                 dc.l $28000E, $EE, $CE00AC, $8A0068, $240000, $CCC0E6A
                 dc.l $C080C06, $40400EE, $E0E0EEE, 0
                 dc.l $EE0666, $C880C44
-byte_1388:      dc.b $A                 ; DATA XREF: ROM:rom_bonus_stage_tooth_scores↓o
+byte_1388:      dc.b $A                 ; DATA XREF: ROM:toothScores↓o
                                         ; RunCollisionAndLogic_LavaPowerhouse+3D0↓o ...
                 dc.b $22, 6, $22
                 dc.l $C440A22, $E000C0, $800444, $40028, 0
@@ -4883,7 +4883,7 @@ aI:             dc.b 8,'I ',0
                 dc.l $20082009, $20062007, $20072008, $20093071, $20562056
                 dc.l $30713071
 unk_493E0:      dc.b $30 ; 0            ; DATA XREF: sub_F6BF6:loc_F6D7A↓o
-                                        ; BonusStage_CheckEggCollision+346↓o ...
+                                        ; CheckEggCollision+346↓o ...
                 dc.b $71, $20, 0
 a00800q000800q0008:dc.b '00800q0.00800q0.00800q0.00808.',0
                 dc.b '[',0
@@ -50350,7 +50350,7 @@ byte_9FFF7:     dc.b $E8                ; DATA XREF: ROM:off_A1450↓o
                 dc.b $A8, $89, $26
 byte_A0000:     dc.b $A9, $A4, $92      ; DATA XREF: ROM:0000EF24↑o
                                         ; ROM:0005F1D8↑o ...
-byte_A0003:     dc.b $49                ; DATA XREF: ROM:rom_bonus_stage_chamber_messages↓o
+byte_A0003:     dc.b $49                ; DATA XREF: ROM:ChamberMessages↓o
 byte_A0004:     dc.b $2A                ; DATA XREF: ROM:00077D50↑o
 byte_A0005:     dc.b $2E, $BA, 8        ; DATA XREF: ROM:rom_intro_tile_layout_robotnik_ship_static↓o
 byte_A0008:     dc.b $23, $8C           ; DATA XREF: ROM:rom_intro_tile_layout_veg_o_fortress_empty_topsection↓o
@@ -53180,7 +53180,7 @@ off_A881E:      dc.l off_A1964          ; DATA XREF: sub_F5C98+46↓o
                                         ; sub_F5D02+C2↓o
                 dc.l off_A196C
                 dc.l off_A1408
-rom_GEMS_Driver:   dc.w $F3ED              ; DATA XREF: LoadGEMSSoundDriver+14↓o
+rom_GEMS_Driver:   dc.w $F3ED              ; DATA XREF: gemsloadz80+14↓o
                 dc.b $56 ; V
                 dc.b $31, $20, $1B
                 dc.l $C3C30800, $FF, $FFFFFF00
@@ -53540,8 +53540,8 @@ off_AA000:      dc.l dword_FC+3         ; DATA XREF: ROM:00024B6C↑o
                 dc.l $18DA1107, $1802DD, $19DD7E00, $67FEFFC8, $CB7F20F3
                 dc.l $DD7E02B9, $20EDDD7E, $3B820E7, $7CE627FE, $262807E6
                 dc.l $27F6C0DD, $77007CC9
-rom_GEMS_Instruments:    dc.l %10010011100000001 ; DATA XREF: LoadGEMSSoundDriver+1A↓o
-                                        ; InitGEMS+1C↓o
+rom_GEMS_Instruments:    dc.l %10010011100000001 ; DATA XREF: gemsloadz80+1A↓o
+                                        ; gemsinit+1C↓o
                 dc.l $4E017501, $9C01C301, $EA011102, $38025F02, $8602AD02
                 dc.l $D402FB02, $22034903, $70039703, $BE03E503, $C043304
                 dc.l $5A048104, $A804CF04, $F6041D05, $24052B05, $52057905
@@ -53883,13 +53883,13 @@ dword_AB000:    dc.l $E517F9F, $9F1FFF61, $19F8000, $E25E425, $E4238C17
                 dc.l $7F9F9F1F, $FF38091F, $14143742, $121F0505, $181FFF1F
                 dc.l $FF1FFF1F
                 dc.b $FF, $B, 0
-rom_GEMS_Envelopes:     dc.b $C                 ; DATA XREF: InitGEMS+26↓o
+rom_GEMS_Envelopes:     dc.b $C                 ; DATA XREF: gemsinit+26↓o
                 dc.l $15001E, $30003C, $510000, $192C01, $4350FB00, $200
                 dc.l $2738FF, $1C, $FEFF3802, $38FEFF, $36020036, $FEFF0014
                 dc.l $F0A00, $131D000D, $A000000, $1CFEFF, $38020038, $FEFF3802
                 dc.l $38FEFF, $1C020000, $20FA
                 dcb.b 2,0
-rom_GEMS_Sequences:  dc.w $FC00              ; DATA XREF: InitGEMS+30↓o
+rom_GEMS_Sequences:  dc.w $FC00              ; DATA XREF: gemsinit+30↓o
                 dc.b $11
                 dc.b 1, $12, 1
                 dc.l $25012601, $3D013E01, $3F015001, $5D017001, $71018401
@@ -58861,7 +58861,7 @@ unk_B3998:      dc.b $C1                ; DATA XREF: ROM:00031854↑o
                 dc.l $7200796D, $61647205, $89C540, $458ACA49, $60C06A7F
                 dc.l $61566600, $62007205, $84CC18, $C072007D
                 dc.b $60 ; `
-rom_GEMS_Samples:     dc.b $25, 8, 1          ; DATA XREF: InitGEMS+3A↓o
+rom_GEMS_Samples:     dc.b $25, 8, 1          ; DATA XREF: gemsinit+3A↓o
                 dc.l off_70+3
                 dc.b  $A
                 align 4
@@ -76622,8 +76622,8 @@ off_D2138:      dc.l off_CB108          ; DATA XREF: sub_FA588+D18↓o
                 dc.b $32 ; 2
                 dc.l dword_CF4+$2D
                 dc.b $38
-rom_bonus_stage_anim_drop_target_fall:      dc.l off_CB0FA          ; DATA XREF: BonusStage_CheckDropCollision+4A↓o
-                                        ; BonusStage_CheckDropCollision+90↓o ...
+rom_bonus_stage_anim_drop_target_fall:      dc.l off_CB0FA          ; DATA XREF: CheckDropCollision+4A↓o
+                                        ; CheckDropCollision+90↓o ...
                 dc.b   2
                 dc.l dword_CF4+$2D
                 dc.b $4C
@@ -76649,8 +76649,8 @@ off_D219C:      dc.l off_CB01C          ; DATA XREF: sub_FA588+BEA↓o
                 dc.b  $A
                 dc.l dword_CF4+$2D
                 dc.b $9C
-rom_bonus_stage_anim_outer_tooth_spin:      dc.l off_CB02A          ; DATA XREF: BonusStage_CheckRobotnikCollision+1E2↓o
-                                        ; BonusStage_CheckRobotnikCollision+328↓o
+rom_bonus_stage_anim_outer_tooth_spin:      dc.l off_CB02A          ; DATA XREF: CheckRobotnikCollision+1E2↓o
+                                        ; CheckRobotnikCollision+328↓o
                 dc.b   1
                 dc.l dword_CF4+$2D
                 dc.b $B0
@@ -76660,8 +76660,8 @@ rom_bonus_stage_anim_outer_tooth_spin:      dc.l off_CB02A          ; DATA XREF:
                 dc.l $B0380100, $D21EC, $CB02A, $101000D, $21F6000C, $B0380100
                 dc.l $D2200, $CB01C, $101000D
                 dc.b $21, $9C
-rom_bonus_stage_anim_outer_tooth_break:      dc.l off_CB02A          ; DATA XREF: BonusStage_CheckRobotnikCollision:loc_F80AE↓o
-                                        ; BonusStage_CheckRobotnikCollision:loc_F81F4↓o
+rom_bonus_stage_anim_outer_tooth_break:      dc.l off_CB02A          ; DATA XREF: CheckRobotnikCollision:loc_F80AE↓o
+                                        ; CheckRobotnikCollision:loc_F81F4↓o
                 dc.l dword_9000C+1
                 dc.b $22 ; "
                 dc.b $14
@@ -76678,8 +76678,8 @@ off_D2296:      dc.l off_CB062          ; DATA XREF: sub_FA588+B7A↓o
                 dc.b  $A
                 dc.l dword_CF4+$2E
                 dc.b $96
-rom_bonus_stage_anim_inner_tooth_spin:      dc.l off_CB070          ; DATA XREF: BonusStage_CheckRobotnikCollision+474↓o
-                                        ; BonusStage_CheckRobotnikCollision+5BA↓o
+rom_bonus_stage_anim_inner_tooth_spin:      dc.l off_CB070          ; DATA XREF: CheckRobotnikCollision+474↓o
+                                        ; CheckRobotnikCollision+5BA↓o
                 dc.b   1
                 dc.l dword_CF4+$2E
                 dc.b $AA, 0, $C
@@ -76687,8 +76687,8 @@ rom_bonus_stage_anim_inner_tooth_spin:      dc.l off_CB070          ; DATA XREF:
                 dc.l $D22C8, $CB062, $101000D, $22D2000C, $B0700100, $D22DC
                 dc.l $CB07E, $100000D, $22E6000C, $B0700101, $D22F0, $CB07E
                 dc.l $100000D, $22FA000C, $B0620101, $D2296
-rom_bonus_stage_anim_inner_tooth_break:      dc.l off_CB070          ; DATA XREF: BonusStage_CheckRobotnikCollision:loc_F8340↓o
-                                        ; BonusStage_CheckRobotnikCollision:loc_F8486↓o
+rom_bonus_stage_anim_inner_tooth_break:      dc.l off_CB070          ; DATA XREF: CheckRobotnikCollision:loc_F8340↓o
+                                        ; CheckRobotnikCollision:loc_F8486↓o
                 dc.l dword_70004+9
                 dc.b $23 ; #
                 dc.b $E, 0, $C
@@ -76787,7 +76787,7 @@ off_D2638:      dc.l off_CEFF8          ; DATA XREF: sub_FA588+160A↓o
                 dc.b  $A
                 dc.l dword_CF4+$32
                 dc.b $38
-rom_bonus_stage_anim_egg_wrecked:      dc.l byte_D2128         ; DATA XREF: BonusStage_CheckEggCollision+33A↓o
+rom_bonus_stage_anim_egg_wrecked:      dc.l byte_D2128         ; DATA XREF: CheckEggCollision+33A↓o
                 dc.b   1
                 dc.b $1A
                 dc.l off_D264C
@@ -76813,27 +76813,27 @@ off_D27DC:      dc.l off_CF04E          ; DATA XREF: sub_FA588+1804↓o
                 dc.b $37 ; 7
                 dc.l dword_CF4+$33
                 dc.b $DC
-rom_bonus_stage_anim_cage1:      dc.l off_CF06A          ; DATA XREF: BonusStage_CheckEggCollision:loc_F889C↓o
+rom_bonus_stage_anim_cage1:      dc.l off_CF06A          ; DATA XREF: CheckEggCollision:loc_F889C↓o
                 dc.b  $A
                 dc.l dword_CF4+$33
                 dc.b $E6
-rom_bonus_stage_anim_cage2:      dc.l off_CF086          ; DATA XREF: BonusStage_CheckEggCollision:loc_F88D4↓o
+rom_bonus_stage_anim_cage2:      dc.l off_CF086          ; DATA XREF: CheckEggCollision:loc_F88D4↓o
                 dc.b  $A
                 dc.l dword_CF4+$33
                 dc.b $F0
-rom_bonus_stage_anim_cage3:      dc.l off_CF0A2          ; DATA XREF: BonusStage_CheckEggCollision:loc_F88F0↓o
+rom_bonus_stage_anim_cage3:      dc.l off_CF0A2          ; DATA XREF: CheckEggCollision:loc_F88F0↓o
                 dc.b  $A
                 dc.l dword_CF4+$33
                 dc.b $FA
-rom_bonus_stage_anim_cage4:      dc.l off_CF0BE          ; DATA XREF: BonusStage_CheckEggCollision:loc_F8918↓o
+rom_bonus_stage_anim_cage4:      dc.l off_CF0BE          ; DATA XREF: CheckEggCollision:loc_F8918↓o
                 dc.b  $A
                 dc.l dword_CF4+$34
                 dc.b 4
-rom_bonus_stage_anim_cage5:      dc.l off_CF0DA          ; DATA XREF: BonusStage_CheckEggCollision:loc_F893E↓o
+rom_bonus_stage_anim_cage5:      dc.l off_CF0DA          ; DATA XREF: CheckEggCollision:loc_F893E↓o
                 dc.b $A
                 dc.l dword_CF4+$34
                 dc.b $E
-rom_bonus_stage_anim_egg_shard1:      dc.l off_CF06A          ; DATA XREF: BonusStage_CheckEggCollision:loc_F887E↓o
+rom_bonus_stage_anim_egg_shard1:      dc.l off_CF06A          ; DATA XREF: CheckEggCollision:loc_F887E↓o
                 dc.b 2
                 dc.l dword_CF4+$34
                 dc.b $22, 0, $C
@@ -76843,7 +76843,7 @@ off_D2836:      dc.l off_CF05C          ; DATA XREF: sub_FA588+17AE↓o
                 dc.b $A
                 dc.l dword_CF4+$34
                 dc.b $36
-rom_bonus_stage_anim_egg_shard2:      dc.l off_CF086          ; DATA XREF: BonusStage_CheckEggCollision:loc_F88C6↓o
+rom_bonus_stage_anim_egg_shard2:      dc.l off_CF086          ; DATA XREF: CheckEggCollision:loc_F88C6↓o
                 dc.b   2
                 dc.l dword_CF4+$34
                 dc.b $4A, 0, $C
@@ -76853,7 +76853,7 @@ off_D285E:      dc.l off_CF078          ; DATA XREF: sub_FA588+1758↓o
                 dc.b  $A
                 dc.l dword_CF4+$34
                 dc.b $5E
-rom_bonus_stage_anim_egg_shard3:      dc.l off_CF0A2          ; DATA XREF: BonusStage_CheckEggCollision:loc_F88E2↓o
+rom_bonus_stage_anim_egg_shard3:      dc.l off_CF0A2          ; DATA XREF: CheckEggCollision:loc_F88E2↓o
                 dc.b   2
                 dc.l dword_CF4+$34
                 dc.b $72, 0, $C
@@ -76864,7 +76864,7 @@ off_D2886:      dc.l off_CF094          ; DATA XREF: sub_FA588+1702↓o
                 dc.b  $A
                 dc.l dword_CF4+$34
                 dc.b $86
-rom_bonus_stage_anim_egg_shard4:      dc.l off_CF0BE          ; DATA XREF: BonusStage_CheckEggCollision:loc_F88FE↓o
+rom_bonus_stage_anim_egg_shard4:      dc.l off_CF0BE          ; DATA XREF: CheckEggCollision:loc_F88FE↓o
                 dc.b   2
                 dc.l dword_CF4+$34
                 dc.b $9A, 0, $C
@@ -76874,7 +76874,7 @@ off_D28AE:      dc.l off_CF0B0          ; DATA XREF: sub_FA588+16AC↓o
                 dc.b  $A
                 dc.l dword_CF4+$34
                 dc.b $AE
-rom_bonus_stage_anim_egg_shard5:      dc.l off_CF0DA          ; DATA XREF: BonusStage_CheckEggCollision:loc_F8930↓o
+rom_bonus_stage_anim_egg_shard5:      dc.l off_CF0DA          ; DATA XREF: CheckEggCollision:loc_F8930↓o
                 dc.b   2
                 dc.l dword_CF4+$34
                 dc.b $C2, 0, $C
@@ -76889,7 +76889,7 @@ off_D28E0:      dc.l off_CC6FA          ; DATA XREF: sub_FA588+112C↓o
                 dc.b $64 ; d
                 dc.l dword_CF4+$34
                 dc.b $E0
-rom_bonus_stage_anim_chamber_first_hit:      dc.l off_CC138          ; DATA XREF: BonusStage_CheckChamberCollision:loc_F8DFC↓o
+rom_bonus_stage_anim_chamber_first_hit:      dc.l off_CC138          ; DATA XREF: CheckChamberCollision:loc_F8DFC↓o
                 dc.b   2
                 dc.l dword_CF4+$34
                 dc.b $F4
@@ -76902,7 +76902,7 @@ rom_bonus_stage_anim_chamber_first_hit:      dc.l off_CC138          ; DATA XREF
                 dc.l $200000D, $2976000C, $C1A60200, $D2980, $CC1BC, $200000D
                 dc.l $298A000C, $C1220200, $D2994, $CC6FA, $2800000D
                 dc.b $29, $8A
-rom_bonus_stage_anim_chamber_third_hit:      dc.l off_CC138          ; DATA XREF: BonusStage_CheckChamberCollision:loc_F8E10↓o
+rom_bonus_stage_anim_chamber_third_hit:      dc.l off_CC138          ; DATA XREF: CheckChamberCollision:loc_F8E10↓o
                 dc.b   1
                 dc.l dword_CF4+$35
                 dc.b $A8
@@ -76997,8 +76997,8 @@ byte_D2BE1:     dc.b $E2, 0, $C         ; DATA XREF: ROM:000D2BE8↓o
                 dc.b $C6
                 dc.b $18, $14, 0
                 dc.l byte_D2BE1+1
-rom_bonus_stage_anim_pilot_spin:      dc.l off_CC328          ; DATA XREF: BonusStage_CheckSaucerCollision+1CC↓o
-                                        ; BonusStage_CheckSaucerCollision+20E↓o
+rom_bonus_stage_anim_pilot_spin:      dc.l off_CC328          ; DATA XREF: CheckSaucerCollision+1CC↓o
+                                        ; CheckSaucerCollision+20E↓o
                 dc.b   3
                 dc.b $15, 0, $D
                 dc.l $2BF6000C, $C36E0300, $D2C00, $CC394, $300000D, $2C0A000C
@@ -77014,7 +77014,7 @@ off_D2C3C:      dc.l dword_CC34C+$22    ; DATA XREF: ROM:000D2C38↑o
                 dc.l $2C5A000C, $C4100300, $D2C64, $CC436, $300000D, $2C6E000C
                 dc.l $C47C0500, $D2C78, $CC508, $1E00000D, $2C82000C, $C4D22D00
                 dc.l $D2C8C, $CC508, $1E00000D, $2C96000C, $C5081E18, $D2CA0
-rom_bonus_stage_anim_ship_spin_right:      dc.l off_CC666          ; DATA XREF: BonusStage_CheckSaucerCollision:loc_F958E↓o
+rom_bonus_stage_anim_ship_spin_right:      dc.l off_CC666          ; DATA XREF: CheckSaucerCollision:loc_F958E↓o
                 dc.b   1
                 dc.b $14, 0, $D
                 dc.b $2C ; ,
@@ -77027,7 +77027,7 @@ rom_bonus_stage_anim_ship_spin_right:      dc.l off_CC666          ; DATA XREF: 
                 dc.l $C6180100, $D2D2C, $CC5CA, $100000D, $2D36000C, $C5840100
                 dc.l $D2D40, $CC53E, $100000D
                 dc.b $2B, $6A
-rom_bonus_stage_anim_ship_spin_left:      dc.l off_CC666          ; DATA XREF: BonusStage_CheckSaucerCollision:loc_F954C↓o
+rom_bonus_stage_anim_ship_spin_left:      dc.l off_CC666          ; DATA XREF: CheckSaucerCollision:loc_F954C↓o
                 dc.b   1
                 dc.b $15
                 dc.l off_D2D54
@@ -77041,7 +77041,7 @@ dword_D2D58:    dc.l $100000D, $2D5E000C, $C6660114, $D2D68, $CC618, $100000D
                 dc.l $2DEA000C, $C53E0115, $D2B6A, $CC1D2, $3C00000D, $2DF4000C
                 dc.l $C1E83C00, $D2DFE, $CC1FE, $3C00000D, $2E08000C, $C2143C00
                 dc.l $D2E12, $CC232, $3C14000D, $2E1C000C, $C2403C14, $D2E26
-off_D2E30:      dc.l off_CC256          ; DATA XREF: ROM:rom_bonus_stage_chamber_creatures↓o
+off_D2E30:      dc.l off_CC256          ; DATA XREF: ROM:ChamberCreatures↓o
                 dc.b   1
                 dc.l dword_CF4+$3A
                 dc.b $3A, 0, $C
@@ -77076,7 +77076,7 @@ off_D2E80:      dc.l off_CF2A2          ; DATA XREF: sub_F6BF6+42E↓o
                 dc.l dword_CF4+$3A
                 dc.b $8A, 0, $C
                 dc.l $F2C00100, $D2E80
-off_D2E94:      dc.l off_C8EEC          ; DATA XREF: BonusStage_StartExplosion+56↓o
+off_D2E94:      dc.l off_C8EEC          ; DATA XREF: StartExplosion+56↓o
                 dc.b   2
                 dc.l dword_CF4+$3A
                 dc.b $9E, 0, $C
@@ -77099,7 +77099,7 @@ off_D2EF8:      dc.l dword_C8F08+$10    ; DATA XREF: ROM:000D2EF4↑o
                 dc.l $100000D, $2F02000C, $8F2E0100, $D2F0C, $C8F44, $100000D
                 dc.l $2F16000C, $8F8A0100, $D2F20, $C8FD0, $117000D, $2F2A000C
                 dc.l $8EECC800, $D2F2A
-off_D2F34:      dc.l off_C8EEC          ; DATA XREF: BonusStage_StartSmallExplosion+56↓o
+off_D2F34:      dc.l off_C8EEC          ; DATA XREF: StartSmallExplosion+56↓o
                 dc.b   2
                 dc.l dword_CF4+$3B
                 dc.b $3E, 0, $C
@@ -77126,23 +77126,23 @@ off_D2F8E:      dc.l off_D0EC0          ; DATA XREF: sub_FA588+E6C↓o
                 dc.l dword_D0ECC+$32
                 dc.l $F00000D, $2F8E000D, $F3C0F00, $D2FAC, $D0F7A, $F00000D
                 dc.b $2F, $A2
-rom_bonus_stage_anim_crab_hit:      dc.l off_D1034          ; DATA XREF: BonusStage_CheckSlidingThumperCollision+236↓o
+rom_bonus_stage_anim_crab_hit:      dc.l off_D1034          ; DATA XREF: CheckSlidingThumperCollision+236↓o
                 dc.b $1E
                 dc.l dword_CF4+$3B
                 dc.b $8E
-rom_bonus_stage_anim_crab_hit_noshield:      dc.l off_D1072          ; DATA XREF: BonusStage_CheckSlidingThumperCollision+24C↓o
+rom_bonus_stage_anim_crab_hit_noshield:      dc.l off_D1072          ; DATA XREF: CheckSlidingThumperCollision+24C↓o
                 dc.b $1E
                 dc.l dword_CF4+$3B
                 dc.b $A2
-rom_bonus_stage_anim_crab_flinch:      dc.l off_D0FB8          ; DATA XREF: BonusStage_CheckSlidingThumperCollision:loc_F9362↓o
+rom_bonus_stage_anim_crab_flinch:      dc.l off_D0FB8          ; DATA XREF: CheckSlidingThumperCollision:loc_F9362↓o
                 dc.b $1E
                 dc.l dword_CF4+$3B
                 dc.b $8E
-rom_bonus_stage_anim_crab_flinch_noshield:      dc.l off_D0FF6          ; DATA XREF: BonusStage_CheckSlidingThumperCollision+280↓o
+rom_bonus_stage_anim_crab_flinch_noshield:      dc.l off_D0FF6          ; DATA XREF: CheckSlidingThumperCollision+280↓o
                 dc.b $1E
                 dc.l dword_CF4+$3B
                 dc.b $A2
-rom_bonus_stage_anim_crab_die:      dc.l off_D1072          ; DATA XREF: BonusStage_CheckSlidingThumperCollision+1CE↓o
+rom_bonus_stage_anim_crab_die:      dc.l off_D1072          ; DATA XREF: CheckSlidingThumperCollision+1CE↓o
                 dc.b   4
                 dc.b $1B
                 dc.l off_D2FE8
@@ -77163,7 +77163,7 @@ off_D2FE8:      dc.l off_D1072          ; DATA XREF: ROM:000D2FE4↑o
                 dc.l $2128041B, $D3100, $D2128, $403000D
                 dc.b $31 ; 1
                 align 2
-rom_bonus_stage_anim_chicken:      dc.l off_D0E54          ; DATA XREF: BonusStage_CheckThumperCollision+1CC↓o
+rom_bonus_stage_anim_chicken:      dc.l off_D0E54          ; DATA XREF: CheckThumperCollision+1CC↓o
                                         ; sub_FA588+EFE↓o ...
                 dc.b   2
                 dc.l dword_CF4+$3D
@@ -77207,7 +77207,7 @@ off_D32B2:      dc.l off_30003+3        ; DATA XREF: sub_F6BF6+1C8↓o
                 dc.l $4A004B, $4C004D, $4E004F
                 dcb.l $1E,$500050
                 dc.b 0, $50
-rom_math_tan_lookup_table:     dc.w 0                  ; DATA XREF: Math_bsearchtan+34↓o
+tanTable:     dc.w 0                  ; DATA XREF: bsearchtan+34↓o
                 dc.l 0
                 dc.l unk_40000
                 dc.l unk_90000
@@ -77229,22 +77229,22 @@ rom_math_tan_lookup_table:     dc.w 0                  ; DATA XREF: Math_bsearch
                 dc.l $6500000, $71E0000, $8250000, $9840000, $B6E0000
                 dc.l $E4D0000, $13150000, $1CA30000, $394A7FFF
                 dcb.b 2,$FF
-rom_bonus_stage_tooth_scores:      dc.l byte_1388          ; DATA XREF: BonusStage_CheckRobotnikCollision+254↓o
-                                        ; BonusStage_CheckRobotnikCollision+39A↓o ...
+toothScores:      dc.l byte_1388          ; DATA XREF: CheckRobotnikCollision+254↓o
+                                        ; CheckRobotnikCollision+39A↓o ...
                 align $10
                 dc.b $1F
                 dc.b $40
                 dcb.b 2,0
                 dc.l $27100000
                 dc.b $4E, $20
-rom_bonus_stage_tooth_messages:      dc.l unk_20002          ; DATA XREF: BonusStage_CheckRobotnikCollision:loc_F8100↓o
-                                        ; BonusStage_CheckRobotnikCollision+3B8↓o ...
+toothMessages:      dc.l unk_20002          ; DATA XREF: CheckRobotnikCollision:loc_F8100↓o
+                                        ; CheckRobotnikCollision+3B8↓o ...
                 dc.l off_30003
-rom_bonus_stage_ball_in_head_scores:     dc.w 0                  ; DATA XREF: BonusStage_CheckRobotnikCollision+2D0↓o
-                                        ; BonusStage_CheckRobotnikCollision+416↓o ...
+ballInHeadScores:     dc.w 0                  ; DATA XREF: CheckRobotnikCollision+2D0↓o
+                                        ; CheckRobotnikCollision+416↓o ...
                 dc.l 1, $86A00000, $4E200000, $1F400000
                 dcb.b 2,0
-rom_bonus_stage_cluck_hit_score:      dc.b   3                ; DATA XREF: BonusStage_CheckCluckCollisions+21E↓o
+cluckHitScore:      dc.b   3                ; DATA XREF: CheckCluckCollisions+21E↓o
                 dc.b $E8
                 dc.b   7
                 dc.b $D0, $B, $B8
@@ -77252,31 +77252,31 @@ rom_bonus_stage_cluck_hit_score:      dc.b   3                ; DATA XREF: Bonus
                 dc.b $B8, $13, $88
                 dc.l $1F401F40
                 dc.b $27, $10
-rom_bonus_stage_cluck_destroyed_score:     dc.w $1F40              ; DATA XREF: BonusStage_CheckCluckCollisions+1AC↓o
+cluckDestroyedScore:     dc.w $1F40              ; DATA XREF: CheckCluckCollisions+1AC↓o
                 dc.b $1F
                 dc.b $40, $27, $10
                 dc.l $27104E20, $4E20C350
                 dc.b $86
                 dc.b $A0
-rom_bonus_stage_cluck_destroyed_message:     dc.w $27                ; DATA XREF: BonusStage_CheckCluckCollisions+1CA↓o
+cluckDestroyedMessage:     dc.w $27                ; DATA XREF: CheckCluckCollisions+1CA↓o
                 dc.l $270028, $280029, $29002A
                 dc.b 0, $2A
-rom_bonus_stage_chamber_creatures:      dc.l off_D2E30          ; DATA XREF: BonusStage_CheckChamberCollision+2A↓o
+ChamberCreatures:      dc.l off_D2E30          ; DATA XREF: CheckChamberCollision+2A↓o
                 dc.l dword_D2D58+$CE
                 dc.l dword_D2D58+$A6
                 dc.l dword_D2D58+$B0
                 dc.l dword_D2D58+$BA
                 dc.l dword_D2D58+$C4
                 dc.l dword_D2D58+$9C
-rom_bonus_stage_chamber_messages:      dc.l byte_A0003         ; DATA XREF: BonusStage_CheckChamberCollision+210↓o
+ChamberMessages:      dc.l byte_A0003         ; DATA XREF: CheckChamberCollision+210↓o
                 dc.l dword_50008+6
                 dc.l loc_F000C+2
                 dc.w $F
-rom_bonus_stage_chamber_scores:      dc.b $1F                ; DATA XREF: BonusStage_CheckChamberCollision+228↓o
+ChamberScores:      dc.b $1F                ; DATA XREF: CheckChamberCollision+228↓o
                 dc.b $40, $1F, $40
                 dc.l $1F402710, $27102710
                 dc.b $27, $10
-rom_bonus_stage_point_list:     dc.w $21                ; DATA XREF: BonusStage_CheckPlayfieldCollisions+8A4↓o
+pointList:     dc.w $21                ; DATA XREF: CheckPlayfieldCollisions+8A4↓o
                 dc.l off_5C+1
                 dc.l off_3C+1
                 dc.l off_2C+3
@@ -77286,16 +77286,16 @@ rom_bonus_stage_point_list:     dc.w $21                ; DATA XREF: BonusStage_
                 dc.l $E7, $2F, $E7, $2A, $108, $39, $108, $5A, $10D, $89
                 dc.l $DE, $C
                 dcb.b 2,0
-rom_bonus_stage_line_list:     dc.w $46                ; DATA XREF: BonusStage_CheckPlayfieldCollisions+65E↓o
+rom_bonus_stage_line_list:     dc.w $46                ; DATA XREF: CheckPlayfieldCollisions+65E↓o
                 dc.l $C, $46, 0
                 dcb.b 2,0
-word_D360E:     dc.w 0                  ; DATA XREF: BonusStage_CheckPlayfieldCollisions+72C↓o
-                                        ; BonusStage_CheckPlayfieldCollisions+7BE↓o ...
+word_D360E:     dc.w 0                  ; DATA XREF: CheckPlayfieldCollisions+72C↓o
+                                        ; CheckPlayfieldCollisions+7BE↓o ...
                 dcb.b 2,0
-word_D3612:     dc.w $FFFF              ; DATA XREF: BonusStage_CheckPlayfieldCollisions+754↓o
-                                        ; BonusStage_CheckPlayfieldCollisions+786↓o ...
+word_D3612:     dc.w $FFFF              ; DATA XREF: CheckPlayfieldCollisions+754↓o
+                                        ; CheckPlayfieldCollisions+786↓o ...
                 dcb.b 2,0
-word_D3616:     dc.w 0                  ; DATA XREF: BonusStage_CheckPlayfieldCollisions+7F8↓o
+word_D3616:     dc.w 0                  ; DATA XREF: CheckPlayfieldCollisions+7F8↓o
                 dc.l 0
                 dc.l $290000, $460000, $C0000, $EC82, $FFFF9E05, 0
                 dc.l off_9C
@@ -77347,19 +77347,19 @@ word_D3616:     dc.w 0                  ; DATA XREF: BonusStage_CheckPlayfieldCo
                 dc.l 1, 0
                 dc.l $E70000, $2F0000, $1030000, $5D0000, $851B, $DAAC
                 dc.b 0, 1
-rom_bonus_stage_flipper_line_list:     dc.w $4F                ; DATA XREF: BonusStage_CheckPlayfieldCollisions+68↓o
+rom_bonus_stage_flipper_line_list:     dc.w $4F                ; DATA XREF: CheckPlayfieldCollisions+68↓o
                 dcb.b 2,0
-off_D37D6:      dc.l byte_A0000         ; DATA XREF: BonusStage_CheckPlayfieldCollisions+8C↓o
-word_D37DA:     dc.w $84                ; DATA XREF: BonusStage_CheckPlayfieldCollisions+158↓o
+off_D37D6:      dc.l byte_A0000         ; DATA XREF: CheckPlayfieldCollisions+8C↓o
+word_D37DA:     dc.w $84                ; DATA XREF: CheckPlayfieldCollisions+158↓o
                 dcb.b 2,0
-word_D37DE:     dc.w $FFFD              ; DATA XREF: BonusStage_CheckPlayfieldCollisions+17C↓o
+word_D37DE:     dc.w $FFFD              ; DATA XREF: CheckPlayfieldCollisions+17C↓o
                 dcb.b 2,0
-off_D37E2:      dc.l off_F858           ; DATA XREF: BonusStage_CheckPlayfieldCollisions+AE↓o
-                                        ; BonusStage_CheckPlayfieldCollisions+2AE↓o ...
-word_D37E6:     dc.w $FFFF              ; DATA XREF: BonusStage_CheckPlayfieldCollisions+DE↓o
-                                        ; BonusStage_CheckPlayfieldCollisions+274↓o ...
+off_D37E2:      dc.l off_F858           ; DATA XREF: CheckPlayfieldCollisions+AE↓o
+                                        ; CheckPlayfieldCollisions+2AE↓o ...
+word_D37E6:     dc.w $FFFF              ; DATA XREF: CheckPlayfieldCollisions+DE↓o
+                                        ; CheckPlayfieldCollisions+274↓o ...
                 dc.b $C1, $EC
-off_D37EA:      dc.l off_4C+3           ; DATA XREF: BonusStage_CheckPlayfieldCollisions+250↓o
+off_D37EA:      dc.l off_4C+3           ; DATA XREF: CheckPlayfieldCollisions+250↓o
                 align $10
                 dc.l byte_A0000
                 dc.l $840000, $FFFD0000, $F858, $FFFFC1EC, $4D, $A, $87
@@ -77382,7 +77382,7 @@ off_D37EA:      dc.l off_4C+3           ; DATA XREF: BonusStage_CheckPlayfieldCo
                 dc.l $D1B70000, $92D10000, $4A0000, $90000, $760000, $280000
                 dc.l $D1B7, $92D1
                 dcb.b 2,0
-word_D393E:     dc.w $A0                ; DATA XREF: BonusStage_CheckPlayfieldCollisions+26↓o
+word_D393E:     dc.w $A0                ; DATA XREF: CheckPlayfieldCollisions+26↓o
                 dc.l byte_FFFD
                 dc.l off_D4+1
                 dc.l $A, 0
@@ -77403,17 +77403,17 @@ word_D393E:     dc.w $A0                ; DATA XREF: BonusStage_CheckPlayfieldCo
                 dc.l $D1B7FFFF, $6D2F0000, $AE0000, $280000, $DA0000, $90000
                 dc.l $D1B7, $FFFF6D2F
                 dcb.b 2,0
-rom_bonus_stage_flipper_point_list:     dc.w $7D                ; DATA XREF: BonusStage_CheckPlayfieldCollisions+500↓o
+rom_bonus_stage_flipper_point_list:     dc.w $7D                ; DATA XREF: CheckPlayfieldCollisions+500↓o
                 dcb.b 2,0
-word_D3AAE:     dc.w $FFFA              ; DATA XREF: BonusStage_CheckPlayfieldCollisions+51E↓o
+word_D3AAE:     dc.w $FFFA              ; DATA XREF: CheckPlayfieldCollisions+51E↓o
                 dc.l off_80
                 dc.l 2, $83, $B, $80, $15, $7C, $1D, $75, $23, $73, $22
                 dc.l $A7, $FFFA, $A4, 2, $A1, $B, $A4, $15, $A8, $1D, $AF
                 dc.l $23, $B1, $22
                 dcb.b 2,0
-rom_bonus_stage_flipper_base_list:     dc.w $4D                ; DATA XREF: BonusStage_CheckPlayfieldCollisions+3B8↓o
+rom_bonus_stage_flipper_base_list:     dc.w $4D                ; DATA XREF: CheckPlayfieldCollisions+3B8↓o
                 dcb.b 2,0
-off_D3B1E:      dc.l unk_40000          ; DATA XREF: BonusStage_CheckPlayfieldCollisions+3CA↓o
+off_D3B1E:      dc.l unk_40000          ; DATA XREF: CheckPlayfieldCollisions+3CA↓o
                 dc.w $D7
                 dc.l 4
                 dcb.b 2,0

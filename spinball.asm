@@ -773,7 +773,7 @@ loc_6CE:                                ; DATA XREF: ROM:000C2E64↓o
 
 loc_6EE:                                ; DATA XREF: ROM:0001F3D4↓o
                                         ; ROM:0001F3E4↓o
-                jsr     InitGEMS        ; void InitGEMS(void);
+                jsr     gemsinit        ; void gemsinit(void);
                                         ; Initializes GEMS.
 
 loc_6F4:                                ; DATA XREF: ROM:0001A17C↓o
@@ -1210,7 +1210,7 @@ loc_D3EDA:                              ; CODE XREF: AwardScore+32↑j
                 jsr     GEMS_PlayJingle(pc)
                 nop
                 pea     ($28).w
-                jsr     GEMS_PlayExclusiveAudio(pc)
+                jsr     StartSound(pc)
                 nop
                 lea     $20(sp),sp
 
@@ -1923,7 +1923,7 @@ loc_D4674:                              ; DATA XREF: RunLevelIntro+15E↑o
                 movea.l $3A(a0),a0
                 ori.w   #4,6(a0)
                 pea     ($2E).w
-                jsr     GEMS_PlayExclusiveAudio(pc)
+                jsr     StartSound(pc)
                 nop
                 lea     $C(sp),sp
                 bra.w   lbl_continue_and_increment_level_intro_state_idx
@@ -2248,7 +2248,7 @@ loc_D49A0:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 clr.l   (s_incrementing_display_counter).l
                 move.w  #1,(a5)
                 pea     ($21).w
-                jsr     GEMS_PlayExclusiveAudio(pc)
+                jsr     StartSound(pc)
                 nop
                 bra.s   loc_D499A
 ; ---------------------------------------------------------------------------
@@ -2264,7 +2264,7 @@ loc_D49CA:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 bsr.w   AwardScore
                 addq.l  #4,sp
                 pea     ($21).w
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
 
 loc_D49E0:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+19E↓j
                 addq.l  #4,sp
@@ -2331,7 +2331,7 @@ loc_D4A84:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 andi.w  #3,d0
                 bne.s   loc_D4A9C
                 pea     (off_7C).w
-                jsr     GEMS_PlayExclusiveAudio(pc)
+                jsr     StartSound(pc)
                 nop
                 addq.l  #4,sp
 
@@ -2428,7 +2428,7 @@ loc_D4BBA:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 pea     ($2F).w
 
 loc_D4BC8:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+420↓j
-                jsr     GEMS_PlayExclusiveAudio(pc)
+                jsr     StartSound(pc)
                 nop
                 addq.l  #4,sp
                 move.w  #$14,(s_global_timer_countdown).l
@@ -3127,13 +3127,13 @@ GAME_STATE_NORMAL_LEVEL:                              ; DATA XREF: Application_M
                 tst.b   (a5)
                 beq.s   loc_D5318
                 clr.b   (a5)
-                jsr     GEMSResumeAll
+                jsr     gemsresumeall
                 bra.w   WaitForNextMode
 ; ---------------------------------------------------------------------------
 
 loc_D5318:                              ; CODE XREF: Application_MainLoop+DA↑j
                 move.b  #1,(a5)
-                jsr     GEMSPauseAll
+                jsr     gemspauseall
                 jsr     OSD_ClearMessageQueue
                 pea     (aGamePaused).l ; "GAME PAUSED"
                 clr.l   -(sp)
@@ -3427,7 +3427,7 @@ loc_D55D0:                              ; CODE XREF: Level_SetState+FA↑j
                 pea     (5).w
                 jsr     OSD_QueueMessage
                 pea     ($22).w
-                jsr     GEMS_PlayExclusiveAudio(pc)
+                jsr     StartSound(pc)
                 nop
                 lea     $1C(sp),sp
                 bra.s   SetGameState_BOSS_ROOM_EXPLODING
@@ -3452,7 +3452,7 @@ SetGameState_BOSS_ROOM_EXPLODING:                              ; CODE XREF: Leve
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMS_PlayExclusiveAudio:                               ; CODE XREF: AwardScore+DE↑p
+StartSound:                               ; CODE XREF: AwardScore+DE↑p
                                         ; RunLevelIntro+19E↑p ...
 
 arg_0           =  4
@@ -3463,13 +3463,13 @@ arg_0           =  4
                 beq.s   loc_D5628
                 move.w  d2,d0
                 move.l  d0,-(sp)
-                jsr     GEMSStartSong
+                jsr     gemsstartsong
                 addq.l  #4,sp
 
-loc_D5628:                              ; CODE XREF: GEMS_PlayExclusiveAudio+C↑j
+loc_D5628:                              ; CODE XREF: StartSound+C↑j
                 move.l  (sp)+,d2
                 rts
-; End of function GEMS_PlayExclusiveAudio
+; End of function StartSound
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -3490,7 +3490,7 @@ arg_0           =  4
                 nop
                 move.w  d2,d0
                 move.l  d0,-(sp)
-                jsr     GEMSStartSong
+                jsr     gemsstartsong
                 addq.l  #4,sp
                 move.w  d2,($FF548E).l
 
@@ -3511,7 +3511,7 @@ GEMS_PlayAudioOnceThenClearQueuedAudio:                              ; CODE XREF
                 blt.s   loc_D567A
                 move.w  (a2),d0
                 move.l  d0,-(sp)
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 addq.l  #4,sp
                 move.w  #$FFFF,(a2)
 
@@ -3537,7 +3537,7 @@ arg_0           =  4
                 nop
                 move.w  d2,d0
                 move.l  d0,-(sp)
-                jsr     GEMSStartSong
+                jsr     gemsstartsong
                 addq.l  #4,sp
                 move.w  d2,(s_current_jingle_playing).l
 
@@ -3557,7 +3557,7 @@ GEMS_SendJingleToZ80:                              ; CODE XREF: GEMS_PlayJingle+
                 blt.s   loc_D56C4
                 move.w  (a2),d0
                 move.l  d0,-(sp)
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 addq.l  #4,sp
                 move.w  #$FFFF,(a2)
 
@@ -3572,7 +3572,7 @@ loc_D56C4:                              ; CODE XREF: GEMS_SendJingleToZ80+A↑j
 
 GEMS_MuteAllSounds:                              ; CODE XREF: Application_GoToBonusStage:loc_D3F96↑p
                                         ; Application_StartLevelForCurrentPlayer+10↑p ...
-                jsr     GEMSStopAll
+                jsr     gemsstopall
                 move.w  #$FFFF,($FF548E).l
                 move.w  #$FFFF,(s_current_jingle_playing).l
                 rts
@@ -4358,7 +4358,7 @@ loc_D5D64:                              ; DATA XREF: AnimObj_UpdateAnimation+88�
                 move.w  d2,d0
                 andi.w  #$FF,d0
                 move.l  d0,-(sp)
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
 
 loc_D5D72:                              ; CODE XREF: AnimObj_UpdateAnimation+24E↓j
                                         ; AnimObj_UpdateAnimation+27C↓j
@@ -4393,7 +4393,7 @@ loc_D5D9C:                              ; DATA XREF: AnimObj_UpdateAnimation+90�
                 move.w  d2,d0
                 andi.w  #$FF,d0
                 move.l  d0,-(sp)
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 bra.s   loc_D5D72
 ; ---------------------------------------------------------------------------
 
@@ -10268,7 +10268,7 @@ loc_D9100:                              ; CODE XREF: RunUpdate_ToxicCaves+1C8↑
                 pea     ($49).w
 
 loc_D9152:                              ; CODE XREF: RunUpdate_ToxicCaves+11F0↓j
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
 
 loc_D9158:                              ; CODE XREF: RunUpdate_ToxicCaves+530↓j
                                         ; RunUpdate_ToxicCaves+1100↓j ...
@@ -11501,7 +11501,7 @@ loc_D9F9C:                              ; DATA XREF: RunUpdate_ToxicCaves:off_D9
 
 loc_DA01C:                              ; CODE XREF: RunUpdate_ToxicCaves+1900↓j
                                         ; RunUpdate_ToxicCaves+1DB0↓j ...
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 bra.w   loc_D9158
 ; ---------------------------------------------------------------------------
 
@@ -12406,7 +12406,7 @@ loc_DA9EE:                              ; CODE XREF: RunUpdate_ToxicCaves+1A2E�
                 clr.b   $B(a2)
                 move.l  #$8000,($FF006E).l
                 pea     ($4B).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $C(sp),sp
                 bra.s   loc_DAAE0
 ; ---------------------------------------------------------------------------
@@ -12482,7 +12482,7 @@ loc_DAB4A:                              ; CODE XREF: RunUpdate_ToxicCaves+1C16�
                 pea     (off_C0D90).l
                 jsr     AnimObj_InitialiseInstance
                 pea     ($35).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $18(sp),sp
 
 loc_DAB84:                              ; CODE XREF: RunUpdate_ToxicCaves+1BFC↑j
@@ -12721,7 +12721,7 @@ loc_DAE3C:                              ; DATA XREF: RunUpdate_ToxicCaves+17DE�
                 pea     (off_C0D90).l
                 jsr     AnimObj_InitialiseInstance
                 pea     ($4B).w
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 lea     $18(sp),sp
                 pea     ($4E).w
                 bra.w   loc_DA01C
@@ -12819,7 +12819,7 @@ loc_DAF80:                              ; DATA XREF: RunUpdate_ToxicCaves+17E6�
                 pea     ($43).w
                 jsr     Level_TriggerOSDMessage
                 pea     ($4B).w
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 lea     $1C(sp),sp
                 bra.w   loc_DACCE
 ; ---------------------------------------------------------------------------
@@ -13163,7 +13163,7 @@ loc_DB372:                              ; CODE XREF: ToxicCaves_UpdateMinecart+1
                 pea     ($2E).w
                 jsr     Level_TriggerOSDMessage
                 pea     ($4B).w
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 lea     $2C(sp),sp
                 bra.w   loc_DB49A
 ; ---------------------------------------------------------------------------
@@ -14722,7 +14722,7 @@ loc_DC27C:                              ; CODE XREF: Trigger_OnPlayerDeath+8A↑
                 pea     (6).w
                 jsr     OSD_QueueMessage
                 pea     ($45).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $30(sp),sp
                 movea.l (sp)+,a2
                 rts
@@ -15269,7 +15269,7 @@ loc_DC7AE:                              ; CODE XREF: RunPlayerPinballPhysics+3CC
                 move.l  d0,-(sp)
 
 loc_DC7B0:                              ; CODE XREF: RunPlayerPinballPhysics+63E↓j
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
 
 loc_DC7B6:                              ; CODE XREF: RunPlayerPinballPhysics+54E↓j
                 addq.l  #4,sp
@@ -15363,7 +15363,7 @@ loc_DC8CA:                              ; CODE XREF: RunPlayerPinballPhysics+4B6
                 pea     (off_38).w
 
 loc_DC8CE:                              ; CODE XREF: RunPlayerPinballPhysics+4AA↑j
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
 
 loc_DC8D6:                              ; CODE XREF: RunPlayerPinballPhysics+414↑j
@@ -16461,7 +16461,7 @@ loc_DD212:                              ; DATA XREF: RunPlayerUpdate+104↑o
                 pea     ($6F).w
 
 loc_DD26C:                              ; CODE XREF: RunPlayerUpdate+3F6↓j
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 bra.w   loc_DD6DE
 ; ---------------------------------------------------------------------------
 
@@ -16612,9 +16612,9 @@ loc_DD3EC:                              ; CODE XREF: RunPlayerUpdate+41E↑j
 loc_DD412:                              ; CODE XREF: RunPlayerUpdate+438↑j
                                         ; RunPlayerUpdate+43E↑j
                 pea     ($6F).w
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 pea     ($6F).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 moveq   #0,d0
                 move.b  $2B(a3),d0
                 moveq   #$A,d1
@@ -17866,7 +17866,7 @@ loc_DE06E:                              ; CODE XREF: RunFlippersUpdate+38↑j
                 tst.b   d6
                 beq.s   loc_DE088
                 pea     (off_4C).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
 
 loc_DE088:                              ; CODE XREF: RunFlippersUpdate+DC↑j
@@ -20870,7 +20870,7 @@ arg_0           =  8
                 movem.l d2-d4/a2-a5,-(sp)
                 move.l  arg_0(a6),d4
                 movea.l #OSD_QueueMessage,a3
-                movea.l #GEMS_PlayExclusiveAudio,a4
+                movea.l #StartSound,a4
                 lea     var_3C(a6),a5
                 cmp.w   (s_previously_triggered_osd_message_id).l,d4
                 bne.s   loc_DFB08
@@ -21568,7 +21568,7 @@ loc_E00F2:                              ; DATA XREF: Level_TriggerOSDMessage+1EA
                 pea     (2).w
                 jsr     (a3)
                 pea     ($77).w
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 lea     $1C(sp),sp
 
 loc_E011E:                              ; CODE XREF: Level_TriggerOSDMessage+AB8↓j
@@ -24393,7 +24393,7 @@ arg_0           =  4
                 move.l  d2,-(sp)
                 jsr     Ring_OnCollected
                 pea     (off_7C).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #8,sp
                 move.w  (s_current_level).l,d0
                 movea.l #rom_level_data_ring_count_array,a0
@@ -24631,7 +24631,7 @@ loc_E1E0A:                              ; CODE XREF: Player_UpdateCollisions_2+E
                 nop
                 lea     $24(sp),sp
                 pea     (off_60).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
 
 loc_E1EB2:                              ; CODE XREF: Player_UpdateCollisions_2+F6↑j
                 addq.l  #4,sp
@@ -26027,7 +26027,7 @@ loc_E2C5C:                              ; CODE XREF: RunUpdate_LavaPowerhouse+BB
 
 loc_E2C82:                              ; CODE XREF: RunUpdate_LavaPowerhouse+CBC↓j
                                         ; RunUpdate_LavaPowerhouse+D24↓j
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 bra.w   loc_E2518
 ; ---------------------------------------------------------------------------
 
@@ -26122,7 +26122,7 @@ loc_E2D78:                              ; CODE XREF: RunUpdate_LavaPowerhouse+CE
 loc_E2D7E:                              ; CODE XREF: RunUpdate_LavaPowerhouse+CF8↑j
                                         ; RunUpdate_LavaPowerhouse+D0C↑j
                 pea     ($69).w
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 addq.l  #4,sp
                 pea     ($6D).w
                 bra.w   loc_E2C82
@@ -26365,7 +26365,7 @@ arg_0           =  4
                 move.l  (a0,d0.l),-(sp)
                 jsr     AnimObj_PlayAnimation
                 pea     (off_60).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $10(sp),sp
                 movem.l (sp)+,d2/a2
                 rts
@@ -26857,7 +26857,7 @@ loc_E3518:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 pea     (byte_1388).w
                 jsr     AwardScore
                 pea     ($39).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 pea     ($FF7C8C).l
                 jsr     sub_E482A(pc)
                 nop
@@ -27314,7 +27314,7 @@ loc_E3A3A:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 pea     (byte_1388).w
                 jsr     AwardScore
                 pea     ($39).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 pea     ($FF7CAE).l
                 jsr     sub_E482A(pc)
                 nop
@@ -27683,7 +27683,7 @@ loc_E3E5C:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 jsr     AwardScore
                 addq.l  #4,sp
                 pea     ($39).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
 
 loc_E3E72:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+D0A↑j
                 addq.l  #4,sp
@@ -27935,7 +27935,7 @@ loc_E411A:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 jsr     AwardScore
                 addq.l  #4,sp
                 pea     ($39).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
 
 loc_E4130:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+FC8↑j
                 addq.l  #4,sp
@@ -28776,7 +28776,7 @@ loc_E499A:                              ; CODE XREF: LavaPowerhouse_SteamArena_C
 loc_E49EE:                              ; CODE XREF: LavaPowerhouse_SteamArena_CluckUpdate+76↑j
                 move.w  #$1E,($FF0286).l
                 pea     ($61).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $24(sp),sp
                 bra.s   loc_E4A14
 ; ---------------------------------------------------------------------------
@@ -29489,7 +29489,7 @@ arg_0           =  4
                 move.l  #$FFF48000,$22(a2)
                 move.b  #1,8(a3)
                 pea     ($66).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $C(sp),sp
 
 loc_E5104:                              ; CODE XREF: LavaPowerhouse_SteamArena_SteamBoost+2A↑j
@@ -29513,7 +29513,7 @@ arg_0           =  4
                 move.l  (a2),-(sp)
                 jsr     AnimObj_PlayAnimation
                 pea     ($7D).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $10(sp),sp
                 move.l  a2,($FF74E0).l
                 movea.l (sp)+,a2
@@ -29837,7 +29837,7 @@ loc_E5448:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 
 loc_E544C:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+860↓j
                                         ; RunPlayerCollision_LavaPowerhouse+9E2↓j ...
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 bra.w   loc_E52D8
 ; ---------------------------------------------------------------------------
 
@@ -30269,7 +30269,7 @@ loc_E5886:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 cmpa.l  #off_C0C88,a3
                 beq.s   loc_E58F6
                 pea     ($66).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
 
 loc_E58F6:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+7B0↑j
@@ -30533,7 +30533,7 @@ loc_E5B9C:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 move.l  #off_124F8,-(sp)
                 jsr     AwardScore
                 pea     ($7B).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $14(sp),sp
                 bra.w   loc_E6032
 ; ---------------------------------------------------------------------------
@@ -30584,7 +30584,7 @@ loc_E5C42:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 pea     (off_C0D90).l
                 jsr     AnimObj_InitialiseInstance
                 pea     ($5E).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $24(sp),sp
                 addq.b  #1,$B(a2)
                 cmpi.b  #3,$B(a2)
@@ -30872,7 +30872,7 @@ loc_E5FD0:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 move.l  #$C350,-(sp)
                 jsr     AwardScore
                 pea     ($77).w
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 lea     $10(sp),sp
 
 loc_E5FF0:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+E40↑j
@@ -30887,7 +30887,7 @@ loc_E5FF0:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 pea     (off_C0D90).l
                 jsr     AnimObj_InitialiseInstance
                 pea     (off_78).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $18(sp),sp
                 pea     ($6A).w
                 bra.w   loc_E544C
@@ -31122,7 +31122,7 @@ loc_E6200:                              ; CODE XREF: PlayerCollidesWithObjectInF
 
 loc_E6208:                              ; CODE XREF: PlayerCollidesWithObjectInFF589C_LavaPowerhouse+1C0↑j
                 pea     ($66).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
 
 loc_E6212:                              ; CODE XREF: PlayerCollidesWithObjectInFF589C_LavaPowerhouse+1E8↓j
                 addq.l  #4,sp
@@ -31774,7 +31774,7 @@ loc_E6776:                              ; CODE XREF: RunPlayerCollision_ToxicCav
 
 loc_E67E6:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+38C↓j
                                         ; RunPlayerCollision_ToxicCaves+84E↓j
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
 
 loc_E67EC:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+22A↓j
                                         ; RunPlayerCollision_ToxicCaves+2BA↓j ...
@@ -32262,7 +32262,7 @@ loc_E6D1E:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 tst.l   d0
                 beq.w   loc_E712E
                 pea     ($77).w
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 pea     (3).w
                 pea     ($FF0298).l
                 move.l  a4,-(sp)
@@ -34655,7 +34655,7 @@ loc_E8708:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 cmpi.b  #3,$47(a5)
                 bge.s   loc_E8764
                 pea     ($4E).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 clr.w   d2
 
@@ -35226,7 +35226,7 @@ loc_E8DE6:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 cmpi.b  #3,$47(a5)
                 bge.s   loc_E8E42
                 pea     ($4E).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 clr.w   d2
 
@@ -37751,7 +37751,7 @@ loc_EAA38:                              ; DATA XREF: RunPlayerCollision_Showdown
                 move.l  d0,$12(a3)
                 move.w  #$32,($FFF1EA).l ; '2'
                 pea     ($37).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 move.l  #$C350,-(sp)
                 jsr     AwardScore
                 addq.l  #8,sp
@@ -37875,7 +37875,7 @@ loc_EABDC:                              ; DATA XREF: RunPlayerCollision_Showdown
 
 loc_EAC02:                              ; CODE XREF: RunPlayerCollision_Showdown+93E↑j
                 pea     ($58).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 bra.w   loc_EA5EC
 ; ---------------------------------------------------------------------------
 
@@ -39355,7 +39355,7 @@ loc_EBB26:                              ; CODE XREF: RunUpdate_Showdown+310↑j
 loc_EBB6E:                              ; CODE XREF: RunUpdate_Showdown+3FC↑j
                 clr.w   ($FFABC4).l
                 pea     ($6A).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
 
 loc_EBB7E:                              ; CODE XREF: RunUpdate_Showdown+408↑j
                 addq.l  #4,sp
@@ -39852,7 +39852,7 @@ loc_EC09E:                              ; DATA XREF: RunUpdate_Showdown+7F6↑o
                 movea.l (a2),a0
                 sub.w   d0,$A(a0)
                 pea     ($6A).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 bra.w   loc_EBFDE
 ; ---------------------------------------------------------------------------
 
@@ -40087,7 +40087,7 @@ loc_EC2C2:                              ; DATA XREF: RunUpdate_Showdown+B46↑o
                 jsr     AnimObj_PlayAnimation
                 move.b  #1,$2D(a2)
                 pea     ($37).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $10(sp),sp
                 bra.w   loc_EC1E4
 ; ---------------------------------------------------------------------------
@@ -40305,7 +40305,7 @@ loc_EC538:                              ; CODE XREF: RunUpdate_Showdown+DF6↓j
 loc_EC544:                              ; CODE XREF: RunUpdate_Showdown+ECE↓j
                                         ; RunUpdate_Showdown+FCE↓j
                 pea     ($3A).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 bra.w   loc_EC166
 ; ---------------------------------------------------------------------------
 
@@ -40564,9 +40564,9 @@ loc_EC83C:                              ; CODE XREF: RunUpdate_Showdown+10A6↑j
                 move.w  #$100B,$C(a3)
                 move.w  #$5A,(s_global_timer_countdown).l ; 'Z'
                 pea     ($3A).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 pea     ($33).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $18(sp),sp
                 move.b  #$64,9(a2) ; 'd'
                 bra.w   loc_ED018
@@ -41981,7 +41981,7 @@ loc_ED690:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 move.w  #5,$1E(a3)
                 move.w  #$FFFC,$22(a3)
                 pea     ($38).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $10(sp),sp
 
 loc_ED7A2:                              ; CODE XREF: RunCollisionAndLogic_Showdown+188↑j
@@ -42001,7 +42001,7 @@ loc_ED7A2:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 move.w  #$FFFB,$1E(a3)
                 move.w  #$FFFC,$22(a3)
                 pea     ($38).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $10(sp),sp
 
 loc_ED7EC:                              ; CODE XREF: RunCollisionAndLogic_Showdown+1D6↑j
@@ -42077,7 +42077,7 @@ loc_ED7EC:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 move.w  #$A6,($FF783E).l
                 move.w  #$1E,(s_global_timer_used_in_level_update).l
                 pea     ($3A).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 jsr     sub_EACC2
                 jsr     sub_EACA6
@@ -42694,7 +42694,7 @@ loc_EDFD4:                              ; CODE XREF: RunUpdate_TheMachine+1D4↑
 
 loc_EDFDE:                              ; CODE XREF: RunUpdate_TheMachine+BE4↓j
                                         ; RunUpdate_TheMachine+1402↓j
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
 
 loc_EDFE4:                              ; CODE XREF: RunUpdate_TheMachine+99A↓j
                                         ; RunUpdate_TheMachine+15BC↓j
@@ -43464,7 +43464,7 @@ loc_EE790:                              ; DATA XREF: RunUpdate_TheMachine+D4↑o
                 pea     (off_A0).w
                 jsr     Camera_MoveToLocationAtSpeed
                 pea     (off_54).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $10(sp),sp
                 bra.s   loc_EE84A
 ; ---------------------------------------------------------------------------
@@ -43871,7 +43871,7 @@ loc_EEC50:                              ; CODE XREF: RunUpdate_TheMachine+E58↑
 
 loc_EEC52:                              ; CODE XREF: RunUpdate_TheMachine+E5C↑j
                 move.l  d0,-(sp)
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 clr.b   $2F(a3)
                 addq.b  #1,$A(a2)
@@ -44345,7 +44345,7 @@ loc_EF184:                              ; DATA XREF: RunUpdate_TheMachine+C4↑o
                 clr.l   $1E(a4)
                 clr.l   $22(a4)
                 pea     ($4A).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 pea     (off_14).w
 
@@ -44699,7 +44699,7 @@ arg_0           =  4
                 jsr     AnimObj_PlayAnimation
                 move.w  #$3C,($FFF1EA).l ; '<'
                 pea     (off_54).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $10(sp),sp
                 movea.l (sp)+,a2
                 rts
@@ -44731,7 +44731,7 @@ arg_0           =  4
                 andi.b  #$FB,(a0,d0.w)
                 clr.b   $A(a2)
                 pea     (off_54).w
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 lea     $10(sp),sp
                 movea.l (sp)+,a2
                 rts
@@ -49073,7 +49073,7 @@ loc_F24DA:                              ; CODE XREF: RunPlayerCollision_TheMachi
 loc_F2506:                              ; CODE XREF: RunPlayerCollision_TheMachine+105C↑j
                                         ; RunPlayerCollision_TheMachine+107A↑j ...
                 pea     ($78).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 bra.s   loc_F251C
 ; ---------------------------------------------------------------------------
 
@@ -49170,7 +49170,7 @@ var_4           = -4
                 move.l  d0,d2
                 beq.s   loc_F2624
                 jsr     sub_F4ABA
-                jsr     GEMSStopAll
+                jsr     gemsstopall
 
 loc_F2624:                              ; CODE XREF: IntroCutscene_SegaLogo+C2↑j
                 pea     (off_10).w
@@ -49274,7 +49274,7 @@ arg_3           =  $B
                 lea     $30(sp),sp
                 jsr     VDP_TurnDisplayOn
                 pea     ($49).w
-                jsr     GEMSStartSong
+                jsr     gemsstartsong
                 addq.l  #4,sp
                 moveq   #0,d0
                 move.b  arg_3(a6),d0
@@ -49312,7 +49312,7 @@ loc_F27BA:                              ; CODE XREF: Cutscene_MountMobius+154↑
                 addq.l  #4,sp
 
 loc_F27C2:                              ; CODE XREF: Cutscene_MountMobius+140↑j
-                jsr     GEMSStopAll
+                jsr     gemsstopall
                 jsr     VDP_TurnDisplayOff
                 pea     (VBlankCallback___IntroCutscene_AnimateLayerPlanes).l
                 jsr     VBlankFunctionPtr_Remove
@@ -49377,7 +49377,7 @@ loc_F284E:                              ; CODE XREF: Cutscene_RobotnikEscape+114
                 bge.s   loc_F2870
                 moveq   #$1E,d3
                 pea     (off_50).w ; Launching robotnik ship in cutscene
-                jsr     GEMSStartSong
+                jsr     gemsstartsong
                 addq.l  #4,sp
 
 loc_F2870:                              ; CODE XREF: Cutscene_RobotnikEscape+50↑j
@@ -49469,7 +49469,7 @@ loc_F2912:                              ; CODE XREF: Cutscene_RobotnikEscape+CC�
                 jsr     Sequencer_UpdateSprites_12(pc)
                 nop
                 pea     (off_50).w
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 moveq   #0,d0
                 movem.l var_54(a6),d2-d6/a2-a5
                 unlk    a6
@@ -49510,7 +49510,7 @@ arg_4           =  8
                 jsr     LoadSpriteTile
                 move.l  d0,d6
                 pea     ($33).w ; Falling down
-                jsr     GEMSStartSong
+                jsr     gemsstartsong
                 lea     $28(sp),sp
                 moveq   #0,d2
                 move.w  d5,d7
@@ -49588,7 +49588,7 @@ loc_F2A4E:                              ; CODE XREF: Cutscene_RobotnikFallsIntoM
                 move.l  d6,-(sp)
                 jsr     Sequencer_UpdateVDPSpriteData
                 pea     ($2B).w ; Boss taking damage
-                jsr     GEMSStartSong
+                jsr     gemsstartsong
                 lea     $20(sp),sp
                 moveq   #0,d2
                 bra.w   loc_F2B52
@@ -49677,9 +49677,9 @@ loc_F2B52:                              ; CODE XREF: Cutscene_RobotnikFallsIntoM
                 cmp.l   d0,d1
                 blt.w   loc_F2AA6
                 jsr     (a4)
-                jsr     GEMSStopAll
+                jsr     gemsstopall
                 pea     ($6B).w ; Eruption bonus or boss destruction
-                jsr     GEMSStartSong
+                jsr     gemsstartsong
                 jsr     ShowdownIntroCutscene_CleanupTileInstances
                 pea     (VBlankCallback___IntroCutscene_AnimateLayerPlanes).l
                 jsr     VBlankFunctionPtr_Remove
@@ -49883,7 +49883,7 @@ var_4           = -4
                 pea     (VBlankCallback___IntroCutscene_AnimateLayerPlanes).l
                 jsr     VBlankFunctionPtr_Add
                 pea     ($16).w ; Intro sequence music
-                jsr     GEMSStartSong
+                jsr     gemsstartsong
                 lea     $30(sp),sp
                 jsr     VDP_TurnDisplayOn
                 pea     ($FFFFFFFF).w
@@ -49895,7 +49895,7 @@ var_4           = -4
                 jsr     sub_F4F00
                 jsr     sub_F4D00
                 jsr     sub_F54F8
-                jsr     GEMSStopAll
+                jsr     gemsstopall
 
 loc_F2DCC:                              ; CODE XREF: IntroCutscene_Prologue+130↑j
                 pea     ($1E).w
@@ -50019,7 +50019,7 @@ loc_F2F2A:                              ; CODE XREF: MainMenu_Run+FC↑j
                 jsr     LoadToVRAM_Unknown_1
                 pea     var_8(a6)
                 jsr     VDP_LoadToVRAM_Unknown1
-                jsr     GEMSStopAll
+                jsr     gemsstopall
                 clr.l   -(sp)
                 pea     (rom_anim_sequence_main_menu_instant_entrance).l
                 jsr     (a2)
@@ -50029,7 +50029,7 @@ loc_F2F5C:                              ; CODE XREF: MainMenu_Run+10C↑j
                 jsr     MainMenu_PaletteCyclingRoutine(pc)
                 nop
                 move.l  d0,d2
-                jsr     GEMSStopAll
+                jsr     gemsstopall
                 clr.l   -(sp)
                 pea     (rom_anim_sequence_main_menu_exit).l
                 jsr     (a2)
@@ -53141,9 +53141,9 @@ Sequencer_CallGEMSFunction:                              ; DATA XREF: Sequencer_
 ; End of function Sequencer_ExecuteCommand
 
 ; ---------------------------------------------------------------------------
-Jump_GEMSFunctions:      dc.l GEMSStartSong      ; DATA XREF: Sequencer_ExecuteCommand+398↑r
-                dc.l GEMSStopSong
-                dc.l GEMSStopAll
+Jump_GEMSFunctions:      dc.l gemsstartsong      ; DATA XREF: Sequencer_ExecuteCommand+398↑r
+                dc.l gemsstopsong
+                dc.l gemsstopall
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -53698,7 +53698,7 @@ arg_8           =  $10
                 jsr     LoadSpriteTile
                 move.w  d0,($FF0336).l
                 pea     ($67).w
-                jsr     GEMSStartSong
+                jsr     gemsstartsong
                 lea     $20(sp),sp
                 moveq   #1,d3
                 movea.l a4,a2
@@ -53830,7 +53830,7 @@ loc_F4F74:                              ; CODE XREF: sub_F4F2A+112↓j
                 jsr     LoadSpriteTile
                 move.w  d0,(a2)
                 pea     ($67).w
-                jsr     GEMSStartSong
+                jsr     gemsstartsong
                 lea     $1C(sp),sp
                 bra.s   loc_F5034
 ; ---------------------------------------------------------------------------
@@ -54657,7 +54657,7 @@ loc_F5806:                              ; CODE XREF: Cutscene_MountMobius_Sub_Un
                 move.w  #3,2(a2)
                 move.w  #6,4(a2)
                 pea     ($66).w ; Steam launchers
-                jsr     GEMSStartSong
+                jsr     gemsstartsong
                 addq.l  #4,sp
                 bra.s   loc_F58A0
 ; ---------------------------------------------------------------------------
@@ -55068,7 +55068,7 @@ var_4           = -4
                 jsr     Cutscene_EndingSequence(pc)
                 nop
                 move.l  d0,d2
-                jsr     GEMSStopAll
+                jsr     gemsstopall
                 tst.l   d2
                 bne.s   loc_F5C46
                 pea     (2).w
@@ -55114,7 +55114,7 @@ Cutscene_EndingSequence:                              ; CODE XREF: Application_L
                 move.l  d0,d2
                 jsr     sub_F5F82(pc)
                 nop
-                jsr     GEMSStopAll
+                jsr     gemsstopall
                 move.l  d2,d0
                 move.l  (sp)+,d2
                 rts
@@ -55550,7 +55550,7 @@ sub_F6382:                              ; CODE XREF: RunUpdate_BonusStage+3308�
                 movem.l d2-d3/a2-a5,-(sp)
                 movea.l #$FF5898,a3
                 movea.l #$FF3CB2,a4
-                movea.l #GEMS_PlayExclusiveAudio,a5
+                movea.l #StartSound,a5
                 move.w  (a3),d0
                 ext.l   d0
                 subq.l  #1,d0
@@ -55796,7 +55796,7 @@ loc_F659C:                              ; CODE XREF: BonusStage_OSD_Update_Queue
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_DisplayOSDMessage:                     ; CODE XREF: BonusStage_EventHandler+19A↓p
+StartMessage:                     ; CODE XREF: BonusStage_EventHandler+19A↓p
                                         ; BonusStage_EventHandler+B90↓p ...
 
 pbsm_MessageNo  =  4
@@ -55809,13 +55809,13 @@ pbsm_MessageNo  =  4
                 tst.w   ($FF547C).l
                 bne.w   loc_F6A08
 
-loc_F65C0:                              ; CODE XREF: BonusStage_DisplayOSDMessage+12↑j
+loc_F65C0:                              ; CODE XREF: StartMessage+12↑j
                 cmpi.w  #$12,($FFEE7A).l
                 beq.w   loc_F6A08
                 move.w  d2,($FFEE7A).l
                 jsr     OSD_ClearMessageQueue
                 pea     ($7A).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 move.w  d2,d0
                 ext.l   d0
@@ -55827,8 +55827,8 @@ loc_F65C0:                              ; CODE XREF: BonusStage_DisplayOSDMessag
                 move.w  off_F65FC(pc,d0.l),d0
                 jmp     off_F65FC(pc,d0.w)
 ; ---------------------------------------------------------------------------
-off_F65FC:      dc.w loc_F6662-*        ; DATA XREF: BonusStage_DisplayOSDMessage+52↑r
-                                        ; BonusStage_DisplayOSDMessage:off_F65FC↓o ...
+off_F65FC:      dc.w loc_F6662-*        ; DATA XREF: StartMessage+52↑r
+                                        ; StartMessage:off_F65FC↓o ...
                 dc.w loc_F667E-off_F65FC
                 dc.w loc_F6696-off_F65FC
                 dc.w loc_F66B2-off_F65FC
@@ -55881,22 +55881,22 @@ off_F65FC:      dc.w loc_F6662-*        ; DATA XREF: BonusStage_DisplayOSDMessag
                 dc.w loc_F69E8-off_F65FC
 ; ---------------------------------------------------------------------------
 
-loc_F6662:                              ; DATA XREF: BonusStage_DisplayOSDMessage:off_F65FC↑o
+loc_F6662:                              ; DATA XREF: StartMessage:off_F65FC↑o
                 pea     (aArrggg___).l  ; "  ARRGGG. . .                     "
                 pea     (6).w
                 pea     (off_78).w
                 pea     (off_4).w
 
-loc_F6674:                              ; CODE XREF: BonusStage_DisplayOSDMessage+29C↓j
+loc_F6674:                              ; CODE XREF: StartMessage+29C↓j
                 clr.l   -(sp)
 
-loc_F6676:                              ; CODE XREF: BonusStage_DisplayOSDMessage+1EA↓j
-                                        ; BonusStage_DisplayOSDMessage+352↓j
+loc_F6676:                              ; CODE XREF: StartMessage+1EA↓j
+                                        ; StartMessage+352↓j
                 pea     (2).w
                 bra.w   loc_F6A02
 ; ---------------------------------------------------------------------------
 
-loc_F667E:                              ; DATA XREF: BonusStage_DisplayOSDMessage+5C↑o
+loc_F667E:                              ; DATA XREF: StartMessage+5C↑o
                 pea     (aSonicJammin).l ; "     SONIC          JAMMIN'    "
                 pea     (1).w
                 pea     (off_78).w
@@ -55905,64 +55905,64 @@ loc_F667E:                              ; DATA XREF: BonusStage_DisplayOSDMessag
                 bra.w   loc_F69FE
 ; ---------------------------------------------------------------------------
 
-loc_F6696:                              ; DATA XREF: BonusStage_DisplayOSDMessage+5E↑o
+loc_F6696:                              ; DATA XREF: StartMessage+5E↑o
                 pea     (aPumpItUp).l   ; "  PUMP IT UP                     "
                 pea     (3).w
                 pea     (off_78).w
                 pea     (off_4).w
                 clr.l   -(sp)
 
-loc_F66AA:                              ; CODE XREF: BonusStage_DisplayOSDMessage+204↓j
-                                        ; BonusStage_DisplayOSDMessage+260↓j ...
+loc_F66AA:                              ; CODE XREF: StartMessage+204↓j
+                                        ; StartMessage+260↓j ...
                 pea     (1).w
                 bra.w   loc_F6A02
 ; ---------------------------------------------------------------------------
 
-loc_F66B2:                              ; DATA XREF: BonusStage_DisplayOSDMessage+60↑o
+loc_F66B2:                              ; DATA XREF: StartMessage+60↑o
                 pea     (aJackpot).l    ; "   JACKPOT                       "
                 pea     (off_4).w
                 pea     (off_78).w
                 pea     (3).w
 
-loc_F66C4:                              ; CODE XREF: BonusStage_DisplayOSDMessage+232↓j
+loc_F66C4:                              ; CODE XREF: StartMessage+232↓j
                 pea     (2).w
 
-loc_F66C8:                              ; CODE XREF: BonusStage_DisplayOSDMessage+17A↓j
+loc_F66C8:                              ; CODE XREF: StartMessage+17A↓j
                 pea     (7).w
                 bra.w   loc_F6A02
 ; ---------------------------------------------------------------------------
 
-loc_F66D0:                              ; DATA XREF: BonusStage_DisplayOSDMessage+62↑o
+loc_F66D0:                              ; DATA XREF: StartMessage+62↑o
                 pea     (aSlamminShot).l ; "   SLAMMIN'         SHOT      "
                 pea     (6).w
                 pea     (off_78).w
                 clr.l   -(sp)
                 pea     (1).w
 
-loc_F66E4:                              ; CODE XREF: BonusStage_DisplayOSDMessage+190↓j
+loc_F66E4:                              ; CODE XREF: StartMessage+190↓j
                 pea     (5).w
                 bra.w   loc_F6A02
 ; ---------------------------------------------------------------------------
 
-loc_F66EC:                              ; DATA XREF: BonusStage_DisplayOSDMessage+64↑o
+loc_F66EC:                              ; DATA XREF: StartMessage+64↑o
                 pea     (aWayCoolMove).l ; "  WAY COOL         MOVE      "
                 pea     (2).w
 
-loc_F66F6:                              ; CODE XREF: BonusStage_DisplayOSDMessage+3BA↓j
+loc_F66F6:                              ; CODE XREF: StartMessage+3BA↓j
                 pea     (off_78).w
                 clr.l   -(sp)
                 clr.l   -(sp)
 
-loc_F66FE:                              ; CODE XREF: BonusStage_DisplayOSDMessage+1A6↓j
-                                        ; BonusStage_DisplayOSDMessage+21E↓j ...
+loc_F66FE:                              ; CODE XREF: StartMessage+1A6↓j
+                                        ; StartMessage+21E↓j ...
                 pea     (3).w
                 bra.w   loc_F6A02
 ; ---------------------------------------------------------------------------
 
-loc_F6706:                              ; DATA XREF: BonusStage_DisplayOSDMessage+66↑o
+loc_F6706:                              ; DATA XREF: StartMessage+66↑o
                 pea     (aHipHopBounce).l ; "    HIP HOP        BOUNCE    "
 
-loc_F670C:                              ; CODE XREF: BonusStage_DisplayOSDMessage+3C4↓j
+loc_F670C:                              ; CODE XREF: StartMessage+3C4↓j
                 pea     (6).w
                 pea     (off_78).w
                 pea     (6).w
@@ -55970,63 +55970,63 @@ loc_F670C:                              ; CODE XREF: BonusStage_DisplayOSDMessag
                 bra.s   loc_F66C8
 ; ---------------------------------------------------------------------------
 
-loc_F671E:                              ; DATA XREF: BonusStage_DisplayOSDMessage+68↑o
+loc_F671E:                              ; DATA XREF: StartMessage+68↑o
                 pea     (aInYourFace).l ; "    IN YOUR          FACE      "
 
-loc_F6724:                              ; CODE XREF: BonusStage_DisplayOSDMessage+3CE↓j
+loc_F6724:                              ; CODE XREF: StartMessage+3CE↓j
                 pea     (off_4).w
                 pea     (off_78).w
                 pea     (6).w
 
-loc_F6730:                              ; CODE XREF: BonusStage_DisplayOSDMessage+40E↓j
+loc_F6730:                              ; CODE XREF: StartMessage+40E↓j
                 clr.l   -(sp)
                 bra.s   loc_F66E4
 ; ---------------------------------------------------------------------------
 
-loc_F6734:                              ; DATA XREF: BonusStage_DisplayOSDMessage+6A↑o
+loc_F6734:                              ; DATA XREF: StartMessage+6A↑o
                 pea     (aHedgehogWild).l ; "  HEDGEHOG        WILD       "
                 pea     (2).w
 
-loc_F673E:                              ; CODE XREF: BonusStage_DisplayOSDMessage+3DC↓j
+loc_F673E:                              ; CODE XREF: StartMessage+3DC↓j
                 pea     (off_78).w
                 clr.l   -(sp)
                 pea     (2).w
                 bra.s   loc_F66FE
 ; ---------------------------------------------------------------------------
 
-loc_F674A:                              ; DATA XREF: BonusStage_DisplayOSDMessage+6C↑o
+loc_F674A:                              ; DATA XREF: StartMessage+6C↑o
                 pea     (aSlamminItDown).l ; "   SLAMMIN'       IT DOWN    "
                 pea     (3).w
                 pea     (off_78).w
                 pea     (6).w
                 pea     (2).w
 
-loc_F6760:                              ; CODE XREF: BonusStage_DisplayOSDMessage+384↓j
-                                        ; BonusStage_DisplayOSDMessage+432↓j
+loc_F6760:                              ; CODE XREF: StartMessage+384↓j
+                                        ; StartMessage+432↓j
                 pea     (6).w
                 bra.w   loc_F6A02
 ; ---------------------------------------------------------------------------
 
-loc_F6768:                              ; DATA XREF: BonusStage_DisplayOSDMessage+6E↑o
+loc_F6768:                              ; DATA XREF: StartMessage+6E↑o
                 pea     (aWeakMove).l   ; "  WEAK MOVE                     "
                 pea     (3).w
                 bra.w   loc_F69F2
 ; ---------------------------------------------------------------------------
 
-loc_F6776:                              ; DATA XREF: BonusStage_DisplayOSDMessage+70↑o
+loc_F6776:                              ; DATA XREF: StartMessage+70↑o
                 pea     (aYouLose).l    ; "  YOU LOSE                       "
                 pea     (5).w
                 pea     (off_3C).w
 
-loc_F6784:                              ; CODE XREF: BonusStage_DisplayOSDMessage+272↓j
+loc_F6784:                              ; CODE XREF: StartMessage+272↓j
                 pea     (off_4).w
 
-loc_F6788:                              ; CODE XREF: BonusStage_DisplayOSDMessage+398↓j
+loc_F6788:                              ; CODE XREF: StartMessage+398↓j
                 pea     (1).w
                 bra.w   loc_F6676
 ; ---------------------------------------------------------------------------
 
-loc_F6790:                              ; DATA XREF: BonusStage_DisplayOSDMessage+72↑o
+loc_F6790:                              ; DATA XREF: StartMessage+72↑o
                 pea     (aWeakShot).l   ; "  WEAK SHOT                     "
                 pea     (6).w
                 pea     (off_78).w
@@ -56035,72 +56035,72 @@ loc_F6790:                              ; DATA XREF: BonusStage_DisplayOSDMessag
                 bra.w   loc_F66AA
 ; ---------------------------------------------------------------------------
 
-loc_F67AA:                              ; DATA XREF: BonusStage_DisplayOSDMessage+74↑o
+loc_F67AA:                              ; DATA XREF: StartMessage+74↑o
                 pea     (aHogWild).l    ; "   HOG WILD                       "
                 pea     (5).w
                 pea     (off_78).w
                 pea     (off_4).w
 
-loc_F67BC:                              ; CODE XREF: BonusStage_DisplayOSDMessage+248↓j
-                                        ; BonusStage_DisplayOSDMessage+2B2↓j
+loc_F67BC:                              ; CODE XREF: StartMessage+248↓j
+                                        ; StartMessage+2B2↓j
                 pea     (1).w
                 bra.w   loc_F66FE
 ; ---------------------------------------------------------------------------
 
-loc_F67C4:                              ; DATA XREF: BonusStage_DisplayOSDMessage+76↑o
+loc_F67C4:                              ; DATA XREF: StartMessage+76↑o
                 pea     (aGrandSlam).l  ; "GRAND SLAM                     "
 
-loc_F67CA:                              ; CODE XREF: BonusStage_DisplayOSDMessage+2E4↓j
+loc_F67CA:                              ; CODE XREF: StartMessage+2E4↓j
                 pea     (6).w
                 pea     (off_78).w
                 clr.l   -(sp)
                 bra.w   loc_F66C4
 ; ---------------------------------------------------------------------------
 
-loc_F67D8:                              ; DATA XREF: BonusStage_DisplayOSDMessage+78↑o
+loc_F67D8:                              ; DATA XREF: StartMessage+78↑o
                 pea     (aSadMoveHedgeho).l ; "  SAD MOVE,    HEDGEHOG  "
 
-loc_F67DE:                              ; CODE XREF: BonusStage_DisplayOSDMessage+2EE↓j
+loc_F67DE:                              ; CODE XREF: StartMessage+2EE↓j
                 pea     (off_4).w
                 pea     (off_78).w
                 pea     (3).w
                 bra.s   loc_F67BC
 ; ---------------------------------------------------------------------------
 
-loc_F67EC:                              ; DATA XREF: BonusStage_DisplayOSDMessage+7A↑o
+loc_F67EC:                              ; DATA XREF: StartMessage+7A↑o
                 pea     (aShakeIt).l    ; "   SHAKE IT                       "
                 pea     (5).w
                 pea     (off_78).w
                 pea     (off_4).w
 
-loc_F67FE:                              ; CODE XREF: BonusStage_DisplayOSDMessage+2C8↓j
-                                        ; BonusStage_DisplayOSDMessage+3AC↓j
+loc_F67FE:                              ; CODE XREF: StartMessage+2C8↓j
+                                        ; StartMessage+3AC↓j
                 pea     (1).w
                 bra.w   loc_F66AA
 ; ---------------------------------------------------------------------------
 
-loc_F6806:                              ; DATA XREF: BonusStage_DisplayOSDMessage+7C↑o
+loc_F6806:                              ; DATA XREF: StartMessage+7C↑o
                 pea     (aTilt).l       ; "       TILT                          "
                 pea     (6).w
                 pea     (dword_2EE0).w
                 bra.w   loc_F6784
 ; ---------------------------------------------------------------------------
 
-loc_F6818:                              ; DATA XREF: BonusStage_DisplayOSDMessage+7E↑o
+loc_F6818:                              ; DATA XREF: StartMessage+7E↑o
                 pea     (aReady?).l     ; "    READY?                        "
                 pea     (1).w
                 pea     (off_50).w
 
-loc_F6826:                              ; CODE XREF: BonusStage_DisplayOSDMessage+3EC↓j
-                                        ; BonusStage_DisplayOSDMessage+3FC↓j
+loc_F6826:                              ; CODE XREF: StartMessage+3EC↓j
+                                        ; StartMessage+3FC↓j
                 clr.l   -(sp)
 
-loc_F6828:                              ; CODE XREF: BonusStage_DisplayOSDMessage+2DC↓j
+loc_F6828:                              ; CODE XREF: StartMessage+2DC↓j
                 clr.l   -(sp)
                 bra.w   loc_F69FE
 ; ---------------------------------------------------------------------------
 
-loc_F682E:                              ; DATA XREF: BonusStage_DisplayOSDMessage+80↑o
+loc_F682E:                              ; DATA XREF: StartMessage+80↑o
                 pea     (aGo).l         ; "       GO!                            "
                 pea     (1).w
                 pea     ($1E).w
@@ -56108,7 +56108,7 @@ loc_F682E:                              ; DATA XREF: BonusStage_DisplayOSDMessag
                 bra.w   loc_F6674
 ; ---------------------------------------------------------------------------
 
-loc_F6842:                              ; DATA XREF: BonusStage_DisplayOSDMessage+82↑o
+loc_F6842:                              ; DATA XREF: StartMessage+82↑o
                 pea     (aHaHaHa).l     ; "   HA HA HA                       "
                 pea     (6).w
                 pea     (off_78).w
@@ -56116,7 +56116,7 @@ loc_F6842:                              ; DATA XREF: BonusStage_DisplayOSDMessag
                 bra.w   loc_F67BC
 ; ---------------------------------------------------------------------------
 
-loc_F6858:                              ; DATA XREF: BonusStage_DisplayOSDMessage+84↑o
+loc_F6858:                              ; DATA XREF: StartMessage+84↑o
                 pea     (aTooBadHog).l  ; "TOO BAD HOG                    "
                 pea     (6).w
                 pea     (off_78).w
@@ -56124,7 +56124,7 @@ loc_F6858:                              ; DATA XREF: BonusStage_DisplayOSDMessag
                 bra.s   loc_F67FE
 ; ---------------------------------------------------------------------------
 
-loc_F686C:                              ; DATA XREF: BonusStage_DisplayOSDMessage+86↑o
+loc_F686C:                              ; DATA XREF: StartMessage+86↑o
                 pea     (aSonicVictory).l ; "     SONIC         VICTORY    "
                 pea     (6).w
                 pea     (off_78).w
@@ -56132,32 +56132,32 @@ loc_F686C:                              ; DATA XREF: BonusStage_DisplayOSDMessag
                 bra.s   loc_F6828
 ; ---------------------------------------------------------------------------
 
-loc_F6880:                              ; DATA XREF: BonusStage_DisplayOSDMessage+88↑o
+loc_F6880:                              ; DATA XREF: StartMessage+88↑o
                 pea     (aGoSonic).l    ; "   GO SONIC                       "
                 bra.w   loc_F67CA
 ; ---------------------------------------------------------------------------
 
-loc_F688A:                              ; DATA XREF: BonusStage_DisplayOSDMessage+8A↑o
+loc_F688A:                              ; DATA XREF: StartMessage+8A↑o
                 pea     (aExtraBall_0).l ; " EXTRA BALL                    "
                 bra.w   loc_F67DE
 ; ---------------------------------------------------------------------------
 
-loc_F6894:                              ; DATA XREF: BonusStage_DisplayOSDMessage+8C↑o
+loc_F6894:                              ; DATA XREF: StartMessage+8C↑o
                 pea     (aRoboSmile).l  ; " ROBO SMILE                     "
 
-loc_F689A:                              ; CODE XREF: BonusStage_DisplayOSDMessage+328↓j
-                                        ; BonusStage_DisplayOSDMessage+33C↓j ...
+loc_F689A:                              ; CODE XREF: StartMessage+328↓j
+                                        ; StartMessage+33C↓j ...
                 pea     (off_4).w
 
-loc_F689E:                              ; CODE XREF: BonusStage_DisplayOSDMessage+334↓j
-                                        ; BonusStage_DisplayOSDMessage+36E↓j
+loc_F689E:                              ; CODE XREF: StartMessage+334↓j
+                                        ; StartMessage+36E↓j
                 pea     (off_78).w
                 clr.l   -(sp)
                 pea     (off_4).w
                 bra.w   loc_F66FE
 ; ---------------------------------------------------------------------------
 
-loc_F68AC:                              ; DATA XREF: BonusStage_DisplayOSDMessage+8E↑o
+loc_F68AC:                              ; DATA XREF: StartMessage+8E↑o
                 pea     (aBustTeeth).l  ; "BUST TEETH                     "
                 pea     (off_4).w
                 pea     (off_78).w
@@ -56166,23 +56166,23 @@ loc_F68AC:                              ; DATA XREF: BonusStage_DisplayOSDMessag
                 bra.w   loc_F66AA
 ; ---------------------------------------------------------------------------
 
-loc_F68C4:                              ; DATA XREF: BonusStage_DisplayOSDMessage+90↑o
+loc_F68C4:                              ; DATA XREF: StartMessage+90↑o
                 pea     (aTheMarch).l   ; " THE MARCH                      "
                 bra.s   loc_F689A
 ; ---------------------------------------------------------------------------
 
-loc_F68CC:                              ; DATA XREF: BonusStage_DisplayOSDMessage+92↑o
+loc_F68CC:                              ; DATA XREF: StartMessage+92↑o
                 pea     (aOpenIt).l     ; "OPEN IT                    "
                 pea     (6).w
                 bra.s   loc_F689E
 ; ---------------------------------------------------------------------------
 
-loc_F68D8:                              ; DATA XREF: BonusStage_DisplayOSDMessage+94↑o
+loc_F68D8:                              ; DATA XREF: StartMessage+94↑o
                 pea     (aTrappedAlive).l ; "   TRAPPED         ALIVE     "
                 bra.s   loc_F689A
 ; ---------------------------------------------------------------------------
 
-loc_F68E0:                              ; DATA XREF: BonusStage_DisplayOSDMessage+96↑o
+loc_F68E0:                              ; DATA XREF: StartMessage+96↑o
                 pea     (aFreeThem).l   ; " FREE THEM                      "
                 pea     (6).w
                 pea     (off_78).w
@@ -56191,23 +56191,23 @@ loc_F68E0:                              ; DATA XREF: BonusStage_DisplayOSDMessag
                 bra.w   loc_F6676
 ; ---------------------------------------------------------------------------
 
-loc_F68F8:                              ; DATA XREF: BonusStage_DisplayOSDMessage+98↑o
+loc_F68F8:                              ; DATA XREF: StartMessage+98↑o
                 pea     (aCluckerSDefens).l ; " CLUCKER'S     DEFENSE   "
                 bra.s   loc_F689A
 ; ---------------------------------------------------------------------------
 
-loc_F6900:                              ; DATA XREF: BonusStage_DisplayOSDMessage+9A↑o
+loc_F6900:                              ; DATA XREF: StartMessage+9A↑o
                 pea     (aNailTheCrab).l ; "   NAIL THE         CRAB      "
                 bra.s   loc_F689A
 ; ---------------------------------------------------------------------------
 
-loc_F6908:                              ; DATA XREF: BonusStage_DisplayOSDMessage+9C↑o
+loc_F6908:                              ; DATA XREF: StartMessage+9C↑o
                 pea     (aAlmost).l     ; "ALMOST                    "
                 clr.l   -(sp)
                 bra.s   loc_F689E
 ; ---------------------------------------------------------------------------
 
-loc_F6912:                              ; DATA XREF: BonusStage_DisplayOSDMessage+9E↑o
+loc_F6912:                              ; DATA XREF: StartMessage+9E↑o
                 pea     (aFreedom).l    ; "FREEDOM!                    "
                 pea     (6).w
                 pea     (off_78).w
@@ -56216,7 +56216,7 @@ loc_F6912:                              ; DATA XREF: BonusStage_DisplayOSDMessag
                 bra.w   loc_F6760
 ; ---------------------------------------------------------------------------
 
-loc_F692A:                              ; DATA XREF: BonusStage_DisplayOSDMessage+A0↑o
+loc_F692A:                              ; DATA XREF: StartMessage+A0↑o
                 pea     (aHeadache).l   ; "HEADACHE!                    "
                 pea     (6).w
                 pea     (off_78).w
@@ -56224,7 +56224,7 @@ loc_F692A:                              ; DATA XREF: BonusStage_DisplayOSDMessag
                 bra.w   loc_F6788
 ; ---------------------------------------------------------------------------
 
-loc_F693E:                              ; DATA XREF: BonusStage_DisplayOSDMessage+A2↑o
+loc_F693E:                              ; DATA XREF: StartMessage+A2↑o
                 pea     (aRobotnikDethro).l ; "  ROBOTNIK    DETHRONED "
                 pea     (6).w
                 pea     (off_78).w
@@ -56232,68 +56232,68 @@ loc_F693E:                              ; DATA XREF: BonusStage_DisplayOSDMessag
                 bra.w   loc_F67FE
 ; ---------------------------------------------------------------------------
 
-loc_F6952:                              ; DATA XREF: BonusStage_DisplayOSDMessage+A6↑o
+loc_F6952:                              ; DATA XREF: StartMessage+A6↑o
                 pea     (aNailed).l     ; "NAILED!                    "
                 pea     (1).w
                 bra.w   loc_F66F6
 ; ---------------------------------------------------------------------------
 
-loc_F6960:                              ; DATA XREF: BonusStage_DisplayOSDMessage+A8↑o
+loc_F6960:                              ; DATA XREF: StartMessage+A8↑o
                 pea     (aScoreMove).l  ; "SCORE MOVE                     "
                 bra.w   loc_F670C
 ; ---------------------------------------------------------------------------
 
-loc_F696A:                              ; DATA XREF: BonusStage_DisplayOSDMessage+AA↑o
+loc_F696A:                              ; DATA XREF: StartMessage+AA↑o
                 pea     (aFaced).l      ; "FACED!!!                    "
                 bra.w   loc_F6724
 ; ---------------------------------------------------------------------------
 
-loc_F6974:                              ; DATA XREF: BonusStage_DisplayOSDMessage+AC↑o
+loc_F6974:                              ; DATA XREF: StartMessage+AC↑o
                 pea     (aHogPower).l   ; "HOG POWER                    "
                 pea     (1).w
                 bra.w   loc_F673E
 ; ---------------------------------------------------------------------------
 
-loc_F6982:                              ; DATA XREF: BonusStage_DisplayOSDMessage+AE↑o
+loc_F6982:                              ; DATA XREF: StartMessage+AE↑o
                 pea     (aPaused).l     ; "PAUSED                    "
                 clr.l   -(sp)
                 pea     (off_78).w
                 bra.w   loc_F6826
 ; ---------------------------------------------------------------------------
 
-loc_F6992:                              ; DATA XREF: BonusStage_DisplayOSDMessage+B0↑o
+loc_F6992:                              ; DATA XREF: StartMessage+B0↑o
                 pea     (unk_BF6C6).l
                 clr.l   -(sp)
                 pea     ($A).w
                 bra.w   loc_F6826
 ; ---------------------------------------------------------------------------
 
-loc_F69A2:                              ; DATA XREF: BonusStage_DisplayOSDMessage+B2↑o
+loc_F69A2:                              ; DATA XREF: StartMessage+B2↑o
                 pea     (aBonusStage).l ; "     BONUS          STAGE     "
 
-loc_F69A8:                              ; CODE XREF: BonusStage_DisplayOSDMessage+418↓j
-                                        ; BonusStage_DisplayOSDMessage+420↓j
+loc_F69A8:                              ; CODE XREF: StartMessage+418↓j
+                                        ; StartMessage+420↓j
                 clr.l   -(sp)
                 pea     (off_3C).w
                 clr.l   -(sp)
                 bra.w   loc_F6730
 ; ---------------------------------------------------------------------------
 
-loc_F69B4:                              ; DATA XREF: BonusStage_DisplayOSDMessage+B4↑o
+loc_F69B4:                              ; DATA XREF: StartMessage+B4↑o
                 pea     (aBonus).l      ; "BONUS                    "
                 bra.s   loc_F69A8
 ; ---------------------------------------------------------------------------
 
-loc_F69BC:                              ; DATA XREF: BonusStage_DisplayOSDMessage+B6↑o
+loc_F69BC:                              ; DATA XREF: StartMessage+B6↑o
                 pea     (aMultiBallStage).l ; " MULTI BALL      STAGE     "
                 bra.s   loc_F69A8
 ; ---------------------------------------------------------------------------
 
-loc_F69C4:                              ; DATA XREF: BonusStage_DisplayOSDMessage+B8↑o
+loc_F69C4:                              ; DATA XREF: StartMessage+B8↑o
                 pea     (aBall1).l      ; "BALL 1                    "
 
-loc_F69CA:                              ; CODE XREF: BonusStage_DisplayOSDMessage+43C↓j
-                                        ; BonusStage_DisplayOSDMessage+444↓j
+loc_F69CA:                              ; CODE XREF: StartMessage+43C↓j
+                                        ; StartMessage+444↓j
                 clr.l   -(sp)
                 pea     (off_3C).w
                 clr.l   -(sp)
@@ -56301,45 +56301,45 @@ loc_F69CA:                              ; CODE XREF: BonusStage_DisplayOSDMessag
                 bra.w   loc_F6760
 ; ---------------------------------------------------------------------------
 
-loc_F69D8:                              ; DATA XREF: BonusStage_DisplayOSDMessage+BA↑o
+loc_F69D8:                              ; DATA XREF: StartMessage+BA↑o
                 pea     (aBall2).l      ; "BALL 2                    "
                 bra.s   loc_F69CA
 ; ---------------------------------------------------------------------------
 
-loc_F69E0:                              ; DATA XREF: BonusStage_DisplayOSDMessage+BC↑o
+loc_F69E0:                              ; DATA XREF: StartMessage+BC↑o
                 pea     (aBall3).l      ; "BALL 3                    "
                 bra.s   loc_F69CA
 ; ---------------------------------------------------------------------------
 
-loc_F69E8:                              ; DATA XREF: BonusStage_DisplayOSDMessage+BE↑o
+loc_F69E8:                              ; DATA XREF: StartMessage+BE↑o
                 pea     (aRisingJackpot).l ; "  RISING        JACKPOT"
                 pea     (6).w
 
-loc_F69F2:                              ; CODE XREF: BonusStage_DisplayOSDMessage+1D0↑j
+loc_F69F2:                              ; CODE XREF: StartMessage+1D0↑j
                 pea     (off_78).w
                 pea     (off_4).w
                 pea     (1).w
 
-loc_F69FE:                              ; CODE XREF: BonusStage_DisplayOSDMessage+F0↑j
-                                        ; BonusStage_DisplayOSDMessage+288↑j
+loc_F69FE:                              ; CODE XREF: StartMessage+F0↑j
+                                        ; StartMessage+288↑j
                 pea     (off_4).w
 
-loc_F6A02:                              ; CODE XREF: BonusStage_DisplayOSDMessage+D8↑j
-                                        ; BonusStage_DisplayOSDMessage+10C↑j ...
+loc_F6A02:                              ; CODE XREF: StartMessage+D8↑j
+                                        ; StartMessage+10C↑j ...
                 jsr     (a2)
                 lea     $18(sp),sp
 
-loc_F6A08:                              ; CODE XREF: BonusStage_DisplayOSDMessage+1A↑j
-                                        ; BonusStage_DisplayOSDMessage+26↑j ...
+loc_F6A08:                              ; CODE XREF: StartMessage+1A↑j
+                                        ; StartMessage+26↑j ...
                 movem.l (sp)+,d2/a2
                 rts
-; End of function BonusStage_DisplayOSDMessage
+; End of function StartMessage
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F6A0E:                              ; CODE XREF: BonusStage_StartExplosion+C↓p
+sub_F6A0E:                              ; CODE XREF: StartExplosion+C↓p
                                         ; sub_F6ACA+C↓p ...
                 movem.l d2-d3,-(sp)
                 move.w  #$1F4,d3
@@ -56402,8 +56402,8 @@ loc_F6A5A:                              ; CODE XREF: BonusStage_AnimateObjectSub
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_StartExplosion:                              ; CODE XREF: BonusStage_EventHandler+17A↓p
-                                        ; BonusStage_CheckRobotnikCollision+248↓p ...
+StartExplosion:                              ; CODE XREF: BonusStage_EventHandler+17A↓p
+                                        ; CheckRobotnikCollision+248↓p ...
 
 arg_0           =  4
 arg_4           =  8
@@ -56432,7 +56432,7 @@ arg_4           =  8
                 move.l  #off_D2E94,$18(a2)
                 movem.l (sp)+,d2-d4/a2
                 rts
-; End of function BonusStage_StartExplosion
+; End of function StartExplosion
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -56473,8 +56473,8 @@ arg_4           =  8
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_StartSmallExplosion:                              ; CODE XREF: BonusStage_CheckCluckCollisions+20C↓p
-                                        ; BonusStage_CheckThumperCollision+1F6↓p ...
+StartSmallExplosion:                              ; CODE XREF: CheckCluckCollisions+20C↓p
+                                        ; CheckThumperCollision+1F6↓p ...
 
 arg_0           =  4
 arg_4           =  8
@@ -56503,7 +56503,7 @@ arg_4           =  8
                 move.l  #off_D2F34,$18(a2)
                 movem.l (sp)+,d2-d4/a2
                 rts
-; End of function BonusStage_StartSmallExplosion
+; End of function StartSmallExplosion
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -56660,7 +56660,7 @@ loc_F6CA6:                              ; CODE XREF: BonusStage_EventHandler+96�
                 move.l  a5,d0
                 addi.l  #$80,d0
                 move.l  d0,-(sp)
-                jsr     BonusStage_BeginAnimation(pc)
+                jsr     BeginAnimation(pc)
                 nop
                 addq.l  #8,sp
                 pea     ($6B).w
@@ -56674,7 +56674,7 @@ loc_F6D0C:                              ; DATA XREF: BonusStage_EventHandler+32�
 
 loc_F6D18:                              ; DATA XREF: BonusStage_EventHandler+34↑o
                 pea     ($5C).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 jsr     Util_rand
                 ext.l   d0
@@ -56705,7 +56705,7 @@ loc_F6D68:                              ; CODE XREF: BonusStage_EventHandler+30E
                 add.l   (sp)+,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_StartExplosion
+                bsr.w   StartExplosion
 
 loc_F6D74:                              ; CODE XREF: BonusStage_EventHandler+BEE↓j
                 addq.l  #8,sp
@@ -56720,7 +56720,7 @@ loc_F6D7A:                              ; DATA XREF: BonusStage_EventHandler+36�
 
 loc_F6D8C:                              ; DATA XREF: BonusStage_EventHandler+38↑o
                 pea     (off_24).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 bra.w   loc_F7804
 ; ---------------------------------------------------------------------------
 
@@ -57467,30 +57467,30 @@ loc_F776C:                              ; DATA XREF: BonusStage_EventHandler+6C�
                 cmpi.w  #7,(s_bonus_stage_targets_down).l
                 bne.w   loc_F7804
                 pea     ($41).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 pea     ($18).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 pea     (off_D217E).l
                 move.l  a5,d0
                 addi.l  #$A0,d0
                 move.l  d0,-(sp)
-                jsr     BonusStage_BeginAnimation(pc)
+                jsr     BeginAnimation(pc)
                 nop
                 pea     (off_D217E).l
                 move.l  a5,d0
                 addi.l  #$E0,d0
                 move.l  d0,-(sp)
-                jsr     BonusStage_BeginAnimation(pc)
+                jsr     BeginAnimation(pc)
                 nop
                 lea     $1C(sp),sp
                 pea     (off_D217E).l
                 move.l  a5,d0
                 addi.l  #$120,d0
                 move.l  d0,-(sp)
-                jsr     BonusStage_BeginAnimation(pc)
+                jsr     BeginAnimation(pc)
                 nop
                 bra.w   loc_F6D74
 ; ---------------------------------------------------------------------------
@@ -57507,7 +57507,7 @@ loc_F77F0:                              ; DATA XREF: BonusStage_EventHandler+70�
 
 loc_F77FE:                              ; CODE XREF: BonusStage_EventHandler+112↑j
                                         ; BonusStage_EventHandler+192↑j
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
 
 loc_F7804:                              ; CODE XREF: BonusStage_EventHandler+1E↑j
                                         ; BonusStage_EventHandler+7A↑j ...
@@ -57593,7 +57593,7 @@ loc_F7894:                              ; CODE XREF: sub_F785A+12↑j
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_BeginAnimation:                              ; CODE XREF: BonusStage_EventHandler+106↑p
+BeginAnimation:                              ; CODE XREF: BonusStage_EventHandler+106↑p
                                         ; BonusStage_EventHandler+BB8↑p ...
 
 arg_0           =  4
@@ -57612,7 +57612,7 @@ arg_4           =  8
                 bsr.w   BonusStage_EventHandler
                 addq.l  #8,sp
                 rts
-; End of function BonusStage_BeginAnimation
+; End of function BeginAnimation
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -57989,7 +57989,7 @@ arg_0           =  4
 
                 movem.l d2/a2-a3,-(sp)
                 movea.l $C+arg_0(sp),a2
-                movea.l #GEMS_PlayExclusiveAudio,a3
+                movea.l #StartSound,a3
                 subi.l  #$C00,$E(a2)
                 move.l  $E(a2),d0
                 asr.l   #8,d0
@@ -58136,7 +58136,7 @@ loc_F7D88:                              ; CODE XREF: BonusStage_BallPhysics+148�
 ; =============== S U B R O U T I N E =======================================
 
 
-Math_bsearchtan:                              ; DATA XREF: Math_atan2+C↓o
+bsearchtan:                              ; DATA XREF: atan2+C↓o
 
 arg_0           =  4
 
@@ -58147,11 +58147,11 @@ arg_0           =  4
                 bra.s   loc_F7D9E
 ; ---------------------------------------------------------------------------
 
-loc_F7D9C:                              ; CODE XREF: Math_bsearchtan+40↓j
+loc_F7D9C:                              ; CODE XREF: bsearchtan+40↓j
                 move.w  d2,d3
 
-loc_F7D9E:                              ; CODE XREF: Math_bsearchtan+C↑j
-                                        ; Math_bsearchtan+44↓j
+loc_F7D9E:                              ; CODE XREF: bsearchtan+C↑j
+                                        ; bsearchtan+44↓j
                 move.w  d4,d0
                 ext.l   d0
                 move.w  d3,d1
@@ -58160,7 +58160,7 @@ loc_F7D9E:                              ; CODE XREF: Math_bsearchtan+C↑j
                 bge.s   loc_F7DAC
                 addq.l  #1,d0
 
-loc_F7DAC:                              ; CODE XREF: Math_bsearchtan+1A↑j
+loc_F7DAC:                              ; CODE XREF: bsearchtan+1A↑j
                 asr.l   #1,d0
                 move.w  d0,d2
                 move.w  d4,d0
@@ -58172,7 +58172,7 @@ loc_F7DAC:                              ; CODE XREF: Math_bsearchtan+1A↑j
                 ble.s   loc_F7DD4
                 move.w  d2,d0
                 lsl.w   #2,d0
-                movea.l #rom_math_tan_lookup_table,a0
+                movea.l #tanTable,a0
                 move.l  (a0,d0.w),d0
                 cmp.l   d5,d0
                 blt.s   loc_F7D9C
@@ -58180,18 +58180,18 @@ loc_F7DAC:                              ; CODE XREF: Math_bsearchtan+1A↑j
                 bra.s   loc_F7D9E
 ; ---------------------------------------------------------------------------
 
-loc_F7DD4:                              ; CODE XREF: Math_bsearchtan+2E↑j
+loc_F7DD4:                              ; CODE XREF: bsearchtan+2E↑j
                 move.w  d2,d0
                 movem.l (sp)+,d2-d5
                 rts
-; End of function Math_bsearchtan
+; End of function bsearchtan
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-Math_atan2:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+138↓p
-                                        ; BonusStage_CheckEggCollision+11E↓p ...
+atan2:                              ; CODE XREF: CheckRobotnikCollision+138↓p
+                                        ; CheckEggCollision+11E↓p ...
 
 arg_0           =  4
 arg_4           =  8
@@ -58199,12 +58199,12 @@ arg_4           =  8
                 movem.l d2-d3/a2,-(sp)
                 move.l  $C+arg_0(sp),d2
                 move.l  $C+arg_4(sp),d3
-                movea.l #Math_bsearchtan,a2
+                movea.l #bsearchtan,a2
                 tst.l   d2
                 bge.s   loc_F7DF8
                 addi.l  #$FF,d2
 
-loc_F7DF8:                              ; CODE XREF: Math_atan2+14↑j
+loc_F7DF8:                              ; CODE XREF: atan2+14↑j
                 asr.l   #8,d2
                 tst.l   d2
                 bge.s   loc_F7E3E
@@ -58220,14 +58220,14 @@ loc_F7DF8:                              ; CODE XREF: Math_atan2+14↑j
                 bra.s   loc_F7E84
 ; ---------------------------------------------------------------------------
 
-loc_F7E18:                              ; CODE XREF: Math_atan2+24↑j
+loc_F7E18:                              ; CODE XREF: atan2+24↑j
                 tst.l   d3
                 bne.s   loc_F7E22
                 move.w  #$B4,d0
                 bra.s   loc_F7E88
 ; ---------------------------------------------------------------------------
 
-loc_F7E22:                              ; CODE XREF: Math_atan2+3E↑j
+loc_F7E22:                              ; CODE XREF: atan2+3E↑j
                 move.l  d3,d0
                 neg.l   d0
                 move.l  d2,d1
@@ -58237,13 +58237,13 @@ loc_F7E22:                              ; CODE XREF: Math_atan2+3E↑j
                 addq.l  #4,sp
                 move.w  #$B4,d1
 
-loc_F7E38:                              ; CODE XREF: Math_atan2+86↓j
+loc_F7E38:                              ; CODE XREF: atan2+86↓j
                 sub.w   d0,d1
                 move.w  d1,d2
                 bra.s   loc_F7E86
 ; ---------------------------------------------------------------------------
 
-loc_F7E3E:                              ; CODE XREF: Math_atan2+20↑j
+loc_F7E3E:                              ; CODE XREF: atan2+20↑j
                 tst.l   d3
                 bge.s   loc_F7E64
                 tst.l   d2
@@ -58252,7 +58252,7 @@ loc_F7E3E:                              ; CODE XREF: Math_atan2+20↑j
                 bra.s   loc_F7E88
 ; ---------------------------------------------------------------------------
 
-loc_F7E4C:                              ; CODE XREF: Math_atan2+68↑j
+loc_F7E4C:                              ; CODE XREF: atan2+68↑j
                 move.l  d3,d0
                 neg.l   d0
                 move.l  d2,d1
@@ -58264,21 +58264,21 @@ loc_F7E4C:                              ; CODE XREF: Math_atan2+68↑j
                 bra.s   loc_F7E38
 ; ---------------------------------------------------------------------------
 
-loc_F7E64:                              ; CODE XREF: Math_atan2+64↑j
+loc_F7E64:                              ; CODE XREF: atan2+64↑j
                 tst.l   d3
                 bne.s   loc_F7E6C
                 moveq   #0,d0
                 bra.s   loc_F7E88
 ; ---------------------------------------------------------------------------
 
-loc_F7E6C:                              ; CODE XREF: Math_atan2+8A↑j
+loc_F7E6C:                              ; CODE XREF: atan2+8A↑j
                 tst.l   d2
                 bne.s   loc_F7E74
                 moveq   #$5A,d0 ; 'Z'
                 bra.s   loc_F7E88
 ; ---------------------------------------------------------------------------
 
-loc_F7E74:                              ; CODE XREF: Math_atan2+92↑j
+loc_F7E74:                              ; CODE XREF: atan2+92↑j
                 move.l  d3,d0
                 move.l  d2,d1
                 jsr     Math_Divide
@@ -58286,29 +58286,29 @@ loc_F7E74:                              ; CODE XREF: Math_atan2+92↑j
                 jsr     (a2)
                 addq.l  #4,sp
 
-loc_F7E84:                              ; CODE XREF: Math_atan2+3A↑j
+loc_F7E84:                              ; CODE XREF: atan2+3A↑j
                 move.w  d0,d2
 
-loc_F7E86:                              ; CODE XREF: Math_atan2+60↑j
+loc_F7E86:                              ; CODE XREF: atan2+60↑j
                 move.w  d2,d0
 
-loc_F7E88:                              ; CODE XREF: Math_atan2+44↑j
-                                        ; Math_atan2+6E↑j ...
+loc_F7E88:                              ; CODE XREF: atan2+44↑j
+                                        ; atan2+6E↑j ...
                 movem.l (sp)+,d2-d3/a2
                 rts
-; End of function Math_atan2
+; End of function atan2
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_CheckRobotnikCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+28↓p
+CheckRobotnikCollision:                              ; CODE XREF: CheckOtherCollisions+28↓p
 
 arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
-                movea.l #GEMS_PlayExclusiveAudio,a5
+                movea.l #StartSound,a5
                 move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
@@ -58328,10 +58328,10 @@ arg_0           =  4
                 bra.s   loc_F7ED0
 ; ---------------------------------------------------------------------------
 
-loc_F7ECE:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+38↑j
+loc_F7ECE:                              ; CODE XREF: CheckRobotnikCollision+38↑j
                 move.l  d3,d4
 
-loc_F7ED0:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+3E↑j
+loc_F7ED0:                              ; CODE XREF: CheckRobotnikCollision+3E↑j
                 move.l  6(a2),d5
                 sub.l   6(a3),d5
                 tst.l   d5
@@ -58341,10 +58341,10 @@ loc_F7ED0:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 bra.s   loc_F7EE4
 ; ---------------------------------------------------------------------------
 
-loc_F7EE2:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+4C↑j
+loc_F7EE2:                              ; CODE XREF: CheckRobotnikCollision+4C↑j
                 move.l  d5,d2
 
-loc_F7EE4:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+52↑j
+loc_F7EE4:                              ; CODE XREF: CheckRobotnikCollision+52↑j
                 cmp.l   d2,d4
                 ble.s   loc_F7EF6
                 move.l  d2,d6
@@ -58356,7 +58356,7 @@ loc_F7EE4:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 bra.s   loc_F7F02
 ; ---------------------------------------------------------------------------
 
-loc_F7EF6:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+58↑j
+loc_F7EF6:                              ; CODE XREF: CheckRobotnikCollision+58↑j
                 move.l  d4,d6
                 asr.l   #4,d6
                 move.l  d4,d0
@@ -58364,7 +58364,7 @@ loc_F7EF6:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 add.l   d0,d6
                 add.l   d2,d6
 
-loc_F7F02:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+66↑j
+loc_F7F02:                              ; CODE XREF: CheckRobotnikCollision+66↑j
                 moveq   #$10,d0
                 asr.l   d0,d6
                 moveq   #$4C,d0 ; 'L'
@@ -58392,7 +58392,7 @@ loc_F7F02:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 bne.s   loc_F7F48
                 moveq   #1,d6
 
-loc_F7F48:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+B6↑j
+loc_F7F48:                              ; CODE XREF: CheckRobotnikCollision+B6↑j
                 move.l  d6,d0
                 move.l  d6,d1
                 jsr     Math_Multiply_u32
@@ -58434,7 +58434,7 @@ loc_F7F48:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 move.w  #4,(s_bonus_stage_robotnik_hit_timer).l
                 move.l  d5,-(sp)
                 move.l  d3,-(sp)
-                bsr.w   Math_atan2
+                bsr.w   atan2
                 addq.l  #8,sp
                 ext.l   d0
                 move.l  d0,d2
@@ -58444,7 +58444,7 @@ loc_F7F48:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 cmpi.l  #$A0,d2
                 ble.s   loc_F8032
 
-loc_F7FDE:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+146↑j
+loc_F7FDE:                              ; CODE XREF: CheckRobotnikCollision+146↑j
                 move.l  d3,d0
                 moveq   #$A,d1
                 jsr     Math_Divide
@@ -58472,7 +58472,7 @@ loc_F7FDE:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 bra.w   loc_F8564
 ; ---------------------------------------------------------------------------
 
-loc_F8032:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+14E↑j
+loc_F8032:                              ; CODE XREF: CheckRobotnikCollision+14E↑j
                 cmpi.l  #$3C0000,d5
                 bge.w   loc_F82D6
                 tst.l   d3
@@ -58486,12 +58486,12 @@ loc_F8032:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 ori.w   #$800,(s_bonus_stage_robo_parts+3*$20+$E).l
                 pea     (rom_bonus_stage_anim_outer_tooth_spin).l
                 pea     (s_bonus_stage_robo_parts+3*$20).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (1).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 pea     ($2A).w
                 jsr     (a5)
                 lea     $14(sp),sp
@@ -58499,20 +58499,20 @@ loc_F8032:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 bra.w   loc_F8186
 ; ---------------------------------------------------------------------------
 
-loc_F80AE:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+1D8↑j
+loc_F80AE:                              ; CODE XREF: CheckRobotnikCollision+1D8↑j
                 pea     (rom_bonus_stage_anim_outer_tooth_break).l
                 pea     (s_bonus_stage_robo_parts+3*$20).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 move.w  (s_bonus_stage_robo_parts+3*$20+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
                 move.w  (s_bonus_stage_robo_parts+3*$20+$8).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_StartExplosion
+                bsr.w   StartExplosion
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #rom_bonus_stage_tooth_scores,a0
+                movea.l #toothScores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
@@ -58521,10 +58521,10 @@ loc_F80AE:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 add.w   d0,d0
 
 loc_F8100:                              ; DATA XREF: ROM:off_992F0↑o
-                movea.l #rom_bonus_stage_tooth_messages,a0
+                movea.l #toothMessages,a0
                 move.w  (a0,d0.w),d1
                 move.l  d1,-(sp)
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.w  #1,(s_bonus_stage_teeth_destroyed).l
                 pea     ($2B).w
                 jsr     (a5)
@@ -58537,7 +58537,7 @@ loc_F8100:                              ; DATA XREF: ROM:off_992F0↑o
                 bra.s   loc_F8186
 ; ---------------------------------------------------------------------------
 
-loc_F8136:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+1BC↑j
+loc_F8136:                              ; CODE XREF: CheckRobotnikCollision+1BC↑j
                 move.w  #1,$12(a3)
                 move.l  #$FE000000,2(a3)
                 move.w  #$2D,$16(a3) ; '-'
@@ -58545,24 +58545,24 @@ loc_F8136:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 move.w  #$2D,$16(a2) ; '-'
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #rom_bonus_stage_ball_in_head_scores,a0
+                movea.l #ballInHeadScores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (5).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 pea     ($2D).w
                 jsr     (a5)
                 lea     $C(sp),sp
 
-loc_F8186:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+21C↑j
-                                        ; BonusStage_CheckRobotnikCollision+2A6↑j
+loc_F8186:                              ; CODE XREF: CheckRobotnikCollision+21C↑j
+                                        ; CheckRobotnikCollision+2A6↑j
                 addq.w  #1,(s_bonus_stage_robo_parts+3*$20+$12).l
                 bra.w   loc_F8564
 ; ---------------------------------------------------------------------------
 
-loc_F8190:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+1B0↑j
+loc_F8190:                              ; CODE XREF: CheckRobotnikCollision+1B0↑j
                 cmpi.w  #2,(s_bonus_stage_robo_parts+2*$20+$12).l
                 bgt.w   loc_F827C
                 move.w  #1,(s_bonus_stage_robotnik_hit).l
@@ -58571,12 +58571,12 @@ loc_F8190:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 andi.w  #$F7FF,(s_bonus_stage_robo_parts+2*$20+$E).l
                 pea     (rom_bonus_stage_anim_outer_tooth_spin).l
                 pea     (s_bonus_stage_robo_parts+2*$20).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (1).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 pea     ($2A).w
                 jsr     (a5)
                 lea     $14(sp),sp
@@ -58584,30 +58584,30 @@ loc_F8190:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 bra.w   loc_F82CC
 ; ---------------------------------------------------------------------------
 
-loc_F81F4:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+31E↑j
+loc_F81F4:                              ; CODE XREF: CheckRobotnikCollision+31E↑j
                 pea     (rom_bonus_stage_anim_outer_tooth_break).l
                 pea     (s_bonus_stage_robo_parts+2*$20).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 move.w  (s_bonus_stage_robo_parts+2*$20+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
                 move.w  (s_bonus_stage_robo_parts+2*$20+$8).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_StartExplosion
+                bsr.w   StartExplosion
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #rom_bonus_stage_tooth_scores,a0
+                movea.l #toothScores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 add.w   d0,d0
-                movea.l #rom_bonus_stage_tooth_messages,a0
+                movea.l #toothMessages,a0
                 move.w  (a0,d0.w),d1
                 move.l  d1,-(sp)
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.w  #1,(s_bonus_stage_teeth_destroyed).l
                 pea     ($2B).w
                 jsr     (a5)
@@ -58620,7 +58620,7 @@ loc_F81F4:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 bra.s   loc_F82CC
 ; ---------------------------------------------------------------------------
 
-loc_F827C:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+30A↑j
+loc_F827C:                              ; CODE XREF: CheckRobotnikCollision+30A↑j
                 move.w  #4,$12(a3)
                 move.l  #$FE000000,2(a3)
                 move.w  #$2D,$16(a3) ; '-'
@@ -58628,24 +58628,24 @@ loc_F827C:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 move.w  #$2D,$16(a2) ; '-'
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #rom_bonus_stage_ball_in_head_scores,a0
+                movea.l #ballInHeadScores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (5).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 pea     ($2D).w
                 jsr     (a5)
                 lea     $C(sp),sp
 
-loc_F82CC:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+362↑j
-                                        ; BonusStage_CheckRobotnikCollision+3EC↑j
+loc_F82CC:                              ; CODE XREF: CheckRobotnikCollision+362↑j
+                                        ; CheckRobotnikCollision+3EC↑j
                 addq.w  #1,(s_bonus_stage_robo_parts+2*$20+$12).l
                 bra.w   loc_F8564
 ; ---------------------------------------------------------------------------
 
-loc_F82D6:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+1AA↑j
+loc_F82D6:                              ; CODE XREF: CheckRobotnikCollision+1AA↑j
                 tst.l   d3
                 bge.w   loc_F8422
                 movea.l #s_bonus_stage_robo_parts+1*$20+$12,a0
@@ -58658,12 +58658,12 @@ loc_F82D6:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 ori.w   #$800,(s_bonus_stage_robo_parts+1*$20+$E).l
                 pea     (rom_bonus_stage_anim_inner_tooth_spin).l
                 pea     (s_bonus_stage_robo_parts+1*$20).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (1).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 pea     ($2A).w
                 jsr     (a5)
                 lea     $14(sp),sp
@@ -58671,30 +58671,30 @@ loc_F82D6:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 bra.w   loc_F8418
 ; ---------------------------------------------------------------------------
 
-loc_F8340:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+46A↑j
+loc_F8340:                              ; CODE XREF: CheckRobotnikCollision+46A↑j
                 pea     (rom_bonus_stage_anim_inner_tooth_break).l
                 pea     (s_bonus_stage_robo_parts+1*$20).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 move.w  (s_bonus_stage_robo_parts+1*$20+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
                 move.w  (s_bonus_stage_robo_parts+1*$20+$8).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_StartExplosion
+                bsr.w   StartExplosion
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #rom_bonus_stage_tooth_scores,a0
+                movea.l #toothScores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 add.w   d0,d0
-                movea.l #rom_bonus_stage_tooth_messages,a0
+                movea.l #toothMessages,a0
                 move.w  (a0,d0.w),d1
                 move.l  d1,-(sp)
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.w  #1,(s_bonus_stage_teeth_destroyed).l
                 pea     ($2B).w
                 jsr     (a5)
@@ -58707,7 +58707,7 @@ loc_F8340:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 bra.s   loc_F8418
 ; ---------------------------------------------------------------------------
 
-loc_F83C8:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+45A↑j
+loc_F83C8:                              ; CODE XREF: CheckRobotnikCollision+45A↑j
                 move.w  #2,$12(a3)
                 move.l  #$FE000000,2(a3)
                 move.w  #$2D,$16(a3) ; '-'
@@ -58715,24 +58715,24 @@ loc_F83C8:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 move.w  #$2D,$16(a2) ; '-'
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #rom_bonus_stage_ball_in_head_scores,a0
+                movea.l #ballInHeadScores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (5).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 pea     ($2D).w
                 jsr     (a5)
                 lea     $C(sp),sp
 
-loc_F8418:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+4AE↑j
-                                        ; BonusStage_CheckRobotnikCollision+538↑j
+loc_F8418:                              ; CODE XREF: CheckRobotnikCollision+4AE↑j
+                                        ; CheckRobotnikCollision+538↑j
                 addq.w  #1,(s_bonus_stage_robo_parts+1*$20+$12).l
                 bra.w   loc_F8564
 ; ---------------------------------------------------------------------------
 
-loc_F8422:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+44A↑j
+loc_F8422:                              ; CODE XREF: CheckRobotnikCollision+44A↑j
                 movea.l #s_bonus_stage_robo_parts+$12,a0
                 movea.l a0,a4
                 cmpi.w  #2,(a0)
@@ -58743,12 +58743,12 @@ loc_F8422:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 andi.w  #$F7FF,(s_bonus_stage_robo_parts+$E).l
                 pea     (rom_bonus_stage_anim_inner_tooth_spin).l
                 pea     (s_bonus_stage_robo_parts).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (1).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 pea     ($2A).w
                 jsr     (a5)
                 lea     $14(sp),sp
@@ -58756,30 +58756,30 @@ loc_F8422:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 bra.w   loc_F855E
 ; ---------------------------------------------------------------------------
 
-loc_F8486:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+5B0↑j
+loc_F8486:                              ; CODE XREF: CheckRobotnikCollision+5B0↑j
                 pea     (rom_bonus_stage_anim_inner_tooth_break).l
                 pea     (s_bonus_stage_robo_parts).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 move.w  (s_bonus_stage_robo_parts+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
                 move.w  (s_bonus_stage_robo_parts+$8).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_StartExplosion
+                bsr.w   StartExplosion
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #rom_bonus_stage_tooth_scores,a0
+                movea.l #toothScores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 add.w   d0,d0
-                movea.l #rom_bonus_stage_tooth_messages,a0
+                movea.l #toothMessages,a0
                 move.w  (a0,d0.w),d1
                 move.l  d1,-(sp)
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.w  #1,(s_bonus_stage_teeth_destroyed).l
                 pea     ($2B).w
                 jsr     (a5)
@@ -58792,7 +58792,7 @@ loc_F8486:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 bra.s   loc_F855E
 ; ---------------------------------------------------------------------------
 
-loc_F850E:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+5A0↑j
+loc_F850E:                              ; CODE XREF: CheckRobotnikCollision+5A0↑j
                 move.w  #3,$12(a3)
                 move.l  #$FE000000,2(a3)
                 move.w  #$2D,$16(a3) ; '-'
@@ -58800,44 +58800,44 @@ loc_F850E:                              ; CODE XREF: BonusStage_CheckRobotnikCol
                 move.w  #$2D,$16(a2) ; '-'
                 move.w  (s_bonus_stage_teeth_destroyed).l,d0
                 lsl.w   #2,d0
-                movea.l #rom_bonus_stage_ball_in_head_scores,a0
+                movea.l #ballInHeadScores,a0
                 move.l  (a0,d0.w),d0
                 add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (5).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 pea     ($2D).w
                 jsr     (a5)
                 lea     $C(sp),sp
 
-loc_F855E:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+5F4↑j
-                                        ; BonusStage_CheckRobotnikCollision+67E↑j
+loc_F855E:                              ; CODE XREF: CheckRobotnikCollision+5F4↑j
+                                        ; CheckRobotnikCollision+67E↑j
                 addq.w  #1,(s_bonus_stage_robo_parts+$12).l
 
-loc_F8564:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+1A0↑j
-                                        ; BonusStage_CheckRobotnikCollision+2FE↑j ...
+loc_F8564:                              ; CODE XREF: CheckRobotnikCollision+1A0↑j
+                                        ; CheckRobotnikCollision+2FE↑j ...
                 cmpi.w  #4,(s_bonus_stage_teeth_destroyed).l
                 blt.s   loc_F8572
                 move.w  #$FFFF,(a3)
 
-loc_F8572:                              ; CODE XREF: BonusStage_CheckRobotnikCollision+2A↑j
-                                        ; BonusStage_CheckRobotnikCollision+7C↑j ...
+loc_F8572:                              ; CODE XREF: CheckRobotnikCollision+2A↑j
+                                        ; CheckRobotnikCollision+7C↑j ...
                 movem.l (sp)+,d2-d7/a2-a5
                 rts
-; End of function BonusStage_CheckRobotnikCollision
+; End of function CheckRobotnikCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_CheckDropCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+30↓p
+CheckDropCollision:                              ; CODE XREF: CheckOtherCollisions+30↓p
 
 arg_0           =  4
 
                 movem.l d2/a2-a5,-(sp)
                 movea.l $14+arg_0(sp),a2
-                movea.l #GEMS_PlayExclusiveAudio,a3
+                movea.l #StartSound,a3
                 movea.l #s_bonus_stage_targets_down,a4
                 movea.l #s_bonus_stage_score,a5
                 tst.w   (s_bonus_stage_power_off).l
@@ -58850,7 +58850,7 @@ arg_0           =  4
                 bge.s   loc_F85B4
                 neg.w   d2
 
-loc_F85B4:                              ; CODE XREF: BonusStage_CheckDropCollision+38↑j
+loc_F85B4:                              ; CODE XREF: CheckDropCollision+38↑j
                 cmpi.w  #$23,d2 ; '#'
                 bge.s   loc_F85EC
                 move.w  (a4),d0
@@ -58858,7 +58858,7 @@ loc_F85B4:                              ; CODE XREF: BonusStage_CheckDropCollisi
                 bne.s   loc_F85EC
                 pea     (rom_bonus_stage_anim_drop_target_fall).l
                 pea     (s_bonus_stage_robo_parts+5*$20).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 pea     (off_5C).w
                 jsr     (a3)
                 addi.l  #$3E8,(a5)
@@ -58867,8 +58867,8 @@ loc_F85B4:                              ; CODE XREF: BonusStage_CheckDropCollisi
                 lea     $10(sp),sp
                 ori.w   #1,(a4)
 
-loc_F85EC:                              ; CODE XREF: BonusStage_CheckDropCollision+40↑j
-                                        ; BonusStage_CheckDropCollision+48↑j
+loc_F85EC:                              ; CODE XREF: CheckDropCollision+40↑j
+                                        ; CheckDropCollision+48↑j
                 cmpi.w  #$41,d2 ; 'A'
                 ble.s   loc_F8666
                 cmpi.w  #$87,d2
@@ -58880,7 +58880,7 @@ loc_F85EC:                              ; CODE XREF: BonusStage_CheckDropCollisi
                 bne.s   loc_F8666
                 pea     (rom_bonus_stage_anim_drop_target_fall).l
                 pea     (s_bonus_stage_robo_parts+9*$20).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 pea     (off_5C).w
                 jsr     (a3)
                 addi.l  #$3E8,(a5)
@@ -58891,13 +58891,13 @@ loc_F85EC:                              ; CODE XREF: BonusStage_CheckDropCollisi
                 bra.s   loc_F8666
 ; ---------------------------------------------------------------------------
 
-loc_F8634:                              ; CODE XREF: BonusStage_CheckDropCollision+86↑j
+loc_F8634:                              ; CODE XREF: CheckDropCollision+86↑j
                 move.w  (a4),d0
                 andi.w  #4,d0
                 bne.s   loc_F8666
                 pea     (rom_bonus_stage_anim_drop_target_fall).l
                 pea     (s_bonus_stage_robo_parts+7*$20).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 pea     (off_5C).w
                 jsr     (a3)
                 addi.l  #$3E8,(a5)
@@ -58906,17 +58906,17 @@ loc_F8634:                              ; CODE XREF: BonusStage_CheckDropCollisi
                 lea     $10(sp),sp
                 ori.w   #4,(a4)
 
-loc_F8666:                              ; CODE XREF: BonusStage_CheckDropCollision+20↑j
-                                        ; BonusStage_CheckDropCollision+2A↑j ...
+loc_F8666:                              ; CODE XREF: CheckDropCollision+20↑j
+                                        ; CheckDropCollision+2A↑j ...
                 movem.l (sp)+,d2/a2-a5
                 rts
-; End of function BonusStage_CheckDropCollision
+; End of function CheckDropCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_CheckEggCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+58↓p
+CheckEggCollision:                              ; CODE XREF: CheckOtherCollisions+58↓p
 
 arg_0           =  4
 
@@ -58942,10 +58942,10 @@ arg_0           =  4
                 bra.s   loc_F86AE
 ; ---------------------------------------------------------------------------
 
-loc_F86AC:                              ; CODE XREF: BonusStage_CheckEggCollision+38↑j
+loc_F86AC:                              ; CODE XREF: CheckEggCollision+38↑j
                 move.l  d5,d3
 
-loc_F86AE:                              ; CODE XREF: BonusStage_CheckEggCollision+3E↑j
+loc_F86AE:                              ; CODE XREF: CheckEggCollision+3E↑j
                 move.l  6(a2),d4
                 sub.l   6(a3),d4
                 tst.l   d4
@@ -58955,10 +58955,10 @@ loc_F86AE:                              ; CODE XREF: BonusStage_CheckEggCollisio
                 bra.s   loc_F86C2
 ; ---------------------------------------------------------------------------
 
-loc_F86C0:                              ; CODE XREF: BonusStage_CheckEggCollision+4C↑j
+loc_F86C0:                              ; CODE XREF: CheckEggCollision+4C↑j
                 move.l  d4,d2
 
-loc_F86C2:                              ; CODE XREF: BonusStage_CheckEggCollision+52↑j
+loc_F86C2:                              ; CODE XREF: CheckEggCollision+52↑j
                 cmp.l   d2,d3
                 ble.s   loc_F86D4
                 move.l  d2,d6
@@ -58970,7 +58970,7 @@ loc_F86C2:                              ; CODE XREF: BonusStage_CheckEggCollisio
                 bra.s   loc_F86E0
 ; ---------------------------------------------------------------------------
 
-loc_F86D4:                              ; CODE XREF: BonusStage_CheckEggCollision+58↑j
+loc_F86D4:                              ; CODE XREF: CheckEggCollision+58↑j
                 move.l  d3,d6
                 asr.l   #4,d6
                 move.l  d3,d0
@@ -58978,7 +58978,7 @@ loc_F86D4:                              ; CODE XREF: BonusStage_CheckEggCollisio
                 add.l   d0,d6
                 add.l   d2,d6
 
-loc_F86E0:                              ; CODE XREF: BonusStage_CheckEggCollision+66↑j
+loc_F86E0:                              ; CODE XREF: CheckEggCollision+66↑j
                 moveq   #$10,d0
                 asr.l   d0,d6
                 moveq   #$48,d0 ; 'H'
@@ -59007,7 +59007,7 @@ loc_F870C:                              ; DATA XREF: ROM:0007F184↑o
                 bne.s   loc_F8722
                 moveq   #1,d6
 
-loc_F8722:                              ; CODE XREF: BonusStage_CheckEggCollision+B2↑j
+loc_F8722:                              ; CODE XREF: CheckEggCollision+B2↑j
                 move.l  d6,d0
                 move.l  d6,d1
                 jsr     Math_Multiply_u32
@@ -59045,7 +59045,7 @@ loc_F8722:                              ; CODE XREF: BonusStage_CheckEggCollisio
                 bne.w   loc_F89F2
                 move.l  d4,-(sp)
                 move.l  d5,-(sp)
-                bsr.w   Math_atan2
+                bsr.w   atan2
                 ext.l   d0
                 move.l  d0,d2
                 moveq   #$14,d0
@@ -59054,7 +59054,7 @@ loc_F8722:                              ; CODE XREF: BonusStage_CheckEggCollisio
                 cmpi.l  #$A0,d2
                 ble.s   loc_F87D6
 
-loc_F87A0:                              ; CODE XREF: BonusStage_CheckEggCollision+12A↑j
+loc_F87A0:                              ; CODE XREF: CheckEggCollision+12A↑j
                 jsr     Util_rand
                 ext.l   d0
                 asr.l   #8,d0
@@ -59063,7 +59063,7 @@ loc_F87A0:                              ; CODE XREF: BonusStage_CheckEggCollisio
                 bge.s   loc_F87B2
                 addq.l  #7,d0
 
-loc_F87B2:                              ; CODE XREF: BonusStage_CheckEggCollision+142↑j
+loc_F87B2:                              ; CODE XREF: CheckEggCollision+142↑j
                 asr.l   #3,d0
                 exg     d0,a0
                 add.l   a0,d0
@@ -59076,14 +59076,14 @@ loc_F87B2:                              ; CODE XREF: BonusStage_CheckEggCollisio
                 bge.s   loc_F87CE
                 addq.l  #7,d0
 
-loc_F87CE:                              ; CODE XREF: BonusStage_CheckEggCollision+15E↑j
+loc_F87CE:                              ; CODE XREF: CheckEggCollision+15E↑j
                 asr.l   #3,d0
                 exg     d0,a0
                 add.l   a0,d0
                 bra.s   loc_F880A
 ; ---------------------------------------------------------------------------
 
-loc_F87D6:                              ; CODE XREF: BonusStage_CheckEggCollision+132↑j
+loc_F87D6:                              ; CODE XREF: CheckEggCollision+132↑j
                 move.l  d5,d0
                 moveq   #$14,d1
                 jsr     Math_Divide
@@ -59102,10 +59102,10 @@ loc_F87D6:                              ; CODE XREF: BonusStage_CheckEggCollisio
                 asr.l   #8,d0
                 add.l   (sp)+,d0
 
-loc_F880A:                              ; CODE XREF: BonusStage_CheckEggCollision+168↑j
+loc_F880A:                              ; CODE XREF: CheckEggCollision+168↑j
                 sub.l   d0,$E(a3)
                 pea     ($35).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $C(sp),sp
                 addq.w  #1,$14(a2)
                 move.w  $14(a2),d0
@@ -59118,8 +59118,8 @@ loc_F880A:                              ; CODE XREF: BonusStage_CheckEggCollisio
                 move.w  off_F883A(pc,d0.l),d0
                 jmp     off_F883A(pc,d0.w)
 ; ---------------------------------------------------------------------------
-off_F883A:      dc.w loc_F887E-*        ; DATA XREF: BonusStage_CheckEggCollision+1C6↑r
-                                        ; BonusStage_CheckEggCollision:off_F883A↓o ...
+off_F883A:      dc.w loc_F887E-*        ; DATA XREF: CheckEggCollision+1C6↑r
+                                        ; CheckEggCollision:off_F883A↓o ...
                 dc.w loc_F887E-off_F883A
                 dc.w loc_F887E-off_F883A
                 dc.w loc_F887E-off_F883A
@@ -59155,101 +59155,101 @@ off_F883A:      dc.w loc_F887E-*        ; DATA XREF: BonusStage_CheckEggCollisio
                 dc.w loc_F896C-off_F883A
 ; ---------------------------------------------------------------------------
 
-loc_F887E:                              ; DATA XREF: BonusStage_CheckEggCollision:off_F883A↑o
-                                        ; BonusStage_CheckEggCollision+1D0↑o ...
+loc_F887E:                              ; DATA XREF: CheckEggCollision:off_F883A↑o
+                                        ; CheckEggCollision+1D0↑o ...
                 move.l  #rom_bonus_stage_anim_egg_shard1,$B8(a5)
                 clr.w   $B0(a5)
 
-loc_F888A:                              ; CODE XREF: BonusStage_CheckEggCollision+266↓j
-                                        ; BonusStage_CheckEggCollision+282↓j
+loc_F888A:                              ; CODE XREF: CheckEggCollision+266↓j
+                                        ; CheckEggCollision+282↓j
                 addi.l  #$BB8,(s_bonus_stage_score).l
 
-loc_F8894:                              ; CODE XREF: BonusStage_CheckEggCollision+2A8↓j
+loc_F8894:                              ; CODE XREF: CheckEggCollision+2A8↓j
                 pea     ($2F).w
                 bra.w   loc_F89EA
 ; ---------------------------------------------------------------------------
 
-loc_F889C:                              ; DATA XREF: BonusStage_CheckEggCollision+1E0↑o
+loc_F889C:                              ; DATA XREF: CheckEggCollision+1E0↑o
                 move.l  #rom_bonus_stage_anim_cage1,$B8(a5)
                 clr.w   $B0(a5)
 
-loc_F88A8:                              ; CODE XREF: BonusStage_CheckEggCollision+274↓j
-                                        ; BonusStage_CheckEggCollision+290↓j
+loc_F88A8:                              ; CODE XREF: CheckEggCollision+274↓j
+                                        ; CheckEggCollision+290↓j
                 addi.l  #$BB8,(s_bonus_stage_score).l
 
-loc_F88B2:                              ; CODE XREF: BonusStage_CheckEggCollision+2C2↓j
+loc_F88B2:                              ; CODE XREF: CheckEggCollision+2C2↓j
                 pea     ($2F).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
 
-loc_F88BC:                              ; CODE XREF: BonusStage_CheckEggCollision+2FC↓j
+loc_F88BC:                              ; CODE XREF: CheckEggCollision+2FC↓j
                 addq.l  #4,sp
                 pea     ($6A).w
                 bra.w   loc_F89EA
 ; ---------------------------------------------------------------------------
 
-loc_F88C6:                              ; DATA XREF: BonusStage_CheckEggCollision+1E2↑o
-                                        ; BonusStage_CheckEggCollision+1E4↑o ...
+loc_F88C6:                              ; DATA XREF: CheckEggCollision+1E2↑o
+                                        ; CheckEggCollision+1E4↑o ...
                 move.l  #rom_bonus_stage_anim_egg_shard2,$98(a5)
                 clr.w   $90(a5)
                 bra.s   loc_F888A
 ; ---------------------------------------------------------------------------
 
-loc_F88D4:                              ; DATA XREF: BonusStage_CheckEggCollision+1EC↑o
+loc_F88D4:                              ; DATA XREF: CheckEggCollision+1EC↑o
                 move.l  #rom_bonus_stage_anim_cage2,$98(a5)
                 clr.w   $90(a5)
                 bra.s   loc_F88A8
 ; ---------------------------------------------------------------------------
 
-loc_F88E2:                              ; DATA XREF: BonusStage_CheckEggCollision+1EE↑o
-                                        ; BonusStage_CheckEggCollision+1F0↑o ...
+loc_F88E2:                              ; DATA XREF: CheckEggCollision+1EE↑o
+                                        ; CheckEggCollision+1F0↑o ...
                 move.l  #rom_bonus_stage_anim_egg_shard3,$78(a5)
                 clr.w   $70(a5)
                 bra.s   loc_F888A
 ; ---------------------------------------------------------------------------
 
-loc_F88F0:                              ; DATA XREF: BonusStage_CheckEggCollision+1F4↑o
+loc_F88F0:                              ; DATA XREF: CheckEggCollision+1F4↑o
                 move.l  #rom_bonus_stage_anim_cage3,$78(a5)
                 clr.w   $70(a5)
                 bra.s   loc_F88A8
 ; ---------------------------------------------------------------------------
 
-loc_F88FE:                              ; DATA XREF: BonusStage_CheckEggCollision+1F6↑o
-                                        ; BonusStage_CheckEggCollision+1F8↑o ...
+loc_F88FE:                              ; DATA XREF: CheckEggCollision+1F6↑o
+                                        ; CheckEggCollision+1F8↑o ...
                 move.l  #rom_bonus_stage_anim_egg_shard4,$58(a5)
                 clr.w   $50(a5)
 
-loc_F890A:                              ; CODE XREF: BonusStage_CheckEggCollision+2D0↓j
+loc_F890A:                              ; CODE XREF: CheckEggCollision+2D0↓j
                 addi.l  #$1F40,(s_bonus_stage_score).l
                 bra.w   loc_F8894
 ; ---------------------------------------------------------------------------
 
-loc_F8918:                              ; DATA XREF: BonusStage_CheckEggCollision+1FC↑o
+loc_F8918:                              ; DATA XREF: CheckEggCollision+1FC↑o
                 move.l  #rom_bonus_stage_anim_cage4,$58(a5)
                 clr.w   $50(a5)
                 addi.l  #$1F40,(s_bonus_stage_score).l
                 bra.s   loc_F88B2
 ; ---------------------------------------------------------------------------
 
-loc_F8930:                              ; DATA XREF: BonusStage_CheckEggCollision+1FE↑o
-                                        ; BonusStage_CheckEggCollision+200↑o
+loc_F8930:                              ; DATA XREF: CheckEggCollision+1FE↑o
+                                        ; CheckEggCollision+200↑o
                 move.l  #rom_bonus_stage_anim_egg_shard5,$38(a5)
                 clr.w   $30(a5)
                 bra.s   loc_F890A
 ; ---------------------------------------------------------------------------
 
-loc_F893E:                              ; DATA XREF: BonusStage_CheckEggCollision+202↑o
+loc_F893E:                              ; DATA XREF: CheckEggCollision+202↑o
                 move.l  #rom_bonus_stage_anim_cage5,$38(a5)
                 clr.w   $30(a5)
                 addi.l  #$4E20,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 pea     ($22).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 bra.w   loc_F88BC
 ; ---------------------------------------------------------------------------
 
-loc_F896C:                              ; DATA XREF: BonusStage_CheckEggCollision+210↑o
+loc_F896C:                              ; DATA XREF: CheckEggCollision+210↑o
                 movea.l a5,a0
                 moveq   #$20,d0 ; ' '
                 adda.l  d0,a0
@@ -59265,7 +59265,7 @@ loc_F896C:                              ; DATA XREF: BonusStage_CheckEggCollisio
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
 
-loc_F8992:                              ; CODE XREF: BonusStage_CheckEggCollision+334↓j
+loc_F8992:                              ; CODE XREF: CheckEggCollision+334↓j
                 move.w  #$FFFF,(a2)
                 moveq   #$1C,d0
                 adda.l  d0,a2
@@ -59276,46 +59276,46 @@ loc_F8992:                              ; CODE XREF: BonusStage_CheckEggCollisio
                 move.w  #$FFFF,(a3)
                 pea     (rom_bonus_stage_anim_egg_wrecked).l
                 move.l  a4,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addi.l  #unk_493E0,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 pea     ($23).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 pea     ($6B).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 pea     ($41).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $18(sp),sp
                 pea     ($41).w
 
-loc_F89EA:                              ; CODE XREF: BonusStage_CheckEggCollision+22C↑j
-                                        ; BonusStage_CheckEggCollision+256↑j
-                jsr     GEMS_PlayExclusiveAudio
+loc_F89EA:                              ; CODE XREF: CheckEggCollision+22C↑j
+                                        ; CheckEggCollision+256↑j
+                jsr     StartSound
                 addq.l  #4,sp
 
-loc_F89F2:                              ; CODE XREF: BonusStage_CheckEggCollision+116↑j
-                                        ; BonusStage_CheckEggCollision+1C0↑j
+loc_F89F2:                              ; CODE XREF: CheckEggCollision+116↑j
+                                        ; CheckEggCollision+1C0↑j
                                         ; DATA XREF: ...
                 clr.w   $12(a3)
 
-loc_F89F6:                              ; CODE XREF: BonusStage_CheckEggCollision+2A↑j
-                                        ; BonusStage_CheckEggCollision+7C↑j ...
+loc_F89F6:                              ; CODE XREF: CheckEggCollision+2A↑j
+                                        ; CheckEggCollision+7C↑j ...
                 movem.l (sp)+,d2-d7/a2-a5
                 rts
-; End of function BonusStage_CheckEggCollision
+; End of function CheckEggCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_CheckCluckCollisions:                              ; CODE XREF: BonusStage_CheckOtherCollisions+60↓p
+CheckCluckCollisions:                              ; CODE XREF: CheckOtherCollisions+60↓p
 
 arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
-                movea.l #GEMS_PlayExclusiveAudio,a4
+                movea.l #StartSound,a4
                 movea.l #s_bonus_stage_clucks_destroyed,a5
                 move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
@@ -59327,7 +59327,7 @@ arg_0           =  4
                 movea.l a0,a2
                 moveq   #0,d7
 
-loc_F8A2C:                              ; CODE XREF: BonusStage_CheckCluckCollisions+246↓j
+loc_F8A2C:                              ; CODE XREF: CheckCluckCollisions+246↓j
                 tst.w   (a2)
                 blt.w   loc_F8C38
                 move.l  2(a2),d6
@@ -59339,10 +59339,10 @@ loc_F8A2C:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 bra.s   loc_F8A46
 ; ---------------------------------------------------------------------------
 
-loc_F8A44:                              ; CODE XREF: BonusStage_CheckCluckCollisions+40↑j
+loc_F8A44:                              ; CODE XREF: CheckCluckCollisions+40↑j
                 move.l  d6,d3
 
-loc_F8A46:                              ; CODE XREF: BonusStage_CheckCluckCollisions+46↑j
+loc_F8A46:                              ; CODE XREF: CheckCluckCollisions+46↑j
                 move.l  6(a2),d5
                 sub.l   6(a3),d5
                 tst.l   d5
@@ -59352,10 +59352,10 @@ loc_F8A46:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 bra.s   loc_F8A5A
 ; ---------------------------------------------------------------------------
 
-loc_F8A58:                              ; CODE XREF: BonusStage_CheckCluckCollisions+54↑j
+loc_F8A58:                              ; CODE XREF: CheckCluckCollisions+54↑j
                 move.l  d5,d2
 
-loc_F8A5A:                              ; CODE XREF: BonusStage_CheckCluckCollisions+5A↑j
+loc_F8A5A:                              ; CODE XREF: CheckCluckCollisions+5A↑j
                 cmp.l   d2,d3
                 ble.s   loc_F8A6C
                 move.l  d2,d4
@@ -59367,7 +59367,7 @@ loc_F8A5A:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 bra.s   loc_F8A78
 ; ---------------------------------------------------------------------------
 
-loc_F8A6C:                              ; CODE XREF: BonusStage_CheckCluckCollisions+60↑j
+loc_F8A6C:                              ; CODE XREF: CheckCluckCollisions+60↑j
                 move.l  d3,d4
                 asr.l   #4,d4
                 move.l  d3,d0
@@ -59375,7 +59375,7 @@ loc_F8A6C:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 add.l   d0,d4
                 add.l   d2,d4
 
-loc_F8A78:                              ; CODE XREF: BonusStage_CheckCluckCollisions+6E↑j
+loc_F8A78:                              ; CODE XREF: CheckCluckCollisions+6E↑j
                 moveq   #$10,d0
                 asr.l   d0,d4
                 moveq   #$15,d0
@@ -59404,7 +59404,7 @@ loc_F8A78:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 bne.s   loc_F8AC2
                 moveq   #1,d4
 
-loc_F8AC2:                              ; CODE XREF: BonusStage_CheckCluckCollisions+C2↑j
+loc_F8AC2:                              ; CODE XREF: CheckCluckCollisions+C2↑j
                 move.l  d4,d0
                 move.l  d4,d1
                 jsr     Math_Multiply_u32
@@ -59451,7 +59451,7 @@ loc_F8AC2:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 bge.s   loc_F8B42
                 addq.l  #7,d0
 
-loc_F8B42:                              ; CODE XREF: BonusStage_CheckCluckCollisions+142↑j
+loc_F8B42:                              ; CODE XREF: CheckCluckCollisions+142↑j
                 asr.l   #3,d0
                 exg     d0,a0
                 add.l   a0,d0
@@ -59464,7 +59464,7 @@ loc_F8B42:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 bge.s   loc_F8B5E
                 addq.l  #7,d0
 
-loc_F8B5E:                              ; CODE XREF: BonusStage_CheckCluckCollisions+15E↑j
+loc_F8B5E:                              ; CODE XREF: CheckCluckCollisions+15E↑j
                 asr.l   #3,d0
                 exg     d0,a0
                 add.l   a0,d0
@@ -59480,7 +59480,7 @@ loc_F8B5E:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 move.w  8(a0),d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_StartExplosion
+                bsr.w   StartExplosion
                 move.w  #$FFFF,(a2)
                 pea     (off_78).w
                 jsr     (a4)
@@ -59488,7 +59488,7 @@ loc_F8B5E:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 jsr     (a4)
                 move.w  (a5),d0
                 add.w   d0,d0
-                movea.l #rom_bonus_stage_cluck_destroyed_score,a0
+                movea.l #cluckDestroyedScore,a0
                 move.w  (a0,d0.w),d0
                 ext.l   d0
                 add.l   d0,(s_bonus_stage_score).l
@@ -59497,19 +59497,19 @@ loc_F8B5E:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 move.w  (a5),d0
                 addq.w  #1,(a5)
                 add.w   d0,d0
-                movea.l #rom_bonus_stage_cluck_destroyed_message,a0
+                movea.l #cluckDestroyedMessage,a0
                 move.w  (a0,d0.w),d1
                 move.l  d1,-(sp)
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 lea     $18(sp),sp
                 cmpi.w  #8,(a5)
                 bne.s   loc_F8C34
                 pea     ($61).w
-                jsr     GEMSStopSong
+                jsr     gemsstopsong
                 bra.s   loc_F8C32
 ; ---------------------------------------------------------------------------
 
-loc_F8BEC:                              ; CODE XREF: BonusStage_CheckCluckCollisions+176↑j
+loc_F8BEC:                              ; CODE XREF: CheckCluckCollisions+176↑j
                 movea.l $18(a2),a0
                 move.w  $A(a0),d0
                 addi.w  #$71,d0 ; 'q'
@@ -59518,28 +59518,28 @@ loc_F8BEC:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 move.w  8(a0),d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_StartSmallExplosion
+                bsr.w   StartSmallExplosion
                 pea     ($75).w
                 jsr     (a4)
                 lea     $C(sp),sp
                 move.w  (a5),d0
                 add.w   d0,d0
-                movea.l #rom_bonus_stage_cluck_hit_score,a0
+                movea.l #cluckHitScore,a0
                 move.w  (a0,d0.w),d0
                 ext.l   d0
                 add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a4)
 
-loc_F8C32:                              ; CODE XREF: BonusStage_CheckCluckCollisions+1EE↑j
+loc_F8C32:                              ; CODE XREF: CheckCluckCollisions+1EE↑j
                 addq.l  #4,sp
 
-loc_F8C34:                              ; CODE XREF: BonusStage_CheckCluckCollisions+130↑j
-                                        ; BonusStage_CheckCluckCollisions+1E2↑j
+loc_F8C34:                              ; CODE XREF: CheckCluckCollisions+130↑j
+                                        ; CheckCluckCollisions+1E2↑j
                 clr.w   $12(a3)
 
-loc_F8C38:                              ; CODE XREF: BonusStage_CheckCluckCollisions+32↑j
-                                        ; BonusStage_CheckCluckCollisions+84↑j ...
+loc_F8C38:                              ; CODE XREF: CheckCluckCollisions+32↑j
+                                        ; CheckCluckCollisions+84↑j ...
                 addq.l  #1,d7
                 moveq   #$1C,d0
                 adda.l  d0,a2
@@ -59548,20 +59548,20 @@ loc_F8C38:                              ; CODE XREF: BonusStage_CheckCluckCollis
                 bgt.w   loc_F8A2C
                 movem.l (sp)+,d2-d7/a2-a5
                 rts
-; End of function BonusStage_CheckCluckCollisions
+; End of function CheckCluckCollisions
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; DID NOT SOFTLOCK HERE
 
-BonusStage_CheckChamberCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+48↓p
+CheckChamberCollision:                              ; CODE XREF: CheckOtherCollisions+48↓p
 
 arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
-                movea.l #GEMS_PlayExclusiveAudio,a5
+                movea.l #StartSound,a5
                 move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
@@ -59571,11 +59571,11 @@ arg_0           =  4
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 moveq   #0,d7
-                movea.l #rom_bonus_stage_chamber_creatures,a4
+                movea.l #ChamberCreatures,a4
                 bra.w   loc_F8EA0
 ; ---------------------------------------------------------------------------
 
-loc_F8C80:                              ; CODE XREF: BonusStage_CheckChamberCollision+258↓j
+loc_F8C80:                              ; CODE XREF: CheckChamberCollision+258↓j
                 tst.w   (a2)
                 blt.w   loc_F8E98
                 tst.w   $12(a2)
@@ -59589,10 +59589,10 @@ loc_F8C80:                              ; CODE XREF: BonusStage_CheckChamberColl
                 bra.s   loc_F8CA2
 ; ---------------------------------------------------------------------------
 
-loc_F8CA0:                              ; CODE XREF: BonusStage_CheckChamberCollision+4C↑j
+loc_F8CA0:                              ; CODE XREF: CheckChamberCollision+4C↑j
                 move.l  d6,d3
 
-loc_F8CA2:                              ; CODE XREF: BonusStage_CheckChamberCollision+52↑j
+loc_F8CA2:                              ; CODE XREF: CheckChamberCollision+52↑j
                 move.l  6(a2),d5
                 sub.l   6(a3),d5
                 tst.l   d5
@@ -59602,10 +59602,10 @@ loc_F8CA2:                              ; CODE XREF: BonusStage_CheckChamberColl
                 bra.s   loc_F8CB6
 ; ---------------------------------------------------------------------------
 
-loc_F8CB4:                              ; CODE XREF: BonusStage_CheckChamberCollision+60↑j
+loc_F8CB4:                              ; CODE XREF: CheckChamberCollision+60↑j
                 move.l  d5,d2
 
-loc_F8CB6:                              ; CODE XREF: BonusStage_CheckChamberCollision+66↑j
+loc_F8CB6:                              ; CODE XREF: CheckChamberCollision+66↑j
                 cmp.l   d2,d3
                 ble.s   loc_F8CC8
                 move.l  d2,d4
@@ -59617,7 +59617,7 @@ loc_F8CB6:                              ; CODE XREF: BonusStage_CheckChamberColl
                 bra.s   loc_F8CD4
 ; ---------------------------------------------------------------------------
 
-loc_F8CC8:                              ; CODE XREF: BonusStage_CheckChamberCollision+6C↑j
+loc_F8CC8:                              ; CODE XREF: CheckChamberCollision+6C↑j
                 move.l  d3,d4
                 asr.l   #4,d4
                 move.l  d3,d0
@@ -59625,7 +59625,7 @@ loc_F8CC8:                              ; CODE XREF: BonusStage_CheckChamberColl
                 add.l   d0,d4
                 add.l   d2,d4
 
-loc_F8CD4:                              ; CODE XREF: BonusStage_CheckChamberCollision+7A↑j
+loc_F8CD4:                              ; CODE XREF: CheckChamberCollision+7A↑j
                 moveq   #$10,d0
                 asr.l   d0,d4
                 moveq   #$15,d0
@@ -59652,7 +59652,7 @@ loc_F8CD4:                              ; CODE XREF: BonusStage_CheckChamberColl
                 bne.s   loc_F8D16
                 moveq   #1,d4
 
-loc_F8D16:                              ; CODE XREF: BonusStage_CheckChamberCollision+C6↑j
+loc_F8D16:                              ; CODE XREF: CheckChamberCollision+C6↑j
                 move.l  d4,d0
                 move.l  d4,d1
                 jsr     Math_Multiply_u32
@@ -59732,22 +59732,22 @@ loc_F8D16:                              ; CODE XREF: BonusStage_CheckChamberColl
                 bra.w   loc_F8E98
 ; ---------------------------------------------------------------------------
 
-loc_F8DFC:                              ; CODE XREF: BonusStage_CheckChamberCollision+19E↑j
+loc_F8DFC:                              ; CODE XREF: CheckChamberCollision+19E↑j
                 pea     (rom_bonus_stage_anim_chamber_first_hit).l
 
-loc_F8E02:                              ; CODE XREF: BonusStage_CheckChamberCollision+1CA↓j
+loc_F8E02:                              ; CODE XREF: CheckChamberCollision+1CA↓j
                 move.l  $18(a2),-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addq.l  #8,sp
                 bra.w   loc_F8E98
 ; ---------------------------------------------------------------------------
 
-loc_F8E10:                              ; CODE XREF: BonusStage_CheckChamberCollision+1A4↑j
+loc_F8E10:                              ; CODE XREF: CheckChamberCollision+1A4↑j
                 pea     (rom_bonus_stage_anim_chamber_third_hit).l
                 bra.s   loc_F8E02
 ; ---------------------------------------------------------------------------
 
-loc_F8E18:                              ; CODE XREF: BonusStage_CheckChamberCollision+1AA↑j
+loc_F8E18:                              ; CODE XREF: CheckChamberCollision+1AA↑j
                 movea.l $18(a2),a0
                 move.w  $A(a0),d0
                 addi.w  #$71,d0 ; 'q'
@@ -59756,10 +59756,10 @@ loc_F8E18:                              ; CODE XREF: BonusStage_CheckChamberColl
                 move.w  8(a0),d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_StartExplosion
+                bsr.w   StartExplosion
                 move.l  (a4),-(sp)
                 move.l  $18(a2),-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addq.w  #1,(s_bonus_stage_hold_end).l
                 pea     ($6A).w
                 jsr     (a5)
@@ -59767,13 +59767,13 @@ loc_F8E18:                              ; CODE XREF: BonusStage_CheckChamberColl
                 jsr     (a5)
                 move.w  (s_bonus_stage_chambers_destroyed).l,d0
                 add.w   d0,d0
-                movea.l #rom_bonus_stage_chamber_messages,a0
+                movea.l #ChamberMessages,a0
                 move.w  (a0,d0.w),d1
                 move.l  d1,-(sp)
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 move.w  (s_bonus_stage_chambers_destroyed).l,d0
                 add.w   d0,d0
-                movea.l #rom_bonus_stage_chamber_scores,a0
+                movea.l #ChamberScores,a0
                 move.w  (a0,d0.w),d0
                 ext.l   d0
                 add.l   d0,(s_bonus_stage_score).l
@@ -59784,33 +59784,33 @@ loc_F8E18:                              ; CODE XREF: BonusStage_CheckChamberColl
                 addq.w  #1,d0
                 move.w  d0,$12(a2)
 
-loc_F8E98:                              ; CODE XREF: BonusStage_CheckChamberCollision+36↑j
-                                        ; BonusStage_CheckChamberCollision+3E↑j ...
+loc_F8E98:                              ; CODE XREF: CheckChamberCollision+36↑j
+                                        ; CheckChamberCollision+3E↑j ...
                 addq.l  #4,a4
                 addq.l  #1,d7
                 moveq   #$1C,d0
                 adda.l  d0,a2
 
-loc_F8EA0:                              ; CODE XREF: BonusStage_CheckChamberCollision+30↑j
+loc_F8EA0:                              ; CODE XREF: CheckChamberCollision+30↑j
                 moveq   #7,d0
                 cmp.l   d7,d0
                 bgt.w   loc_F8C80
                 movem.l (sp)+,d2-d7/a2-a5
                 rts
-; End of function BonusStage_CheckChamberCollision
+; End of function CheckChamberCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_CheckThumperCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+38↓p
+CheckThumperCollision:                              ; CODE XREF: CheckOtherCollisions+38↓p
 
 arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
                 movea.l #Util_rand,a4
-                movea.l #GEMS_PlayExclusiveAudio,a5
+                movea.l #StartSound,a5
                 move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
@@ -59821,7 +59821,7 @@ arg_0           =  4
                 movea.l a0,a2
                 moveq   #0,d7
 
-loc_F8EDE:                              ; CODE XREF: BonusStage_CheckThumperCollision+20C↓j
+loc_F8EDE:                              ; CODE XREF: CheckThumperCollision+20C↓j
                 tst.w   (a2)
                 blt.w   loc_F90B0
                 move.l  2(a2),d5
@@ -59833,10 +59833,10 @@ loc_F8EDE:                              ; CODE XREF: BonusStage_CheckThumperColl
                 bra.s   loc_F8EF8
 ; ---------------------------------------------------------------------------
 
-loc_F8EF6:                              ; CODE XREF: BonusStage_CheckThumperCollision+40↑j
+loc_F8EF6:                              ; CODE XREF: CheckThumperCollision+40↑j
                 move.l  d5,d3
 
-loc_F8EF8:                              ; CODE XREF: BonusStage_CheckThumperCollision+46↑j
+loc_F8EF8:                              ; CODE XREF: CheckThumperCollision+46↑j
                 move.l  6(a2),d4
                 sub.l   6(a3),d4
                 tst.l   d4
@@ -59846,10 +59846,10 @@ loc_F8EF8:                              ; CODE XREF: BonusStage_CheckThumperColl
                 bra.s   loc_F8F0C
 ; ---------------------------------------------------------------------------
 
-loc_F8F0A:                              ; CODE XREF: BonusStage_CheckThumperCollision+54↑j
+loc_F8F0A:                              ; CODE XREF: CheckThumperCollision+54↑j
                 move.l  d4,d2
 
-loc_F8F0C:                              ; CODE XREF: BonusStage_CheckThumperCollision+5A↑j
+loc_F8F0C:                              ; CODE XREF: CheckThumperCollision+5A↑j
                 cmp.l   d2,d3
                 ble.s   loc_F8F1E
                 move.l  d2,d6
@@ -59861,7 +59861,7 @@ loc_F8F0C:                              ; CODE XREF: BonusStage_CheckThumperColl
                 bra.s   loc_F8F2A
 ; ---------------------------------------------------------------------------
 
-loc_F8F1E:                              ; CODE XREF: BonusStage_CheckThumperCollision+60↑j
+loc_F8F1E:                              ; CODE XREF: CheckThumperCollision+60↑j
                 move.l  d3,d6
                 asr.l   #4,d6
                 move.l  d3,d0
@@ -59869,7 +59869,7 @@ loc_F8F1E:                              ; CODE XREF: BonusStage_CheckThumperColl
                 add.l   d0,d6
                 add.l   d2,d6
 
-loc_F8F2A:                              ; CODE XREF: BonusStage_CheckThumperCollision+6E↑j
+loc_F8F2A:                              ; CODE XREF: CheckThumperCollision+6E↑j
                 moveq   #$10,d0
                 asr.l   d0,d6
                 moveq   #$2B,d0 ; '+'
@@ -59896,7 +59896,7 @@ loc_F8F2A:                              ; CODE XREF: BonusStage_CheckThumperColl
                 bne.s   loc_F8F6C
                 moveq   #1,d6
 
-loc_F8F6C:                              ; CODE XREF: BonusStage_CheckThumperCollision+BA↑j
+loc_F8F6C:                              ; CODE XREF: CheckThumperCollision+BA↑j
                 move.l  d6,d0
                 move.l  d6,d1
                 jsr     Math_Multiply_u32
@@ -59937,7 +59937,7 @@ loc_F8F6C:                              ; CODE XREF: BonusStage_CheckThumperColl
                 bne.w   loc_F90AC
                 move.l  d4,-(sp)
                 move.l  d5,-(sp)
-                bsr.w   Math_atan2
+                bsr.w   atan2
                 ext.l   d0
                 move.l  d0,d2
                 moveq   #$14,d0
@@ -59946,7 +59946,7 @@ loc_F8F6C:                              ; CODE XREF: BonusStage_CheckThumperColl
                 cmpi.l  #$A0,d2
                 ble.s   loc_F9012
 
-loc_F8FF4:                              ; CODE XREF: BonusStage_CheckThumperCollision+13C↑j
+loc_F8FF4:                              ; CODE XREF: CheckThumperCollision+13C↑j
                 move.l  d5,d0
                 moveq   #$A,d1
                 jsr     Math_Divide
@@ -59961,7 +59961,7 @@ loc_F8FF4:                              ; CODE XREF: BonusStage_CheckThumperColl
                 bra.s   loc_F902E
 ; ---------------------------------------------------------------------------
 
-loc_F9012:                              ; CODE XREF: BonusStage_CheckThumperCollision+144↑j
+loc_F9012:                              ; CODE XREF: CheckThumperCollision+144↑j
                 move.l  d5,d0
                 moveq   #$14,d1
                 jsr     Math_Divide
@@ -59974,7 +59974,7 @@ loc_F9012:                              ; CODE XREF: BonusStage_CheckThumperColl
                 move.l  d4,d0
                 moveq   #$14,d1
 
-loc_F902E:                              ; CODE XREF: BonusStage_CheckThumperCollision+162↑j
+loc_F902E:                              ; CODE XREF: CheckThumperCollision+162↑j
                 jsr     Math_Divide
                 move.l  d0,-(sp)
                 jsr     (a4)
@@ -59993,17 +59993,17 @@ loc_F902E:                              ; CODE XREF: BonusStage_CheckThumperColl
                 bra.s   loc_F906E
 ; ---------------------------------------------------------------------------
 
-loc_F9064:                              ; CODE XREF: BonusStage_CheckThumperCollision+1A8↑j
+loc_F9064:                              ; CODE XREF: CheckThumperCollision+1A8↑j
                 addi.l  #$1388,(s_bonus_stage_score).l
 
-loc_F906E:                              ; CODE XREF: BonusStage_CheckThumperCollision+1B4↑j
+loc_F906E:                              ; CODE XREF: CheckThumperCollision+1B4↑j
                 pea     ($2F).w
                 jsr     (a5)
                 pea     (off_34).w
                 jsr     (a5)
                 pea     (rom_bonus_stage_anim_chicken).l
                 move.l  $18(a2),-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 movea.l $18(a3),a0
                 move.w  $A(a0),d0
                 addi.w  #$79,d0 ; 'y'
@@ -60012,14 +60012,14 @@ loc_F906E:                              ; CODE XREF: BonusStage_CheckThumperColl
                 move.w  8(a0),d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_StartSmallExplosion
+                bsr.w   StartSmallExplosion
                 lea     $20(sp),sp
 
-loc_F90AC:                              ; CODE XREF: BonusStage_CheckThumperCollision+128↑j
+loc_F90AC:                              ; CODE XREF: CheckThumperCollision+128↑j
                 clr.w   $12(a3)
 
-loc_F90B0:                              ; CODE XREF: BonusStage_CheckThumperCollision+32↑j
-                                        ; BonusStage_CheckThumperCollision+84↑j ...
+loc_F90B0:                              ; CODE XREF: CheckThumperCollision+32↑j
+                                        ; CheckThumperCollision+84↑j ...
                 addq.l  #1,d7
                 moveq   #$1C,d0
                 adda.l  d0,a2
@@ -60028,20 +60028,20 @@ loc_F90B0:                              ; CODE XREF: BonusStage_CheckThumperColl
                 bgt.w   loc_F8EDE
                 movem.l (sp)+,d2-d7/a2-a5
                 rts
-; End of function BonusStage_CheckThumperCollision
+; End of function CheckThumperCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_CheckSlidingThumperCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+40↓p
+CheckSlidingThumperCollision:                              ; CODE XREF: CheckOtherCollisions+40↓p
 
 arg_0           =  4
 
                 movem.l d2-d6/a2-a5,-(sp)
                 movea.l $24+arg_0(sp),a3
-                movea.l #GEMS_PlayExclusiveAudio,a4
-                movea.l #BonusStage_BeginAnimation,a5
+                movea.l #StartSound,a4
+                movea.l #BeginAnimation,a5
                 move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
@@ -60061,10 +60061,10 @@ arg_0           =  4
                 bra.s   loc_F910C
 ; ---------------------------------------------------------------------------
 
-loc_F910A:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+3E↑j
+loc_F910A:                              ; CODE XREF: CheckSlidingThumperCollision+3E↑j
                 move.l  d5,d3
 
-loc_F910C:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+44↑j
+loc_F910C:                              ; CODE XREF: CheckSlidingThumperCollision+44↑j
                 move.l  6(a2),d4
                 sub.l   6(a3),d4
                 tst.l   d4
@@ -60074,10 +60074,10 @@ loc_F910C:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 bra.s   loc_F9120
 ; ---------------------------------------------------------------------------
 
-loc_F911E:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+52↑j
+loc_F911E:                              ; CODE XREF: CheckSlidingThumperCollision+52↑j
                 move.l  d4,d2
 
-loc_F9120:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+58↑j
+loc_F9120:                              ; CODE XREF: CheckSlidingThumperCollision+58↑j
                 cmp.l   d2,d3
                 ble.s   loc_F9132
                 move.l  d2,d6
@@ -60089,7 +60089,7 @@ loc_F9120:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 bra.s   loc_F913E
 ; ---------------------------------------------------------------------------
 
-loc_F9132:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+5E↑j
+loc_F9132:                              ; CODE XREF: CheckSlidingThumperCollision+5E↑j
                 move.l  d3,d6
                 asr.l   #4,d6
                 move.l  d3,d0
@@ -60097,7 +60097,7 @@ loc_F9132:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 add.l   d0,d6
                 add.l   d2,d6
 
-loc_F913E:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+6C↑j
+loc_F913E:                              ; CODE XREF: CheckSlidingThumperCollision+6C↑j
                 moveq   #$10,d0
                 asr.l   d0,d6
                 moveq   #$31,d0 ; '1'
@@ -60124,7 +60124,7 @@ loc_F913E:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 bne.s   loc_F9180
                 moveq   #1,d6
 
-loc_F9180:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+B8↑j
+loc_F9180:                              ; CODE XREF: CheckSlidingThumperCollision+B8↑j
                 move.l  d6,d0
                 move.l  d6,d1
                 jsr     Math_Multiply_u32
@@ -60165,7 +60165,7 @@ loc_F9180:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 bne.w   loc_F9388
                 move.l  d4,-(sp)
                 move.l  d5,-(sp)
-                bsr.w   Math_atan2
+                bsr.w   atan2
                 ext.l   d0
                 move.l  d0,d2
                 moveq   #$14,d0
@@ -60174,7 +60174,7 @@ loc_F9180:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 cmpi.l  #$A0,d2
                 ble.s   loc_F922A
 
-loc_F9208:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+13A↑j
+loc_F9208:                              ; CODE XREF: CheckSlidingThumperCollision+13A↑j
                 move.l  d5,d0
                 moveq   #$A,d1
                 jsr     Math_Divide
@@ -60189,7 +60189,7 @@ loc_F9208:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 bra.s   loc_F924A
 ; ---------------------------------------------------------------------------
 
-loc_F922A:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+142↑j
+loc_F922A:                              ; CODE XREF: CheckSlidingThumperCollision+142↑j
                 move.l  d5,d0
                 moveq   #$14,d1
                 jsr     Math_Divide
@@ -60202,7 +60202,7 @@ loc_F922A:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 move.l  d4,d0
                 moveq   #$14,d1
 
-loc_F924A:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+164↑j
+loc_F924A:                              ; CODE XREF: CheckSlidingThumperCollision+164↑j
                 jsr     Math_Divide
                 move.l  d0,-(sp)
                 jsr     Util_rand
@@ -60218,7 +60218,7 @@ loc_F924A:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 move.w  8(a0),d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_StartSmallExplosion
+                bsr.w   StartSmallExplosion
                 lea     $10(sp),sp
                 cmpi.w  #$2F,$14(a2) ; '/'
                 blt.s   loc_F92E8
@@ -60232,7 +60232,7 @@ loc_F924A:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 pea     (off_78).w
                 jsr     (a4)
                 pea     (off_4).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 lea     $14(sp),sp
                 moveq   #0,d2
                 movea.l #s_bonus_stage_things,a2
@@ -60240,20 +60240,20 @@ loc_F924A:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 bra.s   loc_F92DA
 ; ---------------------------------------------------------------------------
 
-loc_F92D0:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+218↓j
+loc_F92D0:                              ; CODE XREF: CheckSlidingThumperCollision+218↓j
                 move.w  #$FFFF,(a2)
                 moveq   #$1C,d0
                 adda.l  d0,a2
                 addq.l  #1,d2
 
-loc_F92DA:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+20A↑j
+loc_F92DA:                              ; CODE XREF: CheckSlidingThumperCollision+20A↑j
                 cmp.l   d3,d2
                 blt.s   loc_F92D0
                 clr.w   ($FFF20C).l
                 bra.w   loc_F9388
 ; ---------------------------------------------------------------------------
 
-loc_F92E8:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+1C8↑j
+loc_F92E8:                              ; CODE XREF: CheckSlidingThumperCollision+1C8↑j
                 tst.w   $12(a3)
                 beq.s   loc_F9338
                 cmpi.w  #$2D,$14(a2) ; '-'
@@ -60266,7 +60266,7 @@ loc_F92E8:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 bra.s   loc_F932C
 ; ---------------------------------------------------------------------------
 
-loc_F930A:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+230↑j
+loc_F930A:                              ; CODE XREF: CheckSlidingThumperCollision+230↑j
                 move.w  #$2F,$14(a2) ; '/'
                 pea     (rom_bonus_stage_anim_crab_hit_noshield).l
                 move.l  $18(a2),-(sp)
@@ -60277,16 +60277,16 @@ loc_F930A:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 jsr     (a4)
                 lea     $10(sp),sp
 
-loc_F932C:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+244↑j
+loc_F932C:                              ; CODE XREF: CheckSlidingThumperCollision+244↑j
                 pea     ($F).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
 
-loc_F9334:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+29C↓j
+loc_F9334:                              ; CODE XREF: CheckSlidingThumperCollision+29C↓j
                 addq.l  #4,sp
                 bra.s   loc_F9370
 ; ---------------------------------------------------------------------------
 
-loc_F9338:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+228↑j
+loc_F9338:                              ; CODE XREF: CheckSlidingThumperCollision+228↑j
                 addq.w  #1,$14(a2)
                 cmpi.w  #$2F,$14(a2) ; '/'
                 bne.s   loc_F9362
@@ -60301,13 +60301,13 @@ loc_F9338:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 bra.s   loc_F9334
 ; ---------------------------------------------------------------------------
 
-loc_F9362:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+27E↑j
+loc_F9362:                              ; CODE XREF: CheckSlidingThumperCollision+27E↑j
                 pea     (rom_bonus_stage_anim_crab_flinch).l
                 move.l  $18(a2),-(sp)
                 jsr     (a5)
                 addq.l  #8,sp
 
-loc_F9370:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+272↑j
+loc_F9370:                              ; CODE XREF: CheckSlidingThumperCollision+272↑j
                 pea     ($35).w
                 jsr     (a4)
                 addi.l  #$2710,(s_bonus_stage_score).l
@@ -60315,28 +60315,28 @@ loc_F9370:                              ; CODE XREF: BonusStage_CheckSlidingThum
                 jsr     (a4)
                 addq.l  #8,sp
 
-loc_F9388:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+126↑j
-                                        ; BonusStage_CheckSlidingThumperCollision+220↑j
+loc_F9388:                              ; CODE XREF: CheckSlidingThumperCollision+126↑j
+                                        ; CheckSlidingThumperCollision+220↑j
                 clr.w   $12(a3)
 
-loc_F938C:                              ; CODE XREF: BonusStage_CheckSlidingThumperCollision+30↑j
-                                        ; BonusStage_CheckSlidingThumperCollision+82↑j ...
+loc_F938C:                              ; CODE XREF: CheckSlidingThumperCollision+30↑j
+                                        ; CheckSlidingThumperCollision+82↑j ...
                 movem.l (sp)+,d2-d6/a2-a5
                 rts
-; End of function BonusStage_CheckSlidingThumperCollision
+; End of function CheckSlidingThumperCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_CheckSaucerCollision:                              ; CODE XREF: BonusStage_CheckOtherCollisions+50↓p
+CheckSaucerCollision:                              ; CODE XREF: CheckOtherCollisions+50↓p
 
 arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
                 movea.l #s_bonus_stage_robo_parts,a4
-                movea.l #BonusStage_BeginAnimation,a5
+                movea.l #BeginAnimation,a5
                 move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
@@ -60356,10 +60356,10 @@ arg_0           =  4
                 bra.s   loc_F93DA
 ; ---------------------------------------------------------------------------
 
-loc_F93D8:                              ; CODE XREF: BonusStage_CheckSaucerCollision+3E↑j
+loc_F93D8:                              ; CODE XREF: CheckSaucerCollision+3E↑j
                 move.l  d5,d3
 
-loc_F93DA:                              ; CODE XREF: BonusStage_CheckSaucerCollision+44↑j
+loc_F93DA:                              ; CODE XREF: CheckSaucerCollision+44↑j
                 move.l  6(a2),d4
                 sub.l   6(a3),d4
                 tst.l   d4
@@ -60369,10 +60369,10 @@ loc_F93DA:                              ; CODE XREF: BonusStage_CheckSaucerColli
                 bra.s   loc_F93EE
 ; ---------------------------------------------------------------------------
 
-loc_F93EC:                              ; CODE XREF: BonusStage_CheckSaucerCollision+52↑j
+loc_F93EC:                              ; CODE XREF: CheckSaucerCollision+52↑j
                 move.l  d4,d2
 
-loc_F93EE:                              ; CODE XREF: BonusStage_CheckSaucerCollision+58↑j
+loc_F93EE:                              ; CODE XREF: CheckSaucerCollision+58↑j
                 cmp.l   d2,d3
                 ble.s   loc_F9400
                 move.l  d2,d6
@@ -60384,7 +60384,7 @@ loc_F93EE:                              ; CODE XREF: BonusStage_CheckSaucerColli
                 bra.s   loc_F940C
 ; ---------------------------------------------------------------------------
 
-loc_F9400:                              ; CODE XREF: BonusStage_CheckSaucerCollision+5E↑j
+loc_F9400:                              ; CODE XREF: CheckSaucerCollision+5E↑j
                 move.l  d3,d6
                 asr.l   #4,d6
                 move.l  d3,d0
@@ -60392,7 +60392,7 @@ loc_F9400:                              ; CODE XREF: BonusStage_CheckSaucerColli
                 add.l   d0,d6
                 add.l   d2,d6
 
-loc_F940C:                              ; CODE XREF: BonusStage_CheckSaucerCollision+6C↑j
+loc_F940C:                              ; CODE XREF: CheckSaucerCollision+6C↑j
                 moveq   #$10,d0
                 asr.l   d0,d6
                 moveq   #$31,d0 ; '1'
@@ -60421,7 +60421,7 @@ loc_F940C:                              ; CODE XREF: BonusStage_CheckSaucerColli
                 bne.s   loc_F9456
                 moveq   #1,d6
 
-loc_F9456:                              ; CODE XREF: BonusStage_CheckSaucerCollision+C0↑j
+loc_F9456:                              ; CODE XREF: CheckSaucerCollision+C0↑j
                 move.l  d6,d0
                 move.l  d6,d1
                 jsr     Math_Multiply_u32
@@ -60456,13 +60456,13 @@ loc_F9456:                              ; CODE XREF: BonusStage_CheckSaucerColli
                 sub.l   d1,d0
                 sub.l   d0,$E(a3)
                 pea     ($35).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 tst.w   (s_bonus_stage_power_off).l
                 bne.w   loc_F95E2
                 move.l  d4,-(sp)
                 move.l  d5,-(sp)
-                bsr.w   Math_atan2
+                bsr.w   atan2
                 addq.l  #8,sp
                 move.w  d0,d2
                 cmpi.w  #$14,d2
@@ -60470,7 +60470,7 @@ loc_F9456:                              ; CODE XREF: BonusStage_CheckSaucerColli
                 cmpi.w  #$A0,d2
                 ble.s   loc_F9516
 
-loc_F94DE:                              ; CODE XREF: BonusStage_CheckSaucerCollision+144↑j
+loc_F94DE:                              ; CODE XREF: CheckSaucerCollision+144↑j
                 move.l  d5,d0
                 moveq   #$A,d1
                 jsr     Math_Divide
@@ -60490,7 +60490,7 @@ loc_F94DE:                              ; CODE XREF: BonusStage_CheckSaucerColli
                 add.l   (sp)+,d0
                 sub.l   d0,$E(a3)
 
-loc_F9516:                              ; CODE XREF: BonusStage_CheckSaucerCollision+14A↑j
+loc_F9516:                              ; CODE XREF: CheckSaucerCollision+14A↑j
                 cmpi.w  #7,$12(a3)
                 bne.w   loc_F95C8
                 addq.w  #3,$14(a2)
@@ -60503,8 +60503,8 @@ loc_F9516:                              ; CODE XREF: BonusStage_CheckSaucerColli
                 move.w  off_F953C(pc,d0.l),d0
                 jmp     off_F953C(pc,d0.w)
 ; ---------------------------------------------------------------------------
-off_F953C:      dc.w loc_F954C-*        ; DATA XREF: BonusStage_CheckSaucerCollision+1A2↑r
-                                        ; BonusStage_CheckSaucerCollision:off_F953C↓o ...
+off_F953C:      dc.w loc_F954C-*        ; DATA XREF: CheckSaucerCollision+1A2↑r
+                                        ; CheckSaucerCollision:off_F953C↓o ...
                 dc.w loc_F954C-off_F953C
                 dc.w loc_F958E-off_F953C
                 dc.w loc_F958E-off_F953C
@@ -60514,8 +60514,8 @@ off_F953C:      dc.w loc_F954C-*        ; DATA XREF: BonusStage_CheckSaucerColli
                 dc.w loc_F958E-off_F953C
 ; ---------------------------------------------------------------------------
 
-loc_F954C:                              ; DATA XREF: BonusStage_CheckSaucerCollision:off_F953C↑o
-                                        ; BonusStage_CheckSaucerCollision+1AC↑o ...
+loc_F954C:                              ; DATA XREF: CheckSaucerCollision:off_F953C↑o
+                                        ; CheckSaucerCollision+1AC↑o ...
                 pea     (rom_bonus_stage_anim_ship_spin_left).l
                 move.l  a4,d0
                 addi.l  #$E0,d0
@@ -60531,14 +60531,14 @@ loc_F954C:                              ; DATA XREF: BonusStage_CheckSaucerColli
                 move.w  #5,$12(a2)
                 pea     (off_2C).w
 
-loc_F9584:                              ; CODE XREF: BonusStage_CheckSaucerCollision+234↓j
-                jsr     GEMS_PlayExclusiveAudio
+loc_F9584:                              ; CODE XREF: CheckSaucerCollision+234↓j
+                jsr     StartSound
                 addq.l  #4,sp
                 bra.s   loc_F95CC
 ; ---------------------------------------------------------------------------
 
-loc_F958E:                              ; DATA XREF: BonusStage_CheckSaucerCollision+1AE↑o
-                                        ; BonusStage_CheckSaucerCollision+1B0↑o ...
+loc_F958E:                              ; DATA XREF: CheckSaucerCollision+1AE↑o
+                                        ; CheckSaucerCollision+1B0↑o ...
                 pea     (rom_bonus_stage_anim_ship_spin_right).l
                 move.l  a4,d0
                 addi.l  #$E0,d0
@@ -60556,31 +60556,31 @@ loc_F958E:                              ; DATA XREF: BonusStage_CheckSaucerColli
                 bra.s   loc_F9584
 ; ---------------------------------------------------------------------------
 
-loc_F95C8:                              ; CODE XREF: BonusStage_CheckSaucerCollision+18A↑j
+loc_F95C8:                              ; CODE XREF: CheckSaucerCollision+18A↑j
                 addq.w  #1,$14(a2)
 
-loc_F95CC:                              ; CODE XREF: BonusStage_CheckSaucerCollision+19C↑j
-                                        ; BonusStage_CheckSaucerCollision+1FA↑j
+loc_F95CC:                              ; CODE XREF: CheckSaucerCollision+19C↑j
+                                        ; CheckSaucerCollision+1FA↑j
                                         ; DATA XREF: ...
                 addi.l  #$BB8,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
 
-loc_F95E2:                              ; CODE XREF: BonusStage_CheckSaucerCollision+130↑j
+loc_F95E2:                              ; CODE XREF: CheckSaucerCollision+130↑j
                 clr.w   $12(a3)
 
-loc_F95E6:                              ; CODE XREF: BonusStage_CheckSaucerCollision+30↑j
-                                        ; BonusStage_CheckSaucerCollision+82↑j ...
+loc_F95E6:                              ; CODE XREF: CheckSaucerCollision+30↑j
+                                        ; CheckSaucerCollision+82↑j ...
                 movem.l (sp)+,d2-d7/a2-a5
                 rts
-; End of function BonusStage_CheckSaucerCollision
+; End of function CheckSaucerCollision
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_CheckOtherCollisions:                              ; CODE XREF: BonusStage_DoCreatureCollisions+220↓p
+CheckOtherCollisions:                              ; CODE XREF: DoCreatureCollisions+220↓p
 
 arg_0           =  4
 
@@ -60595,62 +60595,62 @@ arg_0           =  4
                 move.w  off_F960A(pc,d0.l),d0
                 jmp     off_F960A(pc,d0.w)
 ; ---------------------------------------------------------------------------
-off_F960A:      dc.w loc_F9612-*        ; DATA XREF: BonusStage_CheckOtherCollisions+16↑r
-                                        ; BonusStage_CheckOtherCollisions:off_F960A↓o ...
+off_F960A:      dc.w loc_F9612-*        ; DATA XREF: CheckOtherCollisions+16↑r
+                                        ; CheckOtherCollisions:off_F960A↓o ...
                 dc.w loc_F9622-off_F960A
                 dc.w loc_F9632-off_F960A
                 dc.w loc_F9642-off_F960A
 ; ---------------------------------------------------------------------------
 
-loc_F9612:                              ; DATA XREF: BonusStage_CheckOtherCollisions:off_F960A↑o
+loc_F9612:                              ; DATA XREF: CheckOtherCollisions:off_F960A↑o
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_CheckRobotnikCollision
+                bsr.w   CheckRobotnikCollision
                 addq.l  #4,sp
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_CheckDropCollision
+                bsr.w   CheckDropCollision
                 bra.s   loc_F9650
 ; ---------------------------------------------------------------------------
 
-loc_F9622:                              ; DATA XREF: BonusStage_CheckOtherCollisions+20↑o
+loc_F9622:                              ; DATA XREF: CheckOtherCollisions+20↑o
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_CheckThumperCollision
+                bsr.w   CheckThumperCollision
                 addq.l  #4,sp
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_CheckSlidingThumperCollision
+                bsr.w   CheckSlidingThumperCollision
                 bra.s   loc_F9650
 ; ---------------------------------------------------------------------------
 
-loc_F9632:                              ; DATA XREF: BonusStage_CheckOtherCollisions+22↑o
+loc_F9632:                              ; DATA XREF: CheckOtherCollisions+22↑o
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_CheckChamberCollision
+                bsr.w   CheckChamberCollision
                 addq.l  #4,sp
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_CheckSaucerCollision
+                bsr.w   CheckSaucerCollision
                 bra.s   loc_F9650
 ; ---------------------------------------------------------------------------
 
-loc_F9642:                              ; DATA XREF: BonusStage_CheckOtherCollisions+24↑o
+loc_F9642:                              ; DATA XREF: CheckOtherCollisions+24↑o
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_CheckEggCollision
+                bsr.w   CheckEggCollision
                 addq.l  #4,sp
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_CheckCluckCollisions
+                bsr.w   CheckCluckCollisions
 
-loc_F9650:                              ; CODE XREF: BonusStage_CheckOtherCollisions+34↑j
-                                        ; BonusStage_CheckOtherCollisions+44↑j ...
+loc_F9650:                              ; CODE XREF: CheckOtherCollisions+34↑j
+                                        ; CheckOtherCollisions+44↑j ...
                 addq.l  #4,sp
 
-loc_F9652:                              ; CODE XREF: BonusStage_CheckOtherCollisions+12↑j
+loc_F9652:                              ; CODE XREF: CheckOtherCollisions+12↑j
                 movea.l (sp)+,a2
                 rts
-; End of function BonusStage_CheckOtherCollisions
+; End of function CheckOtherCollisions
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-BonusStage_CheckPlayfieldCollisions:                              ; CODE XREF: BonusStage_DoCreatureCollisions+21A↓p
+CheckPlayfieldCollisions:                              ; CODE XREF: DoCreatureCollisions+21A↓p
 
 var_34          = -$34
 var_C           = -$C
@@ -60669,27 +60669,27 @@ arg_0           =  8
                 moveq   #0,d5
                 movea.l #word_D393E,a3
 
-loc_F9682:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3A2↓j
+loc_F9682:                              ; CODE XREF: CheckPlayfieldCollisions+3A2↓j
                 cmpi.w  #$92,2(a2)
                 bgt.s   loc_F968E
                 moveq   #0,d4
                 bra.s   loc_F9690
 ; ---------------------------------------------------------------------------
 
-loc_F968E:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+32↑j
+loc_F968E:                              ; CODE XREF: CheckPlayfieldCollisions+32↑j
                 moveq   #1,d4
 
-loc_F9690:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+36↑j
+loc_F9690:                              ; CODE XREF: CheckPlayfieldCollisions+36↑j
                 tst.l   d4
                 bne.s   loc_F969C
                 move.w  ($FF55A4).l,d2
                 bra.s   loc_F96A2
 ; ---------------------------------------------------------------------------
 
-loc_F969C:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3C↑j
+loc_F969C:                              ; CODE XREF: CheckPlayfieldCollisions+3C↑j
                 move.w  ($FFF1EC).l,d2
 
-loc_F96A2:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+44↑j
+loc_F96A2:                              ; CODE XREF: CheckPlayfieldCollisions+44↑j
                 ext.l   d2
                 add.l   d2,d2
                 add.l   d5,d2
@@ -60841,7 +60841,7 @@ loc_F96A2:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bge.s   loc_F9848
                 addq.l  #3,d0
 
-loc_F9848:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+1EE↑j
+loc_F9848:                              ; CODE XREF: CheckPlayfieldCollisions+1EE↑j
                 asr.l   #2,d0
                 sub.l   d0,$A(a2)
                 move.l  d7,d0
@@ -60857,7 +60857,7 @@ loc_F9848:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bge.s   loc_F986A
                 addq.l  #3,d0
 
-loc_F986A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+210↑j
+loc_F986A:                              ; CODE XREF: CheckPlayfieldCollisions+210↑j
                 asr.l   #2,d0
                 sub.l   d0,$E(a2)
                 tst.l   d4
@@ -60865,13 +60865,13 @@ loc_F986A:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 cmpi.w  #9,($FF55A6).l
                 blt.s   loc_F9890
 
-loc_F987E:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+21C↑j
+loc_F987E:                              ; CODE XREF: CheckPlayfieldCollisions+21C↑j
                 tst.l   d4
                 beq.w   loc_F999C
                 cmpi.w  #9,($FFF1EE).l
                 bge.w   loc_F999C
 
-loc_F9890:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+226↑j
+loc_F9890:                              ; CODE XREF: CheckPlayfieldCollisions+226↑j
                 move.w  d2,d0
                 move.w  d0,d1
                 add.w   d1,d1
@@ -60931,7 +60931,7 @@ loc_F9890:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bra.s   loc_F999C
 ; ---------------------------------------------------------------------------
 
-loc_F9934:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+266↑j
+loc_F9934:                              ; CODE XREF: CheckPlayfieldCollisions+266↑j
                 move.l  d2,d0
                 move.l  d0,d1
                 add.l   d1,d1
@@ -60973,8 +60973,8 @@ loc_F9934:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 add.l   (sp)+,d0
                 add.l   d0,$E(a2)
 
-loc_F999C:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+22A↑j
-                                        ; BonusStage_CheckPlayfieldCollisions+236↑j ...
+loc_F999C:                              ; CODE XREF: CheckPlayfieldCollisions+22A↑j
+                                        ; CheckPlayfieldCollisions+236↑j ...
                 cmpi.l  #byte_A0000,var_4(a6)
                 bge.s   loc_F99EE
                 move.w  d2,d0
@@ -61004,28 +61004,28 @@ loc_F999C:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 move.l  (a0,d0.w),d0
                 add.l   d0,6(a2)
 
-loc_F99EE:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+34E↑j
+loc_F99EE:                              ; CODE XREF: CheckPlayfieldCollisions+34E↑j
                 tst.l   d2
                 beq.s   loc_F99FC
 
-loc_F99F2:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+106↑j
-                                        ; BonusStage_CheckPlayfieldCollisions+112↑j ...
+loc_F99F2:                              ; CODE XREF: CheckPlayfieldCollisions+106↑j
+                                        ; CheckPlayfieldCollisions+112↑j ...
                 addq.l  #1,d5
                 moveq   #2,d0
                 cmp.l   d5,d0
                 bgt.w   loc_F9682
 
-loc_F99FC:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+39A↑j
+loc_F99FC:                              ; CODE XREF: CheckPlayfieldCollisions+39A↑j
                 cmpi.w  #$92,2(a2)
                 blt.s   loc_F9A08
                 moveq   #0,d4
                 bra.s   loc_F9A0A
 ; ---------------------------------------------------------------------------
 
-loc_F9A08:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3AC↑j
+loc_F9A08:                              ; CODE XREF: CheckPlayfieldCollisions+3AC↑j
                 moveq   #1,d4
 
-loc_F9A0A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3B0↑j
+loc_F9A0A:                              ; CODE XREF: CheckPlayfieldCollisions+3B0↑j
                 move.w  d4,d0
                 lsl.w   #3,d0
                 movea.l #rom_bonus_stage_flipper_base_list,a0
@@ -61043,10 +61043,10 @@ loc_F9A0A:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bra.s   loc_F9A3A
 ; ---------------------------------------------------------------------------
 
-loc_F9A38:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3DA↑j
+loc_F9A38:                              ; CODE XREF: CheckPlayfieldCollisions+3DA↑j
                 move.l  d3,d2
 
-loc_F9A3A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3E0↑j
+loc_F9A3A:                              ; CODE XREF: CheckPlayfieldCollisions+3E0↑j
                 tst.l   d6
                 bge.s   loc_F9A44
                 move.l  d6,d5
@@ -61054,10 +61054,10 @@ loc_F9A3A:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bra.s   loc_F9A46
 ; ---------------------------------------------------------------------------
 
-loc_F9A44:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3E6↑j
+loc_F9A44:                              ; CODE XREF: CheckPlayfieldCollisions+3E6↑j
                 move.l  d6,d5
 
-loc_F9A46:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3EC↑j
+loc_F9A46:                              ; CODE XREF: CheckPlayfieldCollisions+3EC↑j
                 cmp.l   d5,d2
                 ble.s   loc_F9A58
                 move.l  d5,d0
@@ -61069,7 +61069,7 @@ loc_F9A46:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bra.s   loc_F9A64
 ; ---------------------------------------------------------------------------
 
-loc_F9A58:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+3F2↑j
+loc_F9A58:                              ; CODE XREF: CheckPlayfieldCollisions+3F2↑j
                 move.l  d2,d0
                 asr.l   #4,d0
                 move.l  d2,d1
@@ -61077,7 +61077,7 @@ loc_F9A58:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 add.l   d1,d0
                 add.l   d5,d0
 
-loc_F9A64:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+400↑j
+loc_F9A64:                              ; CODE XREF: CheckPlayfieldCollisions+400↑j
                 moveq   #$10,d1
                 asr.l   d1,d0
                 move.l  d0,d5
@@ -61103,7 +61103,7 @@ loc_F9A64:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bne.s   loc_F9AA4
                 moveq   #1,d5
 
-loc_F9AA4:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+44A↑j
+loc_F9AA4:                              ; CODE XREF: CheckPlayfieldCollisions+44A↑j
                 move.l  d5,d0
                 move.l  d5,d1
                 jsr     Math_Multiply_u32
@@ -61150,28 +61150,28 @@ loc_F9AA4:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 sub.l   d0,$E(a2)
                 clr.w   $12(a2)
 
-loc_F9B24:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+418↑j
-                                        ; BonusStage_CheckPlayfieldCollisions+444↑j
+loc_F9B24:                              ; CODE XREF: CheckPlayfieldCollisions+418↑j
+                                        ; CheckPlayfieldCollisions+444↑j
                 cmpi.w  #$92,2(a2)
                 blt.s   loc_F9B30
                 moveq   #0,d4
                 bra.s   loc_F9B32
 ; ---------------------------------------------------------------------------
 
-loc_F9B30:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+4D4↑j
+loc_F9B30:                              ; CODE XREF: CheckPlayfieldCollisions+4D4↑j
                 moveq   #1,d4
 
-loc_F9B32:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+4D8↑j
+loc_F9B32:                              ; CODE XREF: CheckPlayfieldCollisions+4D8↑j
                 tst.l   d4
                 bne.s   loc_F9B3E
                 move.w  ($FF55A4).l,d2
                 bra.s   loc_F9B44
 ; ---------------------------------------------------------------------------
 
-loc_F9B3E:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+4DE↑j
+loc_F9B3E:                              ; CODE XREF: CheckPlayfieldCollisions+4DE↑j
                 move.w  ($FFF1EC).l,d2
 
-loc_F9B44:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+4E6↑j
+loc_F9B44:                              ; CODE XREF: CheckPlayfieldCollisions+4E6↑j
                 ext.l   d2
                 move.w  d4,d0
                 move.w  d0,d1
@@ -61202,10 +61202,10 @@ loc_F9B44:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bra.s   loc_F9B8E
 ; ---------------------------------------------------------------------------
 
-loc_F9B8C:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+52E↑j
+loc_F9B8C:                              ; CODE XREF: CheckPlayfieldCollisions+52E↑j
                 move.l  d3,d2
 
-loc_F9B8E:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+534↑j
+loc_F9B8E:                              ; CODE XREF: CheckPlayfieldCollisions+534↑j
                 tst.l   d6
                 bge.s   loc_F9B98
                 move.l  d6,d5
@@ -61213,10 +61213,10 @@ loc_F9B8E:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bra.s   loc_F9B9A
 ; ---------------------------------------------------------------------------
 
-loc_F9B98:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+53A↑j
+loc_F9B98:                              ; CODE XREF: CheckPlayfieldCollisions+53A↑j
                 move.l  d6,d5
 
-loc_F9B9A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+540↑j
+loc_F9B9A:                              ; CODE XREF: CheckPlayfieldCollisions+540↑j
                 cmp.l   d5,d2
                 ble.s   loc_F9BAC
                 move.l  d5,d0
@@ -61228,7 +61228,7 @@ loc_F9B9A:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bra.s   loc_F9BB8
 ; ---------------------------------------------------------------------------
 
-loc_F9BAC:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+546↑j
+loc_F9BAC:                              ; CODE XREF: CheckPlayfieldCollisions+546↑j
                 move.l  d2,d0
                 asr.l   #4,d0
                 move.l  d2,d1
@@ -61236,7 +61236,7 @@ loc_F9BAC:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 add.l   d1,d0
                 add.l   d5,d0
 
-loc_F9BB8:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+554↑j
+loc_F9BB8:                              ; CODE XREF: CheckPlayfieldCollisions+554↑j
                 moveq   #$10,d1
                 asr.l   d1,d0
                 move.l  d0,d5
@@ -61262,7 +61262,7 @@ loc_F9BB8:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bne.s   loc_F9BF8
                 moveq   #1,d5
 
-loc_F9BF8:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+59E↑j
+loc_F9BF8:                              ; CODE XREF: CheckPlayfieldCollisions+59E↑j
                 move.l  d5,d0
                 move.l  d5,d1
                 jsr     Math_Multiply_u32
@@ -61309,34 +61309,34 @@ loc_F9BF8:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 sub.l   d0,$E(a2)
                 move.w  #7,$12(a2)
 
-loc_F9C7A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+20↑j
-                                        ; BonusStage_CheckPlayfieldCollisions+56C↑j ...
+loc_F9C7A:                              ; CODE XREF: CheckPlayfieldCollisions+20↑j
+                                        ; CheckPlayfieldCollisions+56C↑j ...
                 cmpi.w  #$52,2(a2) ; 'R'
                 ble.s   loc_F9C8C
                 cmpi.w  #$D2,2(a2)
                 blt.w   loc_F9FF6
 
-loc_F9C8C:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+62A↑j
+loc_F9C8C:                              ; CODE XREF: CheckPlayfieldCollisions+62A↑j
                 cmpi.w  #$92,2(a2)
                 bge.s   loc_F9C98
                 moveq   #0,d4
                 bra.s   loc_F9C9A
 ; ---------------------------------------------------------------------------
 
-loc_F9C98:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+63C↑j
+loc_F9C98:                              ; CODE XREF: CheckPlayfieldCollisions+63C↑j
                 moveq   #9,d4
 
-loc_F9C9A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+640↑j
+loc_F9C9A:                              ; CODE XREF: CheckPlayfieldCollisions+640↑j
                 cmpi.w  #$92,2(a2)
                 bge.s   loc_F9CA6
                 moveq   #9,d2
                 bra.s   loc_F9CA8
 ; ---------------------------------------------------------------------------
 
-loc_F9CA6:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+64A↑j
+loc_F9CA6:                              ; CODE XREF: CheckPlayfieldCollisions+64A↑j
                 moveq   #$12,d2
 
-loc_F9CA8:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+64E↑j
+loc_F9CA8:                              ; CODE XREF: CheckPlayfieldCollisions+64E↑j
                 move.w  d4,d0
                 move.w  d0,d1
                 add.w   d1,d1
@@ -61349,7 +61349,7 @@ loc_F9CA8:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bra.w   loc_F9EEA
 ; ---------------------------------------------------------------------------
 
-loc_F9CC4:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+896↓j
+loc_F9CC4:                              ; CODE XREF: CheckPlayfieldCollisions+896↓j
                 move.l  (a3),d3
                 sub.l   2(a2),d3
                 move.l  4(a3),d6
@@ -61453,7 +61453,7 @@ loc_F9CC4:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bge.s   loc_F9DF6
                 addq.l  #3,d0
 
-loc_F9DF6:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+79C↑j
+loc_F9DF6:                              ; CODE XREF: CheckPlayfieldCollisions+79C↑j
                 asr.l   #2,d0
                 sub.l   d0,$A(a2)
                 move.l  d7,d0
@@ -61478,7 +61478,7 @@ loc_F9DF6:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bge.s   loc_F9E30
                 addq.l  #3,d0
 
-loc_F9E30:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+7D6↑j
+loc_F9E30:                              ; CODE XREF: CheckPlayfieldCollisions+7D6↑j
                 asr.l   #2,d0
                 sub.l   d0,$E(a2)
                 clr.w   $12(a2)
@@ -61514,11 +61514,11 @@ loc_F9E30:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 lsl.l   #2,d0
                 add.l   d0,$E(a2)
                 pea     ($29).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
 
-loc_F9E9E:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+7EA↑j
-                                        ; BonusStage_CheckPlayfieldCollisions+802↑j
+loc_F9E9E:                              ; CODE XREF: CheckPlayfieldCollisions+7EA↑j
+                                        ; CheckPlayfieldCollisions+802↑j
                 cmpi.l  #byte_A0000,var_4(a6)
                 bge.s   loc_F9EDC
                 move.w  d4,d0
@@ -61540,29 +61540,29 @@ loc_F9E9E:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 move.l  (a0,d0.w),d0
                 add.l   d0,6(a2)
 
-loc_F9EDC:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+850↑j
+loc_F9EDC:                              ; CODE XREF: CheckPlayfieldCollisions+850↑j
                 moveq   #1,d0
                 move.l  d0,var_C(a6)
                 bra.s   loc_F9EF0
 ; ---------------------------------------------------------------------------
 
-loc_F9EE4:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+6AC↑j
-                                        ; BonusStage_CheckPlayfieldCollisions+6B4↑j ...
+loc_F9EE4:                              ; CODE XREF: CheckPlayfieldCollisions+6AC↑j
+                                        ; CheckPlayfieldCollisions+6B4↑j ...
                 moveq   #$1A,d0
                 adda.l  d0,a3
                 addq.l  #1,d4
 
-loc_F9EEA:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+66A↑j
+loc_F9EEA:                              ; CODE XREF: CheckPlayfieldCollisions+66A↑j
                 cmp.l   d2,d4
                 blt.w   loc_F9CC4
 
-loc_F9EF0:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+88C↑j
+loc_F9EF0:                              ; CODE XREF: CheckPlayfieldCollisions+88C↑j
                 tst.l   var_C(a6)
                 bne.w   loc_F9FF6
                 moveq   #0,d4
-                movea.l #rom_bonus_stage_point_list,a3
+                movea.l #pointList,a3
 
-loc_F9F00:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+99C↓j
+loc_F9F00:                              ; CODE XREF: CheckPlayfieldCollisions+99C↓j
                 move.l  (a3),d3
                 sub.l   2(a2),d3
                 move.l  4(a3),d6
@@ -61574,10 +61574,10 @@ loc_F9F00:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bra.s   loc_F9F1A
 ; ---------------------------------------------------------------------------
 
-loc_F9F18:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8BA↑j
+loc_F9F18:                              ; CODE XREF: CheckPlayfieldCollisions+8BA↑j
                 move.l  d3,d2
 
-loc_F9F1A:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8C0↑j
+loc_F9F1A:                              ; CODE XREF: CheckPlayfieldCollisions+8C0↑j
                 tst.l   d6
                 bge.s   loc_F9F24
                 move.l  d6,d5
@@ -61585,10 +61585,10 @@ loc_F9F1A:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bra.s   loc_F9F26
 ; ---------------------------------------------------------------------------
 
-loc_F9F24:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8C6↑j
+loc_F9F24:                              ; CODE XREF: CheckPlayfieldCollisions+8C6↑j
                 move.l  d6,d5
 
-loc_F9F26:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8CC↑j
+loc_F9F26:                              ; CODE XREF: CheckPlayfieldCollisions+8CC↑j
                 cmp.l   d5,d2
                 ble.s   loc_F9F38
                 move.l  d5,d0
@@ -61600,7 +61600,7 @@ loc_F9F26:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bra.s   loc_F9F44
 ; ---------------------------------------------------------------------------
 
-loc_F9F38:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8D2↑j
+loc_F9F38:                              ; CODE XREF: CheckPlayfieldCollisions+8D2↑j
                 move.l  d2,d0
                 asr.l   #4,d0
                 move.l  d2,d1
@@ -61608,7 +61608,7 @@ loc_F9F38:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 add.l   d1,d0
                 add.l   d5,d0
 
-loc_F9F44:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8E0↑j
+loc_F9F44:                              ; CODE XREF: CheckPlayfieldCollisions+8E0↑j
                 moveq   #$10,d1
                 asr.l   d1,d0
                 move.l  d0,d5
@@ -61634,7 +61634,7 @@ loc_F9F44:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 bne.s   loc_F9F82
                 moveq   #1,d5
 
-loc_F9F82:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+928↑j
+loc_F9F82:                              ; CODE XREF: CheckPlayfieldCollisions+928↑j
                 move.l  d5,d0
                 move.l  d5,d1
                 jsr     Math_Multiply_u32
@@ -61673,27 +61673,27 @@ loc_F9F82:                              ; CODE XREF: BonusStage_CheckPlayfieldCo
                 sub.l   d0,$E(a2)
                 clr.w   $12(a2)
 
-loc_F9FEA:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+8F8↑j
-                                        ; BonusStage_CheckPlayfieldCollisions+924↑j
+loc_F9FEA:                              ; CODE XREF: CheckPlayfieldCollisions+8F8↑j
+                                        ; CheckPlayfieldCollisions+924↑j
                 addq.l  #8,a3
                 addq.l  #1,d4
                 moveq   #$E,d0
                 cmp.l   d4,d0
                 bhi.w   loc_F9F00
 
-loc_F9FF6:                              ; CODE XREF: BonusStage_CheckPlayfieldCollisions+16↑j
-                                        ; BonusStage_CheckPlayfieldCollisions+632↑j ...
+loc_F9FF6:                              ; CODE XREF: CheckPlayfieldCollisions+16↑j
+                                        ; CheckPlayfieldCollisions+632↑j ...
                 movem.l var_34(a6),d2-d7/a2-a5
                 unlk    a6
                 rts
-; End of function BonusStage_CheckPlayfieldCollisions
+; End of function CheckPlayfieldCollisions
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-BonusStage_DoCreatureCollisions:                              ; CODE XREF: RunUpdate_BonusStage+236C↓p
+DoCreatureCollisions:                              ; CODE XREF: RunUpdate_BonusStage+236C↓p
 
 var_34          = -$34
 var_C           = -$C
@@ -61708,7 +61708,7 @@ var_2           = -2
                 bra.w   loc_FA22E
 ; ---------------------------------------------------------------------------
 
-loc_FA016:                              ; CODE XREF: BonusStage_DoCreatureCollisions+23A↓j
+loc_FA016:                              ; CODE XREF: DoCreatureCollisions+23A↓j
                 movea.l a5,a2
                 tst.w   (a2)
                 blt.w   loc_FA226
@@ -61725,7 +61725,7 @@ loc_FA016:                              ; CODE XREF: BonusStage_DoCreatureCollis
                 bra.w   loc_FA208
 ; ---------------------------------------------------------------------------
 
-loc_FA040:                              ; CODE XREF: BonusStage_DoCreatureCollisions+214↓j
+loc_FA040:                              ; CODE XREF: DoCreatureCollisions+214↓j
                 movea.l a4,a3
                 tst.w   (a3)
                 blt.w   loc_FA200
@@ -61738,10 +61738,10 @@ loc_FA040:                              ; CODE XREF: BonusStage_DoCreatureCollis
                 bra.s   loc_FA05C
 ; ---------------------------------------------------------------------------
 
-loc_FA05A:                              ; CODE XREF: BonusStage_DoCreatureCollisions+52↑j
+loc_FA05A:                              ; CODE XREF: DoCreatureCollisions+52↑j
                 move.l  d7,d4
 
-loc_FA05C:                              ; CODE XREF: BonusStage_DoCreatureCollisions+58↑j
+loc_FA05C:                              ; CODE XREF: DoCreatureCollisions+58↑j
                 move.l  6(a3),d6
                 sub.l   6(a2),d6
                 tst.l   d6
@@ -61751,10 +61751,10 @@ loc_FA05C:                              ; CODE XREF: BonusStage_DoCreatureCollis
                 bra.s   loc_FA070
 ; ---------------------------------------------------------------------------
 
-loc_FA06E:                              ; CODE XREF: BonusStage_DoCreatureCollisions+66↑j
+loc_FA06E:                              ; CODE XREF: DoCreatureCollisions+66↑j
                 move.l  d6,d3
 
-loc_FA070:                              ; CODE XREF: BonusStage_DoCreatureCollisions+6C↑j
+loc_FA070:                              ; CODE XREF: DoCreatureCollisions+6C↑j
                 cmp.l   d3,d4
                 ble.s   loc_FA082
                 move.l  d3,d5
@@ -61766,7 +61766,7 @@ loc_FA070:                              ; CODE XREF: BonusStage_DoCreatureCollis
                 bra.s   loc_FA08E
 ; ---------------------------------------------------------------------------
 
-loc_FA082:                              ; CODE XREF: BonusStage_DoCreatureCollisions+72↑j
+loc_FA082:                              ; CODE XREF: DoCreatureCollisions+72↑j
                 move.l  d4,d5
                 asr.l   #4,d5
                 move.l  d4,d0
@@ -61774,7 +61774,7 @@ loc_FA082:                              ; CODE XREF: BonusStage_DoCreatureCollis
                 add.l   d0,d5
                 add.l   d3,d5
 
-loc_FA08E:                              ; CODE XREF: BonusStage_DoCreatureCollisions+80↑j
+loc_FA08E:                              ; CODE XREF: DoCreatureCollisions+80↑j
                 moveq   #$10,d0
                 asr.l   d0,d5
                 moveq   #$16,d0
@@ -61785,7 +61785,7 @@ loc_FA08E:                              ; CODE XREF: BonusStage_DoCreatureCollis
                 bge.s   loc_FA0A6
                 addq.l  #1,d0
 
-loc_FA0A6:                              ; CODE XREF: BonusStage_DoCreatureCollisions+A2↑j
+loc_FA0A6:                              ; CODE XREF: DoCreatureCollisions+A2↑j
                 asr.l   #1,d0
                 move.l  d0,d4
                 move.l  $E(a2),d0
@@ -61793,7 +61793,7 @@ loc_FA0A6:                              ; CODE XREF: BonusStage_DoCreatureCollis
                 bge.s   loc_FA0B6
                 addq.l  #1,d0
 
-loc_FA0B6:                              ; CODE XREF: BonusStage_DoCreatureCollisions+B2↑j
+loc_FA0B6:                              ; CODE XREF: DoCreatureCollisions+B2↑j
                 asr.l   #1,d0
                 move.l  d0,d3
                 move.l  $A(a2),d0
@@ -61826,7 +61826,7 @@ loc_FA0B6:                              ; CODE XREF: BonusStage_DoCreatureCollis
                 bne.s   loc_FA10A
                 moveq   #1,d5
 
-loc_FA10A:                              ; CODE XREF: BonusStage_DoCreatureCollisions+106↑j
+loc_FA10A:                              ; CODE XREF: DoCreatureCollisions+106↑j
                 move.l  d5,d0
                 move.l  d5,d1
                 jsr     Math_Multiply_u32
@@ -61911,29 +61911,29 @@ loc_FA10A:                              ; CODE XREF: BonusStage_DoCreatureCollis
                 add.l   d0,$E(a3)
                 clr.w   $12(a3)
 
-loc_FA200:                              ; CODE XREF: BonusStage_DoCreatureCollisions+44↑j
-                                        ; BonusStage_DoCreatureCollisions+96↑j ...
+loc_FA200:                              ; CODE XREF: DoCreatureCollisions+44↑j
+                                        ; DoCreatureCollisions+96↑j ...
                 moveq   #$1C,d0
                 adda.l  d0,a4
                 addq.w  #1,var_4(a6)
 
-loc_FA208:                              ; CODE XREF: BonusStage_DoCreatureCollisions+3C↑j
+loc_FA208:                              ; CODE XREF: DoCreatureCollisions+3C↑j
                 move.w  var_4(a6),d0
                 ext.l   d0
                 cmp.l   (s_bonus_stage_ball_count).l,d0
                 blt.w   loc_FA040
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_CheckPlayfieldCollisions
+                bsr.w   CheckPlayfieldCollisions
                 move.l  a2,-(sp)
-                bsr.w   BonusStage_CheckOtherCollisions
+                bsr.w   CheckOtherCollisions
                 addq.l  #8,sp
 
-loc_FA226:                              ; CODE XREF: BonusStage_DoCreatureCollisions+1A↑j
+loc_FA226:                              ; CODE XREF: DoCreatureCollisions+1A↑j
                 moveq   #$1C,d0
                 adda.l  d0,a5
                 addq.w  #1,var_2(a6)
 
-loc_FA22E:                              ; CODE XREF: BonusStage_DoCreatureCollisions+12↑j
+loc_FA22E:                              ; CODE XREF: DoCreatureCollisions+12↑j
                 move.w  var_2(a6),d0
                 ext.l   d0
                 cmp.l   (s_bonus_stage_ball_count).l,d0
@@ -61941,7 +61941,7 @@ loc_FA22E:                              ; CODE XREF: BonusStage_DoCreatureCollis
                 movem.l var_34(a6),d2-d7/a2-a5
                 unlk    a6
                 rts
-; End of function BonusStage_DoCreatureCollisions
+; End of function DoCreatureCollisions
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -61990,7 +61990,7 @@ off_FA28C:      dc.w loc_FA2A8-*        ; DATA XREF: BonusStage_FlipperStateMach
 
 loc_FA2A8:                              ; DATA XREF: BonusStage_FlipperStateMachine:off_FA28C↑o
                 pea     ($4C).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
 
 loc_FA2B4:                              ; DATA XREF: BonusStage_FlipperStateMachine+5C↑o
@@ -62145,7 +62145,7 @@ off_FA3F6:      dc.w loc_FA412-*        ; DATA XREF: BonusStage_FlipperStateMach
 
 loc_FA412:                              ; DATA XREF: BonusStage_FlipperStateMachine:off_FA3F6↑o
                 pea     ($4C).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
 
 loc_FA41E:                              ; DATA XREF: BonusStage_FlipperStateMachine+1C6↑o
@@ -62284,7 +62284,7 @@ arg_0           =  4
 loc_FA54C:                              ; CODE XREF: BonusStage_JackpotRisingTick+4A↓j
                 add.l   d4,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 moveq   #0,d2
 
@@ -62295,7 +62295,7 @@ loc_FA560:                              ; CODE XREF: BonusStage_JackpotRisingTic
                 moveq   #6,d0
                 cmp.l   d2,d0
                 bgt.s   loc_FA560
-                jsr     GEMSStopAll
+                jsr     gemsstopall
                 addq.l  #1,d3
                 moveq   #$A,d0
                 cmp.l   d3,d0
@@ -64340,7 +64340,7 @@ loc_FC42A:                              ; CODE XREF: RunUpdate_BonusStage+AD2↑
                 move.w  #$140,($FF41A8).l
                 move.w  #$50,($FF41AA).l ; 'P'
                 move.l  #$FF4180,($FF41A4).l
-                jsr     GEMSStopAll
+                jsr     gemsstopall
                 pea     (9).w
                 jsr     GEMS_PlayAudio
                 addq.l  #4,sp
@@ -64355,7 +64355,7 @@ loc_FC5E0:                              ; CODE XREF: RunUpdate_BonusStage+3976�
                 bgt.s   loc_FC610
                 move.w  #$1E,($FF7794).l
                 pea     ($61).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
 
 loc_FC610:                              ; CODE XREF: RunUpdate_BonusStage+2060↑j
@@ -64385,10 +64385,10 @@ loc_FC668:                              ; CODE XREF: RunUpdate_BonusStage+20D8�
                 move.w  (s_gamepad_input).l,d2
                 btst    #7,d2
                 beq.w   loc_FC780
-                jsr     GEMSPauseAll
+                jsr     gemspauseall
                 jsr     OSD_ClearMessageQueue
                 pea     ($2B).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 jsr     OSD_RunAnimationUpdate
                 jsr     WaitForVBlank
                 bra.s   loc_FC6D4
@@ -64450,11 +64450,11 @@ loc_FC758:                              ; CODE XREF: RunUpdate_BonusStage+2194�
                 bne.s   loc_FC71E
                 jsr     OSD_ClearMessageQueue
                 pea     (off_2C).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #8,sp
                 jsr     OSD_RunAnimationUpdate
                 jsr     WaitForVBlank
-                jsr     GEMSResumeAll
+                jsr     gemsresumeall
 
 loc_FC780:                              ; CODE XREF: RunUpdate_BonusStage+20EC↑j
                 moveq   #$70,d0 ; 'p'
@@ -64483,12 +64483,12 @@ loc_FC7AA:                              ; CODE XREF: RunUpdate_BonusStage+2212�
 loc_FC7BC:                              ; CODE XREF: RunUpdate_BonusStage+2228↑j
                 move.w  #1,(s_bonus_stage_power_off).l
                 pea     ($77).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 pea     ($12).w
 
 loc_FC7D4:                              ; CODE XREF: RunUpdate_BonusStage+2220↑j
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #4,sp
                 move.w  #1,($FFAD22).l
                 bra.w   loc_FC8D6
@@ -64527,7 +64527,7 @@ loc_FC82E:                              ; CODE XREF: RunUpdate_BonusStage+2274�
                 bne.s   loc_FC856
                 pea     (off_D2570).l
                 pea     ($FF4100).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addq.l  #8,sp
 
 loc_FC856:                              ; CODE XREF: RunUpdate_BonusStage+22BA↑j
@@ -64538,13 +64538,13 @@ loc_FC856:                              ; CODE XREF: RunUpdate_BonusStage+22BA�
 loc_FC85E:                              ; CODE XREF: RunUpdate_BonusStage+22AC↑j
                 pea     (off_D2566).l
                 pea     ($FF4100).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addq.l  #8,sp
                 pea     (off_D2584).l
 
 loc_FC876:                              ; CODE XREF: RunUpdate_BonusStage+22D4↑j
                 pea     ($FF4120).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addq.l  #8,sp
                 tst.w   ($FFAB74).l
                 bne.s   loc_FC8B2
@@ -64553,7 +64553,7 @@ loc_FC876:                              ; CODE XREF: RunUpdate_BonusStage+22D4�
                 bne.s   loc_FC8AA
                 pea     (off_D2570).l
                 pea     ($FF4180).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addq.l  #8,sp
 
 loc_FC8AA:                              ; CODE XREF: RunUpdate_BonusStage+230E↑j
@@ -64564,13 +64564,13 @@ loc_FC8AA:                              ; CODE XREF: RunUpdate_BonusStage+230E�
 loc_FC8B2:                              ; CODE XREF: RunUpdate_BonusStage+2300↑j
                 pea     (off_D2566).l
                 pea     ($FF4180).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addq.l  #8,sp
                 pea     (off_D2584).l
 
 loc_FC8CA:                              ; CODE XREF: RunUpdate_BonusStage+2328↑j
                 pea     ($FF41A0).l
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addq.l  #8,sp
 
 loc_FC8D6:                              ; CODE XREF: RunUpdate_BonusStage+20C0↑j
@@ -64584,7 +64584,7 @@ loc_FC8D6:                              ; CODE XREF: RunUpdate_BonusStage+20C0�
 loc_FC8EE:                              ; CODE XREF: RunUpdate_BonusStage+2354↑j
                                         ; RunUpdate_BonusStage+235C↑j
                 clr.w   ($FFAD22).l
-                bsr.w   BonusStage_DoCreatureCollisions
+                bsr.w   DoCreatureCollisions
                 bsr.w   BonusStage_FlipperStateMachine
                 bsr.w   BonusStage_UnknownStateSetter
                 moveq   #0,d3
@@ -64605,13 +64605,13 @@ loc_FC918:                              ; CODE XREF: RunUpdate_BonusStage+3304�
                 subq.w  #1,($FF573E).l
                 clr.w   (s_bonus_level_intro_timer).l
                 pea     ($C).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #4,sp
                 pea     ($11).w
 
 loc_FC948:                              ; CODE XREF: RunUpdate_BonusStage+3000↓j
                                         ; RunUpdate_BonusStage+3178↓j
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
 
 loc_FC94E:                              ; CODE XREF: RunUpdate_BonusStage+2B92↓j
                 addq.l  #4,sp
@@ -65012,7 +65012,7 @@ loc_FCD7A:                              ; CODE XREF: RunUpdate_BonusStage+27E8�
                 move.l  d0,-(sp)
                 bsr.w   sub_F6B92
                 pea     ($63).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $C(sp),sp
 
 loc_FCDC4:                              ; CODE XREF: RunUpdate_BonusStage+27F8↑j
@@ -65094,7 +65094,7 @@ loc_FCE6A:                              ; CODE XREF: RunUpdate_BonusStage+2910�
                                         ; RunUpdate_BonusStage+2928↓j ...
                 move.w  #8,$12(a2)
                 pea     ($40).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 bra.s   loc_FCEF0
 ; ---------------------------------------------------------------------------
@@ -65318,14 +65318,14 @@ loc_FD0BE:                              ; CODE XREF: RunUpdate_BonusStage+2C98�
                 move.l  (a0,d0.w),d0
                 add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 move.w  (s_bonus_stage_chambers_destroyed).l,d0
                 lsl.w   #2,d0
                 movea.l #word_D210E,a0
                 move.w  (a0,d0.w),d1
                 move.l  d1,-(sp)
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 bra.w   loc_FC94E
 ; ---------------------------------------------------------------------------
 
@@ -65453,16 +65453,16 @@ loc_FD224:                              ; DATA XREF: RunUpdate_BonusStage+248E�
                 clr.w   $16(a2)
                 pea     (off_D2C32).l
                 move.l  a4,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 move.w  (s_bonus_stage_robo_parts+8*$20+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
                 move.w  (s_bonus_stage_robo_parts+8*$20+$8).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_StartExplosion
+                bsr.w   StartExplosion
                 pea     ($6B).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 lea     $14(sp),sp
                 bra.s   loc_FD298
 ; ---------------------------------------------------------------------------
@@ -65504,13 +65504,13 @@ loc_FD2C2:                              ; DATA XREF: RunUpdate_BonusStage:off_FD
                 move.w  #$32,$16(a2) ; '2'
                 pea     (off_D2BCE).l
                 move.l  a5,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addq.l  #8,sp
                 pea     (off_D2B4C).l
 
 loc_FD2FA:                              ; CODE XREF: RunUpdate_BonusStage+2D9E↓j
                 move.l  a4,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addq.l  #8,sp
                 bra.w   loc_FD880
 ; ---------------------------------------------------------------------------
@@ -65520,7 +65520,7 @@ loc_FD306:                              ; CODE XREF: RunUpdate_BonusStage+2D50�
                 move.w  #$32,$16(a2) ; '2'
                 pea     (off_D2BB0).l
                 move.l  a5,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 addq.l  #8,sp
                 pea     (off_D2B2E).l
                 bra.s   loc_FD2FA
@@ -65532,10 +65532,10 @@ loc_FD328:                              ; DATA XREF: RunUpdate_BonusStage+2D2A�
                 move.w  #$F,$16(a2)
                 pea     (off_D2B74).l
                 move.l  a5,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 pea     (off_D2AF2).l
                 move.l  a4,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 lea     $10(sp),sp
 
 loc_FD350:                              ; CODE XREF: RunUpdate_BonusStage+3232↓j
@@ -65558,10 +65558,10 @@ loc_FD374:                              ; DATA XREF: RunUpdate_BonusStage+2D2C�
                 move.w  #$F,$16(a2)
                 pea     (off_D2B92).l
                 move.l  a5,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 pea     (off_D2B10).l
                 move.l  a4,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 lea     $10(sp),sp
 
 loc_FD39C:                              ; CODE XREF: RunUpdate_BonusStage+3244↓j
@@ -65584,10 +65584,10 @@ loc_FD3C0:                              ; DATA XREF: RunUpdate_BonusStage+2D2E�
                 bgt.w   loc_FD880
                 pea     (off_D2BB0).l
                 move.l  a5,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 pea     (off_D2B2E).l
                 move.l  a4,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 lea     $10(sp),sp
 
 loc_FD3E8:                              ; CODE XREF: RunUpdate_BonusStage+325E↓j
@@ -65615,10 +65615,10 @@ loc_FD414:                              ; DATA XREF: RunUpdate_BonusStage+2D30�
                 bgt.w   loc_FD880
                 pea     (off_D2BCE).l
                 move.l  a5,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 pea     (off_D2B4C).l
                 move.l  a4,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 lea     $10(sp),sp
 
 loc_FD43C:                              ; CODE XREF: RunUpdate_BonusStage+3278↓j
@@ -65642,10 +65642,10 @@ loc_FD458:                              ; DATA XREF: RunUpdate_BonusStage+2D32�
                 ble.s   loc_FD492
                 pea     (off_D2BCE).l
                 move.l  a5,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 pea     (off_D2B4C).l
                 move.l  a4,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 lea     $10(sp),sp
                 move.w  #6,$12(a2)
                 bra.w   loc_FD880
@@ -65656,10 +65656,10 @@ loc_FD492:                              ; CODE XREF: RunUpdate_BonusStage+2EE2�
                 bge.w   loc_FCAE6
                 pea     (off_D2BB0).l
                 move.l  a5,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 pea     (off_D2B2E).l
                 move.l  a4,-(sp)
-                bsr.w   BonusStage_BeginAnimation
+                bsr.w   BeginAnimation
                 lea     $10(sp),sp
                 move.w  #7,$12(a2)
                 bra.w   loc_FD880
@@ -65694,7 +65694,7 @@ loc_FD4F2:                              ; DATA XREF: RunUpdate_BonusStage+2D38�
                 move.w  (s_bonus_stage_robo_parts+8*$20+$8).l,d0
                 addi.w  #$78,d0 ; 'x'
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_StartExplosion
+                bsr.w   StartExplosion
                 addq.l  #8,sp
 
 loc_FD52C:                              ; CODE XREF: RunUpdate_BonusStage+2F84↑j
@@ -65706,21 +65706,21 @@ loc_FD52C:                              ; CODE XREF: RunUpdate_BonusStage+2F84�
                 move.w  (s_bonus_stage_robo_parts+8*$20+$8).l,d0
                 addi.w  #$88,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_StartExplosion
+                bsr.w   StartExplosion
                 addq.l  #8,sp
 
 loc_FD552:                              ; CODE XREF: RunUpdate_BonusStage+2FAA↑j
                 cmpi.w  #$C,$16(a2)
                 bne.s   loc_FD566
                 pea     ($5F).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
 
 loc_FD566:                              ; CODE XREF: RunUpdate_BonusStage+2FD0↑j
                 cmpi.w  #$17,$16(a2)
                 bne.s   loc_FD57A
                 pea     ($79).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
 
 loc_FD57A:                              ; CODE XREF: RunUpdate_BonusStage+2FE4↑j
@@ -65815,9 +65815,9 @@ loc_FD642:                              ; DATA XREF: RunUpdate_BonusStage+2492�
                 addq.w  #1,($FF036C).l
                 addi.l  #$1388,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 pea     ($19).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #8,sp
 
 loc_FD682:                              ; CODE XREF: RunUpdate_BonusStage+30C0↑j
@@ -65831,9 +65831,9 @@ loc_FD682:                              ; CODE XREF: RunUpdate_BonusStage+30C0�
                 addq.w  #1,($FF036C).l
                 addi.l  #$1388,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 pea     ($19).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #8,sp
 
 loc_FD6C2:                              ; CODE XREF: RunUpdate_BonusStage+3100↑j
@@ -66339,7 +66339,7 @@ loc_FDCB0:                              ; DATA XREF: RunUpdate_BonusStage+371A�
 
 loc_FDCB4:                              ; CODE XREF: RunUpdate_BonusStage+3720↑j
                                         ; RunUpdate_BonusStage+3726↑j
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #4,sp
 
 loc_FDCBA:                              ; CODE XREF: RunUpdate_BonusStage+36FA↑j
@@ -66382,7 +66382,7 @@ loc_FDCF6:                              ; DATA XREF: RunUpdate_BonusStage+375A�
 
 loc_FDCFA:                              ; CODE XREF: RunUpdate_BonusStage+3760↑j
                                         ; RunUpdate_BonusStage+3766↑j ...
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #4,sp
 
 loc_FDD00:                              ; CODE XREF: RunUpdate_BonusStage+373A↑j
@@ -66425,7 +66425,7 @@ loc_FDD3C:                              ; DATA XREF: RunUpdate_BonusStage+37A0�
 
 loc_FDD40:                              ; CODE XREF: RunUpdate_BonusStage+37A6↑j
                                         ; RunUpdate_BonusStage+37AC↑j ...
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #4,sp
 
 loc_FDD46:                              ; CODE XREF: RunUpdate_BonusStage+3780↑j
@@ -66442,7 +66442,7 @@ loc_FDD64:                              ; CODE XREF: RunUpdate_BonusStage+37D0�
                 moveq   #$32,d0 ; '2'
                 sub.w   ($FFF20C).l,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #4,sp
 
 loc_FDD74:                              ; CODE XREF: RunUpdate_BonusStage+37C6↑j
@@ -66450,7 +66450,7 @@ loc_FDD74:                              ; CODE XREF: RunUpdate_BonusStage+37C6�
                 cmpi.w  #$3C,(s_bonus_level_intro_timer).l ; '<'
                 bne.s   loc_FDD88
                 pea     ($13).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #4,sp
 
 loc_FDD88:                              ; CODE XREF: RunUpdate_BonusStage+37F4↑j
@@ -66459,7 +66459,7 @@ loc_FDD88:                              ; CODE XREF: RunUpdate_BonusStage+37F4�
                 tst.w   ($FFF1F0).l
                 bne.s   loc_FDDA4
                 pea     (off_14).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #4,sp
 
 loc_FDDA4:                              ; CODE XREF: RunUpdate_BonusStage+3810↑j
@@ -66546,7 +66546,7 @@ loc_FDE00:                              ; CODE XREF: RunUpdate_BonusStage+3870�
                 addq.w  #1,($FFF1F0).l
                 subq.w  #1,($FF036C).l
                 pea     ($2E).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 tst.w   ($FF036C).l
                 beq.s   loc_FDEF2
@@ -66578,16 +66578,16 @@ loc_FDF2C:                              ; CODE XREF: RunUpdate_BonusStage+398A�
                 moveq   #$33,d0 ; '3'
                 sub.w   ($FFF20C).l,d0
                 move.l  d0,-(sp)
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #4,sp
 
 loc_FDF46:                              ; CODE XREF: RunUpdate_BonusStage+39AC↑j
                 subq.w  #1,(s_bonus_level_intro_timer).l
                 bne.w   loc_FC5E0
                 pea     ($14).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 pea     ($2E).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #8,sp
                 addq.w  #1,($FF573E).l
                 subq.w  #1,($FFF20C).l
@@ -66617,7 +66617,7 @@ loc_FDFDC:                              ; CODE XREF: RunUpdate_BonusStage+36DA�
                 clr.w   ($FFEE7A).l
                 jsr     OSD_ClearMessageQueue
                 pea     (off_2C).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #4,sp
                 jsr     OSD_RunAnimationUpdate
                 jsr     WaitForVBlank
@@ -66908,7 +66908,7 @@ loc_FE26E:                              ; CODE XREF: RunUpdate_BonusStage+3C74�
 
 loc_FE274:                              ; CODE XREF: RunUpdate_BonusStage+3AFA↑j
                                         ; RunUpdate_BonusStage+3C1E↑j ...
-                jsr     GEMSStopAll
+                jsr     gemsstopall
                 tst.w   ($FF547C).l
                 bne.s   loc_FE2CC
                 move.w  (s_bonus_stage_round).l,d0
@@ -66943,12 +66943,12 @@ loc_FE2AE:                              ; DATA XREF: RunUpdate_BonusStage+3D18�
 
 loc_FE2B2:                              ; CODE XREF: RunUpdate_BonusStage+3D1E↑j
                                         ; RunUpdate_BonusStage+3D24↑j
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 addq.l  #4,sp
 
 loc_FE2B8:                              ; CODE XREF: RunUpdate_BonusStage+3D06↑j
                 pea     ($45).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
                 move.l  #$F0,d2
                 bra.s   loc_FE2E4
@@ -66956,9 +66956,9 @@ loc_FE2B8:                              ; CODE XREF: RunUpdate_BonusStage+3D06�
 
 loc_FE2CC:                              ; CODE XREF: RunUpdate_BonusStage+3CF8↑j
                 pea     ($33).w
-                bsr.w   BonusStage_DisplayOSDMessage
+                bsr.w   StartMessage
                 pea     ($10).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 move.l  #$1F4,d2
 
 loc_FE2E4:                              ; CODE XREF: RunUpdate_BonusStage+3D42↑j
@@ -66998,7 +66998,7 @@ loc_FE338:                              ; CODE XREF: RunUpdate_BonusStage+3DA2�
                 neg.l   (s_bonus_stage_score).l
 
 loc_FE360:                              ; CODE XREF: RunUpdate_BonusStage+3DD0↑j
-                jsr     GEMSStopAll
+                jsr     gemsstopall
                 move.l  (s_bonus_stage_score).l,d0
                 movem.l var_7C(a6),d2-d6/a2-a5
                 unlk    a6
@@ -68197,7 +68197,7 @@ loc_FEF54:                              ; CODE XREF: OptionsMenu_Run+192↓j
 
 loc_FEF9C:                              ; CODE XREF: OptionsMenu_Run+62↑j
                 pea     ($7A).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
 
 loc_FEFA8:                              ; CODE XREF: OptionsMenu_Run+5C↑j
@@ -68212,7 +68212,7 @@ loc_FEFA8:                              ; CODE XREF: OptionsMenu_Run+5C↑j
 
 loc_FEFC2:                              ; CODE XREF: OptionsMenu_Run+88↑j
                 pea     ($7A).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #4,sp
 
 loc_FEFCE:                              ; CODE XREF: OptionsMenu_Run+84↑j
@@ -68253,7 +68253,7 @@ loc_FF014:                              ; CODE XREF: OptionsMenu_Run+BA↑j
                 jsr     OptionsMenu_RenderText(pc)
                 nop
                 pea     (off_7C).w
-                jsr     GEMS_PlayExclusiveAudio
+                jsr     StartSound
                 addq.l  #8,sp
 
 CheckCheatCode:                         ; CODE XREF: OptionsMenu_Run+AA↑j

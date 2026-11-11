@@ -1,14 +1,14 @@
 ; =============== S U B R O U T I N E =======================================
 
 GEMS:
-sub_F5FA6:
+gemsdmastart:
                 move    sr,-(sp)
                 ori     #$700,sr
 
-loc_F5FAC:                              ; CODE XREF: sub_F5FA6+38↓j
+loc_F5FAC:                              ; CODE XREF: gemsdmastart+38↓j
                 move.w  #$100,($A11100).l
 
-loc_F5FB4:                              ; CODE XREF: sub_F5FA6+16↓j
+loc_F5FB4:                              ; CODE XREF: gemsdmastart+16↓j
                 btst    #0,($A11100).l
                 bne.s   loc_F5FB4
                 move.b  #1,($A01B20).l
@@ -18,64 +18,64 @@ loc_F5FB4:                              ; CODE XREF: sub_F5FA6+16↓j
                 beq.s   loc_F5FE0
                 moveq   #$44,d0 ; 'D'
 
-loc_F5FDA:                              ; CODE XREF: sub_F5FA6:loc_F5FDA↓j
+loc_F5FDA:                              ; CODE XREF: gemsdmastart:loc_F5FDA↓j
                 dbf     d0,loc_F5FDA
                 bra.s   loc_F5FAC
 ; ---------------------------------------------------------------------------
 
-loc_F5FE0:                              ; CODE XREF: sub_F5FA6+30↑j
+loc_F5FE0:                              ; CODE XREF: gemsdmastart+30↑j
                 move    (sp)+,sr
                 rts
-; End of function sub_F5FA6
+; End of function gemsdmastart
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F5FE4:
+gemsdmaend:
                 move    sr,-(sp)
                 ori     #$700,sr
-                jsr     StopZ80AndWait(pc)
+                jsr     gemsholdz80(pc)
                 move.b  #0,($A01B20).l
-                jsr     TurnOffZ80BusReq(pc)
+                jsr     gemsreleasez80(pc)
                 move    (sp)+,sr
                 rts
-; End of function sub_F5FE4
+; End of function gemsdmaend
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-StopZ80AndWait:                         ; CODE XREF: sub_F5FE4+6↑p
-                                        ; LoadGEMSSoundDriver+10↓p ...
+gemsholdz80:                         ; CODE XREF: gemsdmaend+6↑p
+                                        ; gemsloadz80+10↓p ...
                 move.w  #$100,($A11100).l
 
-loc_F6006:                              ; CODE XREF: StopZ80AndWait+10↓j
+loc_F6006:                              ; CODE XREF: gemsholdz80+10↓j
                 btst    #0,($A11100).l
                 bne.s   loc_F6006
                 rts
-; End of function StopZ80AndWait
+; End of function gemsholdz80
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-TurnOffZ80BusReq:                       ; CODE XREF: sub_F5FE4+12↑p
-                                        ; sub_F6260+1A↓p
+gemsreleasez80:                       ; CODE XREF: gemsdmaend+12↑p
+                                        ; gemsreadmbox+1A↓p
                 move.w  #0,($A11100).l
                 rts
-; End of function TurnOffZ80BusReq
+; End of function gemsreleasez80
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-LoadGEMSSoundDriver:                    ; CODE XREF: InitGEMS+4↓p
+gemsloadz80:                    ; CODE XREF: gemsinit+4↓p
                 move.l  a1,-(sp)
                 move    sr,-(sp)
                 ori     #$700,sr
                 move.w  #$100,($A11200).l
-                jsr     StopZ80AndWait(pc)
+                jsr     gemsholdz80(pc)
                 lea     (rom_GEMS_Driver).l,a0
                 lea     (rom_GEMS_Instruments).l,a1
                 move.l  a1,d0
@@ -83,44 +83,44 @@ LoadGEMSSoundDriver:                    ; CODE XREF: InitGEMS+4↓p
                 subq.w  #1,d0
                 lea     ($A00000).l,a1
 
-loc_F6048:                              ; CODE XREF: LoadGEMSSoundDriver+2E↓j
+loc_F6048:                              ; CODE XREF: gemsloadz80+2E↓j
                 move.b  (a0)+,(a1)+
                 dbf     d0,loc_F6048
 
-loc_F604E:                              ; CODE XREF: LoadGEMSSoundDriver+3C↓j
+loc_F604E:                              ; CODE XREF: gemsloadz80+3C↓j
                 move.b  #0,(a1)+
                 cmpa.l  #$A02000,a1
                 bne.s   loc_F604E
                 move    (sp)+,sr
                 movea.l (sp)+,a1
                 rts
-; End of function LoadGEMSSoundDriver
+; End of function gemsloadz80
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-Z80_Reset:                              ; CODE XREF: InitGEMS+8↓p
+gemsstartz80:                              ; CODE XREF: gemsinit+8↓p
                 move    sr,-(sp)
                 ori     #$700,sr
                 move.w  #0,($A11200).l
                 moveq   #$F,d0
 
-loc_F6070:                              ; CODE XREF: Z80_Reset+12↓j
+loc_F6070:                              ; CODE XREF: gemsstartz80+12↓j
                 subq.l  #1,d0
                 bne.s   loc_F6070
                 move.w  #0,($A11100).l
                 move.w  #$100,($A11200).l
                 move    (sp)+,sr
                 rts
-; End of function Z80_Reset
+; End of function gemsstartz80
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMS_stdstartup:                        ; CODE XREF: GEMS_putcbyte↓p
-                                        ; GEMS_putptr↓p ...
+stdsetup:                        ; CODE XREF: gemsputcbyte↓p
+                                        ; gemsputptr↓p ...
                 movea.l (sp)+,a0
                 link    a6,#0
                 movem.l d1/a1,-(sp)
@@ -131,358 +131,360 @@ GEMS_stdstartup:                        ; CODE XREF: GEMS_putcbyte↓p
                 ori     #$700,sr
                 move.w  #$100,($A11100).l
 
-loc_F60AE:                              ; CODE XREF: GEMS_stdstartup+2E↓j
+loc_F60AE:                              ; CODE XREF: stdsetup+2E↓j
                 btst    #0,($A11100).l
                 bne.s   loc_F60AE
                 move.b  (a0),d1
                 ext.w   d1
                 rts
-; End of function GEMS_stdstartup
+; End of function stdsetup
 
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR GEMS_putcbyte
+; START OF FUNCTION CHUNK FOR gemsputcbyte
 
-GEMS_stdcleanup:                        ; CODE XREF: GEMS_putcbyte+C↓j
-                                        ; GEMS_putptr+18↓j ...
+stdcleanup:                        ; CODE XREF: gemsputcbyte+C↓j
+                                        ; gemsputptr+18↓j ...
                 move.w  #0,($A11100).l
                 move    (sp)+,sr
                 movem.l (sp)+,d1/a1
                 unlk    a6
                 rts
-; END OF FUNCTION CHUNK FOR GEMS_putcbyte
+; END OF FUNCTION CHUNK FOR gemsputcbyte
 
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMS_stdcmdwrite:                       ; CODE XREF: GEMSStartSong:loc_F6164↓p
-                                        ; GEMSPauseAll+6↓p ...
+stdcmdwrite:                       ; CODE XREF: gemsstartsong:com1arg↓p
+                                        ; gemspauseall+6↓p ...
                 move.b  #$FF,(a1,d1.w)
                 addq.b  #1,d1
-                andi.b  #$3F,d1 ; '?'   ; Fall through to GEMS_stdwrite
-; End of function GEMS_stdcmdwrite
+                andi.b  #$3F,d1 ; '?'   ; Fall through to stdwrite
+; End of function stdcmdwrite
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMS_stdwrite:                          ; CODE XREF: GEMS_putcbyte+8↓p
-                                        ; GEMS_putptr+8↓p ...
+stdwrite:                          ; CODE XREF: gemsputcbyte+8↓p
+                                        ; gemsputptr+8↓p ...
                 move.b  d0,(a1,d1.w)
                 addq.b  #1,d1
                 andi.b  #$3F,d1 ; '?'
                 move.b  d1,(a0)
                 rts
-; End of function GEMS_stdwrite
+; End of function stdwrite
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMS_putcbyte:                          ; CODE XREF: InitGEMS+10↓p
-                                        ; InitGEMS+18↓p
+gemsputcbyte:                          ; CODE XREF: gemsinit+10↓p
+                                        ; gemsinit+18↓p
 
 ; FUNCTION CHUNK AT ROM:000F60BE SIZE 00000012 BYTES
 
-                jsr     GEMS_stdstartup(pc)
+                jsr     stdsetup(pc)
                 move.w  $A(a6),d0
-                jsr     GEMS_stdwrite(pc)
-                jmp     GEMS_stdcleanup(pc)
-; End of function GEMS_putcbyte
+                jsr     stdwrite(pc)
+                jmp     stdcleanup(pc)
+; End of function gemsputcbyte
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMS_putptr:                            ; CODE XREF: InitGEMS+22↓p
-                                        ; InitGEMS+2C↓p ...
-                jsr     GEMS_stdstartup(pc)
+gemsputptr:                            ; CODE XREF: gemsinit+22↓p
+                                        ; gemsinit+2C↓p ...
+                jsr     stdsetup(pc)
                 move.l  8(a6),d0        ; Send lowest eight bits of address
-                jsr     GEMS_stdwrite(pc)
+                jsr     stdwrite(pc)
                 asr.w   #8,d0           ; Send middle eight bits
-                jsr     GEMS_stdwrite(pc)
+                jsr     stdwrite(pc)
                 swap    d0              ; Send high eight bits
-                jsr     GEMS_stdwrite(pc)
-                jmp     GEMS_stdcleanup(pc)
-; End of function GEMS_putptr
+                jsr     stdwrite(pc)
+                jmp     stdcleanup(pc)
+; End of function gemsputptr
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; void InitGEMS(void);
+; void gemsinit(void);
 ; Initializes GEMS.
 ; Attributes: bp-based frame
 
-InitGEMS:                               ; CODE XREF: ROM:loc_6EE↑p
+gemsinit:                               ; CODE XREF: ROM:loc_6EE↑p
                 link    a6,#0
-                jsr     LoadGEMSSoundDriver(pc)
-                jsr     Z80_Reset(pc)
+                jsr     gemsloadz80(pc)
+                jsr     gemsstartz80(pc)
                 moveq   #$FFFFFFFF,d0
                 move.l  d0,-(sp)
-                jsr     GEMS_putcbyte(pc)
+                jsr     gemsputcbyte(pc)
                 moveq   #$B,d0
                 move.l  d0,-(sp)
-                jsr     GEMS_putcbyte(pc)
+                jsr     gemsputcbyte(pc)
                 move.l  #rom_GEMS_Instruments,-(sp)
-                jsr     GEMS_putptr(pc)
+                jsr     gemsputptr(pc)
                 move.l  #rom_GEMS_Envelopes,-(sp)
-                jsr     GEMS_putptr(pc)
+                jsr     gemsputptr(pc)
                 move.l  #rom_GEMS_Sequences,-(sp)
-                jsr     GEMS_putptr(pc)
+                jsr     gemsputptr(pc)
                 move.l  #rom_GEMS_Samples,-(sp)
-                jsr     GEMS_putptr(pc)
+                jsr     gemsputptr(pc)
                 unlk    a6
                 rts
-; End of function InitGEMS
+; End of function gemsinit
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMSStartSong:                          ; CODE XREF: GEMS_PlayExclusiveAudio+12↑p
+gemsstartsong:                          ; CODE XREF: StartSound+12↑p
                                         ; GEMS_PlayAudio+20↑p ...
-                jsr     GEMS_stdstartup(pc)
+                jsr     stdsetup(pc)
                 moveq   #16,d0
 
-loc_F6164:                              ; CODE XREF: GEMSStopSong+6↓j
-                                        ; sub_F617C+6↓j ...
-                jsr     GEMS_stdcmdwrite(pc)
+com1arg:                              ; CODE XREF: gemsstopsong+6↓j
+                                        ; gemssettempo+6↓j ...
+                jsr     stdcmdwrite(pc)
                 move.w  $A(a6),d0
-                jsr     GEMS_stdwrite(pc)
-                jmp     GEMS_stdcleanup(pc)
-; End of function GEMSStartSong
+                jsr     stdwrite(pc)
+                jmp     stdcleanup(pc)
+; End of function gemsstartsong
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMSStopSong:                           ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+F8↑p
+gemsstopsong:                           ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+F8↑p
                                         ; GEMS_PlayAudioOnceThenClearQueuedAudio+10↑p ...
-                jsr     GEMS_stdstartup(pc)
+                jsr     stdsetup(pc)
                 moveq   #18,d0
-                bra.s   loc_F6164
-; End of function GEMSStopSong
+                bra.s   com1arg
+; End of function gemsstopsong
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F617C:
-                jsr     GEMS_stdstartup(pc)
+gemssettempo:
+                jsr     stdsetup(pc)
                 moveq   #5,d0
-                bra.s   loc_F6164
-; End of function sub_F617C
+                bra.s   com1arg
+; End of function gemssettempo
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMSPauseAll:                           ; CODE XREF: Application_MainLoop+EC↑p
+gemspauseall:                           ; CODE XREF: Application_MainLoop+EC↑p
                                         ; RunUpdate_BonusStage+20F0↓p
-                jsr     GEMS_stdstartup(pc)
+                jsr     stdsetup(pc)
                 moveq   #12,d0
-                jsr     GEMS_stdcmdwrite(pc)
-                jmp     GEMS_stdcleanup(pc)
-; End of function GEMSPauseAll
+                jsr     stdcmdwrite(pc)
+                jmp     stdcleanup(pc)
+; End of function gemspauseall
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMSResumeAll:                          ; CODE XREF: Application_MainLoop+DE↑p
+gemsresumeall:                          ; CODE XREF: Application_MainLoop+DE↑p
                                         ; RunUpdate_BonusStage+21F2↓p
-                jsr     GEMS_stdstartup(pc)
+                jsr     stdsetup(pc)
                 moveq   #13,d0
-                jsr     GEMS_stdcmdwrite(pc)
-                jmp     GEMS_stdcleanup(pc)
-; End of function GEMSResumeAll
+                jsr     stdcmdwrite(pc)
+                jmp     stdcleanup(pc)
+; End of function gemsresumeall
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-GEMSStopAll:                            ; CODE XREF: GEMS_MuteAllSounds↑p
+gemsstopall:                            ; CODE XREF: GEMS_MuteAllSounds↑p
                                         ; IntroCutscene_SegaLogo+CA↑p ...
-                jsr     GEMS_stdstartup(pc)
+                jsr     stdsetup(pc)
                 moveq   #22,d0
-                jsr     GEMS_stdcmdwrite(pc)
-                jmp     GEMS_stdcleanup(pc)
-; End of function GEMSStopAll
+                jsr     stdcmdwrite(pc)
+                jmp     stdcleanup(pc)
+; End of function gemsstopall
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F61AE:
-                jsr     GEMS_stdstartup(pc)
+gemslockchannel:
+                jsr     stdsetup(pc)
                 moveq   #$1C,d0
-                bra.s   loc_F6164
-; End of function sub_F61AE
+                bra.s   com1arg
+; End of function gemslockchannel
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F61B6:
-                jsr     GEMS_stdstartup(pc)
+gemsunlockchannel:
+                jsr     stdsetup(pc)
                 moveq   #$1D,d0
-                bra.s   loc_F6164
-; End of function sub_F61B6
+                bra.s   com1arg
+; End of function gemsunlockchannel
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F61BE:
-                jsr     GEMS_stdstartup(pc)
+gemsprogchange:
+                jsr     stdsetup(pc)
                 moveq   #2,d0
 
-loc_F61C4:                              ; CODE XREF: sub_F61DC+6↓j
-                                        ; sub_F61E4+6↓j ...
-                jsr     GEMS_stdcmdwrite(pc)
+com2arg:                              ; CODE XREF: gemsnoteon+6↓j
+                                        ; gemsnoteoff+6↓j ...
+                jsr     stdcmdwrite(pc)
                 move.w  $A(a6),d0
-                jsr     GEMS_stdwrite(pc)
+                jsr     stdwrite(pc)
                 move.w  $E(a6),d0
-                jsr     GEMS_stdwrite(pc)
-                jmp     GEMS_stdcleanup(pc)
-; End of function sub_F61BE
+                jsr     stdwrite(pc)
+                jmp     stdcleanup(pc)
+; End of function gemsprogchange
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F61DC:
-                jsr     GEMS_stdstartup(pc)
+gemsnoteon:
+                jsr     stdsetup(pc)
                 moveq   #0,d0
-                bra.s   loc_F61C4
-; End of function sub_F61DC
+                bra.s   com2arg
+; End of function gemsnoteon
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F61E4:
-                jsr     GEMS_stdstartup(pc)
+gemsnoteoff:
+                jsr     stdsetup(pc)
                 moveq   #1,d0
-                bra.s   loc_F61C4
-; End of function sub_F61E4
+                bra.s   com2arg
+; End of function gemsnoteoff
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F61EC:
-                jsr     GEMS_stdstartup(pc)
+gemssetprio:
+                jsr     stdsetup(pc)
                 moveq   #$14,d0
-                bra.s   loc_F61C4
-; End of function sub_F61EC
+                bra.s   com2arg
+; End of function gemssetprio
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F61F4:
-                jsr     GEMS_stdstartup(pc)
+gemspitchbend:
+                jsr     stdsetup(pc)
                 moveq   #5,d0
-                jsr     GEMS_stdcmdwrite(pc)
+                jsr     stdcmdwrite(pc)
                 move.w  $A(a6),d0
-                jsr     GEMS_stdwrite(pc)
+                jsr     stdwrite(pc)
                 move.w  $E(a6),d0
-                jsr     GEMS_stdwrite(pc)
+                jsr     stdwrite(pc)
                 asr.w   #8,d0
-                jsr     GEMS_stdwrite(pc)
-                jmp     GEMS_stdcleanup(pc)
-; End of function sub_F61F4
+                jsr     stdwrite(pc)
+                jmp     stdcleanup(pc)
+; End of function gemspitchbend
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F6218:
-                jsr     GEMS_stdstartup(pc)
+gemssetenv:
+                jsr     stdsetup(pc)
                 moveq   #6,d0
-                bra.s   loc_F61C4
-; End of function sub_F6218
+                bra.s   com2arg
+; End of function gemssetenv
 
 ; ---------------------------------------------------------------------------
-                jsr     GEMS_stdstartup(pc) ; TODO these subroutines generate bad bra.s???
+gemsretrigenv:
+                jsr     stdsetup(pc) ; TODO these subroutines generate bad bra.s???
                 moveq   #7,d0
-                bra.s   loc_F61C4
+                bra.s   com2arg
 ; ---------------------------------------------------------------------------
-                jsr     GEMS_stdstartup(pc)
+gemssustain:
+                jsr     stdsetup(pc)
                 moveq   #$E,d0
-                bra.s   loc_F61C4
+                bra.s   com2arg
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F6230:
-                jsr     GEMS_stdstartup(pc)
+gemsmute:
+                jsr     stdsetup(pc)
                 moveq   #$17,d0
-                jsr     GEMS_stdcmdwrite(pc)
+                jsr     stdcmdwrite(pc)
                 move.w  $A(a6),d0
-                jsr     GEMS_stdwrite(pc)
+                jsr     stdwrite(pc)
                 move.w  $E(a6),d0
-                jsr     GEMS_stdwrite(pc)
+                jsr     stdwrite(pc)
                 move.w  $12(a6),d0
-                jsr     GEMS_stdwrite(pc)
-                jmp     GEMS_stdcleanup(pc)
-; End of function sub_F6230
+                jsr     stdwrite(pc)
+                jmp     stdcleanup(pc)
+; End of function gemsmute
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F6256:
-                jsr     GEMS_stdstartup(pc)
+gemsstorembox:
+                jsr     stdsetup(pc)
                 moveq   #$1B,d0
-                bra.w   loc_F61C4
-; End of function sub_F6256
+                bra.w   com2arg
+; End of function gemsstorembox
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F6260:
+gemsreadmbox:
 
 arg_5           =  9
 
                 move    sr,-(sp)
                 ori     #$700,sr
-                jsr     StopZ80AndWait(pc)
+                jsr     gemsholdz80(pc)
                 moveq   #0,d0
                 move.b  2+arg_5(sp),d0
                 lea     ($A01B22).l,a0
                 move.b  (a0,d0.w),d0
-                jsr     TurnOffZ80BusReq(pc)
+                jsr     gemsreleasez80(pc)
                 move    (sp)+,sr
                 rts
-; End of function sub_F6260
+; End of function gemsreadmbox
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_F6282:
-                jsr     GEMS_stdstartup(pc)
+gemssamprate:
+                jsr     stdsetup(pc)
                 moveq   #26,d0
-                bra.w   loc_F61C4
-; End of function sub_F6282
+                bra.w   com2arg
+; End of function gemssamprate
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
 GEMS_ApplyPitchBend:                              ; CODE XREF: RunPlayerUpdate+47C↑p
-                jsr     GEMS_stdstartup(pc)
+                jsr     stdsetup(pc)
                 moveq   #$1E,d0
-                jsr     GEMS_stdcmdwrite(pc)
+                jsr     stdcmdwrite(pc)
                 move.w  $A(a6),d0
-                jsr     GEMS_stdwrite(pc)
+                jsr     stdwrite(pc)
                 move.w  $E(a6),d0
-                jsr     GEMS_stdwrite(pc)
+                jsr     stdwrite(pc)
                 move.w  $12(a6),d0
-                jsr     GEMS_stdwrite(pc)
+                jsr     stdwrite(pc)
                 asr.w   #8,d0
-                jsr     GEMS_stdwrite(pc)
-                jmp     GEMS_stdcleanup(pc)
+                jsr     stdwrite(pc)
+                jmp     stdcleanup(pc)
 ; End of function GEMS_ApplyPitchBend

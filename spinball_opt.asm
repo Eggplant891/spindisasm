@@ -6,6 +6,8 @@
 ; ===========================================================================
 
 
+SPRITE_CMD_SIZE         = $16                   ; size of a queued sprite table write (used by several sections)
+
 GameSprite_UpdateVisible_Optimised:                              ; CODE XREF: LoadLevelTileData+9A↑p
                 movem.l d2-d3/a2-a5,-(sp)
                 moveq   #0,d2
@@ -52,6 +54,7 @@ GameSprite_UpdateVisible_Optimised:                              ; CODE XREF: Lo
 ; - 16-bit index maths for the sector lists and s_game_object_array
 ; - the camera border test is inlined (it reads the bounds set by the
 ;   previous RunAnimatedObjectsUpdate, as the original does)
+                if OPT_ACTIVATION
 ; ---------------------------------------------------------------------------
 
 CAM_SECTOR_WIDTH        = $168          ; 360 px
@@ -370,6 +373,9 @@ AnimObj_UpdateActivationStates_Opt:
 ; scrolls. Same results as the original loop, with the piece record and
 ; per-piece values kept in registers and 16-bit maths. Returns to loc_D811E
 ; with d2 = pieces processed, as the original does.
+                endc
+
+                if OPT_GAMESPRITE_UPDATE
 ; ---------------------------------------------------------------------------
 
 ; GameSprite_Update's frame variables
@@ -380,7 +386,6 @@ GSU_buffer_size_ptr     = -$C           ; var_C/var_A: unused temporaries in the
 GSU_attributes          = -$E           ; var_E:  palette and flip bits
 GSU_tile_index          = -$10          ; var_10
 GSU_header              = $E            ; arg_6:  frame header, bit 15 = horizontal flip
-SPRITE_CMD_SIZE         = $16
 
 GameSprite_UpdatePieces_Opt:
                 movea.l GSU_piece_ptr(a6),a3
@@ -731,6 +736,9 @@ GameSprite_Update_Opt:
 ; the gap and array limits kept in registers.
 ;
 ; Sort entries are 4 bytes: VDP sprite number (byte), unused, key (word).
+                endc
+
+                if OPT_SPRITE_SORT
 ; ---------------------------------------------------------------------------
 
 SORT_GAPS               = $DF4          ; word gaps used by the original sort
@@ -848,6 +856,9 @@ VDPPalette_UpdateAnimations_2_Opt:
 ; VDP_CopyThenFlipSpriteBuffer: copy the 80 size/link words (every 8 bytes
 ; from $FFA8F8) into the sprite data buffer, unrolled: 16 cycles per word
 ; instead of about 42. d2 is not needed afterwards (it is reloaded).
+                endc
+
+                if OPT_SPRITE_LINKS
 ; ---------------------------------------------------------------------------
 
 VDP_CopySpriteLinks_Opt:
@@ -893,6 +904,9 @@ SPRITE_LINK_VRAM        set SPRITE_LINK_VRAM+8
 ;
 ; In: d2 = column, d3 = first tile of the font, d4 = message width in
 ;     tiles, a2 = tilemap row 0 at column d2, a5 = next character
+                endc
+
+                if OPT_OSD_RENDER
 ; ---------------------------------------------------------------------------
 
 OSD_ScrollMsgLoop_Opt:
@@ -964,6 +978,9 @@ OSD_ScrollMsgLoop_Opt:
 ; original loop can only do one thing per flipper: play the release
 ; animation (3) for a flipper in state 2. No press, so no sound. Do just
 ; that; otherwise run the original.
+                endc
+
+                if OPT_FLIPPERS
 ; ---------------------------------------------------------------------------
 
 RunFlippersUpdate_Opt:
@@ -1003,6 +1020,9 @@ RunFlippersUpdate_Opt:
 ; bottom, from the start of the function). Same tests as the original, in
 ; word arithmetic. On a hit, jumps to the dispatch with the same registers:
 ; a2 = game object, a4 = collision box, a0 = (a2), d2/d5 = box x, d4/d3 = box y.
+                endc
+
+                if OPT_SHOWDOWN_COLLISION
 ; ---------------------------------------------------------------------------
 
 RunPlayerCollision_Showdown_Loop_Opt:
@@ -1079,6 +1099,9 @@ RunPlayerCollision_Showdown_Loop_Opt:
 ; d2 = rings left (low word) | writes not yet counted (high word)
 ; d3 = x offset of the ring animation frame, d5 = its tile
 ; d4 = left bound, a1 = right bound, d6 = top bound, d7 = bottom bound
+                endc
+
+                if OPT_RINGS
 ; ---------------------------------------------------------------------------
 
 RUR_SIZE_PTR            = -4            ; long: s_sprite_buffer_A/B_size
@@ -1315,6 +1338,9 @@ RunUpdate_Rings_Opt:
 ; unrolled loop and the CRAM write command is built inline instead of by
 ; SetCRAMWriteAddr. a0-a1/d0-d1 are saved by IRQ_VBlank, d2-d4/a2-a5 by
 ; VDP_UpdatePaletteData.
+                endc
+
+                if OPT_PALETTE_UPLOAD
 ; ---------------------------------------------------------------------------
 
 VDPPalette_UploadChanged_Opt:
@@ -1479,6 +1505,9 @@ VDPPalette_UploadChanged_Opt:
 ; conversion if that would carry out of the address field).
 ; In: a2 = queue, d4 = number of entries. a0-a1/d0-d1 are saved by
 ; IRQ_VBlank, d2-d5/a2-a4 by VDP_UpdateSpriteData.
+                endc
+
+                if OPT_SPRITE_QUEUE
 ; ---------------------------------------------------------------------------
 
 VDP_SpriteQueue_Opt:
@@ -1563,6 +1592,9 @@ VDP_SpriteQueue_Opt:
 ; runs the original loop (which then copies 65536 rows, as before). Uses
 ; only the registers the original loop uses (this runs in VBlank).
 ; In: d2 = d3 - 1, as set by the original before each column.
+                endc
+
+                if OPT_SPRITE_TILES
 ; ---------------------------------------------------------------------------
 
 VDP_SendSpriteData_Column_Opt:
@@ -1613,6 +1645,9 @@ VDP_SendSpriteData_Column_Opt:
 ; same mask: $FFFD when 1 - s_alternating_sprite_buffer_index_question is 0,
 ; else $FFFB.
 ; d0-d1/a0-a1 are saved by IRQ_VBlank.
+                endc
+
+                if OPT_VBLANK_ORDER
 ; ---------------------------------------------------------------------------
 
 VBlank_RunUpdates_Opt:
@@ -1647,6 +1682,9 @@ VBlank_RunUpdates_Opt:
 ; In (as set up by the original): a0 = layout, a1 = brushes, a2/a3 = VDP
 ; data/control, d0 = entry offset in the first brush, d1 = row offset in the
 ; brush, d2/d3 high words = row start command, d6 = start column.
+                endc
+
+                if OPT_PLANE_STREAMING
 ; ---------------------------------------------------------------------------
 
 VDP_TilesetRow_Opt:
@@ -1978,6 +2016,9 @@ VDP_PlaneColumn_Opt:
 ; including a difference of $8000 (whose absolute value is not a positive
 ; word), runs the original.
 ; Args: 4(sp) = collision entry (x, y, radius words), 8(sp) = ball.
+                endc
+
+                if OPT_BALL_COLLISION
 ; ---------------------------------------------------------------------------
 
 Collision_RadialTest_Opt:
@@ -2044,3 +2085,4 @@ PinballPhysics_LineBox_Opt:
                 jmp     RunPlayerPinballPhysics_LineHit
 @reject:
                 jmp     loc_DC60E
+                endc

@@ -69911,7 +69911,7 @@ Custom_Respawn_ActuallyCompletedLevel:
                 jmp     Custom_RespawnPlayer_EndLevel
 
 CustomRespawnPlayer_ActuallyRespawn:
-                jsr     Player_Initialise ; Reset player
+                jsr     CustomRespawn_ResetObjects ; Reset player (frees the old player object and resets Rexxon first; see spinball_opt.asm)
 
                 move.w  #1,(s_level_intro_outro_state) ; Set level intro state to 0
                 move.l  #1,-(sp) ; Set current_game_state to intro

@@ -2825,3 +2825,51 @@ PinballPhysics_LineBox_Opt:
                 jmp     RunPlayerPinballPhysics_LineHit
 @reject:
                 jmp     loc_DC60E
+
+; ---------------------------------------------------------------------------
+; CustomRespawn_ResetObjects: called by Custom_RespawnPlayer in place of
+; Player_Initialise. The original game reloads the whole level after a lost
+; life; the custom respawn only re-initialises the player, so two things
+; left over from the death are cleared here first:
+; - The player's animated object, still playing the death animation:
+;   Player_Initialise allocates a new one, so the old one stayed on screen.
+; - Toxic Caves only: when the player drowns or is eaten, Rexxon (game
+;   object type $24) sets byte $30 of its animated object and finishes its
+;   sequence in state $FF, where its update skips its state machine for
+;   good. It is put back in its waiting state, as a level reload would.
+; Then runs Player_Initialise.
+; ---------------------------------------------------------------------------
+
+CustomRespawn_ResetObjects:
+                move.w  (s_current_player_index).l,d0
+                mulu.w  #$4C,d0                         ; sizeof(player data)
+                movea.l #s_player_data_array,a0
+                move.l  (a0,d0.l),d0                    ; player's animated object
+                beq.s   @player_freed
+                move.l  d0,-(sp)
+                jsr     AnimObj_Reset
+                addq.l  #4,sp
+@player_freed:
+                tst.w   (s_current_level).l             ; Toxic Caves?
+                bne.s   @rexxon_done
+                move.w  (s_level_num_game_objs_to_update).l,d1
+                subq.w  #1,d1
+                bmi.s   @rexxon_done
+                movea.l #s_game_object_id_array,a1
+@object:
+                move.w  (a1)+,d0
+                mulu.w  #$22,d0                         ; sizeof(GameObject)
+                movea.l #s_game_object_array,a0
+                adda.l  d0,a0
+                cmpi.b  #$24,$E(a0)                     ; Rexxon?
+                bne.s   @next
+                clr.b   8(a0)                           ; state 0: waiting
+                clr.w   $C(a0)                          ; state timer
+                move.l  (a0),d0
+                beq.s   @next
+                movea.l d0,a0
+                clr.b   $30(a0)                         ; player drowned (1) / eaten (2)
+@next:
+                dbf     d1,@object
+@rexxon_done:
+                jmp     Player_Initialise

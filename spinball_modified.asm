@@ -55,6 +55,8 @@ OPT_VBLANK_ORDER          = 1   ; sprite update first in VBlank
 OPT_PLANE_STREAMING       = 1   ; plane row and column streaming
 OPT_LEVEL_DISPATCH        = 1   ; level object dispatch (src/levels/)
 OPT_SHOWDOWN_COLLISION    = 1   ; Showdown collision object loop (src/levels/)
+OPT_SPRITE_DMA            = 1   ; 1: sprite tiles sent by DMA, from the VDP-order copy in src/sprite_data/vdp_format/
+                                ;    (included only when on; needs OPT_SPRITE_QUEUE). 0: the original CPU copy
 
 ; Extreme optimisation: NOT the same results as the original
 OPT_EXTREME               = 0   ; skip OSD_RunAnimationUpdate and VDPPalette_UpdateAnimations in RunUpdate
@@ -481,7 +483,7 @@ loc_332:                                ; DATA XREF: ROM:00038704↓o
                 lea     ($C00004).l,a5
 
 loc_338:                                ; DATA XREF: RunBossDestruction_LavaPowerhouse:loc_E4BEA↓o
-                move.w  #$8164,(a5)
+                move.w  #$8164,(a5)             ; left alone for OPT_SPRITE_DMA: these bytes are read as data elsewhere
                 move.w  #$8230,(a5)
 
 loc_340:                                ; DATA XREF: RunBossDestruction_LavaPowerhouse:loc_E4BE0↓o
@@ -7965,12 +7967,18 @@ loc_D7F34:                              ; CODE XREF: GameSprite_Update+248↑j
 loc_D7F50:                              ; CODE XREF: GameSprite_Update+266↑j
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
+                if OPT_SPRITE_DMA
+                jmp     SpriteDMA_QueueTiles    ; queues a DMA when the piece is in the export
+                dcb.w   6,$FFFF                 ; was the type 0 queue entry below
+                else
                 clr.l   (a3)
                 move.w  d3,$12(a3)
                 move.l  a5,4(a3)
                 move.l  a2,d0
                 addq.l  #4,d0
                 move.l  d0,8(a3)
+                endc
+GameSprite_QueueTiles_Return:
                 move.w  d7,d0
                 mulu.w  d4,d0
                 add.w   d0,d3
@@ -8614,7 +8622,11 @@ VDP_Initialise:                              ; CODE XREF: VDP_InitialiseSpriteDa
                 movea.l #$C00004,a2
                 move    #$2700,sr
                 move.w  #$8004,(a2)
+                if OPT_SPRITE_DMA
+                move.w  #$8114,(a2)             ; DMA enabled
+                else
                 move.w  #$8104,(a2)
+                endc
                 move.w  #$8230,(a2)
                 move.w  #$8334,(a2)
                 move.w  #$8407,(a2)
@@ -8632,7 +8644,11 @@ VDP_Initialise:                              ; CODE XREF: VDP_InitialiseSpriteDa
                 move.w  #$9100,(a2)
                 move.w  #$9203,(a2)
                 jsr     sub_D8BFA
+                if OPT_SPRITE_DMA
+                move.w  #$8174,(a2)             ; DMA enabled
+                else
                 move.w  #$8164,(a2)
+                endc
                 move    #$2500,sr
                 movea.l (sp)+,a2
                 rts
@@ -23641,6 +23657,10 @@ byte_FFFFF:     dc.b $FF                ; DATA XREF: ROM:000363CC↑o
                 endc
 
                 include "spinball_opt.asm"
+
+                if OPT_SPRITE_DMA
+                include "src/sprite_data/vdp_format/vdp_sprites.asm"
+                endc
 
 
 ; end of 'ROM'

@@ -1513,6 +1513,9 @@ VDPPalette_UploadChanged_Opt:
 VDP_SpriteQueue_Opt:
                 move.w  #$8F02,($C00004).l
                 moveq   #$16,d2                         ; as the original leaves it
+                if OPT_SPRITE_DMA
+                suba.l  a4,a4                           ; no DMA started yet (a4 is free until loc_FECCA)
+                endc
                 subq.w  #1,d4
                 bmi.w   @done
                 lea     ($C00004).l,a0
@@ -1525,6 +1528,10 @@ VDP_SpriteQueue_Opt:
                 beq.w   @tiles
                 subq.l  #2,d0
                 beq.s   @word
+                if OPT_SPRITE_DMA
+                subq.l  #1,d0
+                beq.w   @dma
+                endc
 @next:
                 lea     $16(a2),a2
                 dbf     d4,@entry
@@ -1548,7 +1555,11 @@ VDP_SpriteQueue_Opt:
                 move.w  $14(a2),(a1)                    ; x
                 lea     $16(a2),a2
                 dbf     d4,@entry
+                if OPT_SPRITE_DMA
+                bra.w   @done
+                else
                 bra.s   @done
+                endc
 @sat_carry:
                 addq.w  #4,d3
                 moveq   #0,d0
@@ -1581,8 +1592,153 @@ VDP_SpriteQueue_Opt:
                 lea     ($C00000).l,a1
                 bra.w   @next
 
+                if OPT_SPRITE_DMA
+; Type 3 (OPT_SPRITE_DMA): a sprite piece already in VDP tile order.
+; 4(a2) = source, 8(a2) = length in words, $12(a2) = VRAM tile.
+; A DMA source must not cross a 128KB boundary, so a block that does is
+; sent in two parts. The first DMA of the VBlank tells the GEMS driver to
+; stop reading samples from the ROM (gemsdmastart); @done lets it resume.
+@dma:
+                move.l  a4,d0
+                bne.s   @dma_ready
+                jsr     gemsdmastart
+                movea.w #1,a4
+@dma_ready:
+                movem.l d2/d5,-(sp)
+                move.l  4(a2),d1                        ; source
+                moveq   #0,d3
+                move.w  8(a2),d3                        ; length in words
+                move.w  $12(a2),d5
+                lsl.w   #5,d5                           ; VRAM address
+                move.l  d1,d2
+                andi.l  #$1FFFF,d2
+                subi.l  #$20000,d2
+                neg.l   d2
+                lsr.l   #1,d2                           ; words before the next 128KB boundary
+                cmp.l   d3,d2
+                bhs.s   @dma_last
+                sub.l   d2,d3                           ; words after it
+                bsr.w   SpriteDMA_Send
+                add.l   d2,d1
+                add.l   d2,d1
+                add.w   d2,d5
+                add.w   d2,d5
+@dma_last:
+                move.l  d3,d2
+                bsr.w   SpriteDMA_Send
+                movem.l (sp)+,d2/d5
+                bra.w   @next
+                endc
+
 @done:
+                if OPT_SPRITE_DMA
+                move.l  a4,d0
+                beq.s   @no_dma
+                jsr     gemsdmaend
+@no_dma:
+                endc
                 jmp     loc_FECCA
+
+                if OPT_SPRITE_DMA
+; ---------------------------------------------------------------------------
+; One DMA from 68k memory to VRAM. In: d1 = source address, d2.w = length
+; in words, d5.w = VRAM address, a0 = VDP control port. Auto-increment is
+; already 2. The CPU is held until the transfer ends. The last command word
+; is written from RAM (the stack), as the hardware needs for a DMA trigger.
+; Uses d0; a1 is left pointing at the data port.
+; ---------------------------------------------------------------------------
+
+SpriteDMA_Send:
+                move.w  #$9300,d0
+                move.b  d2,d0
+                move.w  d0,(a0)                         ; length, low byte
+                move.w  d2,d0
+                lsr.w   #8,d0
+                ori.w   #$9400,d0
+                move.w  d0,(a0)                         ; length, high byte
+                move.l  d1,d0
+                lsr.l   #1,d0
+                movea.l d0,a1                           ; source / 2
+                andi.w  #$FF,d0
+                ori.w   #$9500,d0
+                move.w  d0,(a0)
+                move.l  a1,d0
+                lsr.w   #8,d0
+                ori.w   #$9600,d0
+                move.w  d0,(a0)
+                move.l  a1,d0
+                swap    d0
+                andi.w  #$7F,d0
+                ori.w   #$9700,d0                       ; bit 7 clear: from 68k memory
+                move.w  d0,(a0)
+                moveq   #0,d0
+                move.w  d5,d0
+                lsl.l   #2,d0
+                lsr.w   #2,d0
+                ori.w   #$4000,d0
+                swap    d0
+                ori.w   #$80,d0                         ; VRAM write, DMA
+                move.w  d0,-(sp)
+                swap    d0
+                move.w  d0,(a0)
+                move.w  (sp)+,(a0)                      ; starts the DMA
+                lea     ($C00000).l,a1
+                rts
+
+; ---------------------------------------------------------------------------
+; GameSprite_Update: queue a sprite piece's tile upload (from loc_D7F50).
+; If the piece is in the export (src/sprite_data/vdp_format/vdp_sprites.asm), queue a
+; type 3 entry that sends its converted block by DMA; otherwise queue the
+; original type 0 entry that VDP_SendSpriteData copies.
+; In: a3 = queue entry, a5 = pixel data, a2 = piece record (height and
+; width at 4(a2)), d3 = VRAM tile. d0 is free; everything else is kept.
+; The lookup matches (pixel data address, height and width). The page
+; index gives the entries whose address is in the same 256-byte page, so
+; only those (usually one or two) are compared.
+; ---------------------------------------------------------------------------
+
+SpriteDMA_QueueTiles:
+                move.w  d3,$12(a3)
+                movem.l d1-d2/d4/a1,-(sp)
+                move.l  a5,d0
+                lsr.l   #8,d0                           ; page
+                cmpi.l  #VDPSprites_NumPages,d0
+                bhs.s   @miss                           ; past the export (or in RAM)
+                add.w   d0,d0
+                lea     VDPSprites_PageIndex,a1
+                move.w  (a1,d0.w),d1                    ; first entry in the page
+                move.w  2(a1,d0.w),d2
+                sub.w   d1,d2                           ; entries in the page
+                beq.s   @miss
+                subq.w  #1,d2
+                mulu.w  #VDPSPRITE_ENTRY_SIZE,d1
+                lea     VDPSprites_Lookup,a1
+                adda.l  d1,a1
+                move.w  4(a2),d4                        ; height, width
+@scan:
+                cmpa.l  (a1),a5
+                bne.s   @scan_next
+                cmp.w   4(a1),d4
+                beq.s   @found
+@scan_next:
+                lea     VDPSPRITE_ENTRY_SIZE(a1),a1
+                dbf     d2,@scan
+@miss:
+                movem.l (sp)+,d1-d2/d4/a1
+                clr.l   (a3)
+                move.l  a5,4(a3)
+                move.l  a2,d0
+                addq.l  #4,d0
+                move.l  d0,8(a3)
+                jmp     GameSprite_QueueTiles_Return
+@found:
+                moveq   #3,d0
+                move.l  d0,(a3)
+                move.l  8(a1),4(a3)                     ; converted block
+                move.w  6(a1),8(a3)                     ; length in words
+                movem.l (sp)+,d1-d2/d4/a1
+                jmp     GameSprite_QueueTiles_Return
+                endc
 
 ; ---------------------------------------------------------------------------
 ; VDP_SendSpriteData: one full column of sprite tile data (loc_D8C94).

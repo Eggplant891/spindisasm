@@ -2746,3 +2746,82 @@ VDP_PlaneColumn_Opt:
                 movea.l (sp)+,a5
                 movem.l (sp)+,d2-d7/a2-a4
                 rts
+
+; ---------------------------------------------------------------------------
+; Collision_RadialTest pre-check
+;
+; The original returns 0 (and writes nothing) when
+; Math_CalculateVectorLength(ball - centre) - radius > 12. That length is
+; never smaller than max(|dx|, |dy|): its correction term is at most 3/16
+; of the term it corrects, with integer truncation too (checked over all
+; dx, dy in -4096..4096). So when max(|dx|, |dy|) - radius > 12 the result
+; is certainly 0 and is returned without the two divisions. Anything else,
+; including a difference of $8000 (whose absolute value is not a positive
+; word), runs the original.
+; Args: 4(sp) = collision entry (x, y, radius words), 8(sp) = ball.
+; ---------------------------------------------------------------------------
+
+Collision_RadialTest_Opt:
+                movea.l 4(sp),a0                        ; entry
+                movea.l 8(sp),a1                        ; ball
+                move.w  $26(a1),d0
+                sub.w   (a0),d0                         ; dx
+                bpl.s   @dx_pos
+                neg.w   d0
+                bmi.s   @original                       ; $8000
+@dx_pos:
+                move.w  $28(a1),d1
+                sub.w   2(a0),d1                        ; dy
+                bpl.s   @dy_pos
+                neg.w   d1
+                bmi.s   @original
+@dy_pos:
+                cmp.w   d1,d0
+                bge.s   @max_x
+                move.w  d1,d0
+@max_x:
+                ext.l   d0
+                move.w  4(a0),d1
+                ext.l   d1
+                sub.l   d1,d0                           ; max - radius
+                moveq   #$C,d1
+                cmp.l   d0,d1
+                blt.s   @miss
+@original:
+                link    a6,#-8
+                movem.l a2-a3,-(sp)
+                jmp     Collision_RadialTest_Body
+@miss:
+                moveq   #0,d0
+                rts
+
+; ---------------------------------------------------------------------------
+; RunPlayerPinballPhysics: bounding box test of a line segment entry
+; (loc_DC512) against the ball's box (var_E left, var_A right, var_C top,
+; var_8 bottom), in word arithmetic. Same tests as the original.
+; ---------------------------------------------------------------------------
+
+PinballPhysics_LineBox_Opt:
+                move.w  (a2),d0
+                move.w  4(a2),d1
+                cmp.w   d1,d0
+                ble.s   @x_sorted
+                exg     d0,d1
+@x_sorted:                                              ; d0 = min x, d1 = max x
+                cmp.w   -$E(a6),d1
+                ble.s   @reject
+                cmp.w   -$A(a6),d0
+                bge.s   @reject
+                move.w  2(a2),d0
+                move.w  6(a2),d1
+                cmp.w   d1,d0
+                ble.s   @y_sorted
+                exg     d0,d1
+@y_sorted:
+                cmp.w   -$C(a6),d1
+                ble.s   @reject
+                cmp.w   -8(a6),d0
+                bge.s   @reject
+                jmp     RunPlayerPinballPhysics_LineHit
+@reject:
+                jmp     loc_DC60E

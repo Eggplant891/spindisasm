@@ -14076,8 +14076,9 @@ arg_0           =  8
 arg_4           =  $C
 arg_8           =  $10
 
-                link    a6,#-8
-                movem.l a2-a3,-(sp)
+                jmp     Collision_RadialTest_Opt ; replaces link a6,#-8 / movem.l a2-a3,-(sp)
+                dc.w    $FFFF
+Collision_RadialTest_Body:
                 movea.l arg_0(a6),a2
                 movea.l arg_4(a6),a3
                 move.w  $28(a3),d0
@@ -15021,8 +15022,7 @@ loc_DC506:                              ; CODE XREF: RunPlayerPinballPhysics+114
 ; ---------------------------------------------------------------------------
 
 loc_DC512:                              ; CODE XREF: RunPlayerPinballPhysics+AE↑j
-                move.w  (a2),d0
-                cmp.w   4(a2),d0
+                jmp     PinballPhysics_LineBox_Opt ; replaces move.w (a2),d0 / cmp.w 4(a2),d0
                 ble.s   loc_DC51E
                 move.w  (a2),d0
                 bra.s   loc_DC522
@@ -15085,6 +15085,7 @@ loc_DC584:                              ; CODE XREF: RunPlayerPinballPhysics+1A0
                 ext.l   d1
                 cmp.l   d1,d0
                 bge.w   loc_DC60E
+RunPlayerPinballPhysics_LineHit:
                 pea     var_2(a6)
                 move.l  a3,-(sp)
                 move.l  a2,-(sp)

@@ -56,6 +56,9 @@ OPT_PLANE_STREAMING       = 1   ; plane row and column streaming
 OPT_LEVEL_DISPATCH        = 1   ; level object dispatch (src/levels/)
 OPT_SHOWDOWN_COLLISION    = 1   ; Showdown collision object loop (src/levels/)
 
+; Extreme optimisation: NOT the same results as the original
+OPT_EXTREME               = 0   ; skip OSD_RunAnimationUpdate and VDPPalette_UpdateAnimations in RunUpdate
+
 ; Tweaks and tests
 TWEAK_INSTANT_JUMP        = 1   ; jump timer 1 instead of 6
 TWEAK_CHEAT_SOUND         = 1   ; credits cheat plays sound $17 instead of jingle $12
@@ -1723,8 +1726,10 @@ RunUpdate:                              ; CODE XREF: RunLevelIntro:loc_D46F4↓p
                 bsr.w   RunCurrentLevelUpdate
                 jsr     RunCameraUpdate
                 jsr     RunAnimatedObjectsUpdate
+                if OPT_EXTREME=0
                 jsr     OSD_RunAnimationUpdate
                 jsr     VDPPalette_UpdateAnimations
+                endc
                 tst.w   (s_global_timer_2).l
                 beq.s   locret_D44FE
                 move.w  (s_main_loop_tick).l,d0
@@ -1736,8 +1741,9 @@ locret_D44FE:                           ; CODE XREF: RunUpdate+2E↑j
                                         ; RunUpdate+3A↑j
                 rts
 ; End of function RunUpdate
-                ;dcb.b 6,$FF ;jsr     OSD_RunAnimationUpdate
-                ;dcb.b 6,$FF ;jsr     VDPPalette_UpdateAnimations
+                if OPT_EXTREME
+                dcb.b   12,$FF          ; keeps the layout: the two jsrs skipped above
+                endc
 
 
 ; =============== S U B R O U T I N E =======================================

@@ -21,12 +21,6 @@
 ; segment "ROM"
                 include "src/macros.asm"
                 include "src/global_defines.asm"
-
-; Feature flags tested by the shared files in src/ (all off: the original game).
-; spinball_modified.asm sets these and the rest of its features.
-OPT_LEVEL_DISPATCH = 0
-OPT_SHOWDOWN_COLLISION = 0
-TEST_ONE_CAVE_DRIP = 0
                 dc.l $1000000
 off_4:          dc.l Application_EntryPoint         ; DATA XREF: VDP_LoadTilesetToVRAM+40↓o
                                         ; VDP_LoadCurrentLevelBGTilesToDestinationPlane+46↓o ...

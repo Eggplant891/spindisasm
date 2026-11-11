@@ -4,6 +4,8 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default OPT_LEVEL_DISPATCH
+
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame

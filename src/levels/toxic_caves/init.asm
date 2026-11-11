@@ -4,6 +4,8 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default TEST_ONE_CAVE_DRIP
+
 ; =============== S U B R O U T I N E =======================================
 
 

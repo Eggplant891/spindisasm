@@ -2416,3 +2416,333 @@ VBlank_RunUpdates_Opt:
                 jsr     VDP_UpdateOSDTileData
                 move.l  (sp)+,d2
                 rts
+
+; ---------------------------------------------------------------------------
+; VDP_LoadTilesetToVRAM: the row loop (41 tilemap entries from 4x4 tile
+; brushes). Same entries, in the same order, as the original loop at
+; loc_D8DA6-loc_D8DF8, with the row start command written before the same
+; entry (where the column wraps to 0). Instead of stepping and testing per
+; entry, each brush's remaining entries are written as one chunk through an
+; unrolled block (forward, or backward for a horizontally flipped brush),
+; split where the row wraps, and the tileset offset is kept in a5.
+; In (as set up by the original): a0 = layout, a1 = brushes, a2/a3 = VDP
+; data/control, d0 = entry offset in the first brush, d1 = row offset in the
+; brush, d2/d3 high words = row start command, d6 = start column.
+; ---------------------------------------------------------------------------
+
+VDP_TilesetRow_Opt:
+                move.l  a5,-(sp)
+                movea.w (s_current_level_tileset_ptr).l,a5
+                moveq   #0,d7
+                moveq   #41,d5                          ; entries left
+                neg.w   d6
+                andi.w  #$3F,d6                         ; entries before the column wraps to 0
+@brush:
+                move.w  (a0)+,d7
+                move.w  d7,d4
+                andi.w  #$1800,d4                       ; flip bits
+                andi.w  #$7FF,d7
+                move.w  d4,d3
+                andi.w  #$800,d3                        ; horizontal flip
+                beq.s   @no_hflip
+                eori.w  #6,d0
+@no_hflip:
+                move.w  d1,d2
+                btst    #12,d4                          ; vertical flip
+                beq.s   @no_vflip
+                eori.w  #$18,d2
+@no_vflip:
+                lsl.w   #5,d7
+                movea.l d7,a4
+                adda.l  a1,a4
+                adda.w  d2,a4                           ; a4 = this row of the brush
+                tst.w   d3
+                bne.w   @hflip
+                adda.w  d0,a4                           ; forward: entries at d0, d0+2 .. 6
+                move.w  #8,d3                           ; (not moveq: d3 high word holds the command)
+                sub.w   d0,d3
+                lsr.w   #1,d3                           ; entries in this brush
+@fwd_chunk:
+                tst.w   d6
+                bne.s   @fwd_nowrap
+                swap    d2
+                swap    d3
+                move.w  d2,(a3)                         ; row start command (as the original at a wrap)
+                move.w  d3,(a3)
+                swap    d2
+                swap    d3
+                move.w  #$7FFF,d6                       ; no second wrap within one call
+@fwd_nowrap:
+                move.w  d3,d2                           ; this chunk: min(entries in brush, left, before wrap)
+                cmp.w   d5,d2
+                ble.s   @fwd_min_1
+                move.w  d5,d2
+@fwd_min_1:
+                cmp.w   d6,d2
+                ble.s   @fwd_min_2
+                move.w  d6,d2
+@fwd_min_2:
+                sub.w   d2,d3
+                sub.w   d2,d5
+                sub.w   d2,d6
+                add.w   d2,d2
+                add.w   d2,d2
+                add.w   d2,d2                           ; 8 bytes per entry
+                neg.w   d2
+                jmp     @fwd_end(pc,d2.w)
+                move.w  (a4)+,d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  (a4)+,d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  (a4)+,d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  (a4)+,d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+@fwd_end:
+                tst.w   d5
+                beq.w   @done
+                tst.w   d3
+                bne.s   @fwd_chunk                      ; split at the wrap
+                moveq   #0,d0
+                bra.w   @brush
+@hflip:
+                lea     2(a4,d0.w),a4                   ; backward: entries at d0, d0-2 .. 0
+                move.w  d0,d3
+                lsr.w   #1,d3
+                addq.w  #1,d3
+@hf_chunk:
+                tst.w   d6
+                bne.s   @hf_nowrap
+                swap    d2
+                swap    d3
+                move.w  d2,(a3)                         ; row start command (as the original at a wrap)
+                move.w  d3,(a3)
+                swap    d2
+                swap    d3
+                move.w  #$7FFF,d6                       ; no second wrap within one call
+@hf_nowrap:
+                move.w  d3,d2                           ; this chunk: min(entries in brush, left, before wrap)
+                cmp.w   d5,d2
+                ble.s   @hf_min_1
+                move.w  d5,d2
+@hf_min_1:
+                cmp.w   d6,d2
+                ble.s   @hf_min_2
+                move.w  d6,d2
+@hf_min_2:
+                sub.w   d2,d3
+                sub.w   d2,d5
+                sub.w   d2,d6
+                add.w   d2,d2
+                add.w   d2,d2
+                add.w   d2,d2
+                neg.w   d2
+                jmp     @hf_end(pc,d2.w)
+                move.w  -(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  -(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  -(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  -(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+@hf_end:
+                tst.w   d5
+                beq.s   @done
+                tst.w   d3
+                bne.s   @hf_chunk
+                moveq   #0,d0
+                bra.w   @brush
+@done:
+                movea.l (sp)+,a5
+                movem.l (sp)+,d2-d7/a2-a4
+                rts
+
+; ---------------------------------------------------------------------------
+; VDP_LoadCurrentLevelBGTilesToDestinationPlane: the column loop (29
+; tilemap entries, auto-increment $80). Same entries in the same order as
+; the original loop at loc_D8EB0-loc_D8F08, with the column top command
+; written before the same entry (where the row wraps to 0). Each brush's
+; remaining entries go out as one chunk through an unrolled block (down,
+; or up for a vertically flipped brush), split where the column wraps.
+; In (as set up by the original): a0 = layout, a1 = brushes, a2/a3 = VDP
+; data/control, d0 = layout stride (high word) | entry offset in the brush
+; row (low word), d1 = row offset in the first brush, d2/d3 high words =
+; column top command, d6 = start row.
+; ---------------------------------------------------------------------------
+
+VDP_PlaneColumn_Opt:
+                move.l  a5,-(sp)
+                movea.w (s_current_level_tileset_ptr).l,a5
+                moveq   #0,d7
+                moveq   #29,d5                          ; entries left
+                neg.w   d6
+                andi.w  #$1F,d6                         ; entries before the row wraps to 0
+                bra.s   @load
+@next_brush:
+                clr.w   d1
+                swap    d0
+                adda.w  d0,a0                           ; next brush down the layout
+                swap    d0
+@load:
+                move.w  (a0),d7
+                move.w  d7,d4
+                andi.w  #$1800,d4
+                andi.w  #$7FF,d7
+                move.w  d4,d3
+                move.w  d0,d2
+                btst    #11,d4                          ; horizontal flip
+                beq.s   @no_hflip
+                eori.w  #6,d2
+@no_hflip:
+                andi.w  #$1000,d3                       ; vertical flip
+                beq.s   @no_vflip
+                eori.w  #$18,d1
+@no_vflip:
+                lsl.w   #5,d7
+                movea.l d7,a4
+                adda.l  a1,a4
+                adda.w  d2,a4
+                adda.w  d1,a4                           ; a4 = first entry
+                tst.w   d3
+                bne.w   @vflip
+                move.w  #$20,d3                         ; down (not moveq: d3 high word holds the command);: rows d1, d1+8 .. 24
+                sub.w   d1,d3
+                lsr.w   #3,d3                           ; entries in this brush
+@dn_chunk:
+                tst.w   d6
+                bne.s   @dn_nowrap
+                swap    d2
+                swap    d3
+                move.w  d2,(a3)                         ; row start command (as the original at a wrap)
+                move.w  d3,(a3)
+                swap    d2
+                swap    d3
+                move.w  #$7FFF,d6                       ; no second wrap within one call
+@dn_nowrap:
+                move.w  d3,d2                           ; this chunk: min(entries in brush, left, before wrap)
+                cmp.w   d5,d2
+                ble.s   @dn_min_1
+                move.w  d5,d2
+@dn_min_1:
+                cmp.w   d6,d2
+                ble.s   @dn_min_2
+                move.w  d6,d2
+@dn_min_2:
+                sub.w   d2,d3
+                sub.w   d2,d5
+                sub.w   d2,d6
+                ; slots 4-m..3 of the block read 0, 8 .. from a4, so start 4-m slots back
+                move.w  d2,d7
+                subq.w  #4,d7
+                lsl.w   #3,d7
+                adda.w  d7,a4                           ; a4 -= (4-m)*8
+                move.w  d2,d7
+                add.w   d2,d2
+                lsl.w   #3,d7
+                add.w   d7,d2                           ; 10 bytes per entry
+                neg.w   d2
+                jmp     @dn_end(pc,d2.w)
+                move.w  0(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  8(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  $10(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  $18(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+@dn_end:
+                lea     $20(a4),a4                      ; next entry
+                tst.w   d5
+                beq.w   @done
+                tst.w   d3
+                bne.w   @dn_chunk                       ; split at the wrap
+                bra.w   @next_brush
+@vflip:
+                move.w  d1,d3                           ; up: rows d1, d1-8 .. 0
+                lsr.w   #3,d3
+                addq.w  #1,d3
+@up_chunk:
+                tst.w   d6
+                bne.s   @up_nowrap
+                swap    d2
+                swap    d3
+                move.w  d2,(a3)                         ; row start command (as the original at a wrap)
+                move.w  d3,(a3)
+                swap    d2
+                swap    d3
+                move.w  #$7FFF,d6                       ; no second wrap within one call
+@up_nowrap:
+                move.w  d3,d2                           ; this chunk: min(entries in brush, left, before wrap)
+                cmp.w   d5,d2
+                ble.s   @up_min_1
+                move.w  d5,d2
+@up_min_1:
+                cmp.w   d6,d2
+                ble.s   @up_min_2
+                move.w  d6,d2
+@up_min_2:
+                sub.w   d2,d3
+                sub.w   d2,d5
+                sub.w   d2,d6
+                move.w  d2,d7
+                subq.w  #4,d7
+                lsl.w   #3,d7
+                suba.w  d7,a4                           ; a4 += (4-m)*8
+                move.w  d2,d7
+                add.w   d2,d2
+                lsl.w   #3,d7
+                add.w   d7,d2
+                neg.w   d2
+                jmp     @up_end(pc,d2.w)
+                move.w  0(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  -8(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  -$10(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  -$18(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+@up_end:
+                lea     -$20(a4),a4
+                tst.w   d5
+                beq.s   @done
+                tst.w   d3
+                bne.w   @up_chunk
+                bra.w   @next_brush
+@done:
+                movea.l (sp)+,a5
+                movem.l (sp)+,d2-d7/a2-a4
+                rts

@@ -9882,9 +9882,7 @@ arg_A           =  $E
                 add.w   d0,d0
                 swap    d2
                 swap    d3
-                moveq   #0,d7
-                moveq   #$28,d5 ; '('
-                bra.s   loc_D8DBA
+                jmp     VDP_TilesetRow_Opt      ; replaces moveq #0,d7 / moveq #$28,d5 / bra.s loc_D8DBA
 ; ---------------------------------------------------------------------------
 
 loc_D8DA6:                              ; CODE XREF: VDP_LoadTilesetToVRAM+FA↓j
@@ -10008,9 +10006,7 @@ arg_A           =  $E
                 add.w   d0,d0
                 swap    d2
                 swap    d3
-                moveq   #0,d7
-                moveq   #$1C,d5
-                bra.s   loc_D8ECA
+                jmp     VDP_PlaneColumn_Opt     ; replaces moveq #0,d7 / moveq #$1C,d5 / bra.s loc_D8ECA
 ; ---------------------------------------------------------------------------
 
 loc_D8EB0:                              ; CODE XREF: VDP_LoadCurrentLevelBGTilesToDestinationPlane+106↓j

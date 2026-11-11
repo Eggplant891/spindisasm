@@ -44,6 +44,24 @@ dont_reset_rock_it:
                 jsr         SetPlayerPosition ; SetPlayerPosition
                 lea         $8(sp),sp
 
+                ; Free the dead player's animated object now, before the camera scrolls
+                ; back to the start: SetPlayerPosition has just moved it to the start
+                ; position too, so it would be on screen during the scroll (most visible
+                ; in Toxic Caves, where the scroll from the top is long). Clearing the
+                ; pointer makes CustomRespawn_ResetObjects skip it later, and nothing
+                ; reads it until Player_Initialise creates the new player object.
+                move.w  (s_current_player_index).l,d0
+                mulu.w  #$4C,d0                 ; sizeof(player data)
+                movea.l #s_player_data_array,a3
+                adda.l  d0,a3
+                move.l  (a3),d0                 ; player's animated object
+                beq.s   CustomRespawn_DeadPlayerFreed
+                move.l  d0,-(sp)
+                jsr     AnimObj_Reset
+                addq.l  #4,sp
+                clr.l   (a3)
+CustomRespawn_DeadPlayerFreed:
+
                 move.l      #$80,-(sp) ;$1003DE ; Param 1 (Camera transition time)
                 move.l      #$0,-(sp)
                 move.l      #$0,-(sp)

@@ -65535,7 +65535,7 @@ rom_level_data_game_over_timer_array:      dc.b   1                ; DATA XREF: 
                 dc.b $A5, 2, $D
                 dc.b   2
                 dc.b $B8, 2, $B8
-unk_BFCA0:      dc.b $D2                ; DATA XREF: MainMenu_BeginNewGame+24↓o
+unk_BFCA0:      dc.b $D2                ; DATA XREF: MainMenu_PlayAttractDemo+24↓o
                 dc.b 9, $83, 8
                 dc.l $C0009904, $8A00A620, $9F00C720, $9F009F20, $FE00FE00
                 dcb.l 5,$40104010

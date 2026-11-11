@@ -233,10 +233,10 @@ ROAU_Scan:
                 bra.s   @last
 
 ROAU_LoopBegin:                         ; a2 = active slot
+                tst.b   $2B(a2)
+                beq.w   ROAU_loc_D57F6
                 lea     $22(a2),a6
                 movea.l $3A(a2),a3      ; game_sprite ptr
-                tst.b   $2B(a2)
-                beq.s   ROAU_loc_D57F6
                 move.l  (a3),d3         ; cached screen xpos|ypos
                 andi.w  #$FFF7,(a6)     ; (untimed objects clear it at ROAU_Untimed_Done)
                 ; inline ROAU_IsObjectInsideCameraActivationBorder
@@ -273,22 +273,24 @@ ROAU_loc_D57EC:
                 andi.w  #$870,d0
                 bne.s   @temps_call
                 subq.b  #1,$2A(a2)
-                bcc.s   ROAU_loc_D581A                  ; timer was not 0
+                bcc.w   ROAU_loc_D581A                  ; timer was not 0
                 addq.b  #1,$2A(a2)                      ; it was 0: let the routine run
 @temps_call:
                 move.l  a2,-(sp)
                 jsr     AnimObj_UpdateTemporaries
                 nop
                 addq.l  #4,sp
-                bra.s   ROAU_loc_D581A
+                bra.w   ROAU_loc_D581A
 ; ---------------------------------------------------------------------------
 
 ROAU_loc_D57F6:
                 ; Untimed object (most of them). Clearing bit 3 is deferred to
-                ; ROAU_Untimed_Skip, where it is cleared together with bit 6:
-                ; nothing in between reads it.
-                cmpi.w  #$3FFF,8(a3)
-                beq.s   ROAU_Untimed_Skip
+                ; ROAU_Untimed_Skip / ROAU_Untimed_Done, where it is cleared
+                ; together with bit 6: nothing in between reads it.
+                ; The camera border test runs before the hidden ($3FFF) test:
+                ; neither has side effects and both lead to ROAU_Untimed_Skip,
+                ; so the order does not matter, and an object outside the
+                ; border (most of the idle ones) is skipped without loading a3.
                 ; inline ROAU_IsObjectInsideCameraActivationBorder
                 move.l  8(a2),d1                ; x|y (y = bottom of the bbox)
                 cmp.w   d4,d1                   ; above the top bound?
@@ -307,24 +309,37 @@ ROAU_loc_D57F6:
                 add.w   d0,d1                   ; right side
                 cmp.w   d6,d1                   ; before the left bound?
                 blt.s   ROAU_Untimed_Skip
+                movea.l $3A(a2),a3              ; game_sprite ptr
+                cmpi.w  #$3FFF,8(a3)
+                beq.s   ROAU_Untimed_Skip
+                lea     $22(a2),a6
                 move.l  (a3),d3         ; cached screen xpos|ypos
                 bsr.w   ROAU_AnimObj_UpdateFlags_ShouldRender
                 bra.s   ROAU_Untimed_Done
 
 ; Hidden or outside the camera border: nothing has written the game sprite
 ; in this pass, so its screen position is unchanged (the original's
-; cmp.l (a3),d3 at ROAU_loc_D5834 is always equal here)
+; cmp.l (a3),d3 at ROAU_loc_D5834 is always equal here). a3 and a6 are
+; only loaded on the rare paths that use them.
 ROAU_Untimed_Skip:
-                andi.w  #$FFB7,(a6)     ; bits 3 and 6, as at ROAU_Untimed_Done
-                move.w  (a6),d0
-                btst.l  #$7,d0
-                bne.s   @call_ugs
+                move.w  $22(a2),d0
+                andi.w  #$FFB7,d0       ; bits 3 and 6, as at ROAU_Untimed_Done
+                move.w  d0,$22(a2)
+                tst.b   d0
+                bmi.s   @call_ugs       ; bit 7: update the game sprite
                 tst.w   d0
-                bmi.w   ROAU_loc_D5878  ; $8000: reset
-                bra.w   ROAU_loc_D5882
+                bmi.s   @reset          ; bit 15: reset
+                lea     $40(a2),a2      ; sizeof(AnimatedGameObj)
+                bra.w   ROAU_Scan
 @call_ugs:
+                lea     $22(a2),a6
+                movea.l $3A(a2),a3
                 move.l  (a3),d3         ; needed by the comparison after the call
                 bra.s   ROAU_CallUpdateGameSprite
+@reset:
+                lea     $22(a2),a6
+                movea.l $3A(a2),a3
+                bra.w   ROAU_loc_D5878
 
 ROAU_Untimed_Done:
                 andi.w  #$FFB7,(a6)     ; bit 3 (from ROAU_LoopBegin) and bit 6 (ROAU_loc_D581A)

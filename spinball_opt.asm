@@ -544,6 +544,7 @@ GameSprite_Update_Opt:
                 movea.l 4(sp),a0
                 move.l  $A(a0),d1                       ; frame asset
                 beq.s   @return
+                movea.l d1,a1
                 move.w  $A(sp),d0
                 cmpi.w  #$3FFF,d0                       ; refresh request
                 beq.s   @original
@@ -554,18 +555,16 @@ GameSprite_Update_Opt:
                 andi.w  #$3FFF,d1
                 cmp.w   d1,d0                           ; different frame from last time
                 bne.s   @original
-                movea.l $A(a0),a1
                 cmp.w   (a1),d0                         ; frame out of range: original returns
                 bge.s   @original
                 tst.b   ($FF74E6).l                     ; culling disabled: original
-                bne.s   @original
-                bra.s   @fast
-@return:
-                rts
+                beq.s   @fast
 @original:
                 link    a6,#-$18
                 movem.l d2-d7/a2-a5,-(sp)
                 jmp     GameSprite_Update_Body
+@return:
+                rts
 
 @fast:
                 movem.l d2-d7/a2-a6,-(sp)
@@ -575,7 +574,7 @@ GameSprite_Update_Opt:
                 move.w  4+GSF_LOCALS+4*11+6(sp),d1      ; header
                 move.w  d1,GSF_header(sp)
                 ; piece list offset: long table if asset flag bit 1, else word table
-                andi.l  #$3FFF,d0
+                ext.l   d0                              ; the frame is 0-$3FFF here
                 btst    #1,3(a1)
                 beq.s   @word_table
                 add.l   d0,d0
@@ -620,9 +619,17 @@ GameSprite_Update_Opt:
 @start:
                 move.l  a5,GSF_queue_base(sp)
                 move.w  (a6),d1
-                mulu.w  #SPRITE_CMD_SIZE,d1
-                adda.w  d1,a5                           ; a5 = next queued write
+                add.w   d1,d1
+                adda.w  d1,a5                           ; + count * 2
+                add.w   d1,d1
+                adda.w  d1,a5                           ; + count * 4
+                lsl.w   #2,d1
+                adda.w  d1,a5                           ; + count * 16 (SPRITE_CMD_SIZE = 22)
                 lea     $E(a4),a2                       ; a2 = this piece's VDP sprite slot
+                movea.w (a4),a0                         ; a0 = sprite screen x (reloaded after calls)
+                swap    d5
+                move.w  GSF_header(sp),d5               ; high word of d5 = header: bit 31 = h flip
+                swap    d5
                 tst.w   d5                              ; no pieces (or a negative count, which
                 ble.w   @done                           ; the original loop also skips)
                 bra.w   @test
@@ -640,14 +647,14 @@ GameSprite_Update_Opt:
                 addq.w  #7,d7
                 asr.w   #3,d7                           ; height in tiles
                 move.w  (a3),d3                         ; x offset
-                tst.w   GSF_header(sp)
-                bge.s   @no_flip
+                tst.l   d5                              ; header bit 15: h flip
+                bpl.s   @no_flip
                 neg.w   d3
                 move.w  d4,d2
                 lsl.w   #3,d2
                 sub.w   d2,d3
 @no_flip:
-                add.w   (a4),d3                         ; d3 = screen x
+                add.w   a0,d3                           ; d3 = screen x
                 move.w  2(a3),d2
                 add.w   2(a4),d2                        ; d2 = screen y
                 cmpi.w  #$13F,d3
@@ -665,36 +672,40 @@ GameSprite_Update_Opt:
                 cmpi.b  #$FF,d0
                 bne.s   @have_slot
                 jsr     GameSpriteList_DefragmentListQuestion
+                movea.w (a4),a0                         ; the call may change a0
                 move.w  (a6),d1                         ; it may queue writes: find the end again
-                mulu.w  #SPRITE_CMD_SIZE,d1
                 movea.l GSF_queue_base(sp),a5
-                adda.w  d1,a5
+                add.w   d1,d1
+                adda.w  d1,a5                           ; + count * 2
+                add.w   d1,d1
+                adda.w  d1,a5                           ; + count * 4
+                lsl.w   #2,d1
+                adda.w  d1,a5                           ; + count * 16 (SPRITE_CMD_SIZE = 22)
                 move.b  d0,(a2)
                 cmpi.b  #$FF,d0
                 beq.w   @done                           ; out of VDP sprites
                 andi.w  #$FF,d0
 @have_slot:
                 lsl.w   #3,d0
-                movea.l #s_loaded_vdp_sprites,a1
+                lea     (s_loaded_vdp_sprites|$FF000000).w,a1  ; short absolute ($FFA8F4)
                 adda.w  d0,a1
-                movea.l a5,a0                           ; queued sprite table write
-                lea     SPRITE_CMD_SIZE(a5),a5
                 addq.w  #1,(a6)
+                moveq   #1,d1
+                move.l  d1,(a5)                         ; queued sprite table write (type 1)
+                lea     $C(a5),a5
                 addi.w  #-$800,d0
-                move.w  d0,$C(a0)                       ; VRAM address of the entry
+                move.w  d0,(a5)+                        ; $C: VRAM address of the entry
                 move.b  d4,d0
                 lsl.b   #2,d0
                 add.b   d7,d0
                 subq.b  #5,d0
                 move.b  d0,4(a1)                        ; sprite size
-                moveq   #1,d0
-                move.l  d0,(a0)
                 addi.w  #$80,d2
-                move.w  d2,$E(a0)                       ; y
-                move.w  4(a1),$10(a0)                   ; size and link
-                move.w  d6,$12(a0)                      ; tile and attributes
+                move.w  d2,(a5)+                        ; $E: y
+                move.w  4(a1),(a5)+                     ; $10: size and link
+                move.w  d6,(a5)+                        ; $12: tile and attributes
                 addi.w  #$80,d3
-                move.w  d3,$14(a0)                      ; x
+                move.w  d3,(a5)+                        ; $14: x
                 move.w  4(a4),2(a1)
                 bra.s   @next
 @off_screen:
@@ -705,10 +716,15 @@ GameSprite_Update_Opt:
                 move.l  d0,-(sp)
                 jsr     VDPSpriteArray_InitialiseEntry  ; queues its own write
                 addq.l  #4,sp
+                movea.w (a4),a0                         ; the call may change a0
                 move.w  (a6),d1                         ; find the end of the queue again
-                mulu.w  #SPRITE_CMD_SIZE,d1
                 movea.l GSF_queue_base(sp),a5
-                adda.w  d1,a5
+                add.w   d1,d1
+                adda.w  d1,a5                           ; + count * 2
+                add.w   d1,d1
+                adda.w  d1,a5                           ; + count * 4
+                lsl.w   #2,d1
+                adda.w  d1,a5                           ; + count * 16 (SPRITE_CMD_SIZE = 22)
                 move.b  #$FF,(a2)
 @next:
                 move.w  d7,d0

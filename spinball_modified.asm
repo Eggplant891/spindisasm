@@ -57,6 +57,7 @@ OPT_LEVEL_DISPATCH        = 1   ; level object dispatch (src/levels/)
 OPT_SHOWDOWN_COLLISION    = 1   ; Showdown collision object loop (src/levels/)
 OPT_OBJECT_OFFSETS        = 1   ; game object update list holds byte offsets, not numbers (src/levels/)
 OPT_ANIM_SLOT_LIMIT       = 1   ; level gameplay scans animated object slots only up to the highest allocated (needs FEATURE_ROAU)
+OPT_ANIM_ROUTINES         = 1   ; AnimObj_UpdateTemporaries, AnimObj_UpdateGameSprite, AnimObj_UpdateStateMachine (spinball_opt2)
 OPT_SPRITE_DMA            = 1   ; 1: sprite tiles sent by DMA, from the VDP-order copy in src/sprite_data/vdp_format/
                                 ;    (included only when on; needs OPT_SPRITE_QUEUE). 0: the original CPU copy
 
@@ -3531,8 +3532,13 @@ AnimObj_UpdateGameSprite:                              ; CODE XREF: RunAnimatedO
 
 arg_0           =  4
 
+                if OPT_ANIM_ROUTINES
+                jmp     AnimObj_UpdateGameSprite_Opt ; replaces movem.l d2/a2-a3,-(sp) / movea.l $C+arg_0(sp),a2
+                dc.w    $FFFF
+                else
                 movem.l d2/a2-a3,-(sp)
                 movea.l $C+arg_0(sp),a2
+                endc
                 andi.w  #$FF7F,$22(a2)
                 move.l  a2,-(sp)
                 jsr     AnimObj_UpdateStateMachine(pc)
@@ -3585,8 +3591,13 @@ AnimObj_UpdateStateMachine:                              ; CODE XREF: AnimObj_Up
 
 arg_0           =  4
 
+                if OPT_ANIM_ROUTINES
+                jmp     AnimObj_UpdateStateMachine_Opt ; replaces movem.l d2-d3/a2-a3,-(sp) / movea.l $10+arg_0(sp),a2
+                dc.w    $FFFF
+                else
                 movem.l d2-d3/a2-a3,-(sp)
                 movea.l $10+arg_0(sp),a2
+                endc
                 move.w  $22(a2),d0
                 andi.w  #$800,d0
                 beq.s   loc_D5938
@@ -3701,8 +3712,13 @@ AnimObj_UpdateTemporaries:                              ; CODE XREF: RunAnimated
 
 arg_0           =  4
 
+                if OPT_ANIM_ROUTINES
+                jmp     AnimObj_UpdateTemporaries_Opt ; replaces movem.l d2/a2-a3,-(sp) / movea.l $C+arg_0(sp),a3
+                dc.w    $FFFF
+                else
                 movem.l d2/a2-a3,-(sp)
                 movea.l $C+arg_0(sp),a3
+                endc
 
 loc_D5A0E:                              ; CODE XREF: AnimObj_UpdateTemporaries+11E↓j
                 move.w  $22(a3),d0

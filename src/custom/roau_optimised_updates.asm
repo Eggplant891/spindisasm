@@ -283,7 +283,11 @@ ROAU_loc_D57EC:
                 addq.b  #1,$2A(a2)                      ; it was 0: let the routine run
 @temps_call:
                 move.l  a2,-(sp)
+                if OPT_ANIM_ROUTINES
+                jsr     AnimObj_UpdateTemporaries_Opt
+                else
                 jsr     AnimObj_UpdateTemporaries
+                endc
                 nop
                 addq.l  #4,sp
                 bra.w   ROAU_loc_D581A
@@ -365,7 +369,11 @@ ROAU_loc_D581A:
                 beq.s   ROAU_loc_D5834
 ROAU_CallUpdateGameSprite:
                 move.l  a2,-(sp)
+                if OPT_ANIM_ROUTINES
+                jsr     AnimObj_UpdateGameSprite_Opt
+                else
                 jsr     AnimObj_UpdateGameSprite
+                endc
                 nop
                 addq.l  #4,sp
 

@@ -204,7 +204,11 @@ AnimObj_UpdateActivationStates_Pass2:
                 addq.b  #1,$2A(a2)
 @temps_call:
                 move.l  a2,-(sp)
+                if OPT_ANIM_ROUTINES
+                jsr     AnimObj_UpdateTemporaries_Opt
+                else
                 jsr     AnimObj_UpdateTemporaries
+                endc
                 addq.l  #4,sp
                 movea.w (s_camera_activation_bound_left).l,a0
                 movea.w (s_camera_activation_bound_right).l,a1
@@ -241,7 +245,11 @@ AnimObj_UpdateActivationStates_Pass2:
                 tst.b   d0                              ; $22 & $80
                 bpl.s   @check_sprite_d0
                 move.l  a2,-(sp)
+                if OPT_ANIM_ROUTINES
+                jsr     AnimObj_UpdateGameSprite_Opt
+                else
                 jsr     AnimObj_UpdateGameSprite
+                endc
                 addq.l  #4,sp
                 movea.w (s_camera_activation_bound_left).l,a0
                 movea.w (s_camera_activation_bound_right).l,a1
@@ -424,5 +432,221 @@ SORT_COLLECT_N  set SORT_COLLECT_N+1
                 move.b  d4,(a0,d2.w)
                 lea     (80+4)*4(sp),sp
                 movem.l (sp)+,d1-d6/a2-a4
+                rts
+                endc
+
+; ---------------------------------------------------------------------------
+; Animated object routines (OPT_ANIM_ROUTINES): AnimObj_UpdateTemporaries,
+; AnimObj_UpdateGameSprite and AnimObj_UpdateStateMachine, entered by a jmp
+; at the start of each original. Same results as the compiled originals:
+; the flag word at $22 is kept in a register and tested with btst (reloaded
+; after any call that can change it), the script word is read once, and the
+; index arithmetic is done in words. Same calls with the same arguments, in
+; the same order. Registers as in C: d0-d1/a0-a1 are not kept.
+; ---------------------------------------------------------------------------
+                if OPT_ANIM_ROUTINES
+
+; d0.w = frame header for the object at 4(sp)
+AnimObj_UpdateStateMachine_Opt:
+                movem.l d2-d3/a2-a3,-(sp)
+                movea.l $14(sp),a2
+                btst    #3,$22(a2)                      ; $22 & $800
+                beq.s   @script
+                move.w  2(a2),d2
+                bra.s   @have
+@script:
+                movea.l (a2),a0
+                move.w  (a0),d3
+                bmi.s   @command
+                move.w  d3,d2
+                bra.s   @have
+@command:
+                move.w  d3,d0
+                andi.w  #$1F00,d0
+                cmpi.w  #$D00,d0
+                bne.s   @sprite_frame
+                addq.l  #2,(a2)
+                movea.l (a2),a0
+                move.w  d3,d0
+                andi.w  #$6000,d0
+                cmpi.w  #$4000,d0
+                bne.s   @table
+                move.w  (a0),d2
+                move.l  d3,-(sp)
+                move.l  a2,-(sp)
+                jsr     Animation_SetFrameSpriteIndex
+                addq.l  #8,sp
+                add.w   d0,d2
+                bra.s   @have
+@table:
+                movea.l (a0),a3
+                addq.l  #2,(a2)
+                move.l  d3,-(sp)
+                move.l  a2,-(sp)
+                jsr     Animation_SetFrameSpriteIndex
+                addq.l  #8,sp
+                andi.l  #$FFFF,d0
+                add.l   d0,d0
+                adda.l  d0,a3
+                move.w  (a3),d2
+                bra.s   @have
+@sprite_frame:
+                moveq   #0,d0
+                move.b  $3F(a2),d0
+                move.w  d0,d1
+                lsl.w   #2,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                add.w   d1,d0                           ; * sizeof(GameSprite) ($2C)
+                movea.l #s_active_sprite_array+8,a0     ; its frame header
+                move.w  (a0,d0.w),d2
+@have:
+                moveq   #0,d0
+                move.w  d2,d0
+                cmpi.w  #$3FFF,d2
+                beq.s   @done
+                move.w  $22(a2),d1
+                eor.w   d2,d1
+                btst    #14,d1                          ; flip bit differs from the object's?
+                beq.s   @same
+                andi.w  #$BFFF,d0
+                ori.w   #$8000,d0
+                bra.s   @done
+@same:
+                andi.w  #$3FFF,d0
+@done:
+                movem.l (sp)+,d2-d3/a2-a3
+                rts
+
+AnimObj_UpdateGameSprite_Opt:
+                movem.l d2/a2-a3,-(sp)
+                movea.l $10(sp),a2
+                andi.w  #$FF7F,$22(a2)
+                move.l  a2,-(sp)
+                bsr.w   AnimObj_UpdateStateMachine_Opt
+                addq.l  #4,sp
+                move.w  d0,d2
+                moveq   #0,d0
+                move.b  $3F(a2),d0
+                move.w  d0,d1
+                lsl.w   #2,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                add.w   d1,d0                           ; * sizeof(GameSprite) ($2C)
+                movea.l #s_active_sprite_array,a3
+                adda.w  d0,a3
+                move.w  $22(a2),d0
+                andi.w  #3,d0
+                beq.s   @refresh
+                cmp.w   8(a3),d2
+                beq.s   @done
+                moveq   #0,d0
+                move.w  d2,d0
+                move.l  d0,-(sp)
+                move.l  a3,-(sp)
+                jsr     GameSprite_Update
+                addq.l  #8,sp
+                bra.s   @drawn
+@refresh:
+                move.l  a3,-(sp)
+                jsr     GameSprite_RefreshVDPSpriteData
+                addq.l  #4,sp
+                move.w  d2,8(a3)
+@drawn:
+                ori.w   #8,$22(a2)
+@done:
+                movem.l (sp)+,d2/a2-a3
+                rts
+
+AnimObj_UpdateTemporaries_Opt:
+                movem.l d2/a2-a3,-(sp)
+                movea.l $10(sp),a3
+@top:
+                move.w  $22(a3),d1
+                move.w  d1,d0
+                andi.w  #$870,d0
+                beq.s   @timer
+                btst    #11,d1
+                beq.s   @no_wait
+                jsr     WaitForIRQ
+                move.w  $22(a3),d1
+@no_wait:
+                btst    #5,d1
+                beq.s   @no_20
+                btst    #1,d1
+                beq.w   @done
+@no_20:
+                btst    #4,d1
+                beq.s   @no_10
+                movea.l (a3),a0
+                move.w  (a0),d0
+                move.l  d0,-(sp)
+                move.l  a3,-(sp)
+                jsr     Animation_SetFrameSpriteIndex
+                addq.l  #8,sp
+                tst.w   d0
+                beq.w   @done
+                andi.w  #$FFEF,$22(a3)
+                move.w  $22(a3),d1
+@no_10:
+                btst    #6,d1
+                beq.s   @timer
+                move.w  $24(a3),d0
+                move.w  (s_main_loop_tick).l,d1
+                eor.w   d1,d0
+                btst    #0,d0                           ; updates only on alternate ticks
+                beq.w   @done
+@timer:
+                subq.b  #1,$2A(a3)
+                bcc.w   @done                           ; it was not 0
+                clr.w   $32(a3)
+                clr.w   $34(a3)
+                moveq   #0,d2
+                bra.s   @step
+@anim:
+                clr.l   -(sp)
+                move.l  a3,-(sp)
+                jsr     AnimObj_UpdateAnimation
+                addq.l  #8,sp
+                move.l  d0,d2
+                bne.s   @after
+@step:
+                addq.l  #2,(a3)
+                movea.l (a3),a0
+                tst.w   (a0)
+                bmi.s   @anim
+@after:
+                moveq   #2,d0
+                cmp.l   d2,d0
+                beq.s   @done
+                move.l  a3,-(sp)
+                bsr.w   AnimObj_UpdateGameSprite_Opt
+                addq.l  #4,sp
+                move.b  $2B(a3),d0
+                subq.b  #1,d0
+                move.b  d0,$2A(a3)
+                tst.b   7(a3)
+                beq.s   @done
+@chain:
+                moveq   #0,d0
+                move.b  7(a3),d0
+                lsl.w   #6,d0
+                movea.l #s_animated_game_object_array,a2
+                adda.w  d0,a2
+                tst.w   $22(a2)
+                bpl.s   @wake
+                andi.w  #$FFF7,$24(a2)
+                move.b  7(a2),7(a3)
+                tst.b   7(a2)
+                beq.s   @done
+                clr.b   7(a2)
+                bra.s   @chain
+@wake:
+                ori.w   #8,$24(a2)
+                clr.b   $2A(a2)
+                movea.l a2,a3
+                bra.w   @top
+@done:
+                movem.l (sp)+,d2/a2-a3
                 rts
                 endc

@@ -58,6 +58,7 @@ OPT_SHOWDOWN_COLLISION    = 1   ; Showdown collision object loop (src/levels/)
 OPT_OBJECT_OFFSETS        = 1   ; game object update list holds byte offsets, not numbers (src/levels/)
 OPT_ANIM_SLOT_LIMIT       = 1   ; level gameplay scans animated object slots only up to the highest allocated (needs FEATURE_ROAU)
 OPT_COLLISION_MULS        = 1   ; ResolveCollisionWithLineSegment: muls for its 16x16 products instead of Math_Multiply_u32
+OPT_FRAME_POOL_WALK       = 1   ; GameSprite_Update: one walk of the sprite frame pool list to look a new frame up and reserve its tiles
 OPT_RING_WRITES           = 1   ; rings skip unchanged sprite table writes (VRAM identical; the write queue in RAM differs)
 OPT_OSD_REDRAW            = 1   ; OSD message redraw: blank fill and scroll loop (src/osd/, needs OPT_OSD_RENDER)
 OPT_OSD_TILES             = 1   ; VBlank OSD message tile upload (VDP_UpdateOSDTileData, src/osd/render.asm)
@@ -7876,12 +7877,23 @@ loc_D7DBC:                              ; CODE XREF: GameSprite_Update+EC↑j
 ; ---------------------------------------------------------------------------
 
 loc_D7DDA:                              ; CODE XREF: GameSprite_Update+F4↑j
+                if OPT_FRAME_POOL_WALK
+                jmp     GameSprite_FindOrReserveFrame_Opt ; one walk of the pool list for the lookup and the reserve
+                nop                             ; keeps the size of the lookup below
+                nop
+                nop
+                nop
+                nop
+                nop
+                else
                 move.l  d5,-(sp)
                 jsr     SpriteFrame_AllocateToPool
                 addq.l  #4,sp
                 move.b  d0,d3
                 cmpi.b  #$FF,d3
                 beq.s   loc_D7E2A
+                endc
+GameSprite_Update_FrameInPool:
                 move.l  a4,-(sp)
                 bsr.w   GameSprite_RefreshVDPSpriteData
                 addq.l  #4,sp

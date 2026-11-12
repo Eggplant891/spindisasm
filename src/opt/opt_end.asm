@@ -1399,3 +1399,105 @@ RunUpdate_Rings_Opt2:
                 adda.w  d0,a4
                 rts
                 endc
+
+                if OPT_FRAME_POOL_WALK
+; ---------------------------------------------------------------------------
+; GameSprite_Update (loc_D7DDA), new frame: look the frame up in the sprite
+; frame pool and, when it is not there, reserve its tiles, in one walk of the
+; pool list instead of two (SpriteFrame_AllocateToPool, then
+; SpriteFramePool_ReserveNumVDPSprites).
+; The lookup returns the first used node, in list order, holding the frame.
+; The reserve's first pass takes the first free node, in list order, big
+; enough for the tiles (rounded up to 4) and splits off the rest. This walk
+; records that node on the way, and only when the whole list has no match
+; does it split it, with the same writes in the same order. If no free node
+; is big enough, the original reserve runs (it coalesces and tries again).
+; In: d5 = frame, d2 = tiles. Out: d3.b = node. d4-d7/a2-a5 are kept.
+; ---------------------------------------------------------------------------
+
+GameSprite_FindOrReserveFrame_Opt:
+                movem.l d4/d6/a2-a3,-(sp)
+                lea     (s_vdp_sprite_pool).l,a0
+                move.w  d2,d4
+                addq.w  #3,d4
+                andi.w  #$FFFC,d4                       ; tiles rounded up to 4, as the reserve does
+                moveq   #-1,d6                          ; $FF: end of the list
+                movea.l a0,a1                           ; node 0 heads the list
+                bra.s   @a_test
+
+; No free node big enough found yet
+@a_next:
+                moveq   #0,d0
+                move.b  2(a1),d0
+                cmp.b   d6,d0
+                beq.s   @no_fit
+                lsl.w   #4,d0
+                lea     (a0,d0.w),a1
+@a_test:
+                tst.b   (a1)
+                bne.s   @a_used
+                move.w  6(a1),d1
+                sub.w   d4,d1
+                bmi.s   @a_next
+                movea.l a1,a2                           ; the node the reserve would take
+                bra.s   @b_next
+@a_used:
+                cmp.l   8(a1),d5
+                bne.s   @a_next
+@found:
+                move.l  a1,d0
+                sub.l   a0,d0
+                lsr.w   #4,d0
+                move.b  d0,d3
+                movem.l (sp)+,d4/d6/a2-a3
+                jmp     GameSprite_Update_FrameInPool
+
+; The free node is found: only look for the frame now
+@b_next:
+                moveq   #0,d0
+                move.b  2(a1),d0
+                cmp.b   d6,d0
+                beq.s   @reserve
+                lsl.w   #4,d0
+                lea     (a0,d0.w),a1
+                tst.b   (a1)
+                beq.s   @b_next
+                cmp.l   8(a1),d5
+                bne.s   @b_next
+                bra.s   @found
+
+@no_fit:
+                movem.l (sp)+,d4/d6/a2-a3
+                jmp     loc_D7E2A                       ; the original reserve
+
+; Take a2 as SpriteFramePool_ReserveNumVDPSprites does: split off what is
+; left into a spare node, unless it fits exactly or there is no spare node
+@reserve:
+                move.w  6(a2),d1
+                sub.w   d4,d1                           ; tiles left over
+                beq.s   @take
+                moveq   #0,d0
+                move.b  (s_sprite_frame_pool_end).l,d0  ; first spare node
+                cmp.b   d6,d0
+                beq.s   @take
+                lsl.w   #4,d0
+                lea     (a0,d0.w),a3
+                clr.b   (a3)
+                move.b  2(a2),2(a3)
+                move.b  (s_sprite_frame_pool_end).l,2(a2)
+                move.b  3(a3),(s_sprite_frame_pool_end).l
+                move.w  4(a2),d0
+                add.w   d4,d0
+                move.w  d0,4(a3)
+                move.w  d1,6(a3)
+                move.w  d4,6(a2)
+@take:
+                move.b  #1,(a2)
+                clr.b   1(a2)
+                move.l  a2,d0
+                sub.l   a0,d0
+                lsr.w   #4,d0
+                move.b  d0,d3
+                movem.l (sp)+,d4/d6/a2-a3
+                jmp     GameSprite_Update_LoopEnd
+                endc

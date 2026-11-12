@@ -1,5 +1,7 @@
 ; OSD tileset upload and VDP rendering
 
+                feature_default OPT_OSD_TILES
+
 ; =============== S U B R O U T I N E =======================================
 
 
@@ -104,8 +106,13 @@ arg_4           =  8
 
 
 VDP_UpdateOSDTileData:                              ; CODE XREF: IRQ_VBlank+32↑p
+                if OPT_OSD_TILES
+                jmp     VDP_UpdateOSDTileData_Opt ; replaces movem.l d2-d4/a2-a5,-(sp) / movea.l #$FF009C,a3 (spinball_opt2)
+                dcb.w   2,$FFFF
+                else
                 movem.l d2-d4/a2-a5,-(sp)
                 movea.l #$FF009C,a3
+                endc
                 movea.l #SetVRAMWriteAddr,a4
                 movea.l #s_OSD_should_update_tile_data_flag,a5
                 move.w  (s_level_data_load_status_flags).l,d0

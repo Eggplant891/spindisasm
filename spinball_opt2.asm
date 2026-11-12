@@ -916,3 +916,98 @@ ROAU_sub_D65B0_Opt:
                 andi.w  #$FFFD,$22(a1)
                 rts
                 endc
+
+; ---------------------------------------------------------------------------
+; VDP_UpdateOSDTileData (OPT_OSD_TILES), in VBlank, entered by a jmp at the
+; start of the original. Same writes in the same order: the tilemap rows of
+; the message buffer ($FF009C) to the plane, each row after its VRAM write
+; command (SetVRAMWriteAddr, inlined: it only reads the address word). The
+; first-line mode's six masked rows of 20 are unrolled, and the other mode's
+; three rows of s_OSD_msg_width_in_tiles use a dbf loop with the data port in
+; a register, instead of the original's counters compared with memory.
+; ---------------------------------------------------------------------------
+                if OPT_OSD_TILES
+
+OSD_VRAM_ROW:   macro                                   ; VRAM write command for address d4
+                moveq   #0,d0
+                move.w  d4,d0
+                lsl.l   #2,d0
+                lsr.w   #2,d0
+                ori.w   #$4000,d0
+                swap    d0
+                move.l  d0,(a0)
+                endm
+
+OSD_MASKED_ROW: macro                                   ; 20 words from a2, priority bit cleared
+                rept    20
+                move.w  (a2)+,d0
+                andi.w  #$7FFF,d0
+                move.w  d0,(a1)
+                endr
+                endm
+
+VDP_UpdateOSDTileData_Opt:
+                movem.l d2-d4/a2-a5,-(sp)
+                move.w  (s_level_data_load_status_flags).l,d0
+                andi.w  #8,d0
+                beq.w   @done
+                move.w  (s_OSD_first_line_mode).l,d3
+                andi.w  #$FFF7,(s_level_data_load_status_flags).l
+                pea     (2).w
+                jsr     VDP_SetPaletteUploadRequestFlag
+                addq.l  #4,sp
+                tst.b   (s_OSD_should_update_tile_data_flag).l
+                beq.w   @done
+                clr.b   (s_OSD_should_update_tile_data_flag).l
+                lea     ($C00004).l,a0
+                lea     ($C00000).l,a1
+                move.w  #$8F02,(a0)
+                move.w  ($FFF212).l,d4                  ; VRAM address of the first row
+                tst.w   d3
+                beq.w   @plain
+                ; first-line mode: rows of 20 from buffer words 0, 40, 80, then 20, 60, 100
+                ; (the buffer holds rows of 40 words; the original adds $14 after each row)
+                movea.l #$FF009C,a2
+                OSD_VRAM_ROW
+                OSD_MASKED_ROW
+                lea     20*2(a2),a2
+                addi.w  #$80,d4
+                OSD_VRAM_ROW
+                OSD_MASKED_ROW
+                lea     20*2(a2),a2
+                addi.w  #$80,d4
+                OSD_VRAM_ROW
+                OSD_MASKED_ROW
+                move.w  ($FFF212).l,d4
+                addi.w  #$180,d4
+                movea.l #$FF009C+20*2,a2
+                OSD_VRAM_ROW
+                OSD_MASKED_ROW
+                lea     20*2(a2),a2
+                addi.w  #$80,d4
+                OSD_VRAM_ROW
+                OSD_MASKED_ROW
+                lea     20*2(a2),a2
+                addi.w  #$80,d4
+                OSD_VRAM_ROW
+                OSD_MASKED_ROW
+                bra.s   @done
+@plain:                                                 ; three rows of the message width
+                movea.l #$FF009C,a2
+                move.w  (s_OSD_msg_width_in_tiles).l,d2
+                subq.w  #1,d2                           ; words per row - 1 (negative: none)
+                moveq   #3-1,d3
+@row:
+                OSD_VRAM_ROW
+                move.w  d2,d1
+                bmi.s   @next_row
+@word:
+                move.w  (a2)+,(a1)
+                dbf     d1,@word
+@next_row:
+                addi.w  #$80,d4
+                dbf     d3,@row
+@done:
+                movem.l (sp)+,d2-d4/a2-a5
+                rts
+                endc

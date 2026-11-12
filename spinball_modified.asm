@@ -57,6 +57,7 @@ OPT_LEVEL_DISPATCH        = 1   ; level object dispatch (src/levels/)
 OPT_SHOWDOWN_COLLISION    = 1   ; Showdown collision object loop (src/levels/)
 OPT_OBJECT_OFFSETS        = 1   ; game object update list holds byte offsets, not numbers (src/levels/)
 OPT_ANIM_SLOT_LIMIT       = 1   ; level gameplay scans animated object slots only up to the highest allocated (needs FEATURE_ROAU)
+OPT_COLLISION_MULS        = 1   ; ResolveCollisionWithLineSegment: muls for its 16x16 products instead of Math_Multiply_u32
 OPT_RING_WRITES           = 1   ; rings skip unchanged sprite table writes (VRAM identical; the write queue in RAM differs)
 OPT_OSD_REDRAW            = 1   ; OSD message redraw: blank fill and scroll loop (src/osd/, needs OPT_OSD_RENDER)
 OPT_OSD_TILES             = 1   ; VBlank OSD message tile upload (VDP_UpdateOSDTileData, src/osd/render.asm)
@@ -10313,13 +10314,25 @@ arg_8           =  $10
                 ext.l   d0
                 move.w  6(a2),d1
                 ext.l   d1
+                if OPT_COLLISION_MULS
+                muls.w  d1,d0                   ; both operands are sign-extended words: the same 32-bit product
+                nop                             ; keeps the size of the jsr
+                nop
+                else
                 jsr     Math_Multiply_u32
+                endc
                 move.l  d0,-(sp)
                 move.w  2(a2),d0
                 ext.l   d0
                 move.w  4(a2),d1
                 ext.l   d1
+                if OPT_COLLISION_MULS
+                muls.w  d1,d0                   ; both operands are sign-extended words: the same 32-bit product
+                nop                             ; keeps the size of the jsr
+                nop
+                else
                 jsr     Math_Multiply_u32
+                endc
                 sub.l   (sp)+,d0
                 move.l  d0,var_10(a6)
                 move.l  d0,-(sp)
@@ -10327,13 +10340,25 @@ arg_8           =  $10
                 ext.l   d0
                 move.w  d5,d1
                 ext.l   d1
+                if OPT_COLLISION_MULS
+                muls.w  d1,d0                   ; both operands are sign-extended words: the same 32-bit product
+                nop                             ; keeps the size of the jsr
+                nop
+                else
                 jsr     Math_Multiply_u32
+                endc
                 move.l  d0,-(sp)
                 move.w  $26(a3),d0
                 ext.l   d0
                 move.w  d4,d1
                 ext.l   d1
+                if OPT_COLLISION_MULS
+                muls.w  d1,d0                   ; both operands are sign-extended words: the same 32-bit product
+                nop                             ; keeps the size of the jsr
+                nop
+                else
                 jsr     Math_Multiply_u32
+                endc
                 add.l   (sp)+,d0
                 add.l   (sp)+,d0
                 move.l  (sp)+,d1
@@ -10486,13 +10511,25 @@ loc_DBB22:                              ; CODE XREF: ResolveCollisionWithLineSeg
                 ext.l   d0
                 move.w  d5,d1
                 ext.l   d1
+                if OPT_COLLISION_MULS
+                muls.w  d1,d0                   ; both operands are sign-extended words: the same 32-bit product
+                nop                             ; keeps the size of the jsr
+                nop
+                else
                 jsr     Math_Multiply_u32
+                endc
                 move.l  d0,-(sp)
                 move.w  var_14(a6),d0
                 ext.l   d0
                 move.w  d4,d1
                 ext.l   d1
+                if OPT_COLLISION_MULS
+                muls.w  d1,d0                   ; both operands are sign-extended words: the same 32-bit product
+                nop                             ; keeps the size of the jsr
+                nop
+                else
                 jsr     Math_Multiply_u32
+                endc
                 add.l   (sp)+,d0
                 add.l   var_10(a6),d0
                 moveq   #0,d1
@@ -10513,26 +10550,50 @@ loc_DBB8C:                              ; CODE XREF: ResolveCollisionWithLineSeg
                 ext.l   d0
                 move.w  2(a5),d1
                 ext.l   d1
+                if OPT_COLLISION_MULS
+                muls.w  d1,d0                   ; both operands are sign-extended words: the same 32-bit product
+                nop                             ; keeps the size of the jsr
+                nop
+                else
                 jsr     Math_Multiply_u32
+                endc
                 move.l  d0,-(sp)
                 move.w  var_C(a6),d0
                 ext.l   d0
                 move.w  var_C(a6),d1
                 ext.l   d1
+                if OPT_COLLISION_MULS
+                muls.w  d1,d0                   ; both operands are sign-extended words: the same 32-bit product
+                nop                             ; keeps the size of the jsr
+                nop
+                else
                 jsr     Math_Multiply_u32
+                endc
                 add.l   (sp)+,d0
                 move.l  d0,d2
                 move.w  6(a5),d0
                 ext.l   d0
                 move.w  6(a5),d1
                 ext.l   d1
+                if OPT_COLLISION_MULS
+                muls.w  d1,d0                   ; both operands are sign-extended words: the same 32-bit product
+                nop                             ; keeps the size of the jsr
+                nop
+                else
                 jsr     Math_Multiply_u32
+                endc
                 move.l  d0,-(sp)
                 move.w  4(a5),d0
                 ext.l   d0
                 move.w  4(a5),d1
                 ext.l   d1
+                if OPT_COLLISION_MULS
+                muls.w  d1,d0                   ; both operands are sign-extended words: the same 32-bit product
+                nop                             ; keeps the size of the jsr
+                nop
+                else
                 jsr     Math_Multiply_u32
+                endc
                 add.l   (sp)+,d0
                 move.l  d0,d3
                 cmpi.l  #$90,d2

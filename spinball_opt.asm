@@ -226,11 +226,9 @@ AnimObj_UpdateActivationStates_Opt:
                 dbf     d4,@clear_sector
 
                 ; Pass 2: activate and update the dormant objects.
-                ; The callees are C routines that may clobber d0-d1/a0-a1, so
-                ; the sector list pointer is kept in d5.
-                move.w  d5,d7
-                subq.w  #1,d7
-                move.l  sp,d5
+                ; Now AnimObj_UpdateActivationStates_Pass2 (spinball_opt2.asm); this
+                ; copy is no longer reached and is kept so nothing after it moves.
+                jmp     AnimObj_UpdateActivationStates_Pass2 ; replaces move.w d5,d7 / subq.w #1,d7 / move.l sp,d5
 @act_sector:
                 movea.l d5,a0
                 movea.w (a0),a6

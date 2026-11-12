@@ -116,3 +116,171 @@ AnimSlot_Recompute:
                 move.b  d0,(ANIM_SLOT_MAX).l
                 rts
                 endc
+
+; ---------------------------------------------------------------------------
+; AnimObj_UpdateActivationStates_Opt pass 2 (OPT_ACTIVATION), jumped to from
+; spinball_opt.asm with the same registers and stack. As before, with the
+; camera bounds kept in registers instead of read from memory for every
+; object, and the flag word at $22 kept in d0 from @after_update to
+; @check_sprite.
+; ---------------------------------------------------------------------------
+                if OPT_ACTIVATION
+
+AnimObj_UpdateActivationStates_Pass2:
+                ; The callees are C routines that may clobber d0-d1/a0-a1, so
+                ; the sector list pointer is kept in d5. The camera bounds are
+                ; kept in d2 (top), d3 (bottom), a0 (left) and a1 (right); nothing
+                ; here changes them, and a0/a1 are reloaded after every call.
+                move.w  d5,d7
+                subq.w  #1,d7
+                move.l  sp,d5
+                move.w  (s_camera_activation_bound_top).l,d2
+                move.w  (s_camera_activation_bound_bottom).l,d3
+                movea.w (s_camera_activation_bound_left).l,a0
+                movea.w (s_camera_activation_bound_right).l,a1
+@act_sector:
+                movea.l d5,a6
+                movea.w (a6),a6
+                addq.l  #2,d5
+                adda.l  a4,a6
+                moveq   #0,d6
+                move.b  (a6)+,d6
+                subq.w  #1,d6
+                bmi.w   @act_next_sector
+@act_obj:
+                moveq   #0,d0
+                move.b  (a6)+,d0
+                move.w  d0,d1
+                lsl.w   #4,d0
+                add.w   d1,d0
+                add.w   d0,d0                           ; * GAME_OBJ_SIZE
+                move.l  (a5,d0.w),d0
+                beq.w   @act_obj_next
+                movea.l d0,a2
+                move.w  $24(a2),d0
+                move.w  d0,d1
+                andi.w  #$C000,d1                       ; already active or activated this frame
+                bne.w   @act_obj_next
+                btst    #13,d0                          ; dormant object waiting for activation
+                beq.w   @act_obj_next
+                ori.w   #$4000,$24(a2)
+                andi.w  #$FFF7,$22(a2)
+                movea.l $3A(a2),a3                      ; game sprite
+                move.l  (a3),d4                         ; cached screen x|y
+                tst.b   $2B(a2)
+                beq.s   @untimed
+                ; inline @inside_camera
+                move.w  $A(a2),d1
+                cmp.w   d2,d1                           ; top
+                blt.s   @not_inside_1
+                sub.w   $38(a2),d1
+                cmp.w   d3,d1                           ; bottom
+                bge.s   @not_inside_1
+                move.w  $36(a2),d0
+                lsr.w   #1,d0
+                move.w  8(a2),d1
+                add.w   d0,d1
+                cmp.w   a0,d1                           ; left
+                blt.s   @not_inside_1
+                sub.w   d0,d1
+                sub.w   d0,d1
+                cmp.w   a1,d1                           ; right
+                ble.s   @update_pos
+@not_inside_1:
+                btst    #7,$23(a2)                      ; $22 & $80
+                beq.s   @update_temps
+@update_pos:
+                move.l  a2,-(sp)
+                jsr     AnimObj_UpdateFlagsAndPositions_2
+                addq.l  #4,sp
+                movea.w (s_camera_activation_bound_left).l,a0
+                movea.w (s_camera_activation_bound_right).l,a1
+@update_temps:
+                move.w  $22(a2),d0                      ; early return of AnimObj_UpdateTemporaries,
+                andi.w  #$870,d0                        ; tested here (see ROAU_loc_D57EC)
+                bne.s   @temps_call
+                subq.b  #1,$2A(a2)
+                bcc.s   @after_update
+                addq.b  #1,$2A(a2)
+@temps_call:
+                move.l  a2,-(sp)
+                jsr     AnimObj_UpdateTemporaries
+                addq.l  #4,sp
+                movea.w (s_camera_activation_bound_left).l,a0
+                movea.w (s_camera_activation_bound_right).l,a1
+                bra.s   @after_update
+@untimed:
+                cmpi.w  #$3FFF,8(a3)
+                beq.s   @after_update
+                ; inline @inside_camera
+                move.w  $A(a2),d1
+                cmp.w   d2,d1                           ; top
+                blt.s   @after_update
+                sub.w   $38(a2),d1
+                cmp.w   d3,d1                           ; bottom
+                bge.s   @after_update
+                move.w  $36(a2),d0
+                lsr.w   #1,d0
+                move.w  8(a2),d1
+                add.w   d0,d1
+                cmp.w   a0,d1                           ; left
+                blt.s   @after_update
+                sub.w   d0,d1
+                sub.w   d0,d1
+                cmp.w   a1,d1                           ; right
+                bgt.s   @after_update
+                move.l  a2,-(sp)
+                jsr     AnimObj_UpdateSprite
+                addq.l  #4,sp
+                movea.w (s_camera_activation_bound_left).l,a0
+                movea.w (s_camera_activation_bound_right).l,a1
+@after_update:
+                move.w  $22(a2),d0
+                andi.w  #$FFBF,d0
+                move.w  d0,$22(a2)
+                tst.b   d0                              ; $22 & $80
+                bpl.s   @check_sprite_d0
+                move.l  a2,-(sp)
+                jsr     AnimObj_UpdateGameSprite
+                addq.l  #4,sp
+                movea.w (s_camera_activation_bound_left).l,a0
+                movea.w (s_camera_activation_bound_right).l,a1
+@check_sprite:
+                move.w  $22(a2),d0
+@check_sprite_d0:                                       ; d0 = $22(a2)
+                tst.w   d0
+                bmi.s   @reset                          ; $22 & $8000
+                cmp.l   (a3),d4                         ; screen position unchanged?
+                beq.s   @act_obj_next
+                btst    #3,d0
+                bne.s   @act_obj_next
+                andi.w  #3,d0
+                beq.s   @refresh
+                moveq   #0,d0
+                move.w  8(a3),d0
+                move.l  d0,-(sp)
+                move.l  a3,-(sp)
+                jsr     GameSprite_Update
+                addq.l  #8,sp
+                bra.s   @reload_bounds
+@refresh:
+                move.l  a3,-(sp)
+                jsr     GameSprite_RefreshVDPSpriteData
+                addq.l  #4,sp
+                bra.s   @reload_bounds
+@reset:
+                move.l  a2,-(sp)
+                jsr     AnimObj_Reset
+                addq.l  #4,sp
+@reload_bounds:
+                movea.w (s_camera_activation_bound_left).l,a0
+                movea.w (s_camera_activation_bound_right).l,a1
+@act_obj_next:
+                dbf     d6,@act_obj
+@act_next_sector:
+                dbf     d7,@act_sector
+
+                lea     8(sp),sp
+                movem.l (sp)+,d2-d7/a2-a6
+                rts
+                endc

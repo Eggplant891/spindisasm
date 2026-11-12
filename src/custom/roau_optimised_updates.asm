@@ -157,8 +157,14 @@ ROAU_Initialisation:
                 move.w  (s_camera_x_pos).l,d0
                 addi.w  #$172,d0
                 move.w  d0,(s_camera_activation_bound_right).l
+                if OPT_ANIM_SLOT_LIMIT
+                jsr     ROAU_SetupSlotScan  ; a2 = slot 0, d2 = slots to scan (spinball_opt2)
+                nop                         ; keeps the code after this at the same addresses
+                nop
+                else
                 movea.l #s_animated_game_object_array,a2 ; #$FFAD24
                 move.w  #$100,d2    ; animated object slots left to scan
+                endc
 
                 move.w (s_camera_activation_bound_top).l,d4
                 move.w (s_camera_activation_bound_bottom).l,d5

@@ -56,6 +56,7 @@ OPT_PLANE_STREAMING       = 1   ; plane row and column streaming
 OPT_LEVEL_DISPATCH        = 1   ; level object dispatch (src/levels/)
 OPT_SHOWDOWN_COLLISION    = 1   ; Showdown collision object loop (src/levels/)
 OPT_OBJECT_OFFSETS        = 1   ; game object update list holds byte offsets, not numbers (src/levels/)
+OPT_ANIM_SLOT_LIMIT       = 1   ; level gameplay scans animated object slots only up to the highest allocated (needs FEATURE_ROAU)
 OPT_SPRITE_DMA            = 1   ; 1: sprite tiles sent by DMA, from the VDP-order copy in src/sprite_data/vdp_format/
                                 ;    (included only when on; needs OPT_SPRITE_QUEUE). 0: the original CPU copy
 
@@ -1393,8 +1394,8 @@ loc_D4094:                              ; CODE XREF: Application_StartLevelForCu
                 jsr     Ring_InitialiseGlobalData
                 jsr     Player_Initialise
                 jsr     Level_InstantiateFlippers
-                if OPT_OBJECT_OFFSETS
-                jsr     Level_InitialiseGameObjects_Opt ; then converts the update list to offsets
+                if OPT_OBJECT_OFFSETS|OPT_ANIM_SLOT_LIMIT
+                jsr     Level_InitialiseGameObjects_Opt ; then the update list and slot limit (spinball_opt2)
                 else
                 jsr     Level_InitialiseGameObjects
                 endc
@@ -1732,7 +1733,11 @@ RunUpdate:                              ; CODE XREF: RunLevelIntro:loc_D46F4↓p
                 jsr     RunFlippersUpdate
                 bsr.w   RunCurrentLevelUpdate
                 jsr     RunCameraUpdate
+                if OPT_ANIM_SLOT_LIMIT
+                jsr     RunAnimatedObjectsUpdate_Gameplay ; scans slots up to the high-water mark
+                else
                 jsr     RunAnimatedObjectsUpdate
+                endc
                 if OPT_EXTREME=0
                 jsr     OSD_RunAnimationUpdate
                 jsr     VDPPalette_UpdateAnimations
@@ -22691,8 +22696,12 @@ loc_FEAAC:                              ; CODE XREF: GameSprite_GetMaskedSpriteI
                 moveq   #$FFFFFFFF,d0
 
 loc_FEAB2:                              ; CODE XREF: GameSprite_GetMaskedSpriteIndex+2E↑j
+                if OPT_ANIM_SLOT_LIMIT
+                jmp     GameSprite_GetMaskedSpriteIndex_Exit ; also records the highest slot handed out
+                else
                 movem.l (sp)+,d1-d2
                 rts
+                endc
 ; End of function GameSprite_GetMaskedSpriteIndex
 
 

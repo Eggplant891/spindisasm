@@ -127,9 +127,15 @@ CustomRespawn_ResetObjects:
                 movea.l #s_game_object_id_array,a1
 @object:
                 move.w  (a1)+,d0
-                mulu.w  #$22,d0                         ; sizeof(GameObject)
                 movea.l #s_game_object_array,a0
+                if OPT_OBJECT_OFFSETS
+                adda.w  d0,a0                           ; the list holds byte offsets
+                nop                                     ; keeps the code after this at the same addresses
+                nop
+                else
+                mulu.w  #$22,d0                         ; sizeof(GameObject)
                 adda.l  d0,a0
+                endc
                 cmpi.b  #$24,$E(a0)                     ; Rexxon?
                 bne.s   @next
                 clr.b   8(a0)                           ; state 0: waiting

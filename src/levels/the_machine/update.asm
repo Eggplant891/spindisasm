@@ -4,6 +4,8 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default OPT_OBJECT_OFFSETS
+
                 feature_default OPT_LEVEL_DISPATCH
 
 ; =============== S U B R O U T I N E =======================================
@@ -55,10 +57,12 @@ loc_EDE50:                              ; CODE XREF: RunUpdate_TheMachine+165Eâ†
                 add.w   d0,d0
                 movea.l #s_game_object_id_array,a0
                 move.w  (a0,d0.w),d0
+                if OPT_OBJECT_OFFSETS=0
                 move.w  d0,d1
                 lsl.w   #4,d0
                 add.w   d1,d0
-                add.w   d0,d0
+                add.w   d0,d0                           ; * sizeof(GameObject) ($22)
+                endc                                    ; (OPT_OBJECT_OFFSETS: the list holds the offsets)
                 movea.l #s_game_object_array,a0
                 adda.w  d0,a0
                 movea.l a0,a2
@@ -72,7 +76,11 @@ loc_EDE50:                              ; CODE XREF: RunUpdate_TheMachine+165Eâ†
                 add.w   d0,d0
                 move.w  off_EDE92(pc,d0.w),d0
                 jmp     off_EDE92(pc,d0.w)
+                if OPT_OBJECT_OFFSETS
+                dcb.w   7,$FFFF
+                else
                 dcb.w   3,$FFFF
+                endc
                 else
                 ext.l   d0
                 add.l   d0,d0

@@ -4,6 +4,8 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default OPT_OBJECT_OFFSETS
+
 ; =============== S U B R O U T I N E =======================================
 
 
@@ -198,6 +200,19 @@ loc_EB9A0:                              ; CODE XREF: RunUpdate_Showdown+10A↑j
 ; ---------------------------------------------------------------------------
 
 loc_EB9AC:                              ; CODE XREF: RunUpdate_Showdown+18B8↓j
+                if OPT_OBJECT_OFFSETS
+                ; the update list holds byte offsets (spinball_opt: Level_InitialiseGameObjects_Opt);
+                ; d0 and d1 are both reloaded below before they are read
+                move.w  d4,d0
+                add.w   d0,d0
+                movea.l #s_game_object_id_array,a0
+                move.w  (a0,d0.w),d0
+                movea.l #s_game_object_array,a0
+                adda.w  d0,a0
+                movea.l a0,a2
+                bra.s   *+2+10
+                dcb.w   5,$FFFF                 ; keeps the original size
+                else
                 move.w  d4,d0
                 ext.l   d0
                 add.l   d0,d0
@@ -211,6 +226,7 @@ loc_EB9AC:                              ; CODE XREF: RunUpdate_Showdown+18B8↓j
                 movea.l #s_game_object_array,a0
                 adda.l  d0,a0
                 movea.l a0,a2
+                endc
                 move.b  $E(a2),d0
                 ext.w   d0
                 ext.l   d0

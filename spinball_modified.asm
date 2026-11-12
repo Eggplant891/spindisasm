@@ -55,6 +55,7 @@ OPT_VBLANK_ORDER          = 1   ; sprite update first in VBlank
 OPT_PLANE_STREAMING       = 1   ; plane row and column streaming
 OPT_LEVEL_DISPATCH        = 1   ; level object dispatch (src/levels/)
 OPT_SHOWDOWN_COLLISION    = 1   ; Showdown collision object loop (src/levels/)
+OPT_OBJECT_OFFSETS        = 1   ; game object update list holds byte offsets, not numbers (src/levels/)
 OPT_SPRITE_DMA            = 1   ; 1: sprite tiles sent by DMA, from the VDP-order copy in src/sprite_data/vdp_format/
                                 ;    (included only when on; needs OPT_SPRITE_QUEUE). 0: the original CPU copy
 
@@ -1392,7 +1393,11 @@ loc_D4094:                              ; CODE XREF: Application_StartLevelForCu
                 jsr     Ring_InitialiseGlobalData
                 jsr     Player_Initialise
                 jsr     Level_InstantiateFlippers
+                if OPT_OBJECT_OFFSETS
+                jsr     Level_InitialiseGameObjects_Opt ; then converts the update list to offsets
+                else
                 jsr     Level_InitialiseGameObjects
+                endc
                 pea     (1).w
                 move.l  #$D000,-(sp)
                 pea     (off_28).w
@@ -23661,6 +23666,8 @@ byte_FFFFF:     dc.b $FF                ; DATA XREF: ROM:000363CC↑o
                 if OPT_SPRITE_DMA
                 include "src/sprite_data/vdp_format/vdp_sprites.asm"
                 endc
+
+                include "spinball_opt2.asm"
 
 
 ; end of 'ROM'

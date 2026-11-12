@@ -758,8 +758,10 @@ GameSprite_Update_Opt:
 SORT_GAPS               = $DF4          ; word gaps used by the original sort
 
 VDPPalette_UpdateAnimations_2_Opt:
-                movem.l d1-d6/a2-a4,-(sp)
-                lea     -80*4(sp),sp
+                ; Now VDPPalette_UpdateAnimations_2_Opt2 (spinball_opt2.asm); the rest
+                ; of this copy is no longer reached and is kept so nothing after it moves.
+                jmp     VDPPalette_UpdateAnimations_2_Opt2 ; replaces movem.l d1-d6/a2-a4,-(sp) / lea -80*4(sp),sp
+                dc.w    $FFFF
                 movea.l sp,a4                           ; a4 = sort entries
 
                 ; Collect the sprites in use, in sprite number order, four entries

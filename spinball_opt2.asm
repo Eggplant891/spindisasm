@@ -284,3 +284,145 @@ AnimObj_UpdateActivationStates_Pass2:
                 movem.l (sp)+,d2-d7/a2-a6
                 rts
                 endc
+
+; ---------------------------------------------------------------------------
+; Sprite priority sort, second version (OPT_SPRITE_SORT), jumped to from
+; VDPPalette_UpdateAnimations_2_Opt. Same results and the same comparisons
+; as the original Shell sort (gaps 40, 13, 4, 1 from $DF4), so sprites with
+; equal keys keep exactly the same order. Differences from the first version:
+; - the collection of the sprites in use is fully unrolled (constant offsets
+;   and sprite numbers)
+; - four sentinel entries with key $7FFF sit just before the array, so the
+;   gap 4 and gap 1 passes stop on a key compare where the original stops at
+;   the start of the array: the original stops either there or at a key that
+;   is not lower, and a sentinel's key is never lower (keys are signed words)
+; - the gap 1 pass shifts with a single move.l -(a1),4(a1)
+; ---------------------------------------------------------------------------
+                if OPT_SPRITE_SORT
+
+VDPPalette_UpdateAnimations_2_Opt2:
+                movem.l d1-d6/a2-a4,-(sp)
+                lea     -(80+4)*4(sp),sp
+                lea     4*4(sp),a4                      ; a4 = sort entries, after four sentinels
+                move.l  #$7FFF,d0
+                move.l  d0,-4(a4)
+                move.l  d0,-8(a4)
+                move.l  d0,-12(a4)
+                move.l  d0,-16(a4)
+
+                ; Collect the sprites in use, in sprite number order
+                movea.l a4,a2
+                movea.l #s_loaded_vdp_sprites,a3
+SORT_COLLECT_N  set 0
+                rept    80
+                tst.b   SORT_COLLECT_N*8(a3)
+                beq.s   *+2+12                          ; unused: skip the next three instructions
+                move.b  #SORT_COLLECT_N,(a2)
+                move.w  SORT_COLLECT_N*8+2(a3),2(a2)
+                addq.l  #4,a2
+SORT_COLLECT_N  set SORT_COLLECT_N+1
+                endr
+                move.l  a2,d5
+                sub.l   a4,d5
+                lsr.w   #2,d5                           ; d5 = number of sprites
+                cmpi.w  #1,d5
+                ble.w   @link                           ; a2 = end of the entries
+
+                ; Shell sort, highest key first
+                movea.l #SORT_GAPS,a3
+@gap:
+                move.w  (a3)+,d4                        ; gap
+                cmp.w   d5,d4
+                bge.s   @next_gap
+                cmpi.w  #4,d4
+                ble.s   @small_gap
+                move.w  d4,d0
+                add.w   d0,d0
+                add.w   d0,d0
+                lea     (a4,d0.w),a0                    ; a0 = entry being inserted, from the first
+                move.l  a0,d3                           ; d3 = first entry with a predecessor one gap back
+                neg.w   d0                              ; d0 = -gap * 4
+@insert:
+                move.l  (a0),d1
+                movea.l a0,a1                           ; a1 = where it goes
+@shift:
+                cmpa.l  d3,a1
+                bcs.s   @place                          ; no entry one gap back
+                cmp.w   2(a1,d0.w),d1                   ; move up only past strictly lower keys
+                ble.s   @place
+                move.l  (a1,d0.w),(a1)
+                adda.w  d0,a1
+                bra.s   @shift
+@place:
+                move.l  d1,(a1)
+                addq.l  #4,a0
+                cmpa.l  a2,a0
+                bcs.s   @insert
+                bra.s   @next_gap
+@small_gap:                                             ; gap 4 or 1: the sentinels end the shifts
+                cmpi.w  #1,d4
+                beq.s   @gap1
+                lea     4*4(a4),a0                      ; gap 4
+@insert4:
+                move.l  (a0),d1
+                movea.l a0,a1
+@shift4:
+                cmp.w   -16+2(a1),d1
+                ble.s   @place4
+                move.l  -16(a1),(a1)
+                lea     -16(a1),a1
+                bra.s   @shift4
+@place4:
+                move.l  d1,(a1)
+                addq.l  #4,a0
+                cmpa.l  a2,a0
+                bcs.s   @insert4
+                bra.s   @next_gap
+@gap1:
+                lea     4(a4),a0
+@insert1:
+                move.l  (a0),d1
+                movea.l a0,a1
+@shift1:
+                cmp.w   -4+2(a1),d1
+                ble.s   @place1
+                move.l  -(a1),4(a1)
+                bra.s   @shift1
+@place1:
+                move.l  d1,(a1)
+                addq.l  #4,a0
+                cmpa.l  a2,a0
+                bcs.s   @insert1
+@next_gap:
+                cmpi.w  #1,d4
+                bgt.w   @gap
+
+                ; Link the sprites in sorted order after sprite 1
+@link:
+                movea.l #s_loaded_vdp_sprites+1,a0      ; +1 previous, +5 next (SAT link byte)
+                moveq   #1,d2                           ; current tail
+                moveq   #1,d4                           ; sprite before the tail
+                moveq   #0,d6
+                movea.l a4,a2
+                move.w  d5,d3
+                subq.w  #1,d3
+                bmi.s   @tail
+@link_sprite:
+                move.w  d2,d0
+                lsl.w   #3,d0
+                move.b  (a2),d6
+                move.b  d6,4(a0,d0.w)
+                move.b  d4,(a0,d0.w)
+                move.w  d2,d4
+                move.w  d6,d2
+                addq.l  #4,a2
+                dbf     d3,@link_sprite
+@tail:
+                move.b  d2,($FF5684).l                  ; last sprite in the chain
+                lsl.w   #3,d2
+                clr.b   4(a0,d2.w)
+                move.b  d4,(a0,d2.w)
+                lea     (80+4)*4(sp),sp
+                movem.l (sp)+,d1-d6/a2-a4
+                rts
+                endc

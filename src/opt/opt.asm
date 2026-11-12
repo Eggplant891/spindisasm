@@ -226,7 +226,7 @@ AnimObj_UpdateActivationStates_Opt:
                 dbf     d4,@clear_sector
 
                 ; Pass 2: activate and update the dormant objects.
-                ; Now AnimObj_UpdateActivationStates_Pass2 (spinball_opt2.asm); this
+                ; Now AnimObj_UpdateActivationStates_Pass2 (src/opt/opt_end.asm); this
                 ; copy is no longer reached and is kept so nothing after it moves.
                 jmp     AnimObj_UpdateActivationStates_Pass2 ; replaces move.w d5,d7 / subq.w #1,d7 / move.l sp,d5
 @act_sector:
@@ -758,7 +758,7 @@ GameSprite_Update_Opt:
 SORT_GAPS               = $DF4          ; word gaps used by the original sort
 
 VDPPalette_UpdateAnimations_2_Opt:
-                ; Now VDPPalette_UpdateAnimations_2_Opt2 (spinball_opt2.asm); the rest
+                ; Now VDPPalette_UpdateAnimations_2_Opt2 (src/opt/opt_end.asm); the rest
                 ; of this copy is no longer reached and is kept so nothing after it moves.
                 jmp     VDPPalette_UpdateAnimations_2_Opt2 ; replaces movem.l d1-d6/a2-a4,-(sp) / lea -80*4(sp),sp
                 dc.w    $FFFF

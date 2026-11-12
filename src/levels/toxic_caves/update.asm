@@ -27,7 +27,7 @@ RunUpdate_ToxicCaves:                              ; CODE XREF: RunCurrentLevelU
 ; ---------------------------------------------------------------------------
 
 loc_D8F48:                              ; CODE XREF: RunUpdate_ToxicCaves+2308↓j
-; Optimised object dispatch (spinball_opt): word arithmetic and a
+; Optimised object dispatch (src/opt/opt.asm): word arithmetic and a
 ; zero-extended type replace the long ext/shift sequence, same registers
 ; on entry to each handler (a0 = a2 = object, a3 = (a2), d1 = max type).
                 move.w  d4,d0

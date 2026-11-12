@@ -14,9 +14,9 @@
 ; 457 sprites, 903 pieces, 246912 bytes of blocks (13 pieces share a block)
 ; ---------------------------------------------------------------------------
 
-VDPSPRITE_ENTRY_SIZE = 12
-VDPSprites_Count = 903
-VDPSprites_NumPages = 911         ; pages of 256 bytes of pixel data addresses
+VDPSPRITE_ENTRY_SIZE    equ 12
+VDPSprites_Count        equ 903
+VDPSprites_NumPages     equ 911         ; pages of 256 bytes of pixel data addresses
 
                 even
 VDPSprites_Lookup:

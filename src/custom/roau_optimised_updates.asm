@@ -8,7 +8,7 @@ s_camera_y_pos = s_camera_y_pos ; $FF55AA + 2
 
 ROAU_sub_D65B0:
                 if OPT_ANIM_ROUTINES
-                jmp     ROAU_sub_D65B0_Opt  ; replaces movea.l a2,a1 / btst #2,$22(a1) (spinball_opt2)
+                jmp     ROAU_sub_D65B0_Opt  ; replaces movea.l a2,a1 / btst #2,$22(a1) (src/opt/opt_end.asm)
                 dc.w    $FFFF
                 else
                 movea.l a2,a1
@@ -163,7 +163,7 @@ ROAU_Initialisation:
                 addi.w  #$172,d0
                 move.w  d0,(s_camera_activation_bound_right).l
                 if OPT_ANIM_SLOT_LIMIT
-                jsr     ROAU_SetupSlotScan  ; a2 = slot 0, d2 = slots to scan (spinball_opt2)
+                jsr     ROAU_SetupSlotScan  ; a2 = slot 0, d2 = slots to scan (src/opt/opt_end.asm)
                 nop                         ; keeps the code after this at the same addresses
                 nop
                 else

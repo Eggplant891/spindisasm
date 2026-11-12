@@ -49,7 +49,7 @@ loc_EDE00:                              ; DATA XREF: ROM:00010D14↑o
 ; ---------------------------------------------------------------------------
 
 loc_EDE50:                              ; CODE XREF: RunUpdate_TheMachine+165E↓j
-; Optimised object dispatch (spinball_opt): word arithmetic and a
+; Optimised object dispatch (src/opt/opt.asm): word arithmetic and a
 ; zero-extended type replace the long ext/shift sequence, same registers
 ; on entry to each handler (a0 = a2 = object, a3 = (a2), d1 = max type).
                 move.w  d3,d0

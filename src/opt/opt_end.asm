@@ -4,7 +4,7 @@
 ; go here, after the ones already here, so that nothing earlier in the ROM
 ; moves: save states made in an earlier build then keep working, since the
 ; code addresses they hold (return addresses, the PC) stay valid.
-; Each section is under its flag, as in spinball_opt.asm.
+; Each section is under its flag, as in src/opt/opt.asm.
 ; ---------------------------------------------------------------------------
                 if OPT_OBJECT_OFFSETS|OPT_ANIM_SLOT_LIMIT
 ; ---------------------------------------------------------------------------
@@ -119,7 +119,7 @@ AnimSlot_Recompute:
 
 ; ---------------------------------------------------------------------------
 ; AnimObj_UpdateActivationStates_Opt pass 2 (OPT_ACTIVATION), jumped to from
-; spinball_opt.asm with the same registers and stack. As before, with the
+; src/opt/opt.asm with the same registers and stack. As before, with the
 ; camera bounds kept in registers instead of read from memory for every
 ; object, and the flag word at $22 kept in d0 from @after_update to
 ; @check_sprite.

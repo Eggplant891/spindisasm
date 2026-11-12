@@ -38,7 +38,7 @@ FEATURE_EMERALD_PITCH     = 1   ; EmeraldPitch experiment
 FEATURE_BONUS_STAGE_NAMES = 1   ; bonus stage names for a bonus stage select
 FEATURE_ROAU              = 1   ; RunOptimisedAnimationsUpdate (the animated object loop)
 
-; Optimisations (spinball_opt.asm and src/levels/); each gives the same results as the original
+; Optimisations (src/opt/opt.asm and src/levels/); each gives the same results as the original
 OPT_ACTIVATION            = 1   ; AnimObj_UpdateActivationStates
 OPT_GAMESPRITE_UPDATE     = 1   ; GameSprite_Update fast path and piece loop
 OPT_REFRESH_SPRITE_DATA   = 1   ; GameSprite_RefreshVDPSpriteData
@@ -58,7 +58,7 @@ OPT_SHOWDOWN_COLLISION    = 1   ; Showdown collision object loop (src/levels/)
 OPT_OBJECT_OFFSETS        = 1   ; game object update list holds byte offsets, not numbers (src/levels/)
 OPT_ANIM_SLOT_LIMIT       = 1   ; level gameplay scans animated object slots only up to the highest allocated (needs FEATURE_ROAU)
 OPT_OSD_TILES             = 1   ; VBlank OSD message tile upload (VDP_UpdateOSDTileData, src/osd/render.asm)
-OPT_ANIM_ROUTINES         = 1   ; AnimObj_UpdateTemporaries, AnimObj_UpdateGameSprite, AnimObj_UpdateStateMachine (spinball_opt2)
+OPT_ANIM_ROUTINES         = 1   ; AnimObj_UpdateTemporaries, AnimObj_UpdateGameSprite, AnimObj_UpdateStateMachine (src/opt/opt_end.asm)
 OPT_SPRITE_DMA            = 1   ; 1: sprite tiles sent by DMA, from the VDP-order copy in src/sprite_data/vdp_format/
                                 ;    (included only when on; needs OPT_SPRITE_QUEUE). 0: the original CPU copy
 
@@ -854,7 +854,7 @@ IRQ_VBlank:                                 ; DATA XREF: ROM:off_78↑o
 loc_D3D6C:                              ; CODE XREF: IRQ_VBlank+18↑j
                 if OPT_VBLANK_ORDER
                 ; The four updates below now run from VBlank_RunUpdates_Opt, with
-                ; the sprite update first (see spinball_opt.asm)
+                ; the sprite update first (see src/opt/opt.asm)
                 jsr     VBlank_RunUpdates_Opt   ; was jsr VDP_UpdatePaletteData
                 bra.s   *+2+16                  ; skip the rest of the old call list
                 dcb.w   8,$FFFF                 ; was jsr VDP_UpdateVisibleTileData / VDP_UpdateSpriteData / VDP_UpdateOSDTileData
@@ -1397,7 +1397,7 @@ loc_D4094:                              ; CODE XREF: Application_StartLevelForCu
                 jsr     Player_Initialise
                 jsr     Level_InstantiateFlippers
                 if OPT_OBJECT_OFFSETS|OPT_ANIM_SLOT_LIMIT
-                jsr     Level_InitialiseGameObjects_Opt ; then the update list and slot limit (spinball_opt2)
+                jsr     Level_InitialiseGameObjects_Opt ; then the update list and slot limit (src/opt/opt_end.asm)
                 else
                 jsr     Level_InitialiseGameObjects
                 endc
@@ -23697,13 +23697,13 @@ byte_FFFFF:     dc.b $FF                ; DATA XREF: ROM:000363CC↑o
                 include "src/custom/roau_optimised_updates.asm"
                 endc
 
-                include "spinball_opt.asm"
+                include "src/opt/opt.asm"
 
                 if OPT_SPRITE_DMA
                 include "src/sprite_data/vdp_format/vdp_sprites.asm"
                 endc
 
-                include "spinball_opt2.asm"
+                include "src/opt/opt_end.asm"
 
 
 ; end of 'ROM'

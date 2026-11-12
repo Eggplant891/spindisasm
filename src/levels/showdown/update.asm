@@ -201,7 +201,7 @@ loc_EB9A0:                              ; CODE XREF: RunUpdate_Showdown+10A↑j
 
 loc_EB9AC:                              ; CODE XREF: RunUpdate_Showdown+18B8↓j
                 if OPT_OBJECT_OFFSETS
-                ; the update list holds byte offsets (spinball_opt: Level_InitialiseGameObjects_Opt);
+                ; the update list holds byte offsets (src/opt/opt.asm: Level_InitialiseGameObjects_Opt);
                 ; d0 and d1 are both reloaded below before they are read
                 move.w  d4,d0
                 add.w   d0,d0

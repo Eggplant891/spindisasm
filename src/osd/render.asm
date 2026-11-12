@@ -107,7 +107,7 @@ arg_4           =  8
 
 VDP_UpdateOSDTileData:                              ; CODE XREF: IRQ_VBlank+32↑p
                 if OPT_OSD_TILES
-                jmp     VDP_UpdateOSDTileData_Opt ; replaces movem.l d2-d4/a2-a5,-(sp) / movea.l #$FF009C,a3 (spinball_opt2)
+                jmp     VDP_UpdateOSDTileData_Opt ; replaces movem.l d2-d4/a2-a5,-(sp) / movea.l #$FF009C,a3 (src/opt/opt_end.asm)
                 dcb.w   2,$FFFF
                 else
                 movem.l d2-d4/a2-a5,-(sp)

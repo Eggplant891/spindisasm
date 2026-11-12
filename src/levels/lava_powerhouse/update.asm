@@ -77,7 +77,7 @@ loc_E211E:                              ; CODE XREF: RunUpdate_LavaPowerhouse+62
 ; ---------------------------------------------------------------------------
 
 loc_E2126:                              ; CODE XREF: RunUpdate_LavaPowerhouse+F1C↓j
-; Optimised object dispatch (spinball_opt): word arithmetic and a
+; Optimised object dispatch (src/opt/opt.asm): word arithmetic and a
 ; zero-extended type replace the long ext/shift sequence, same registers
 ; on entry to each handler (a0 = a2 = object, a3 = (a2), d1 = max type).
                 move.w  var_2(a6),d0

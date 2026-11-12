@@ -273,7 +273,11 @@ AnimObj_UpdateActivationStates_Pass2:
                 bra.s   @reload_bounds
 @refresh:
                 move.l  a3,-(sp)
+                if OPT_ANIM_ROUTINES
+                jsr     GameSprite_RefreshVDPSpriteData_Opt
+                else
                 jsr     GameSprite_RefreshVDPSpriteData
+                endc
                 addq.l  #4,sp
                 bra.s   @reload_bounds
 @reset:
@@ -549,7 +553,11 @@ AnimObj_UpdateGameSprite_Opt:
                 bra.s   @drawn
 @refresh:
                 move.l  a3,-(sp)
+                if OPT_ANIM_ROUTINES
+                jsr     GameSprite_RefreshVDPSpriteData_Opt
+                else
                 jsr     GameSprite_RefreshVDPSpriteData
+                endc
                 addq.l  #4,sp
                 move.w  d2,8(a3)
 @drawn:
@@ -790,4 +798,121 @@ AnimObj_UpdateAnimation_Opt:
                 jmp     (a0,d0.w)
 @unknown:
                 jmp     loc_D5DEA
+                endc
+
+; ---------------------------------------------------------------------------
+; GameSprite_RefreshVDPSpriteData and ROAU_sub_D65B0 (OPT_ANIM_ROUTINES),
+; entered by a jmp at the start of each original.
+; - GameSprite_RefreshVDPSpriteData_Opt unlinks the game sprite from its
+;   sprite frame pool entry's list with the two link pointers in registers
+;   (the original reloads them; if a sprite links to itself its writes do not
+;   change the values it reloads, so the result is the same).
+; - ROAU_sub_D65B0_Opt (only called from the ROAU loop, where a4/a5 hold the
+;   camera x/y) reads the flag word once and the camera from a4/a5.
+; ---------------------------------------------------------------------------
+                if OPT_ANIM_ROUTINES
+
+GameSprite_RefreshVDPSpriteData_Opt:
+                move.l  a2,-(sp)
+                movea.l 8(sp),a2
+                moveq   #0,d0
+                move.b  $22(a2),d0
+                cmpi.b  #$FF,d0
+                beq.s   @done
+                lsl.w   #4,d0
+                movea.l #s_vdp_sprite_pool,a1
+                adda.w  d0,a1
+                move.l  $28(a2),d0                      ; previous
+                move.l  $24(a2),d1                      ; next
+                beq.s   @no_next_link
+                tst.l   d0
+                beq.s   @next
+                movea.l d0,a0
+                move.l  d1,$24(a0)
+@next:
+                movea.l d1,a0
+                move.l  d0,$28(a0)
+                cmpa.l  $C(a1),a2
+                bne.s   @unlinked
+                move.l  d1,$C(a1)
+                bra.s   @unlinked
+@no_next_link:
+                tst.l   d0
+                beq.s   @alone
+                movea.l d0,a0
+                move.l  d1,$24(a0)
+                bra.s   @unlinked
+@alone:                                                 ; no previous or next sprite
+                tst.b   1(a1)
+                bne.s   @unlinked
+                clr.b   (a1)
+@unlinked:
+                move.b  #$FF,$22(a2)
+@done:
+                movea.l (sp)+,a2
+                rts
+
+ROAU_sub_D65B0_Opt:
+                movea.l a2,a1
+                move.w  $22(a1),d1                      ; flags
+                btst    #10,d1                          ; $22 & $400: follows a parent
+                beq.s   @screen
+                moveq   #0,d0
+                move.b  6(a1),d0
+                lsl.w   #6,d0
+                movea.l #s_animated_game_object_array,a0
+                adda.w  d0,a0
+                tst.b   $22(a0)                         ; parent $22 & $8000
+                bpl.s   @follow
+                ori.w   #$8000,d1
+                move.w  d1,$22(a1)
+                bra.s   @screen
+@follow:
+                move.w  8(a0),d0
+                add.w   $12(a1),d0
+                move.w  d0,8(a1)
+                move.w  $A(a0),d0
+                add.w   $14(a1),d0
+                move.w  d0,$A(a1)
+@screen:
+                movea.l $3A(a1),a0
+                move.w  $A(a1),d0
+                add.w   $20(a1),d0
+                sub.w   a5,d0                           ; camera y
+                move.w  d0,2(a0)
+                move.w  8(a1),d0
+                sub.w   a4,d0                           ; camera x
+                btst    #14,d1                          ; flipped (the original's btst #6,$22: bit 6 of the high byte)
+                beq.s   @no_flip
+                sub.w   $1E(a1),d0
+                bra.s   @x
+@no_flip:
+                add.w   $1E(a1),d0
+@x:
+                move.w  d0,(a0)
+                bclr    #0,d1                           ; bit 0 = bit 1
+                btst    #1,d1
+                beq.s   @bit0
+                bset    #0,d1
+@bit0:
+                move.w  d1,$22(a1)
+                move.w  $36(a1),d0
+                lsr.w   #1,d0
+                move.w  (a0),d1
+                sub.w   d0,d1
+                cmpi.w  #$140,d1
+                bge.s   @off
+                add.w   d0,d1
+                add.w   d0,d1
+                blt.s   @off
+                move.w  2(a0),d0
+                blt.s   @off
+                sub.w   $38(a1),d0
+                cmpi.w  #$DF,d0
+                bge.s   @off
+                ori.w   #2,$22(a1)
+                rts
+@off:
+                andi.w  #$FFFD,$22(a1)
+                rts
                 endc

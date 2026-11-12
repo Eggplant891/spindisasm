@@ -7,8 +7,13 @@ s_camera_x_pos = s_camera_x_pos ; $FF5754 + 2
 s_camera_y_pos = s_camera_y_pos ; $FF55AA + 2
 
 ROAU_sub_D65B0:
+                if OPT_ANIM_ROUTINES
+                jmp     ROAU_sub_D65B0_Opt  ; replaces movea.l a2,a1 / btst #2,$22(a1) (spinball_opt2)
+                dc.w    $FFFF
+                else
                 movea.l a2,a1
                 btst    #2,$22(a1)
+                endc
                 beq.s   ROAU_loc_D65BE
 
                 ; inline of AnimObj_UpdatePosition_InlineForA1:
@@ -401,7 +406,11 @@ ROAU_loc_D5848:
 
 ROAU_loc_D586E:
                 move.l  a3,-(sp)
+                if OPT_ANIM_ROUTINES
+                jsr     GameSprite_RefreshVDPSpriteData_Opt
+                else
                 jsr     GameSprite_RefreshVDPSpriteData
+                endc
                 bra.s   ROAU_loc_D5880
 ; ---------------------------------------------------------------------------
 

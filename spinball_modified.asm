@@ -7643,9 +7643,14 @@ GameSprite_RefreshVDPSpriteData:                              ; CODE XREF: RunAn
 arg_0           =  4
 
                 if OPT_REFRESH_SPRITE_DATA
+                if OPT_ANIM_ROUTINES
+                jmp     GameSprite_RefreshVDPSpriteData_Opt ; replaces movem.l a2-a4,-(sp) / movea.l 12+arg_0(sp),a2
+                dc.w    $FFFF
+                else
                 movem.l a2-a4,-(sp)     ; +4
                 ; movea.l a2, -(sp)     ; -2
                 movea.l 12+arg_0(sp),a2
+                endc
 
                 lea.l   $24(a2),a3      ; +4
                 lea.l   $28(a2),a4      ; +4

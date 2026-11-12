@@ -3846,8 +3846,13 @@ AnimObj_UpdateAnimation:                              ; CODE XREF: AnimObj_Updat
 arg_0           =  4
 arg_4           =  8
 
+                if OPT_ANIM_ROUTINES
+                jmp     AnimObj_UpdateAnimation_Opt ; replaces movem.l d2-d4/a2-a5,-(sp) / move.l $1C+arg_4(sp),d3
+                dc.w    $FFFF
+                else
                 movem.l d2-d4/a2-a5,-(sp)
                 move.l  $1C+arg_4(sp),d3
+                endc
                 movea.l $1C+arg_0(sp),a2
                 movea.l #s_anim_current_processing,a3
                 movea.l #AnimObj_UpdateFlagsAndPositions_2,a4

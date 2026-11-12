@@ -606,7 +606,7 @@ AnimObj_UpdateTemporaries_Opt:
 @anim:
                 clr.l   -(sp)
                 move.l  a3,-(sp)
-                jsr     AnimObj_UpdateAnimation
+                jsr     AnimObj_UpdateAnimation_Opt
                 addq.l  #8,sp
                 move.l  d0,d2
                 bne.s   @after
@@ -649,4 +649,145 @@ AnimObj_UpdateTemporaries_Opt:
 @done:
                 movem.l (sp)+,d2/a2-a3
                 rts
+                endc
+
+; ---------------------------------------------------------------------------
+; AnimObj_UpdateAnimation (OPT_ANIM_ROUTINES), entered by a jmp at the start
+; of the original, with AnimObj_DecodeCurrentAnimFrame done inline. It sets
+; up the same registers and stack frame as the original (d3 = arg 2, a2 =
+; object, a3/a4/a5 as the command handlers expect), writes the same globals
+; (s_anim_command_type, s_anim_command_data, s_anim_frame_data_size,
+; s_anim_current_processing) and then dispatches through the original jump
+; table into the original command handlers, which end at its exit.
+; ---------------------------------------------------------------------------
+                if OPT_ANIM_ROUTINES
+
+AnimObj_UpdateAnimation_Opt:
+                movem.l d2-d4/a2-a5,-(sp)
+                move.l  $24(sp),d3
+                movea.l $20(sp),a2
+                movea.l #s_anim_current_processing,a3
+                movea.l #AnimObj_UpdateFlagsAndPositions_2,a4
+                movea.l #IsObjectInsideCameraActivationBorder,a5
+                movea.l (a2),a0
+                move.w  (a0),d1                         ; command word
+                move.w  d1,d0
+                andi.w  #$1F00,d0
+                lsr.w   #8,d0
+                move.w  d0,(s_anim_command_type).l
+                cmpi.w  #$D,d0
+                bne.s   @decode
+                moveq   #1,d0
+                jmp     loc_D5DF2
+@decode:                                                ; AnimObj_DecodeCurrentAnimFrame
+                move.w  d1,d2
+                andi.w  #$FF,d2
+                move.w  d2,(s_anim_command_data).l
+                move.w  d1,d4
+                andi.w  #$6000,d4                       ; d4 = frame data size
+                move.w  d4,(s_anim_frame_data_size).l
+                cmpi.w  #$1F,d0
+                bne.s   @not_1f
+                move.w  d2,(s_anim_command_type).l
+                addq.l  #2,(a2)
+                movea.l (a2),a0
+                move.w  (a0),d2
+                move.w  d2,(s_anim_command_data).l
+                tst.w   d4
+                bne.s   @frame
+                bra.w   @decoded
+@not_1f:
+                tst.w   d4
+                bne.s   @frame
+                cmpi.w  #$80,d2
+                bcs.w   @decoded
+                ori.w   #$FF00,d2
+                bra.w   @decoded
+@frame:
+                move.l  d2,-(sp)                        ; (only its low word is read)
+                move.l  a2,-(sp)
+                jsr     Animation_SetFrameSpriteIndex
+                addq.l  #8,sp
+                move.w  d0,d2
+                cmpi.w  #$2000,d4
+                beq.w   @decoded
+                addq.l  #2,(a2)
+                movea.l (a2),a0
+                move.l  (a0),d0
+                andi.l  #$FFFFFFF,d0
+                move.l  d0,(a3)
+                movea.l (a2),a0
+                addq.l  #2,(a2)
+                move.w  (a0),d1
+                cmpi.w  #$4000,d4
+                beq.s   @decoded
+                move.w  d1,d0
+                andi.w  #$F000,d0
+                beq.s   @byte_1
+                cmpi.w  #$1000,d0
+                beq.s   @byte_2
+                cmpi.w  #$2000,d0
+                beq.s   @byte_2_1
+                cmpi.w  #$4000,d0
+                beq.s   @word_2
+                cmpi.w  #$5000,d0
+                beq.s   @word_4
+                cmpi.w  #$6000,d0
+                beq.s   @word_4_2
+@byte_1:
+                moveq   #0,d0
+                move.w  d2,d0
+                bra.s   @byte
+@byte_2:
+                moveq   #0,d0
+                move.w  d2,d0
+                add.l   d0,d0
+                bra.s   @byte
+@byte_2_1:
+                moveq   #0,d0
+                move.w  d2,d0
+                add.l   d0,d0
+                addq.l  #1,d0
+@byte:
+                movea.l (a3),a0
+                adda.l  d0,a0
+                moveq   #0,d0
+                move.b  (a0),d0
+                cmpi.w  #$80,d0
+                bcs.s   @byte_done
+                ori.w   #$FF00,d0
+@byte_done:
+                move.w  d0,d2
+                bra.s   @decoded
+@word_2:
+                moveq   #0,d0
+                move.w  d2,d0
+                add.l   d0,d0
+                bra.s   @word
+@word_4:
+                moveq   #0,d0
+                move.w  d2,d0
+                lsl.l   #2,d0
+                bra.s   @word
+@word_4_2:
+                moveq   #0,d0
+                move.w  d2,d0
+                lsl.l   #2,d0
+                addq.l  #2,d0
+@word:
+                add.l   d0,(a3)
+                movea.l (a3),a0
+                move.w  (a0),d2
+@decoded:                                               ; d2.w = decoded value, as the original's move.w d0,d2
+                moveq   #0,d0
+                move.w  (s_anim_command_type).l,d0
+                moveq   #$26,d1
+                cmp.w   d1,d0
+                bhi.s   @unknown
+                add.w   d0,d0
+                lea     off_D5B94,a0
+                move.w  (a0,d0.w),d0
+                jmp     (a0,d0.w)
+@unknown:
+                jmp     loc_D5DEA
                 endc

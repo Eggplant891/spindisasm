@@ -1,6 +1,7 @@
 ; OSD message queue: queueing, clearing and tile building
 
                 feature_default OPT_OSD_RENDER
+                feature_default OPT_OSD_REDRAW
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -101,8 +102,13 @@ arg_3           =  $B
                 if OPT_OSD_RENDER
                 ; Optimised: dbf loop in the same 18 bytes (was a cmp.w with the
                 ; width in memory on every tile); d2 is not used afterwards
+                if OPT_OSD_REDRAW
+                jmp     OSD_UpdateTilesInRAM_Fill ; fills two words at a time (src/opt/opt_end.asm)
+                dc.w    $FFFF
+                else
                 move.w  (s_OSD_msg_width_in_tiles).l,d0
                 bra.s   loc_DE984
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_DE97C:                              ; CODE XREF: OSD_UpdateTilesInRAM+9E↓j
@@ -126,6 +132,7 @@ loc_DE984:                              ; CODE XREF: OSD_UpdateTilesInRAM+8E↑j
                 cmp.w   (s_OSD_msg_width_in_tiles).l,d2
                 blt.s   loc_DE97C
                 endc
+OSD_UpdateTilesInRAM_FillDone:
                 movem.l var_24(a6),d2-d5/a2-a4
                 unlk    a6
                 rts

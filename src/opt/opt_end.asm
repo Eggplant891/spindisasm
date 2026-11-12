@@ -1011,3 +1011,132 @@ VDP_UpdateOSDTileData_Opt:
                 movem.l (sp)+,d2-d4/a2-a5
                 rts
                 endc
+
+; ---------------------------------------------------------------------------
+; OSD message redraw (OPT_OSD_REDRAW). Same buffer contents as before:
+; - OSD_UpdateTilesInRAM_Fill (jumped to from inside OSD_UpdateTilesInRAM)
+;   fills the three blank rows (a3, a2, a4 with tiles d3, d5, d4) two words
+;   at a time, then one word for an odd width. A width of 0 or less runs the
+;   original loop (loc_DE984) unchanged.
+; - OSD_ScrollMsgLoop_Opt2 (jumped to from loc_DF222) draws the message's
+;   characters: while the column is left of the message it skips whole
+;   characters by their column count (no glyph lookup); from column 0 on it
+;   draws without the lower bound test, which can no longer fail, and stops
+;   at the message width as before.
+; ---------------------------------------------------------------------------
+                if OPT_OSD_REDRAW
+
+OSD_UpdateTilesInRAM_Fill:
+                move.w  (s_OSD_msg_width_in_tiles).l,d0
+                bgt.s   @fill
+                jmp     loc_DE984                       ; 0 or less: the original loop
+@fill:
+                move.w  d3,d1                           ; each tile in both halves of a long
+                swap    d3
+                move.w  d1,d3
+                move.w  d5,d1
+                swap    d5
+                move.w  d1,d5
+                move.w  d4,d1
+                swap    d4
+                move.w  d1,d4
+                move.w  d0,d1
+                lsr.w   #1,d1                           ; pairs of words
+                beq.s   @odd
+                subq.w  #1,d1
+@pair:
+                move.l  d3,(a3)+
+                move.l  d5,(a2)+
+                move.l  d4,(a4)+
+                dbf     d1,@pair
+@odd:
+                btst    #0,d0
+                beq.s   @done
+                move.w  d3,(a3)+
+                move.w  d5,(a2)+
+                move.w  d4,(a4)+
+@done:
+                jmp     OSD_UpdateTilesInRAM_FillDone
+
+; In: d2 = column, d3 = first tile of the font, d4 = message width in
+;     tiles, a2 = tilemap row 0 at column d2, a5 = next character.
+;     d6, d7, a4 are free (restored by OSD_ProcessAnimationForMsg).
+OSD_SCROLL_COLUMN: macro                                ; glyph column a3 to tilemap column a2
+                move.w  (a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2)
+                move.w  8(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2,d6.w)
+                move.w  $10(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2,d7.w)
+                endm
+
+OSD_ScrollMsgLoop_Opt2:
+                move.w  d4,d6
+                add.w   d6,d6                           ; d6 = row 1 offset
+                move.w  d6,d7
+                add.w   d7,d7                           ; d7 = row 2 offset
+                movea.l #word_7E45A,a1                  ; glyph index per character
+                movea.l #dword_C1430,a0                 ; columns per character
+                movea.l #unk_7DE1A,a4                   ; glyph tiles
+@left:                                                  ; columns left of the message
+                tst.w   d2
+                bpl.s   @visible_next
+                move.b  (a5)+,d5
+                beq.w   @done
+                ext.w   d5
+                move.b  (a0,d5.w),d1
+                cmpi.b  #1,d1
+                beq.s   @left_1
+                cmpi.b  #2,d1
+                bne.s   @left                           ; no columns
+                cmpi.w  #-1,d2
+                beq.s   @left_partial
+                addq.l  #4,a2                           ; both columns left of the message
+                addq.w  #2,d2
+                bra.s   @left
+@left_1:
+                addq.l  #2,a2
+                addq.w  #1,d2
+                bra.s   @left
+@left_partial:                                          ; two columns at -1 and 0: draw the second
+                add.w   d5,d5
+                move.w  (a1,d5.w),d0
+                ext.l   d0
+                add.l   d0,d0
+                lea     2(a4,d0.l),a3
+                addq.l  #2,a2
+                addq.w  #1,d2
+                bra.s   @column
+@visible_next:
+                move.b  (a5)+,d5
+                beq.s   @done
+                ext.w   d5
+                move.b  (a0,d5.w),d1
+                add.w   d5,d5
+                move.w  (a1,d5.w),d0
+                ext.l   d0
+                add.l   d0,d0
+                lea     (a4,d0.l),a3                    ; rows at +0, +8, +$10
+                subq.b  #1,d1
+                beq.s   @column                         ; one column
+                subq.b  #1,d1
+                bne.s   @visible_next                   ; no columns
+                cmp.w   d4,d2                           ; two columns: first one
+                bge.s   @done
+                OSD_SCROLL_COLUMN
+                addq.l  #2,a2
+                addq.l  #2,a3
+                addq.w  #1,d2
+@column:
+                cmp.w   d4,d2
+                bge.s   @done
+                OSD_SCROLL_COLUMN
+                addq.l  #2,a2
+                addq.w  #1,d2
+                bra.s   @visible_next
+@done:
+                jmp     loc_DF228
+                endc

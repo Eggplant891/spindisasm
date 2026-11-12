@@ -1,6 +1,7 @@
 ; OSD per-frame update and message animation
 
                 feature_default OPT_OSD_RENDER
+                feature_default OPT_OSD_REDRAW
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -652,7 +653,11 @@ loc_DF21E:                              ; CODE XREF: OSD_ProcessAnimationForMsg+
 loc_DF222:                              ; CODE XREF: OSD_ProcessAnimationForMsg+2F2↑j
                                         ; OSD_ProcessAnimationForMsg+2FC↑j ...
                 if OPT_OSD_RENDER
+                if OPT_OSD_REDRAW
+                jmp     OSD_ScrollMsgLoop_Opt2  ; replaces move.b (a5)+,d5 / bne.w loc_DF170 (src/opt/opt_end.asm)
+                else
                 jmp     OSD_ScrollMsgLoop_Opt   ; replaces move.b (a5)+,d5 / bne.w loc_DF170
+                endc
                 else
                 move.b  (a5)+,d5
                 bne.w   loc_DF170

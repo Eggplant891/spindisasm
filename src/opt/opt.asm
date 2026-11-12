@@ -1124,8 +1124,13 @@ RUR_SIZE_PTR            = -4            ; long: s_sprite_buffer_A/B_size
 RUR_QUEUE_BASE          = -8            ; long: s_sprite_buffer_A/B_unknown
 
 RunUpdate_Rings_Opt:
+                if OPT_RING_WRITES
+                jmp     RunUpdate_Rings_Opt2    ; replaces link a6,#-8 / movem.l d2-d7/a2-a5,-(sp) (src/opt/opt_end.asm)
+                dc.w    $FFFF
+                else
                 link    a6,#-8
                 movem.l d2-d7/a2-a5,-(sp)
+                endc
                 move.w  #$8F02,($C00004).l
                 subq.b  #1,(s_ring_anim_frame_timer).l
                 bne.s   @frame_ok

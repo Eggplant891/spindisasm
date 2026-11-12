@@ -1140,3 +1140,262 @@ OSD_ScrollMsgLoop_Opt2:
 @done:
                 jmp     loc_DF228
                 endc
+
+; ---------------------------------------------------------------------------
+; RunUpdate_Rings_Opt2 (OPT_RING_WRITES), entered by a jmp at the start of
+; RunUpdate_Rings_Opt. The same, except that a visible ring that kept its VDP
+; sprite does not queue its sprite table write when the write would be the
+; same as last update's: same screen position (kept in its game sprite) and
+; the animation frame did not advance. The VDP keeps sprite table entries,
+; so VRAM is unchanged; only the write queue in RAM differs. A newly
+; allocated VDP sprite is always written (a freed one has its tile cleared).
+; ---------------------------------------------------------------------------
+                if OPT_RING_WRITES
+
+RunUpdate_Rings_Opt2:
+                link    a6,#-8
+                movem.l d2-d7/a2-a5,-(sp)
+                move.w  #$8F02,($C00004).l
+                moveq   #0,d5                           ; bit 16: the animation frame changed
+                subq.b  #1,(s_ring_anim_frame_timer).l
+                bne.s   @frame_ok
+                bset    #16,d5
+                move.b  #4,(s_ring_anim_frame_timer).l
+                addq.b  #1,(s_ring_anim_frame).l
+                cmpi.b  #3,(s_ring_anim_frame).l
+                bls.s   @frame_ok
+                clr.b   (s_ring_anim_frame).l
+@frame_ok:
+                moveq   #0,d0
+                move.b  (s_ring_anim_frame).l,d0
+                movea.l #rom_ring_anim_frames,a0
+                moveq   #0,d1
+                move.b  (a0,d0.w),d1
+                add.w   d1,d1
+                movea.l #s_ring_sprite_id_array,a0
+                move.w  (a0,d1.w),d5                    ; d5 = tile of the frame
+                add.w   d0,d0
+                movea.l #rom_ring_anim_xoffsets,a0
+                move.w  (a0,d0.w),d3                    ; d3 = x offset of the frame
+                move.w  (s_camera_activation_bound_left).l,d4
+                movea.w (s_camera_activation_bound_right).l,a1
+                move.w  (s_camera_activation_bound_top).l,d6
+                move.w  (s_camera_activation_bound_bottom).l,d7
+                tst.w   (s_alternating_sprite_buffer_index_question).l
+                beq.s   @buffer_a
+                move.l  #s_sprite_buffer_B_size,RUR_SIZE_PTR(a6)
+                move.l  #s_sprite_buffer_B_unknown,RUR_QUEUE_BASE(a6)
+                bra.s   @buffer_set
+@buffer_a:
+                move.l  #s_sprite_buffer_A_size,RUR_SIZE_PTR(a6)
+                move.l  #s_sprite_buffer_A_unknown,RUR_QUEUE_BASE(a6)
+@buffer_set:
+                bsr.w   @reload
+                movea.l #s_ring_obj_array,a2
+                moveq   #0,d2
+                move.b  (s_level_num_rings).l,d2
+                subq.w  #1,d2
+                bmi.w   @done
+
+@loop:
+                tst.b   6(a2)                           ; collected?
+                bne.w   @collected
+                move.l  2(a2),d0                        ; x | y
+                cmp.w   d6,d0
+                ble.s   @off_screen
+                cmp.w   d7,d0
+                bge.s   @off_screen
+                swap    d0
+                cmp.w   a1,d0
+                bge.s   @off_screen
+                cmp.w   d4,d0
+                bgt.s   @on_screen
+@off_screen:
+                tst.b   1(a2)                           ; no VDP sprite since it was last off screen?
+                bne.w   @free
+@next:
+                addq.l  #8,a2
+                dbf     d2,@loop
+                bra.w   @done
+
+@on_screen:
+                moveq   #0,d0
+                move.b  (a2),d0
+                move.w  d0,d1
+                lsl.w   #2,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                add.w   d1,d0                           ; * sizeof(GameSprite) ($2C)
+                movea.l #s_active_sprite_array,a3
+                adda.w  d0,a3
+                lea     $E(a3),a5                       ; VDP sprite slot
+                move.b  #1,1(a2)                        ; ring may own a VDP sprite
+                cmpi.b  #$FF,(a5)
+                bne.s   @have_slot
+                bsr.w   @flush
+                jsr     GameSpriteList_DefragmentListQuestion
+                move.b  d0,(a5)
+                bsr.w   @reload
+                bra.s   @write                          ; a new VDP sprite: always queue its write
+@have_slot:
+                ; The VDP keeps sprite table entries, so the write can be left out
+                ; when the ring kept its VDP sprite and its screen position and
+                ; the animation frame (tile, x offset) are unchanged
+                move.w  2(a2),d1
+                sub.w   (s_camera_x_pos).l,d1
+                swap    d1
+                move.w  4(a2),d1
+                sub.w   (s_camera_y_pos).l,d1           ; d1 = screen x | y
+                cmp.l   (a3),d1
+                bne.s   @write
+                btst    #16,d5
+                bne.s   @write
+                moveq   #0,d0                           ; unchanged: the same RAM writes, no queued write
+                move.b  (a5),d0
+                lsl.w   #3,d0
+                movea.l #s_loaded_vdp_sprites,a0
+                adda.w  d0,a0
+                move.b  #5,4(a0)
+                move.w  4(a3),2(a0)
+                bra.w   @next
+@write:
+                moveq   #0,d0
+                move.b  (a5),d0
+                lsl.w   #3,d0
+                movea.l #s_loaded_vdp_sprites,a0
+                adda.w  d0,a0
+                move.w  2(a2),d1
+                sub.w   (s_camera_x_pos).l,d1
+                move.w  d1,(a3)
+                move.w  4(a2),d1
+                sub.w   (s_camera_y_pos).l,d1
+                move.w  d1,2(a3)
+                move.b  #5,4(a0)                        ; 1x1 tiles
+                moveq   #1,d1
+                move.l  d1,(a4)                         ; sprite table write
+                addi.w  #-$800,d0
+                move.w  d0,$C(a4)
+                move.w  2(a3),d0
+                addi.w  #$70,d0
+                move.w  d0,$E(a4)
+                move.w  (a3),d0
+                add.w   d3,d0
+                addi.w  #$78,d0
+                move.w  d0,$14(a4)
+                move.w  d5,$12(a4)
+                move.w  4(a3),2(a0)
+                lea     SPRITE_CMD_SIZE(a4),a4
+                addi.l  #$10000,d2
+                bra.w   @next
+
+
+@free:
+                clr.b   1(a2)
+                moveq   #0,d0
+                move.b  (a2),d0
+                move.w  d0,d1
+                lsl.w   #2,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                add.w   d1,d0
+                movea.l #s_active_sprite_array,a0
+                lea     $E(a0,d0.w),a5
+                cmpi.b  #$FF,(a5)
+                beq.w   @next
+                bsr.w   @flush
+                move.b  (a5),d0
+                move.l  d0,-(sp)
+                jsr     VDPSpriteArray_InitialiseEntry  ; queues its own write
+                addq.l  #4,sp
+                move.b  #$FF,(a5)
+                bsr.w   @reload
+                bra.w   @next
+
+@collected:
+                tst.b   7(a2)                           ; collect animation timer
+                beq.w   @next
+                moveq   #0,d0
+                move.b  (a2),d0
+                move.w  d0,d1
+                lsl.w   #2,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                add.w   d1,d0
+                movea.l #s_active_sprite_array,a3
+                adda.w  d0,a3
+                lea     $E(a3),a5
+                moveq   #0,d1
+                move.b  7(a2),d1
+                movea.l #rom_ring_collected_anim_frames,a0
+                move.b  (a0,d1.w),d1
+                andi.w  #$FF,d1
+                add.w   d1,d1
+                movea.l #$FF3CC0,a0
+                move.w  (a0,d1.w),d1                    ; tile of the collect frame
+                moveq   #0,d0
+                move.b  (a5),d0
+                lsl.w   #3,d0
+                movea.l #s_loaded_vdp_sprites,a0
+                adda.w  d0,a0
+                addi.w  #-$800,d0
+                move.w  d0,$C(a4)
+                move.w  2(a2),d0
+                sub.w   (s_camera_x_pos).l,d0
+                move.w  d0,(a3)
+                move.w  4(a2),d0
+                sub.w   (s_camera_y_pos).l,d0
+                move.w  d0,2(a3)
+                move.b  #5,4(a0)
+                moveq   #1,d0
+                move.l  d0,(a4)
+                move.w  2(a3),d0
+                addi.w  #$70,d0
+                move.w  d0,$E(a4)
+                move.w  (a3),d0
+                add.w   d3,d0
+                addi.w  #$78,d0
+                move.w  d0,$14(a4)
+                move.w  d1,$12(a4)
+                move.w  4(a3),2(a0)
+                lea     SPRITE_CMD_SIZE(a4),a4
+                addi.l  #$10000,d2
+                subq.b  #1,7(a2)
+                bne.w   @next
+                clr.b   (a2)
+                bsr.w   @flush
+                move.b  (a5),d0
+                move.l  d0,-(sp)
+                jsr     VDPSpriteArray_InitialiseEntry
+                addq.l  #4,sp
+                clr.l   $A(a3)
+                clr.b   7(a2)
+                bsr.w   @reload
+                bra.w   @next
+
+@done:
+                bsr.w   @flush
+                movem.l (sp)+,d2-d7/a2-a5
+                unlk    a6
+                rts
+
+; Add the writes queued since the last flush to the queue size. Uses a0.
+@flush:
+                swap    d2
+                tst.w   d2
+                beq.s   @flushed
+                movea.l RUR_SIZE_PTR(a6),a0
+                add.w   d2,(a0)
+                clr.w   d2
+@flushed:
+                swap    d2
+                rts
+
+; a4 = the end of the queue. Uses d0.
+@reload:
+                movea.l RUR_SIZE_PTR(a6),a4
+                move.w  (a4),d0
+                mulu.w  #SPRITE_CMD_SIZE,d0
+                movea.l RUR_QUEUE_BASE(a6),a4
+                adda.w  d0,a4
+                rts
+                endc

@@ -1501,3 +1501,122 @@ GameSprite_FindOrReserveFrame_Opt:
                 movem.l (sp)+,d4/d6/a2-a3
                 jmp     GameSprite_Update_LoopEnd
                 endc
+
+                if OPT_PIECE_QUEUE
+; ---------------------------------------------------------------------------
+; GameSprite_Update, new frame (from GameSprite_Update_LoopEnd): queue the
+; tile upload of every piece of the frame (the loop at loc_D7EF0), then go on
+; to loc_D7F82. The same queue entries and the same queue size as the
+; original. The queue position is worked out once, the per-piece maths is
+; 16-bit (it gives the same low words), and with OPT_SPRITE_DMA the lookup
+; of SpriteDMA_QueueTiles is done here, without saving registers per piece.
+; The queue size is added once at the end, after the entries are written.
+; Registers are left as loc_D7F82 needs them: it reloads everything.
+; ---------------------------------------------------------------------------
+
+GameSprite_QueuePieces_Opt:
+                move.w  -6(a6),d2                       ; var_6: pieces
+                ble.w   @done
+                movea.l -4(a6),a2                       ; var_4: piece records (x.w, y.w, h.b, w.b)
+                move.w  d2,d0
+                ext.l   d0
+                move.l  d0,d1
+                add.l   d0,d0
+                add.l   d1,d0
+                add.l   d0,d0
+                lea     (a2,d0.l),a5                    ; pixel data after the records
+                move.w  -$10(a6),d3                     ; var_10: first VRAM tile
+                tst.w   (s_alternating_sprite_buffer_index_question).l
+                beq.s   @buffer_a
+                movea.l #s_sprite_buffer_B_size,a1
+                movea.l #s_sprite_buffer_B_unknown,a3
+                bra.s   @have_buffer
+@buffer_a:
+                movea.l #s_sprite_buffer_A_size,a1
+                movea.l #s_sprite_buffer_A_unknown,a3
+@have_buffer:
+                move.l  a1,-(sp)
+                move.w  (a1),d0
+                move.w  d0,d1
+                add.w   d1,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                sub.w   d1,d0                           ; * 22
+                lea     (a3,d0.w),a3                    ; first queue entry
+                if OPT_SPRITE_DMA
+                lea     VDPSprites_PageIndex,a0
+                endc
+                subq.w  #1,d2
+
+@piece:
+                move.b  4(a2),d5
+                ext.w   d5                              ; height
+                move.b  5(a2),d6
+                ext.w   d6                              ; bytes per row
+                move.w  d3,$12(a3)                      ; VRAM tile
+                move.w  d6,d4
+                add.w   d4,d4
+                addq.w  #7,d4
+                asr.w   #3,d4                           ; width in tiles
+                move.w  d5,d7
+                addq.w  #7,d7
+                asr.w   #3,d7                           ; height in tiles
+                mulu.w  d4,d7
+                add.w   d7,d3                           ; the next piece's tile
+                if OPT_SPRITE_DMA
+                move.l  a5,d0
+                lsr.l   #8,d0                           ; page
+                cmpi.l  #VDPSprites_NumPages,d0
+                bhs.s   @copy                           ; past the export (or in RAM)
+                add.w   d0,d0
+                moveq   #0,d1
+                move.w  (a0,d0.w),d1                    ; first entry in the page
+                move.w  2(a0,d0.w),d4
+                sub.w   d1,d4                           ; entries in the page
+                beq.s   @copy
+                subq.w  #1,d4
+                move.l  d1,d0
+                add.l   d1,d1
+                add.l   d0,d1
+                add.l   d1,d1
+                add.l   d1,d1                           ; * VDPSPRITE_ENTRY_SIZE (12)
+                lea     VDPSprites_Lookup,a1
+                adda.l  d1,a1
+                move.w  4(a2),d0                        ; height, width
+@scan:
+                cmpa.l  (a1),a5
+                bne.s   @scan_next
+                cmp.w   4(a1),d0
+                beq.s   @dma
+@scan_next:
+                lea     VDPSPRITE_ENTRY_SIZE(a1),a1
+                dbf     d4,@scan
+                endc
+@copy:                                                  ; type 0: VDP_SendSpriteData copies it
+                clr.l   (a3)
+                move.l  a5,4(a3)
+                lea     4(a2),a1
+                move.l  a1,8(a3)
+                if OPT_SPRITE_DMA
+                bra.s   @queued
+@dma:                                                   ; type 3: one DMA of the converted block
+                moveq   #3,d0
+                move.l  d0,(a3)
+                move.l  8(a1),4(a3)
+                move.w  6(a1),8(a3)
+                endc
+@queued:
+                move.w  d5,d0
+                mulu.w  d6,d0
+                ext.l   d0
+                adda.l  d0,a5                           ; the next piece's pixel data
+                addq.l  #6,a2
+                lea     22(a3),a3
+                dbf     d2,@piece
+
+                movea.l (sp)+,a1
+                move.w  -6(a6),d0
+                add.w   d0,(a1)                         ; the queue size, + 1 per piece
+@done:
+                jmp     loc_D7F82
+                endc

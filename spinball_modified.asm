@@ -58,6 +58,7 @@ OPT_SHOWDOWN_COLLISION    = 1   ; Showdown collision object loop (src/levels/)
 OPT_OBJECT_OFFSETS        = 1   ; game object update list holds byte offsets, not numbers (src/levels/)
 OPT_ANIM_SLOT_LIMIT       = 1   ; level gameplay scans animated object slots only up to the highest allocated (needs FEATURE_ROAU)
 OPT_COLLISION_MULS        = 1   ; ResolveCollisionWithLineSegment: muls for its 16x16 products instead of Math_Multiply_u32
+OPT_PIECE_QUEUE           = 1   ; GameSprite_Update: new frame's tile upload queue loop, DMA lookup inline
 OPT_FRAME_POOL_WALK       = 1   ; GameSprite_Update: one walk of the sprite frame pool list to look a new frame up and reserve its tiles
 OPT_RING_WRITES           = 1   ; rings skip unchanged sprite table writes (VRAM identical; the write queue in RAM differs)
 OPT_OSD_REDRAW            = 1   ; OSD message redraw: blank fill and scroll loop (src/osd/, needs OPT_OSD_RENDER)
@@ -7965,8 +7966,12 @@ GameSprite_Update_LoopEnd:                              ; CODE XREF: GameSprite_
                 move.w  4(a2),var_10(a6)
                 clr.l   $24(a4)
                 clr.l   $28(a4)
+                if OPT_PIECE_QUEUE
+                jmp     GameSprite_QueuePieces_Opt ; queues the tile uploads, then loc_D7F82
+                else
                 move.w  var_6(a6),d0
                 ext.l   d0
+                endc
                 move.l  d0,d1
                 add.l   d0,d0
                 add.l   d1,d0

@@ -4,6 +4,7 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default OPT_SHOWDOWN_ZONE_LIST
                 feature_default OPT_SHOWDOWN_COLLISION
 
 ; =============== S U B R O U T I N E =======================================
@@ -109,7 +110,11 @@ loc_EA3CE:                              ; CODE XREF: RunPlayerCollision_Showdown
 
 loc_EA3DA:                              ; CODE XREF: RunPlayerCollision_Showdown+9DC↓j
                 if OPT_SHOWDOWN_COLLISION
+                if OPT_SHOWDOWN_ZONE_LIST
+                jmp     RunPlayerCollision_Showdown_Loop_Opt2 ; zone offsets list, x tested first (src/opt/opt_end.asm)
+                else
                 jmp     RunPlayerCollision_Showdown_Loop_Opt ; replaces move.w d6,d0 / ext.l d0 / add.l d0,d0
+                endc
                 else
                 move.w  d6,d0
                 ext.l   d0

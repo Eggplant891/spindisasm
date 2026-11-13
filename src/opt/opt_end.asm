@@ -1784,7 +1784,7 @@ RunUpdate_ToxicCaves_FrameIndex_Opt:
 ; ---------------------------------------------------------------------------
 
 RI_BASE                 = $FF68D4       ; to $FF74CB (3064 bytes)
-RI_END                  = $FF7200       ; (OBJ_LIST follows)
+RI_END                  = $FF7000       ; (ZONE_LIST and OBJ_LIST follow)
 RI_MAGIC                = $52494E47     ; 'RING'
 RI_LEVEL                = 4             ; word: s_current_level it was built for
 RI_COUNT                = 6             ; byte: s_level_num_rings it was built for
@@ -3239,4 +3239,118 @@ RunUpdate_LavaPowerhouse_LoopStart_Opt3:
                 lea     (a5,d0.l),a0
                 move.l  a0,-(sp)                        ; the end of the list
                 jmp     loc_E2F78                       ; the end test
+                endc
+
+                if OPT_SHOWDOWN_ZONE_LIST
+; ---------------------------------------------------------------------------
+; RunPlayerCollision_Showdown's object loop, second version
+; (OPT_SHOWDOWN_ZONE_LIST). Showdown has no per-tile object collision table:
+; the ball's zone is a range of the zone object list at $FFF10C (object
+; numbers), and every object in it is tested. Here a copy of that list with
+; byte offsets into s_game_object_array (ZONE_LIST, in the scratch area, after
+; the ring index) saves the multiply, and the box's x range is tested before
+; its y range is worked out. On a hit the registers are as before (a2 game
+; object, a4 box, a0 = (a2), d2/d5 box x, d4/d3 box y). The zone list is only
+; written by Showdown's level init ($FFF1E8 entries); the copy is rebuilt when
+; its signature (level, count) differs.
+; ---------------------------------------------------------------------------
+
+ZONE_LIST_HEADER        = $FF7000       ; long ZONE_LIST_MAGIC, word level, word count
+ZONE_LIST_MAGIC         = $5A4F4E45     ; 'ZONE'
+ZONE_LIST               = $FF7008       ; words, up to ZONE_LIST_MAX (to $FF7100)
+ZONE_LIST_MAX           = $7C
+
+RunPlayerCollision_Showdown_Loop_Opt2:
+                cmpi.l  #ZONE_LIST_MAGIC,(ZONE_LIST_HEADER).l
+                bne.s   @build
+                move.w  (s_current_level).l,d0
+                cmp.w   (ZONE_LIST_HEADER+4).l,d0
+                bne.s   @build
+                move.w  ($FFF1E8).l,d0
+                cmp.w   (ZONE_LIST_HEADER+6).l,d0
+                beq.s   @built
+@build:
+                bsr.w   ZoneList_Build
+                cmpi.l  #ZONE_LIST_MAGIC,(ZONE_LIST_HEADER).l
+                beq.s   @built
+                jmp     RunPlayerCollision_Showdown_Loop_Opt ; too many entries: the first version
+@built:
+                lea     (ZONE_LIST).l,a1
+@object:
+                move.w  d6,d0
+                add.w   d0,d0
+                move.w  (a1,d0.w),d0                    ; byte offset of the object
+                lea     (s_game_object_array).l,a2
+                adda.w  d0,a2
+                movea.l $1C(a2),a4                      ; collision box
+                move.l  a4,d0
+                beq.s   @next
+                tst.b   8(a2)
+                beq.s   @next
+                movea.l (a2),a0
+                move.w  8(a0),d2
+                move.w  d2,d5
+                add.w   (a4),d2
+                add.w   4(a4),d5
+                move.w  d2,d0                           ; max x > left
+                cmp.w   d5,d0
+                bgt.s   @max_x
+                move.w  d5,d0
+@max_x:
+                cmp.w   -$E(a6),d0
+                ble.s   @next
+                move.w  d2,d0                           ; min x < right
+                cmp.w   d5,d0
+                blt.s   @min_x
+                move.w  d5,d0
+@min_x:
+                cmp.w   -$A(a6),d0
+                bge.s   @next
+                move.w  $A(a0),d4
+                move.w  d4,d3
+                add.w   2(a4),d4
+                add.w   6(a4),d3
+                move.w  d4,d0                           ; max y > top
+                cmp.w   d3,d0
+                bgt.s   @max_y
+                move.w  d3,d0
+@max_y:
+                cmp.w   -$C(a6),d0
+                ble.s   @next
+                move.w  d4,d0                           ; min y < bottom
+                cmp.w   d3,d0
+                blt.s   @min_y
+                move.w  d3,d0
+@min_y:
+                cmp.w   -8(a6),d0
+                bge.s   @next
+                jmp     RunPlayerCollision_Showdown_Dispatch
+@next:
+                addq.w  #1,d6
+                cmp.w   d7,d6
+                blt.s   @object
+                jmp     RunPlayerCollision_Showdown_LoopDone
+
+; Build ZONE_LIST from the zone list. Keeps every register.
+ZoneList_Build:
+                movem.l d0-d1/a0-a1,-(sp)
+                clr.l   (ZONE_LIST_HEADER).l
+                move.w  ($FFF1E8).l,d1
+                cmpi.w  #ZONE_LIST_MAX,d1
+                bhi.s   @done                           ; does not fit: left without a signature
+                move.w  d1,(ZONE_LIST_HEADER+6).l
+                move.w  (s_current_level).l,(ZONE_LIST_HEADER+4).l
+                lea     ($FFF10C).l,a0
+                lea     (ZONE_LIST).l,a1
+                bra.s   @test
+@entry:
+                move.w  (a0)+,d0
+                mulu.w  #$22,d0                         ; sizeof(GameObject)
+                move.w  d0,(a1)+
+@test:
+                dbf     d1,@entry
+                move.l  #ZONE_LIST_MAGIC,(ZONE_LIST_HEADER).l
+@done:
+                movem.l (sp)+,d0-d1/a0-a1
+                rts
                 endc

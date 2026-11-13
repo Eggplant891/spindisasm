@@ -2695,3 +2695,85 @@ GameSprite_FindOrReserveFrame_Opt3:
 ; d5 for GameSprite a4. Does the original's three moves, then records the
 ; frame. Keeps every register.
                 endc
+
+                if OPT_GAMESPRITE_PROLOGUE
+; ---------------------------------------------------------------------------
+; GameSprite_Update, after GameSprite_Update_Opt found the call is not its
+; fast case (and did the link and movem): the original set-up from
+; GameSprite_Update_Body to loc_D7DDA / loc_D7F82, in registers. The same
+; frame variables (var_4, var_6, var_E, var_10, var_11, var_16) and registers
+; (a4, d2, d4, d5) are set; a refresh request ($3FFF) runs the original.
+; ---------------------------------------------------------------------------
+
+GameSprite_Update_Prologue_Opt:
+                movea.l 8(a6),a4                        ; arg_0: the GameSprite
+                move.l  $A(a4),d0                       ; frame asset
+                beq.w   @exit
+                move.w  $E(a6),d4                       ; arg_6: frame header
+                cmpi.w  #$3FFF,d4
+                beq.w   @original                       ; refresh request
+                andi.w  #$3FFF,d4
+                move.l  d0,-$16(a6)                     ; var_16
+                movea.l d0,a0
+                cmp.w   (a0),d4                         ; frame out of range
+                bge.w   @exit
+                ; var_E: palette (bits 13-15) and flip bits, as the original computes them
+                move.w  6(a4),d1
+                ror.w   #3,d1                           ; = lsl.w #13
+                andi.w  #$E000,d1
+                tst.b   $E(a6)
+                bpl.s   @no_hflip
+                addi.w  #$800,d1
+@no_hflip:
+                btst    #6,$E(a6)
+                beq.s   @no_vflip
+                addi.w  #$1000,d1
+@no_vflip:
+                move.w  d1,-$E(a6)                      ; var_E
+                ; the frame's piece list: long offsets if bit 1 of the asset flags, else words
+                moveq   #0,d1
+                move.w  d4,d1
+                btst    #1,3(a0)
+                beq.s   @word_table
+                add.l   d1,d1
+                add.l   d1,d1
+                move.l  4(a0,d1.l),d0
+                bra.s   @have_offset
+@word_table:
+                add.l   d1,d1
+                moveq   #0,d0
+                move.w  4(a0,d1.l),d0
+@have_offset:
+                add.l   a0,d0
+                movea.l d0,a1
+                move.w  (a1)+,-6(a6)                    ; var_6: pieces
+                move.w  (a1)+,d2                        ; tiles
+                move.l  a1,-4(a6)                       ; var_4: the first piece
+                moveq   #0,d5
+                move.w  d4,d5
+                add.l   a0,d5                           ; d5: frame address, as the original
+                ; var_11: the same frame, and it still has a node
+                move.w  8(a4),d0
+                andi.w  #$3FFF,d0
+                cmp.w   d4,d0
+                bne.s   @new_frame
+                cmpi.b  #$FF,$22(a4)
+                beq.s   @new_frame
+                move.b  #1,-$11(a6)
+                moveq   #0,d0
+                move.b  $22(a4),d0
+                lsl.w   #4,d0
+                movea.l #$FF4248,a0
+                move.w  (a0,d0.w),-$10(a6)              ; var_10: its first tile
+                jmp     loc_D7F82
+@new_frame:
+                clr.b   -$11(a6)
+                moveq   #0,d0
+                moveq   #0,d1
+                move.w  d4,d1
+                jmp     loc_D7DDA
+@exit:
+                jmp     loc_D8152
+@original:
+                jmp     GameSprite_Update_Body
+                endc

@@ -65,6 +65,7 @@ OPT_PIECE_QUEUE           = 1   ; GameSprite_Update: new frame's tile upload que
 OPT_FRAME_POOL_WALK       = 1   ; GameSprite_Update: one walk of the sprite frame pool list to look a new frame up and reserve its tiles
 OPT_FRAME_POOL_HASH       = 1   ; GameSprite_Update: frames in the pool found with a hash table at $FFF900 (needs OPT_FRAME_POOL_WALK)
 OPT_FRAME_POOL_FIT        = 1   ; GameSprite_Update: per-size start points for the pool's first-fit walk at $FFFA04 (needs OPT_FRAME_POOL_HASH)
+OPT_GAMESPRITE_PROLOGUE   = 1   ; GameSprite_Update: a new frame's header set-up in registers (needs OPT_GAMESPRITE_UPDATE)
 OPT_RING_WRITES           = 1   ; rings skip unchanged sprite table writes (VRAM identical; the write queue in RAM differs)
 OPT_RING_INDEX            = 1   ; rings: per-band ring lists in the scratch area at $FF68D4 (needs OPT_RING_WRITES)
 OPT_OSD_REDRAW            = 1   ; OSD message redraw: blank fill and scroll loop (src/osd/, needs OPT_OSD_RENDER)

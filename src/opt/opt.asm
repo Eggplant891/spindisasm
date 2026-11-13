@@ -560,7 +560,11 @@ GameSprite_Update_Opt:
 @original:
                 link    a6,#-$18
                 movem.l d2-d7/a2-a5,-(sp)
+                if OPT_GAMESPRITE_PROLOGUE
+                jmp     GameSprite_Update_Prologue_Opt ; the same set-up in registers (src/opt/opt_end.asm)
+                else
                 jmp     GameSprite_Update_Body
+                endc
 @return:
                 rts
 

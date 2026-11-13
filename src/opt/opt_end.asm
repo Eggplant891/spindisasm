@@ -1784,7 +1784,7 @@ RunUpdate_ToxicCaves_FrameIndex_Opt:
 ; ---------------------------------------------------------------------------
 
 RI_BASE                 = $FF68D4       ; to $FF74CB (3064 bytes)
-RI_END                  = $FF74CC
+RI_END                  = $FF7200       ; (OBJ_LIST follows)
 RI_MAGIC                = $52494E47     ; 'RING'
 RI_LEVEL                = 4             ; word: s_current_level it was built for
 RI_COUNT                = 6             ; byte: s_level_num_rings it was built for
@@ -3127,4 +3127,116 @@ AnimObj_UpdateActivationStates_Pass2b:
                 lea     8(sp),sp
                 movem.l (sp)+,d2-d7/a2-a6
                 rts
+                endc
+
+                if OPT_OBJECT_ADDRESSES
+; ---------------------------------------------------------------------------
+; Game object addresses for the level loops (OPT_OBJECT_ADDRESSES). The update
+; list (s_game_object_id_array) holds byte offsets into s_game_object_array
+; (OPT_OBJECT_OFFSETS); its RAM has other variables after the entries, so it
+; cannot hold longs. A copy with the objects' addresses is kept in the
+; decompression and cutscene scratch area, after the ring index, so the
+; Toxic Caves, Lava Powerhouse and The Machine loops read each object
+; straight from it. It is built at every level start, after the update list,
+; and the loops check its signature and rebuild it if it is missing (a save
+; state from an earlier build, or after the bonus stage or a cutscene used
+; the area). Only the level init routines write the update list.
+; ---------------------------------------------------------------------------
+
+OBJ_LIST_HEADER         = $FF7200       ; long OBJ_LIST_MAGIC, word level, word count
+OBJ_LIST_MAGIC          = $4F424A4C     ; 'OBJL'
+OBJ_LIST                = $FF7208       ; longs, up to $7B entries (to $FF73F4)
+
+Level_InitialiseGameObjects_Opt2:
+                bsr.w   Level_InitialiseGameObjects_Opt
+                bra.s   ObjList_Build
+
+; Make sure OBJ_LIST matches the update list. Keeps every register.
+ObjList_Check:
+                cmpi.l  #OBJ_LIST_MAGIC,(OBJ_LIST_HEADER).l
+                bne.s   ObjList_Build
+                move.l  d0,-(sp)
+                move.w  (s_current_level).l,d0
+                cmp.w   (OBJ_LIST_HEADER+4).l,d0
+                bne.s   @rebuild
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                cmp.w   (OBJ_LIST_HEADER+6).l,d0
+                bne.s   @rebuild
+                move.l  (sp)+,d0
+                rts
+@rebuild:
+                move.l  (sp)+,d0
+                ; falls through
+
+; Build OBJ_LIST from the update list. Keeps every register.
+ObjList_Build:
+                movem.l d0-d1/a0-a1,-(sp)
+                move.l  #OBJ_LIST_MAGIC,(OBJ_LIST_HEADER).l
+                move.w  (s_current_level).l,(OBJ_LIST_HEADER+4).l
+                move.w  (s_level_num_game_objs_to_update).l,d1
+                move.w  d1,(OBJ_LIST_HEADER+6).l
+                cmpi.w  #$7B,d1
+                bls.s   @count_ok
+                clr.l   (OBJ_LIST_HEADER).l             ; too many: never matches (the loops then rebuild
+                moveq   #$7B,d1                         ; every update, with the first $7B; no level has
+@count_ok:                                              ; more than 107)
+                subq.w  #1,d1
+                bmi.s   @done
+                lea     (s_game_object_id_array).l,a0
+                lea     (OBJ_LIST).l,a1
+@entry:
+                moveq   #0,d0
+                move.w  (a0)+,d0
+                addi.l  #s_game_object_array,d0
+                move.l  d0,(a1)+
+                dbf     d1,@entry
+@done:
+                movem.l (sp)+,d0-d1/a0-a1
+                rts
+
+; The level loops' set-up, over OBJ_LIST
+RunUpdate_ToxicCaves_LoopStart_Opt2:
+                bsr.w   ObjList_Check
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                ext.l   d0
+                add.l   d0,d0
+                add.l   d0,d0
+                move.l  #OBJ_LIST,d4
+                add.l   d4,d0
+                move.l  d0,-(sp)                        ; the end of the list
+                jmp     loc_DB224                       ; the end test
+
+RunUpdate_ToxicCaves_FrameIndex_Opt2:
+                move.w  (s_frame_counter).l,d1
+                andi.w  #3,d1
+                move.b  d1,d0                           ; the animation number, as move.b d4,d0
+                add.w   d1,d1
+                add.w   d1,d1
+                ext.l   d1
+                move.l  #OBJ_LIST,d4
+                add.l   d1,d4                           ; entry frame_counter & 3
+                rts
+
+RunUpdate_TheMachine_LoopStart_Opt2:
+                bsr.w   ObjList_Check
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                ext.l   d0
+                add.l   d0,d0
+                add.l   d0,d0
+                move.l  #OBJ_LIST,d3
+                add.l   d3,d0
+                move.l  d0,-(sp)                        ; the end of the list
+                jmp     loc_EF44A                       ; the end test
+
+RunUpdate_LavaPowerhouse_LoopStart_Opt3:
+                bsr.w   ObjList_Check
+                clr.w   -2(a6)                          ; var_2, as the original
+                lea     (OBJ_LIST).l,a5
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                ext.l   d0
+                add.l   d0,d0
+                add.l   d0,d0
+                lea     (a5,d0.l),a0
+                move.l  a0,-(sp)                        ; the end of the list
+                jmp     loc_E2F78                       ; the end test
                 endc

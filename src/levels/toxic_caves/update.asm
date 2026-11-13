@@ -8,6 +8,7 @@
 
                 feature_default OPT_LEVEL_DISPATCH
                 feature_default OPT_TC_OBJECT_LOOP
+                feature_default OPT_OBJECT_ADDRESSES
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -24,7 +25,11 @@ RunUpdate_ToxicCaves:                              ; CODE XREF: RunCurrentLevelU
                 lea     (a0,d0.w),a0
                 movea.l a0,a4
                 if OPT_TC_OBJECT_LOOP
+                if OPT_OBJECT_ADDRESSES
+                jmp     RunUpdate_ToxicCaves_LoopStart_Opt2 ; d4 walks the list of object addresses
+                else
                 jmp     RunUpdate_ToxicCaves_LoopStart_Opt ; d4 walks the object list (src/opt/opt_end.asm)
+                endc
                 else
                 clr.w   d4
                 bra.w   loc_DB224
@@ -41,7 +46,11 @@ loc_D8F48:                              ; CODE XREF: RunUpdate_ToxicCaves+2308â†
                 if OPT_LEVEL_DISPATCH
                 if OPT_TC_OBJECT_LOOP
                 movea.l d4,a0                           ; d4 = the object's entry in the update list
+                if OPT_OBJECT_ADDRESSES
+                movea.l (a0),a0                         ; the list holds object addresses
+                else
                 move.w  (a0),d0
+                endc
                 else
                 add.w   d0,d0
                 movea.l #s_game_object_id_array,a0
@@ -53,8 +62,10 @@ loc_D8F48:                              ; CODE XREF: RunUpdate_ToxicCaves+2308â†
                 add.w   d1,d0
                 add.w   d0,d0                           ; * sizeof(GameObject) ($22)
                 endc                                    ; (OPT_OBJECT_OFFSETS: the list holds the offsets)
+                if OPT_OBJECT_ADDRESSES=0
                 movea.l #s_game_object_array,a0
                 adda.w  d0,a0
+                endc
                 movea.l a0,a2
                 movea.l (a2),a3
                 moveq   #0,d0
@@ -67,6 +78,9 @@ loc_D8F48:                              ; CODE XREF: RunUpdate_ToxicCaves+2308â†
                 jmp     off_D8F88(pc,d0.w)
                 if OPT_TC_OBJECT_LOOP
                 dcb.w   5,$FFFF                         ; for the shorter list read above
+                endc
+                if OPT_OBJECT_ADDRESSES
+                dcb.w   4,$FFFF                         ; for the base add left out above
                 endc
                 if OPT_OBJECT_OFFSETS
                 dcb.w   7,$FFFF
@@ -1371,7 +1385,11 @@ loc_D9E2E:                              ; CODE XREF: RunUpdate_ToxicCaves+F00â†‘
                 tst.l   4(a2)
                 beq.s   loc_D9EFE
                 if OPT_TC_OBJECT_LOOP
+                if OPT_OBJECT_ADDRESSES
+                jsr     RunUpdate_ToxicCaves_FrameIndex_Opt2 ; the same d0 low byte and loop position
+                else
                 jsr     RunUpdate_ToxicCaves_FrameIndex_Opt ; the same d0 low byte and loop position
+                endc
                 pea     (6).w
                 nop
                 nop
@@ -3042,7 +3060,11 @@ loc_DB21E:                              ; CODE XREF: RunUpdate_ToxicCaves+6BEâ†‘
 loc_DB222:                              ; CODE XREF: RunUpdate_ToxicCaves+58â†‘j
                                         ; RunUpdate_ToxicCaves+BAâ†‘j ...
                 if OPT_TC_OBJECT_LOOP
+                if OPT_OBJECT_ADDRESSES
+                addq.l  #4,d4                           ; the next entry
+                else
                 addq.l  #2,d4                           ; the next entry
+                endc
 loc_DB224:
                 cmp.l   (sp),d4                         ; the end of the list (pushed at the start)
                 blt.w   loc_D8F48

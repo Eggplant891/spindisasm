@@ -10,6 +10,8 @@
 
                 feature_default OPT_LP_OBJECT_LOOP
 
+                feature_default OPT_OBJECT_ADDRESSES
+
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
@@ -75,7 +77,11 @@ loc_E20E6:                              ; CODE XREF: RunUpdate_LavaPowerhouse+6E
 loc_E211E:                              ; CODE XREF: RunUpdate_LavaPowerhouse+62↑j
                                         ; RunUpdate_LavaPowerhouse+7A↑j ...
                 if OPT_LP_OBJECT_LOOP
+                if OPT_OBJECT_ADDRESSES
+                jmp     RunUpdate_LavaPowerhouse_LoopStart_Opt3 ; a5 walks the list of object addresses
+                else
                 jmp     RunUpdate_LavaPowerhouse_LoopStart_Opt2 ; a5 walks the object list (src/opt/opt_end.asm)
+                endc
                 nop                             ; keeps the size of the two below
                 else
                 clr.w   var_2(a6)
@@ -92,7 +98,11 @@ loc_E2126:                              ; CODE XREF: RunUpdate_LavaPowerhouse+F1
                 endc
                 if OPT_LEVEL_DISPATCH
                 if OPT_LP_OBJECT_LOOP
+                if OPT_OBJECT_ADDRESSES
+                movea.l (a5)+,a0                        ; the list holds object addresses
+                else
                 move.w  (a5)+,d0                        ; a5 = the object's entry in the update list
+                endc
                 else
                 add.w   d0,d0
                 movea.l #s_game_object_id_array,a0
@@ -105,8 +115,10 @@ RunUpdate_LavaPowerhouse_HaveObject:                    ; d0 = the object's entr
                 add.w   d1,d0
                 add.w   d0,d0                           ; * sizeof(GameObject) ($22)
                 endc                                    ; (OPT_OBJECT_OFFSETS: the list holds the offsets)
+                if OPT_OBJECT_ADDRESSES=0
                 movea.l #s_game_object_array,a0
                 adda.w  d0,a0
+                endc
                 movea.l a0,a2
                 movea.l (a2),a3
                 moveq   #0,d0
@@ -120,6 +132,9 @@ RunUpdate_LavaPowerhouse_HaveObject:                    ; d0 = the object's entr
                 jmp     off_E216A(pc,d0.w)
                 if OPT_LP_OBJECT_LOOP
                 dcb.w   7,$FFFF                         ; for the shorter list read above
+                endc
+                if OPT_OBJECT_ADDRESSES
+                dcb.w   4,$FFFF                         ; for the base add left out above
                 endc
                 if OPT_OBJECT_OFFSETS
                 dcb.w   7,$FFFF

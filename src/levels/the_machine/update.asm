@@ -12,6 +12,8 @@
 
                 feature_default OPT_TM_VISIBILITY
 
+                feature_default OPT_OBJECT_ADDRESSES
+
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
@@ -49,7 +51,11 @@ loc_EDE00:                              ; DATA XREF: ROM:00010D14â†‘o
                 addi.w  #$15C,d0
                 move.w  d0,var_4(a6)
                 if OPT_TM_OBJECT_LOOP
+                if OPT_OBJECT_ADDRESSES
+                jmp     RunUpdate_TheMachine_LoopStart_Opt2 ; d3 walks the list of object addresses
+                else
                 jmp     RunUpdate_TheMachine_LoopStart_Opt ; d3 walks the object list (src/opt/opt_end.asm)
+                endc
                 else
                 clr.w   d3
                 bra.w   loc_EF44A
@@ -66,7 +72,11 @@ loc_EDE50:                              ; CODE XREF: RunUpdate_TheMachine+165Eâ†
                 if OPT_LEVEL_DISPATCH
                 if OPT_TM_OBJECT_LOOP
                 movea.l d3,a0                           ; d3 = the object's entry in the update list
+                if OPT_OBJECT_ADDRESSES
+                movea.l (a0),a0                         ; the list holds object addresses
+                else
                 move.w  (a0),d0
+                endc
                 else
                 add.w   d0,d0
                 movea.l #s_game_object_id_array,a0
@@ -78,8 +88,10 @@ loc_EDE50:                              ; CODE XREF: RunUpdate_TheMachine+165Eâ†
                 add.w   d1,d0
                 add.w   d0,d0                           ; * sizeof(GameObject) ($22)
                 endc                                    ; (OPT_OBJECT_OFFSETS: the list holds the offsets)
+                if OPT_OBJECT_ADDRESSES=0
                 movea.l #s_game_object_array,a0
                 adda.w  d0,a0
+                endc
                 movea.l a0,a2
                 movea.l (a2),a3
                 moveq   #0,d0
@@ -93,6 +105,9 @@ loc_EDE50:                              ; CODE XREF: RunUpdate_TheMachine+165Eâ†
                 jmp     off_EDE92(pc,d0.w)
                 if OPT_TM_OBJECT_LOOP
                 dcb.w   5,$FFFF                         ; for the shorter list read above
+                endc
+                if OPT_OBJECT_ADDRESSES
+                dcb.w   4,$FFFF                         ; for the base add left out above
                 endc
                 if OPT_OBJECT_OFFSETS
                 dcb.w   7,$FFFF
@@ -2169,7 +2184,11 @@ loc_EF442:                              ; CODE XREF: RunUpdate_TheMachine+62Aâ†‘
 loc_EF448:                              ; CODE XREF: RunUpdate_TheMachine+92â†‘j
                                         ; RunUpdate_TheMachine+E2â†‘j ...
                 if OPT_TM_OBJECT_LOOP
+                if OPT_OBJECT_ADDRESSES
+                addq.l  #4,d3                           ; the next entry
+                else
                 addq.l  #2,d3                           ; the next entry
+                endc
 loc_EF44A:
                 cmp.l   (sp),d3                         ; the end of the list (pushed at the start)
                 blt.w   loc_EDE50

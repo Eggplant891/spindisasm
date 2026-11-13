@@ -1124,7 +1124,10 @@ RUR_SIZE_PTR            = -4            ; long: s_sprite_buffer_A/B_size
 RUR_QUEUE_BASE          = -8            ; long: s_sprite_buffer_A/B_unknown
 
 RunUpdate_Rings_Opt:
-                if OPT_RING_WRITES
+                if OPT_RING_INDEX
+                jmp     RunUpdate_Rings_Opt3    ; the same, with the ring band index (src/opt/opt_end.asm)
+                dc.w    $FFFF
+                elseif OPT_RING_WRITES
                 jmp     RunUpdate_Rings_Opt2    ; replaces link a6,#-8 / movem.l d2-d7/a2-a5,-(sp) (src/opt/opt_end.asm)
                 dc.w    $FFFF
                 else

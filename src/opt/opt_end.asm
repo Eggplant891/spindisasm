@@ -1744,3 +1744,508 @@ RunUpdate_ToxicCaves_FrameIndex_Opt:
                 add.l   d1,d4                           ; entry frame_counter & 3
                 rts
                 endc
+
+                if OPT_RING_INDEX
+; ---------------------------------------------------------------------------
+; Ring band index (OPT_RING_INDEX). RunUpdate_Rings_Opt3 is RunUpdate_Rings_Opt2
+; (OPT_RING_WRITES), entered by the same jmp, except that it runs a list of
+; rings instead of the whole ring array: each entry is the low word of a
+; ring's address, so reading the next ring costs what stepping through the
+; array did. The full list holds every ring; the level is split into
+; 128-pixel bands by the camera's top activation bound, and a band's list
+; holds, in ring order, the rings whose y is within RI_MARGIN of the range in
+; which they can be on screen while the top bound is in the band (the bounds
+; are 300 pixels apart).
+; A ring outside the current band's list is off screen, and the original does
+; nothing for it unless it owns a VDP sprite (freed when it goes off screen)
+; or plays its collect animation (once collected, only the animation timer
+; counts: the original keeps a collected ring's sprite flag but never looks
+; at it again). So a band's list gives the same results as
+; the full array as long as every ring that owns a sprite or is animating is
+; in it ("active"): a ring only gets a sprite while on screen, and is only
+; collected by the player, on screen, so a ring that becomes active is always
+; in the list being run. When the band changes, the rings of the old band's
+; list are checked: if none of the active ones are outside the new band's
+; list, the new list is used at once (with RI_MARGIN = one band, rings that
+; own a sprite never are, after a move to the next band); otherwise the full
+; list is run, and the band lists are used again once no active ring is
+; outside the band's list (RingIndex_AfterFull).
+; The index lives in the decompression and cutscene scratch area, which no
+; level uses (the bonus stage and cutscenes do). Rings are a fixed list per
+; level, so it is built at the first ring update of a level, and again
+; whenever the level or the number of rings differs from what it was built
+; for (Ring_InitialiseGlobalData clears the rings and Ring_CreateInstance adds
+; them).
+; ---------------------------------------------------------------------------
+
+RI_BASE                 = $FF68D4       ; to $FF74CB (3064 bytes)
+RI_END                  = $FF74CC
+RI_MAGIC                = $52494E47     ; 'RING'
+RI_LEVEL                = 4             ; word: s_current_level it was built for
+RI_COUNT                = 6             ; byte: s_level_num_rings it was built for
+RI_FLAGS                = 7             ; byte: bit 0 = the band lists did not fit
+RI_LAST_BAND            = 8             ; word: band whose list holds every active ring, or -1
+RI_NUM_BANDS            = $A            ; word
+RI_MAX_BANDS            = 56
+RI_OFFSETS              = $C            ; words: each band list's offset from RI_BASE, then the end
+RI_FULL_LIST            = RI_OFFSETS+(RI_MAX_BANDS+1)*2 ; every ring, $51 words at most
+RI_LISTS                = RI_FULL_LIST+$51*2
+RI_BAND_SHIFT           = 7             ; 128-pixel bands
+RI_MARGIN               = 128
+RI_BOUNDS_HEIGHT        = $12C          ; bottom activation bound - top bound
+RUR_RIGHT               = -10           ; word: right activation bound
+RUR_FULL                = -12           ; byte: 1 = running the full list
+
+; d0 = the band of the camera's top activation bound, or -1 (N set) when the
+; band lists cannot be used. In: a0 = RI_BASE.
+RingIndex_Band:
+                btst    #0,RI_FLAGS(a0)
+                bne.s   @none
+                move.w  (s_camera_activation_bound_top).l,d0
+                addi.w  #1<<RI_BAND_SHIFT,d0
+                bmi.s   @none
+                asr.w   #RI_BAND_SHIFT,d0
+                cmp.w   RI_NUM_BANDS(a0),d0
+                bhs.s   @none
+                tst.w   d0
+                rts
+@none:
+                moveq   #-1,d0
+                rts
+
+; d4/d5 = the y range (exclusive) of band d0's list. Uses d0.
+RingIndex_BandRange:
+                lsl.w   #RI_BAND_SHIFT,d0
+                move.w  d0,d5
+                addi.w  #-(1<<RI_BAND_SHIFT)-RI_MARGIN,d0
+                move.w  d0,d4
+                addi.w  #RI_BOUNDS_HEIGHT+RI_MARGIN,d5
+                rts
+
+; Pick the list for this update (building the index first if needed):
+; a1 = the list, d2 = its length, RUR_FULL(a6) = 1 for the full list.
+; Uses d0-d1/a0.
+RingIndex_Select:
+                lea     (RI_BASE).l,a0
+                cmpi.l  #RI_MAGIC,(a0)
+                bne.s   @build
+                move.w  (s_current_level).l,d0
+                cmp.w   RI_LEVEL(a0),d0
+                bne.s   @build
+                move.b  (s_level_num_rings).l,d0
+                cmp.b   RI_COUNT(a0),d0
+                beq.s   @built
+@build:
+                bsr.w   RingIndex_Build
+@built:
+                bsr.w   RingIndex_Band
+                bmi.s   @full
+                move.w  RI_LAST_BAND(a0),d1
+                bmi.s   @full
+                cmp.w   d1,d0
+                beq.s   @band
+                bsr.w   RingIndex_CanSwitch             ; from band d1 to band d0?
+                bne.s   @full
+                move.w  d0,RI_LAST_BAND(a0)
+@band:
+                clr.b   RUR_FULL(a6)
+                add.w   d0,d0
+                move.w  RI_OFFSETS(a0,d0.w),d1
+                moveq   #0,d2
+                move.w  RI_OFFSETS+2(a0,d0.w),d2
+                sub.w   d1,d2
+                lsr.w   #1,d2
+                lea     (a0,d1.w),a1
+                rts
+@full:
+                move.b  #1,RUR_FULL(a6)
+                lea     RI_FULL_LIST(a0),a1
+                moveq   #0,d2
+                move.b  RI_COUNT(a0),d2
+                rts
+
+; Z set if no active ring of band d1's list is outside band d0's list.
+; Keeps d0 and d2-d7/a0-a6.
+RingIndex_CanSwitch:
+                movem.l d0/d2-d5/a1-a2,-(sp)
+                bsr.w   RingIndex_BandRange             ; d4/d5 = band d0's range
+                add.w   d1,d1
+                move.w  RI_OFFSETS(a0,d1.w),d0
+                move.w  RI_OFFSETS+2(a0,d1.w),d2
+                sub.w   d0,d2
+                lsr.w   #1,d2
+                lea     (a0,d0.w),a1
+                bsr.w   RingIndex_FindActiveOutside
+                movem.l (sp)+,d0/d2-d5/a1-a2
+                rts
+
+; Z clear if one of the d2 rings listed at a1 is active and outside the
+; range d4-d5. Uses d1-d2/a1-a2.
+RingIndex_FindActiveOutside:
+                bra.s   @test
+@ring:
+                movea.w (a1)+,a2
+                move.w  4(a2),d1
+                cmp.w   d4,d1
+                ble.s   @outside
+                cmp.w   d5,d1
+                blt.s   @test
+@outside:
+                tst.b   6(a2)
+                bne.s   @collected
+                tst.b   1(a2)
+                bne.s   @found                          ; may own a VDP sprite
+                bra.s   @test
+@collected:                                             ; (its sprite flag no longer counts)
+                tst.b   7(a2)
+                bne.s   @found                          ; collect animation
+@test:
+                dbf     d2,@ring
+                moveq   #0,d1                           ; Z set: none
+                rts
+@found:
+                moveq   #1,d1                           ; Z clear
+                rts
+
+; After the full list: the band lists can be used from the next update if no
+; active ring is outside the current band's list. Uses d0-d1/a0-a2.
+RingIndex_AfterFull:
+                movem.l d2/d4-d5,-(sp)
+                lea     (RI_BASE).l,a0
+                bsr.w   RingIndex_Band
+                bmi.s   @no
+                move.w  d0,d2
+                bsr.w   RingIndex_BandRange
+                move.w  d2,-(sp)
+                lea     RI_FULL_LIST(a0),a1
+                moveq   #0,d2
+                move.b  RI_COUNT(a0),d2
+                bsr.w   RingIndex_FindActiveOutside
+                movea.w (sp)+,a2                        ; (movea keeps the flags)
+                bne.s   @no
+                move.w  a2,RI_LAST_BAND(a0)
+                movem.l (sp)+,d2/d4-d5
+                rts
+@no:
+                move.w  #-1,RI_LAST_BAND(a0)
+                movem.l (sp)+,d2/d4-d5
+                rts
+
+; Build the index for the current level and rings. In: a0 = RI_BASE; keeps
+; every register.
+RingIndex_Build:
+                movem.l d0-d7/a0-a3,-(sp)
+                movea.l a0,a3
+                move.l  #RI_MAGIC,(a3)
+                move.w  (s_current_level).l,RI_LEVEL(a3)
+                moveq   #0,d2
+                move.b  (s_level_num_rings).l,d2
+                move.b  d2,RI_COUNT(a3)
+                clr.b   RI_FLAGS(a3)
+                move.w  #-1,RI_LAST_BAND(a3)
+                ; the full list
+                lea     RI_FULL_LIST(a3),a1
+                lea     (s_ring_obj_array).l,a0
+                move.w  d2,d0
+                bra.s   @full_test
+@full_ring:
+                move.w  a0,(a1)+
+                addq.l  #8,a0
+@full_test:
+                dbf     d0,@full_ring
+                ; the bands
+                move.w  (s_current_level_camera_max_y).l,d7
+                addi.w  #-$1A+(1<<RI_BAND_SHIFT),d7     ; the highest top bound, + one band
+                bmi.s   @too_big
+                asr.w   #RI_BAND_SHIFT,d7
+                addq.w  #1,d7                           ; bands
+                cmpi.w  #RI_MAX_BANDS,d7
+                bhi.s   @too_big
+                move.w  d7,RI_NUM_BANDS(a3)
+                lea     RI_OFFSETS(a3),a1
+                lea     RI_LISTS(a3),a2
+                moveq   #0,d6                           ; band
+@band:
+                move.l  a2,d0
+                sub.l   a3,d0
+                move.w  d0,(a1)+
+                move.w  d6,d0
+                bsr.w   RingIndex_BandRange             ; d4/d5
+                lea     (s_ring_obj_array).l,a0
+                move.w  d2,d3
+                bra.s   @ring_test
+@ring:
+                move.w  4(a0),d0
+                cmp.w   d4,d0
+                ble.s   @ring_next
+                cmp.w   d5,d0
+                bge.s   @ring_next
+                cmpa.l  #RI_END,a2
+                bhs.s   @too_big
+                move.w  a0,(a2)+
+@ring_next:
+                addq.l  #8,a0
+@ring_test:
+                dbf     d3,@ring
+                addq.w  #1,d6
+                cmp.w   d7,d6
+                blt.s   @band
+                move.l  a2,d0
+                sub.l   a3,d0
+                move.w  d0,(a1)
+                movem.l (sp)+,d0-d7/a0-a3
+                rts
+@too_big:
+                bset    #0,RI_FLAGS(a3)                 ; the full list is still there
+                movem.l (sp)+,d0-d7/a0-a3
+                rts
+
+RunUpdate_Rings_Opt3:
+                link    a6,#-12
+                movem.l d2-d7/a2-a5,-(sp)
+                move.w  #$8F02,($C00004).l
+                moveq   #0,d5                           ; bit 16: the animation frame changed
+                subq.b  #1,(s_ring_anim_frame_timer).l
+                bne.s   @frame_ok
+                bset    #16,d5
+                move.b  #4,(s_ring_anim_frame_timer).l
+                addq.b  #1,(s_ring_anim_frame).l
+                cmpi.b  #3,(s_ring_anim_frame).l
+                bls.s   @frame_ok
+                clr.b   (s_ring_anim_frame).l
+@frame_ok:
+                moveq   #0,d0
+                move.b  (s_ring_anim_frame).l,d0
+                movea.l #rom_ring_anim_frames,a0
+                moveq   #0,d1
+                move.b  (a0,d0.w),d1
+                add.w   d1,d1
+                movea.l #s_ring_sprite_id_array,a0
+                move.w  (a0,d1.w),d5                    ; d5 = tile of the frame
+                add.w   d0,d0
+                movea.l #rom_ring_anim_xoffsets,a0
+                move.w  (a0,d0.w),d3                    ; d3 = x offset of the frame
+                move.w  (s_camera_activation_bound_left).l,d4
+                move.w  (s_camera_activation_bound_right).l,RUR_RIGHT(a6)
+                move.w  (s_camera_activation_bound_top).l,d6
+                move.w  (s_camera_activation_bound_bottom).l,d7
+                tst.w   (s_alternating_sprite_buffer_index_question).l
+                beq.s   @buffer_a
+                move.l  #s_sprite_buffer_B_size,RUR_SIZE_PTR(a6)
+                move.l  #s_sprite_buffer_B_unknown,RUR_QUEUE_BASE(a6)
+                bra.s   @buffer_set
+@buffer_a:
+                move.l  #s_sprite_buffer_A_size,RUR_SIZE_PTR(a6)
+                move.l  #s_sprite_buffer_A_unknown,RUR_QUEUE_BASE(a6)
+@buffer_set:
+                bsr.w   @reload
+                bsr.w   RingIndex_Select                ; a1 = the list to run, d2 = its length
+                subq.w  #1,d2
+                bmi.w   @end
+
+@loop:
+                movea.w (a1)+,a2                        ; the next ring
+                tst.b   6(a2)                           ; collected?
+                bne.w   @collected
+                move.l  2(a2),d0                        ; x | y
+                cmp.w   d6,d0
+                ble.s   @off_screen
+                cmp.w   d7,d0
+                bge.s   @off_screen
+                swap    d0
+                cmp.w   RUR_RIGHT(a6),d0
+                bge.s   @off_screen
+                cmp.w   d4,d0
+                bgt.s   @on_screen
+@off_screen:
+                tst.b   1(a2)                           ; no VDP sprite since it was last off screen?
+                bne.w   @free
+@next:
+                dbf     d2,@loop
+@end:
+                tst.b   RUR_FULL(a6)
+                beq.w   @done
+                bsr.w   RingIndex_AfterFull
+                bra.w   @done
+
+@on_screen:
+                moveq   #0,d0
+                move.b  (a2),d0
+                move.w  d0,d1
+                lsl.w   #2,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                add.w   d1,d0                           ; * sizeof(GameSprite) ($2C)
+                movea.l #s_active_sprite_array,a3
+                adda.w  d0,a3
+                lea     $E(a3),a5                       ; VDP sprite slot
+                move.b  #1,1(a2)                        ; ring may own a VDP sprite
+                cmpi.b  #$FF,(a5)
+                bne.s   @have_slot
+                bsr.w   @flush
+                jsr     GameSpriteList_DefragmentListQuestion
+                move.b  d0,(a5)
+                bsr.w   @reload
+                bra.s   @write                          ; a new VDP sprite: always queue its write
+@have_slot:
+                ; The VDP keeps sprite table entries, so the write can be left out
+                ; when the ring kept its VDP sprite and its screen position and
+                ; the animation frame (tile, x offset) are unchanged
+                move.w  2(a2),d1
+                sub.w   (s_camera_x_pos).l,d1
+                swap    d1
+                move.w  4(a2),d1
+                sub.w   (s_camera_y_pos).l,d1           ; d1 = screen x | y
+                cmp.l   (a3),d1
+                bne.s   @write
+                btst    #16,d5
+                bne.s   @write
+                moveq   #0,d0                           ; unchanged: the same RAM writes, no queued write
+                move.b  (a5),d0
+                lsl.w   #3,d0
+                movea.l #s_loaded_vdp_sprites,a0
+                adda.w  d0,a0
+                move.b  #5,4(a0)
+                move.w  4(a3),2(a0)
+                bra.w   @next
+@write:
+                moveq   #0,d0
+                move.b  (a5),d0
+                lsl.w   #3,d0
+                movea.l #s_loaded_vdp_sprites,a0
+                adda.w  d0,a0
+                move.w  2(a2),d1
+                sub.w   (s_camera_x_pos).l,d1
+                move.w  d1,(a3)
+                move.w  4(a2),d1
+                sub.w   (s_camera_y_pos).l,d1
+                move.w  d1,2(a3)
+                move.b  #5,4(a0)                        ; 1x1 tiles
+                moveq   #1,d1
+                move.l  d1,(a4)                         ; sprite table write
+                addi.w  #-$800,d0
+                move.w  d0,$C(a4)
+                move.w  2(a3),d0
+                addi.w  #$70,d0
+                move.w  d0,$E(a4)
+                move.w  (a3),d0
+                add.w   d3,d0
+                addi.w  #$78,d0
+                move.w  d0,$14(a4)
+                move.w  d5,$12(a4)
+                move.w  4(a3),2(a0)
+                lea     SPRITE_CMD_SIZE(a4),a4
+                addi.l  #$10000,d2
+                bra.w   @next
+
+
+@free:
+                clr.b   1(a2)
+                moveq   #0,d0
+                move.b  (a2),d0
+                move.w  d0,d1
+                lsl.w   #2,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                add.w   d1,d0
+                movea.l #s_active_sprite_array,a0
+                lea     $E(a0,d0.w),a5
+                cmpi.b  #$FF,(a5)
+                beq.w   @next
+                bsr.w   @flush
+                move.b  (a5),d0
+                move.l  d0,-(sp)
+                jsr     VDPSpriteArray_InitialiseEntry  ; queues its own write
+                addq.l  #4,sp
+                move.b  #$FF,(a5)
+                bsr.w   @reload
+                bra.w   @next
+
+@collected:
+                tst.b   7(a2)                           ; collect animation timer
+                beq.w   @next
+                moveq   #0,d0
+                move.b  (a2),d0
+                move.w  d0,d1
+                lsl.w   #2,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                add.w   d1,d0
+                movea.l #s_active_sprite_array,a3
+                adda.w  d0,a3
+                lea     $E(a3),a5
+                moveq   #0,d1
+                move.b  7(a2),d1
+                movea.l #rom_ring_collected_anim_frames,a0
+                move.b  (a0,d1.w),d1
+                andi.w  #$FF,d1
+                add.w   d1,d1
+                movea.l #$FF3CC0,a0
+                move.w  (a0,d1.w),d1                    ; tile of the collect frame
+                moveq   #0,d0
+                move.b  (a5),d0
+                lsl.w   #3,d0
+                movea.l #s_loaded_vdp_sprites,a0
+                adda.w  d0,a0
+                addi.w  #-$800,d0
+                move.w  d0,$C(a4)
+                move.w  2(a2),d0
+                sub.w   (s_camera_x_pos).l,d0
+                move.w  d0,(a3)
+                move.w  4(a2),d0
+                sub.w   (s_camera_y_pos).l,d0
+                move.w  d0,2(a3)
+                move.b  #5,4(a0)
+                moveq   #1,d0
+                move.l  d0,(a4)
+                move.w  2(a3),d0
+                addi.w  #$70,d0
+                move.w  d0,$E(a4)
+                move.w  (a3),d0
+                add.w   d3,d0
+                addi.w  #$78,d0
+                move.w  d0,$14(a4)
+                move.w  d1,$12(a4)
+                move.w  4(a3),2(a0)
+                lea     SPRITE_CMD_SIZE(a4),a4
+                addi.l  #$10000,d2
+                subq.b  #1,7(a2)
+                bne.w   @next
+                clr.b   (a2)
+                bsr.w   @flush
+                move.b  (a5),d0
+                move.l  d0,-(sp)
+                jsr     VDPSpriteArray_InitialiseEntry
+                addq.l  #4,sp
+                clr.l   $A(a3)
+                clr.b   7(a2)
+                bsr.w   @reload
+                bra.w   @next
+
+@done:
+                bsr.w   @flush
+                movem.l (sp)+,d2-d7/a2-a5
+                unlk    a6
+                rts
+
+; Add the writes queued since the last flush to the queue size. Uses a0.
+@flush:
+                swap    d2
+                tst.w   d2
+                beq.s   @flushed
+                movea.l RUR_SIZE_PTR(a6),a0
+                add.w   d2,(a0)
+                clr.w   d2
+@flushed:
+                swap    d2
+                rts
+
+; a4 = the end of the queue. Uses d0.
+@reload:
+                movea.l RUR_SIZE_PTR(a6),a4
+                move.w  (a4),d0
+                mulu.w  #SPRITE_CMD_SIZE,d0
+                movea.l RUR_QUEUE_BASE(a6),a4
+                adda.w  d0,a4
+                rts
+                endc

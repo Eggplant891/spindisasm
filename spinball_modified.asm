@@ -64,6 +64,7 @@ OPT_LP_OBJECT_LOOP        = 1   ; RunUpdate_LavaPowerhouse: a5 walks the object 
 OPT_PIECE_QUEUE           = 1   ; GameSprite_Update: new frame's tile upload queue loop, DMA lookup inline
 OPT_FRAME_POOL_WALK       = 1   ; GameSprite_Update: one walk of the sprite frame pool list to look a new frame up and reserve its tiles
 OPT_RING_WRITES           = 1   ; rings skip unchanged sprite table writes (VRAM identical; the write queue in RAM differs)
+OPT_RING_INDEX            = 1   ; rings: per-band ring lists in the scratch area at $FF68D4 (needs OPT_RING_WRITES)
 OPT_OSD_REDRAW            = 1   ; OSD message redraw: blank fill and scroll loop (src/osd/, needs OPT_OSD_RENDER)
 OPT_OSD_TILES             = 1   ; VBlank OSD message tile upload (VDP_UpdateOSDTileData, src/osd/render.asm)
 OPT_ANIM_ROUTINES         = 1   ; AnimObj_UpdateTemporaries, AnimObj_UpdateGameSprite, AnimObj_UpdateStateMachine (src/opt/opt_end.asm)

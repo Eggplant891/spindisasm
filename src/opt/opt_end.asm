@@ -843,9 +843,14 @@ GameSprite_RefreshVDPSpriteData_Opt:
                 move.l  d1,$24(a0)
                 bra.s   @unlinked
 @alone:                                                 ; no previous or next sprite
+                if OPT_FRAME_POOL_FIT
+                jsr     FPC_RefreshFree                 ; the same, and keeps the first-fit cache right
+                nop
+                else
                 tst.b   1(a1)
                 bne.s   @unlinked
                 clr.b   (a1)
+                endc
 @unlinked:
                 move.b  #$FF,$22(a2)
 @done:
@@ -2465,4 +2470,228 @@ FPH_Rebuild:
 @full:
                 movem.l (sp)+,d0-d3/a0-a2
                 rts
+                endc
+
+
+                if OPT_FRAME_POOL_FIT
+; ---------------------------------------------------------------------------
+; First-fit cache for the sprite frame pool (OPT_FRAME_POOL_FIT), used by
+; GameSprite_FindOrReserveFrame_Opt3 (GameSprite_FindOrReserveFrame_Opt2 with
+; the cache). The reserve takes the first free node, in list order, with at
+; least the tiles needed (rounded up to 4); the front of the list is mostly
+; small free pieces, so that walk was long. For each size up to FPC_SIZES*4
+; tiles, FPC_TABLE holds a node (and its first tile) before which no free
+; node has that many tiles: the walk for that size starts there, and moves it
+; up to the node it takes. Pool nodes stay in VRAM order along the list, so a
+; node that becomes free (freed by the sprite refresh, or the rest of a split)
+; only moves the start of each size it holds back to itself when it is before
+; that start. The cache is cleared when the original reserve runs (it can
+; merge free nodes) and when VDP_LoadSprites resets the pool. Next to the hash
+; table, under the stack.
+; ---------------------------------------------------------------------------
+
+FPC_VALID               = $FFFA04       ; byte: FPC_VALID_MARK when FPC_TABLE is right
+FPC_VALID_MARK          = $A5
+FPC_TABLE               = $FFFA08       ; FPC_SIZES entries (4, 8, ... tiles): word first tile, word node
+FPC_SIZES               = 16
+
+; SpriteFramePool_ReserveNumVDPSprites, after clearing the cache
+FPC_ReserveEntry:
+                clr.b   (FPC_VALID).l
+                movem.l d2-d6/a2-a4,-(sp)
+                move.l  $20+4(sp),d3
+                jmp     SpriteFramePool_ReserveNumVDPSprites_Body
+
+; VDP_LoadSprites, after clearing the cache
+FPC_PoolResetEntry:
+                clr.b   (FPC_VALID).l
+                movem.l d2-d4/a2-a3,-(sp)
+                movea.l #Util_ZeroMemory,a3
+                jmp     VDP_LoadSprites_Body
+
+; Every size starts at the head (node 0). In: a0 = the pool. Keeps every
+; register.
+FPC_Reset:
+                movem.l d0-d1/a1,-(sp)
+                lea     (FPC_TABLE).l,a1
+                move.w  4(a0),d1
+                swap    d1
+                clr.w   d1                              ; first tile of node 0 | node 0
+                moveq   #FPC_SIZES-1,d0
+@entry:
+                move.l  d1,(a1)+
+                dbf     d0,@entry
+                move.b  #FPC_VALID_MARK,(FPC_VALID).l
+                movem.l (sp)+,d0-d1/a1
+                rts
+
+; The sprite refresh's free: node a1 is freed unless it is kept (1(a1)).
+; Keeps every register.
+FPC_RefreshFree:
+                tst.b   1(a1)
+                bne.s   @kept
+                clr.b   (a1)
+                move.l  a0,-(sp)
+                movea.l a1,a0
+                bsr.s   FPC_NoteFree
+                movea.l (sp)+,a0
+@kept:
+                rts
+
+; Node a0 has just become free: it is the new start of every size it holds
+; whose start is after it. Keeps every register.
+FPC_NoteFree:
+                cmpi.b  #FPC_VALID_MARK,(FPC_VALID).l
+                bne.s   @done
+                movem.l d0-d2/a1,-(sp)
+                move.w  6(a0),d0
+                lsr.w   #2,d0                           ; sizes it holds
+                beq.s   @out
+                cmpi.w  #FPC_SIZES,d0
+                bls.s   @count_ok
+                moveq   #FPC_SIZES,d0
+@count_ok:
+                subq.w  #1,d0
+                move.l  a0,d1
+                subi.l  #s_vdp_sprite_pool,d1
+                lsr.w   #4,d1                           ; its number
+                move.w  4(a0),d2                        ; its first tile
+                lea     (FPC_TABLE).l,a1
+@size:
+                cmp.w   (a1),d2
+                bhs.s   @size_next                      ; not before the start
+                move.w  d2,(a1)
+                move.w  d1,2(a1)
+@size_next:
+                addq.l  #4,a1
+                dbf     d0,@size
+@out:
+                movem.l (sp)+,d0-d2/a1
+@done:
+                rts
+
+GameSprite_FindOrReserveFrame_Opt3:
+                cmpi.l  #FPH_MAGIC,(FPH_STATE).l
+                beq.s   @lookup
+                bsr.w   FPH_Rebuild
+                cmpi.l  #FPH_MAGIC,(FPH_STATE).l
+                bne.w   @single_walk
+@lookup:
+                movem.l d4/d6/a2-a3,-(sp)
+                move.l  d5,d1
+                FPH_HASH
+                lea     (FPH_TABLE).l,a1
+                lea     (s_vdp_sprite_pool).l,a0
+                moveq   #FPH_PROBES-1,d6
+@probe:
+                moveq   #0,d1
+                move.b  (a1,d0.w),d1
+                cmpi.b  #$FF,d1
+                beq.s   @not_found                      ; an empty slot ends the sequence
+                lsl.w   #4,d1
+                tst.b   (a0,d1.w)
+                beq.s   @probe_next                     ; node not used
+                cmp.l   8(a0,d1.w),d5
+                beq.s   @found
+@probe_next:
+                addq.w  #1,d0
+                andi.w  #$FF,d0
+                dbf     d6,@probe
+                bra.s   @not_found
+@found:
+                lsr.w   #4,d1
+                move.b  d1,d3
+                movem.l (sp)+,d4/d6/a2-a3
+                jmp     GameSprite_Update_FrameInPool
+
+; Not in the pool: the reserve's first pass takes the first free node, in
+; list order, big enough for the tiles (rounded up to 4)
+@not_found:
+                move.w  d2,d4
+                addq.w  #3,d4
+                andi.w  #$FFFC,d4
+                moveq   #-1,d6                          ; $FF: end of the list
+                movea.l a0,a1                           ; node 0 heads the list
+                ; first-fit cache: start where no earlier free node holds this size
+                suba.l  a3,a3
+                move.w  d4,d0
+                lsr.w   #2,d0
+                subq.w  #1,d0
+                cmpi.w  #FPC_SIZES,d0
+                bhs.s   @fit_test                       ; a size the cache does not hold: from the head
+                cmpi.b  #FPC_VALID_MARK,(FPC_VALID).l
+                beq.s   @cache_valid
+                bsr.w   FPC_Reset
+@cache_valid:
+                lea     (FPC_TABLE).l,a3
+                add.w   d0,d0
+                add.w   d0,d0
+                adda.w  d0,a3                           ; this size's entry: first tile, node
+                move.w  2(a3),d0
+                lsl.w   #4,d0
+                lea     (a0,d0.w),a1
+                bra.s   @fit_test
+@fit_next:
+                moveq   #0,d0
+                move.b  2(a1),d0
+                cmp.b   d6,d0
+                beq.w   @no_fit
+                lsl.w   #4,d0
+                lea     (a0,d0.w),a1
+@fit_test:
+                tst.b   (a1)
+                bne.s   @fit_next
+                move.w  6(a1),d1
+                sub.w   d4,d1
+                bmi.s   @fit_next
+                movea.l a1,a2
+                move.w  sr,-(sp)                        ; (the flags of sub.w d4,d1 are used below)
+                cmpa.w  #0,a3
+                beq.s   @cache_done
+                move.w  4(a2),(a3)                      ; this size's walks start at a2 now
+                move.l  a2,d0
+                sub.l   a0,d0
+                lsr.w   #4,d0
+                move.w  d0,2(a3)
+@cache_done:
+                move.w  (sp)+,ccr
+                ; split a2 as SpriteFramePool_ReserveNumVDPSprites does (d1 = tiles left)
+                beq.s   @take
+                moveq   #0,d0
+                move.b  (s_sprite_frame_pool_end).l,d0  ; first spare node
+                cmp.b   d6,d0
+                beq.s   @take
+                lsl.w   #4,d0
+                lea     (a0,d0.w),a3
+                clr.b   (a3)
+                move.b  2(a2),2(a3)
+                move.b  (s_sprite_frame_pool_end).l,2(a2)
+                move.b  3(a3),(s_sprite_frame_pool_end).l
+                move.w  4(a2),d0
+                add.w   d4,d0
+                move.w  d0,4(a3)
+                move.w  d1,6(a3)
+                move.w  d4,6(a2)
+                exg     a0,a3
+                bsr.w   FPC_NoteFree                    ; the rest is a new free node
+                exg     a0,a3
+@take:
+                move.b  #1,(a2)
+                clr.b   1(a2)
+                move.l  a2,d0
+                sub.l   a0,d0
+                lsr.w   #4,d0
+                move.b  d0,d3
+                movem.l (sp)+,d4/d6/a2-a3
+                jmp     GameSprite_Update_LoopEnd
+@no_fit:
+                movem.l (sp)+,d4/d6/a2-a3
+                jmp     loc_D7E2A                       ; the original reserve
+@single_walk:                                           ; (it does not keep the first-fit cache)
+                clr.b   (FPC_VALID).l
+                jmp     GameSprite_FindOrReserveFrame_Opt
+
+; GameSprite_Update_LoopEnd: a2 = the node (number d3.b) that now shows frame
+; d5 for GameSprite a4. Does the original's three moves, then records the
+; frame. Keeps every register.
                 endc

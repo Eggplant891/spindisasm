@@ -64,6 +64,7 @@ OPT_LP_OBJECT_LOOP        = 1   ; RunUpdate_LavaPowerhouse: a5 walks the object 
 OPT_PIECE_QUEUE           = 1   ; GameSprite_Update: new frame's tile upload queue loop, DMA lookup inline
 OPT_FRAME_POOL_WALK       = 1   ; GameSprite_Update: one walk of the sprite frame pool list to look a new frame up and reserve its tiles
 OPT_FRAME_POOL_HASH       = 1   ; GameSprite_Update: frames in the pool found with a hash table at $FFF900 (needs OPT_FRAME_POOL_WALK)
+OPT_FRAME_POOL_FIT        = 1   ; GameSprite_Update: per-size start points for the pool's first-fit walk at $FFFA04 (needs OPT_FRAME_POOL_HASH)
 OPT_RING_WRITES           = 1   ; rings skip unchanged sprite table writes (VRAM identical; the write queue in RAM differs)
 OPT_RING_INDEX            = 1   ; rings: per-band ring lists in the scratch area at $FF68D4 (needs OPT_RING_WRITES)
 OPT_OSD_REDRAW            = 1   ; OSD message redraw: blank fill and scroll loop (src/osd/, needs OPT_OSD_RENDER)
@@ -7693,9 +7694,14 @@ loc_D7CAE:                              ; CODE XREF: GameSprite_RefreshVDPSprite
                 bne.s   loc_D7CC2
                 tst.l   (a4)              ; -2
                 bne.s   loc_D7CC2
+                if OPT_FRAME_POOL_FIT
+                jsr     FPC_RefreshFree         ; the same, and keeps the first-fit cache right
+                nop
+                else
                 tst.b   1(a1)
                 bne.s   loc_D7CC2
                 clr.b   (a1)
+                endc
 
 loc_D7CC2:                              ; CODE XREF: GameSprite_RefreshVDPSpriteData+52↑j
                                         ; GameSprite_RefreshVDPSpriteData+58↑j ...
@@ -7739,9 +7745,14 @@ loc_D7CAE:                              ; CODE XREF: GameSprite_RefreshVDPSprite
                 bne.s   loc_D7CC2
                 tst.l   $28(a2)
                 bne.s   loc_D7CC2
+                if OPT_FRAME_POOL_FIT
+                jsr     FPC_RefreshFree         ; the same, and keeps the first-fit cache right
+                nop
+                else
                 tst.b   1(a1)
                 bne.s   loc_D7CC2
                 clr.b   (a1)
+                endc
 
 loc_D7CC2:                              ; CODE XREF: GameSprite_RefreshVDPSpriteData+52↑j
                                         ; GameSprite_RefreshVDPSpriteData+58↑j ...
@@ -7884,7 +7895,9 @@ loc_D7DBC:                              ; CODE XREF: GameSprite_Update+EC↑j
 
 loc_D7DDA:                              ; CODE XREF: GameSprite_Update+F4↑j
                 if OPT_FRAME_POOL_WALK
-                if OPT_FRAME_POOL_HASH
+                if OPT_FRAME_POOL_FIT
+                jmp     GameSprite_FindOrReserveFrame_Opt3 ; hash table lookup, then the first fit from the cached start
+                elseif OPT_FRAME_POOL_HASH
                 jmp     GameSprite_FindOrReserveFrame_Opt2 ; hash table lookup, then the reserve's first fit
                 else
                 jmp     GameSprite_FindOrReserveFrame_Opt ; one walk of the pool list for the lookup and the reserve
@@ -8355,9 +8368,16 @@ loc_D81D4:                              ; CODE XREF: GameSprite_RefreshVDPSprite
 
 VDP_LoadSprites:                              ; CODE XREF: LevelInitialise_ActiveSpriteArray+E↓p
                                         ; Initialise_ActiveSpriteArray+E↓p
+                if OPT_FRAME_POOL_FIT
+                jmp     FPC_PoolResetEntry      ; clears the first-fit cache
+                nop
+                nop
+                else
                 movem.l d2-d4/a2-a3,-(sp)
                 movea.l #Util_ZeroMemory,a3 ; void Util_ZeroMemory(void *addr, int n);
                                         ; Clears (sets to 0) n bytes of RAM starting at addr.
+                endc
+VDP_LoadSprites_Body:
                 move.w  #$8F02,($C00004).l
                 movea.l #s_loaded_vdp_sprites,a2
                 pea     ($140).w
@@ -22837,8 +22857,14 @@ SpriteFramePool_ReserveNumVDPSprites:                              ; CODE XREF: 
 
 arg_0           =  4
 
+                if OPT_FRAME_POOL_FIT
+                jmp     FPC_ReserveEntry        ; clears the first-fit cache (this can merge free nodes)
+                nop
+                else
                 movem.l d2-d6/a2-a4,-(sp)
                 move.l  $20+arg_0(sp),d3
+                endc
+SpriteFramePool_ReserveNumVDPSprites_Body:
                 movea.l #s_sprite_frame_pool_end,a4
                 movea.l #s_vdp_sprite_pool,a1
                 move.b  #$FF,d6

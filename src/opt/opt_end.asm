@@ -1620,3 +1620,56 @@ GameSprite_QueuePieces_Opt:
 @done:
                 jmp     loc_D7F82
                 endc
+
+                if OPT_LP_OBJECT_LOOP
+; ---------------------------------------------------------------------------
+; RunUpdate_LavaPowerhouse's object loop (src/levels/lava_powerhouse/update.asm)
+; kept its index in a stack variable (var_2), stored, reloaded and compared
+; with the object count in RAM for every object, then reloaded again to read
+; the update list. Here a5 walks the update list and the loop ends at the
+; list's end, worked out once and kept on the stack. Nothing else changes
+; the count or the list during the loop (only the level init writes them),
+; and no handler reads var_2. a5 is free in the loop except in the handler
+; at loc_E2288, which keeps it with RunUpdate_LavaPowerhouse_E2288_Opt.
+; ---------------------------------------------------------------------------
+
+RunUpdate_LavaPowerhouse_LoopStart_Opt:
+                clr.w   -2(a6)                          ; var_2, as the original
+                lea     (s_game_object_id_array).l,a5
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                ext.l   d0
+                add.l   d0,d0
+                lea     (a5,d0.l),a0
+                move.l  a0,-(sp)                        ; the end of the list
+
+; From loc_E2F78, after each object
+RunUpdate_LavaPowerhouse_Next_Opt:
+                cmpa.l  (sp),a5
+                bge.s   @done                           ; index >= count
+                move.w  (a5)+,d0
+                jmp     RunUpdate_LavaPowerhouse_HaveObject
+@done:
+                addq.l  #4,sp
+                jmp     loc_E2F8A
+
+; loc_E2288 with a5 kept
+RunUpdate_LavaPowerhouse_E2288_Opt:
+                move.l  a5,-(sp)
+                movea.l #$FF8EE0,a5
+                addq.w  #1,$C(a5)
+                cmpi.w  #$C8,$C(a5)
+                blt.s   @done
+                clr.w   $C(a5)
+                pea     (2).w
+                pea     ($F).w
+                move.l  (a5),-(sp)
+                jsr     AnimObj_PlayAnimation
+                pea     (2).w
+                pea     ($F).w
+                move.l  $22(a5),-(sp)
+                jsr     AnimObj_PlayAnimation
+                lea     $18(sp),sp
+@done:
+                movea.l (sp)+,a5
+                jmp     loc_E22C4
+                endc

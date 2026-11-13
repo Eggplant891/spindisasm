@@ -63,6 +63,7 @@ OPT_TM_OBJECT_LOOP        = 1   ; RunUpdate_TheMachine: d3 walks the object upda
 OPT_LP_OBJECT_LOOP        = 1   ; RunUpdate_LavaPowerhouse: a5 walks the object update list (needs OPT_LEVEL_DISPATCH)
 OPT_PIECE_QUEUE           = 1   ; GameSprite_Update: new frame's tile upload queue loop, DMA lookup inline
 OPT_FRAME_POOL_WALK       = 1   ; GameSprite_Update: one walk of the sprite frame pool list to look a new frame up and reserve its tiles
+OPT_FRAME_POOL_HASH       = 1   ; GameSprite_Update: frames in the pool found with a hash table at $FFF900 (needs OPT_FRAME_POOL_WALK)
 OPT_RING_WRITES           = 1   ; rings skip unchanged sprite table writes (VRAM identical; the write queue in RAM differs)
 OPT_RING_INDEX            = 1   ; rings: per-band ring lists in the scratch area at $FF68D4 (needs OPT_RING_WRITES)
 OPT_OSD_REDRAW            = 1   ; OSD message redraw: blank fill and scroll loop (src/osd/, needs OPT_OSD_RENDER)
@@ -7883,7 +7884,11 @@ loc_D7DBC:                              ; CODE XREF: GameSprite_Update+EC↑j
 
 loc_D7DDA:                              ; CODE XREF: GameSprite_Update+F4↑j
                 if OPT_FRAME_POOL_WALK
+                if OPT_FRAME_POOL_HASH
+                jmp     GameSprite_FindOrReserveFrame_Opt2 ; hash table lookup, then the reserve's first fit
+                else
                 jmp     GameSprite_FindOrReserveFrame_Opt ; one walk of the pool list for the lookup and the reserve
+                endc
                 nop                             ; keeps the size of the lookup below
                 nop
                 nop
@@ -7965,9 +7970,17 @@ GameSprite_Update_LoopEnd:                              ; CODE XREF: GameSprite_
                 movea.l #s_vdp_sprite_pool,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
+                if OPT_FRAME_POOL_HASH
+                jsr     GameSprite_FrameAssigned_Opt ; the same three moves, and records the frame in the hash table
+                nop
+                nop
+                nop
+                nop
+                else
                 move.l  d5,8(a2)
                 move.l  a4,$C(a2)
                 move.w  4(a2),var_10(a6)
+                endc
                 clr.l   $24(a4)
                 clr.l   $28(a4)
                 if OPT_PIECE_QUEUE

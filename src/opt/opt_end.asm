@@ -2249,3 +2249,220 @@ RunUpdate_Rings_Opt3:
                 adda.w  d0,a4
                 rts
                 endc
+
+                if OPT_FRAME_POOL_HASH
+; ---------------------------------------------------------------------------
+; Sprite frame pool hash table (OPT_FRAME_POOL_HASH). When GameSprite_Update
+; shows a new frame, it looks for a used pool node holding it (only one can:
+; a node gets its frame at GameSprite_Update_LoopEnd, only after the lookup
+; found none) and, nearly always finding none, reserves tiles in the first
+; free node big enough. GameSprite_FindOrReserveFrame_Opt walked the whole
+; list for that. Here a hash table finds the node, and the walk only goes as
+; far as the first free node big enough.
+; The table has 256 byte entries, each a pool node number or $FF (empty),
+; indexed by a hash of the frame address with up to FPH_PROBES slots probed
+; in turn. An entry is only a hint: it counts when its node is used and holds
+; the frame, so nodes freed (GameSprite_RefreshVDPSpriteData, the pool reset
+; in VDP_LoadSprites) need no bookkeeping. A frame is recorded in the first
+; slot of its probe sequence that is empty or whose entry is not live (live:
+; its node is used and the slot is in the probe sequence of the node's frame),
+; so a live entry is never overwritten and a lookup can stop at an empty slot.
+; When no slot is free, the table is rebuilt from the pool; if that does not
+; fit either, the single walk (GameSprite_FindOrReserveFrame_Opt) is used.
+; The table is at $FFF900, in the RAM under the stack that no RAM audit run
+; has touched (the deepest stack seen is at $FFFDBA), so it is kept in every
+; game mode and needs no level checks.
+; ---------------------------------------------------------------------------
+
+FPH_TABLE               = $FFF900       ; 256 bytes
+FPH_STATE               = $FFFA00       ; long: FPH_MAGIC when the table is complete
+FPH_MAGIC               = $46504831     ; 'FPH1'
+FPH_PROBES              = 8
+
+; d0.w = the hash (0-255) of the frame address in d1. Uses d0-d1.
+FPH_HASH        macro
+                move.w  d1,d0
+                lsr.w   #1,d0
+                move.w  d0,d1
+                lsr.w   #8,d1
+                eor.w   d1,d0
+                andi.w  #$FF,d0
+                endm
+
+GameSprite_FindOrReserveFrame_Opt2:
+                cmpi.l  #FPH_MAGIC,(FPH_STATE).l
+                beq.s   @lookup
+                bsr.w   FPH_Rebuild
+                cmpi.l  #FPH_MAGIC,(FPH_STATE).l
+                bne.w   GameSprite_FindOrReserveFrame_Opt ; the table does not fit: the single walk
+@lookup:
+                movem.l d4/d6/a2-a3,-(sp)
+                move.l  d5,d1
+                FPH_HASH
+                lea     (FPH_TABLE).l,a1
+                lea     (s_vdp_sprite_pool).l,a0
+                moveq   #FPH_PROBES-1,d6
+@probe:
+                moveq   #0,d1
+                move.b  (a1,d0.w),d1
+                cmpi.b  #$FF,d1
+                beq.s   @not_found                      ; an empty slot ends the sequence
+                lsl.w   #4,d1
+                tst.b   (a0,d1.w)
+                beq.s   @probe_next                     ; node not used
+                cmp.l   8(a0,d1.w),d5
+                beq.s   @found
+@probe_next:
+                addq.w  #1,d0
+                andi.w  #$FF,d0
+                dbf     d6,@probe
+                bra.s   @not_found
+@found:
+                lsr.w   #4,d1
+                move.b  d1,d3
+                movem.l (sp)+,d4/d6/a2-a3
+                jmp     GameSprite_Update_FrameInPool
+
+; Not in the pool: the reserve's first pass takes the first free node, in
+; list order, big enough for the tiles (rounded up to 4)
+@not_found:
+                move.w  d2,d4
+                addq.w  #3,d4
+                andi.w  #$FFFC,d4
+                moveq   #-1,d6                          ; $FF: end of the list
+                movea.l a0,a1                           ; node 0 heads the list
+                bra.s   @fit_test
+@fit_next:
+                moveq   #0,d0
+                move.b  2(a1),d0
+                cmp.b   d6,d0
+                beq.s   @no_fit
+                lsl.w   #4,d0
+                lea     (a0,d0.w),a1
+@fit_test:
+                tst.b   (a1)
+                bne.s   @fit_next
+                move.w  6(a1),d1
+                sub.w   d4,d1
+                bmi.s   @fit_next
+                movea.l a1,a2
+                ; split a2 as SpriteFramePool_ReserveNumVDPSprites does (d1 = tiles left)
+                beq.s   @take
+                moveq   #0,d0
+                move.b  (s_sprite_frame_pool_end).l,d0  ; first spare node
+                cmp.b   d6,d0
+                beq.s   @take
+                lsl.w   #4,d0
+                lea     (a0,d0.w),a3
+                clr.b   (a3)
+                move.b  2(a2),2(a3)
+                move.b  (s_sprite_frame_pool_end).l,2(a2)
+                move.b  3(a3),(s_sprite_frame_pool_end).l
+                move.w  4(a2),d0
+                add.w   d4,d0
+                move.w  d0,4(a3)
+                move.w  d1,6(a3)
+                move.w  d4,6(a2)
+@take:
+                move.b  #1,(a2)
+                clr.b   1(a2)
+                move.l  a2,d0
+                sub.l   a0,d0
+                lsr.w   #4,d0
+                move.b  d0,d3
+                movem.l (sp)+,d4/d6/a2-a3
+                jmp     GameSprite_Update_LoopEnd
+@no_fit:
+                movem.l (sp)+,d4/d6/a2-a3
+                jmp     loc_D7E2A                       ; the original reserve
+
+; GameSprite_Update_LoopEnd: a2 = the node (number d3.b) that now shows frame
+; d5 for GameSprite a4. Does the original's three moves, then records the
+; frame. Keeps every register.
+GameSprite_FrameAssigned_Opt:
+                move.l  d5,8(a2)
+                move.l  a4,$C(a2)
+                move.w  4(a2),-$10(a6)                  ; var_10
+                movem.l d0-d2/a0-a1,-(sp)
+                cmpi.l  #FPH_MAGIC,(FPH_STATE).l
+                bne.s   @done                           ; rebuilt (or left to the walk) at the next lookup
+                moveq   #0,d2
+                move.b  d3,d2
+                move.l  d5,d1
+                bsr.s   FPH_Insert
+                beq.s   @done
+                bsr.w   FPH_Rebuild                     ; no free slot
+@done:
+                movem.l (sp)+,d0-d2/a0-a1
+                rts
+
+; Record frame d1 at node d2 (0-254). Z set if done, clear if no slot was
+; free. Uses d0-d1/a0-a1; keeps d2.
+FPH_Insert:
+                movem.l d3-d5,-(sp)
+                move.l  d1,d5
+                FPH_HASH
+                move.w  d0,d4                           ; the base slot
+                lea     (FPH_TABLE).l,a1
+                lea     (s_vdp_sprite_pool).l,a0
+                moveq   #FPH_PROBES-1,d3
+@slot:
+                moveq   #0,d1
+                move.b  (a1,d0.w),d1
+                cmpi.b  #$FF,d1
+                beq.s   @store
+                lsl.w   #4,d1
+                tst.b   (a0,d1.w)
+                beq.s   @store                          ; its node is free: not live
+                move.w  d0,-(sp)
+                move.l  8(a0,d1.w),d1
+                FPH_HASH                                ; the node's frame's base slot
+                move.w  (sp),d1
+                sub.w   d0,d1
+                andi.w  #$FF,d1
+                move.w  (sp)+,d0
+                cmpi.w  #FPH_PROBES,d1
+                bhs.s   @store                          ; not in its probe sequence: not live
+                addq.w  #1,d0
+                andi.w  #$FF,d0
+                dbf     d3,@slot
+                movem.l (sp)+,d3-d5
+                moveq   #1,d0                           ; Z clear: full
+                rts
+@store:
+                move.b  d2,(a1,d0.w)
+                movem.l (sp)+,d3-d5
+                moveq   #0,d0                           ; Z set
+                rts
+
+; Empty the table and record every used node of the pool. FPH_STATE is set to
+; FPH_MAGIC if they all fit, and cleared otherwise. Keeps every register.
+FPH_Rebuild:
+                movem.l d0-d3/a0-a2,-(sp)
+                clr.l   (FPH_STATE).l
+                lea     (FPH_TABLE).l,a1
+                moveq   #-1,d0
+                moveq   #256/4-1,d1
+@clear:
+                move.l  d0,(a1)+
+                dbf     d1,@clear
+                lea     (s_vdp_sprite_pool).l,a2
+                moveq   #0,d2                           ; node 0 heads the list
+@node:
+                move.w  d2,d3
+                lsl.w   #4,d3
+                tst.b   (a2,d3.w)
+                beq.s   @node_next
+                move.l  8(a2,d3.w),d1
+                beq.s   @node_next                      ; no frame (the ring nodes)
+                bsr.w   FPH_Insert                      ; (keeps d2)
+                bne.s   @full
+@node_next:
+                move.b  2(a2,d3.w),d2
+                cmpi.b  #$FF,d2
+                bne.s   @node
+                move.l  #FPH_MAGIC,(FPH_STATE).l
+@full:
+                movem.l (sp)+,d0-d3/a0-a2
+                rts
+                endc

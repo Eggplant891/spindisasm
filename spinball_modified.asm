@@ -60,6 +60,7 @@ OPT_ANIM_SLOT_LIMIT       = 1   ; level gameplay scans animated object slots onl
 OPT_COLLISION_MULS        = 1   ; ResolveCollisionWithLineSegment: muls for its 16x16 products instead of Math_Multiply_u32
 OPT_TC_OBJECT_LOOP        = 1   ; RunUpdate_ToxicCaves: d4 walks the object update list (needs OPT_LEVEL_DISPATCH)
 OPT_TM_OBJECT_LOOP        = 1   ; RunUpdate_TheMachine: d3 walks the object update list (needs OPT_LEVEL_DISPATCH)
+OPT_TM_VISIBILITY         = 1   ; RunUpdate_TheMachine loc_EF252: camera range test with each coordinate loaded once
 OPT_LP_OBJECT_LOOP        = 1   ; RunUpdate_LavaPowerhouse: a5 walks the object update list (needs OPT_LEVEL_DISPATCH)
 OPT_PIECE_QUEUE           = 1   ; GameSprite_Update: new frame's tile upload queue loop, DMA lookup inline
 OPT_FRAME_POOL_WALK       = 1   ; GameSprite_Update: one walk of the sprite frame pool list to look a new frame up and reserve its tiles

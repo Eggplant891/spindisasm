@@ -10,6 +10,8 @@
 
                 feature_default OPT_TM_OBJECT_LOOP
 
+                feature_default OPT_TM_VISIBILITY
+
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
@@ -1951,6 +1953,28 @@ loc_EF24C:                              ; CODE XREF: RunUpdate_TheMachine+143A�
 ; ---------------------------------------------------------------------------
 
 loc_EF252:                              ; DATA XREF: RunUpdate_TheMachine+C2↑o
+                if OPT_TM_VISIBILITY
+                ; the same tests, each coordinate loaded once (d2, d4-d6 are not
+                ; read again before they are set: they are free here)
+                move.w  8(a3),d0
+                move.w  d0,d1
+                addi.w  #$18,d1                         ; right
+                cmp.w   var_2(a6),d1
+                blt.s   loc_EF288
+                subi.w  #$30,d1                         ; left
+                cmp.w   var_4(a6),d1
+                bgt.s   loc_EF288
+                move.w  $A(a3),d0
+                move.w  d0,d1
+                addi.w  #$20,d1                         ; bottom
+                cmp.w   var_6(a6),d1
+                blt.s   loc_EF288
+                subi.w  #$38,d1                         ; top
+                cmp.w   d7,d1
+                ble.s   loc_EF29C
+                bra.s   loc_EF288
+                dc.w    $FFFF                           ; keeps the size of the original
+                else
                 move.w  8(a3),d2
                 addi.w  #-$18,d2
                 move.w  8(a3),d5
@@ -1967,6 +1991,7 @@ loc_EF252:                              ; DATA XREF: RunUpdate_TheMachine+C2↑o
                 blt.s   loc_EF288
                 cmp.w   d7,d6
                 ble.s   loc_EF29C
+                endc
 
 loc_EF288:                              ; CODE XREF: RunUpdate_TheMachine+1484↑j
                                         ; RunUpdate_TheMachine+148A↑j ...

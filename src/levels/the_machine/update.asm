@@ -8,6 +8,8 @@
 
                 feature_default OPT_LEVEL_DISPATCH
 
+                feature_default OPT_TM_OBJECT_LOOP
+
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
@@ -44,19 +46,30 @@ loc_EDE00:                              ; DATA XREF: ROM:00010D14↑o
                 move.w  (s_camera_x_pos).l,d0
                 addi.w  #$15C,d0
                 move.w  d0,var_4(a6)
+                if OPT_TM_OBJECT_LOOP
+                jmp     RunUpdate_TheMachine_LoopStart_Opt ; d3 walks the object list (src/opt/opt_end.asm)
+                else
                 clr.w   d3
                 bra.w   loc_EF44A
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_EDE50:                              ; CODE XREF: RunUpdate_TheMachine+165E↓j
 ; Optimised object dispatch (src/opt/opt.asm): word arithmetic and a
 ; zero-extended type replace the long ext/shift sequence, same registers
 ; on entry to each handler (a0 = a2 = object, a3 = (a2), d1 = max type).
+                if OPT_TM_OBJECT_LOOP=0
                 move.w  d3,d0
+                endc
                 if OPT_LEVEL_DISPATCH
+                if OPT_TM_OBJECT_LOOP
+                movea.l d3,a0                           ; d3 = the object's entry in the update list
+                move.w  (a0),d0
+                else
                 add.w   d0,d0
                 movea.l #s_game_object_id_array,a0
                 move.w  (a0,d0.w),d0
+                endc
                 if OPT_OBJECT_OFFSETS=0
                 move.w  d0,d1
                 lsl.w   #4,d0
@@ -76,6 +89,9 @@ loc_EDE50:                              ; CODE XREF: RunUpdate_TheMachine+165E�
                 add.w   d0,d0
                 move.w  off_EDE92(pc,d0.w),d0
                 jmp     off_EDE92(pc,d0.w)
+                if OPT_TM_OBJECT_LOOP
+                dcb.w   5,$FFFF                         ; for the shorter list read above
+                endc
                 if OPT_OBJECT_OFFSETS
                 dcb.w   7,$FFFF
                 else
@@ -2127,11 +2143,20 @@ loc_EF442:                              ; CODE XREF: RunUpdate_TheMachine+62A↑
 
 loc_EF448:                              ; CODE XREF: RunUpdate_TheMachine+92↑j
                                         ; RunUpdate_TheMachine+E2↑j ...
+                if OPT_TM_OBJECT_LOOP
+                addq.l  #2,d3                           ; the next entry
+loc_EF44A:
+                cmp.l   (sp),d3                         ; the end of the list (pushed at the start)
+                blt.w   loc_EDE50
+                addq.l  #4,sp
+                nop
+                else
                 addq.w  #1,d3
 
 loc_EF44A:                              ; CODE XREF: RunUpdate_TheMachine+5A↑j
                 cmp.w   (s_level_num_game_objs_to_update).l,d3
                 blt.w   loc_EDE50
+                endc
                 movem.l var_34(a6),d2-d7/a2-a5
                 unlk    a6
                 rts

@@ -75,7 +75,7 @@ loc_E20E6:                              ; CODE XREF: RunUpdate_LavaPowerhouse+6E
 loc_E211E:                              ; CODE XREF: RunUpdate_LavaPowerhouse+62↑j
                                         ; RunUpdate_LavaPowerhouse+7A↑j ...
                 if OPT_LP_OBJECT_LOOP
-                jmp     RunUpdate_LavaPowerhouse_LoopStart_Opt ; a5 walks the object list (src/opt/opt_end.asm)
+                jmp     RunUpdate_LavaPowerhouse_LoopStart_Opt2 ; a5 walks the object list (src/opt/opt_end.asm)
                 nop                             ; keeps the size of the two below
                 else
                 clr.w   var_2(a6)
@@ -87,11 +87,17 @@ loc_E2126:                              ; CODE XREF: RunUpdate_LavaPowerhouse+F1
 ; Optimised object dispatch (src/opt/opt.asm): word arithmetic and a
 ; zero-extended type replace the long ext/shift sequence, same registers
 ; on entry to each handler (a0 = a2 = object, a3 = (a2), d1 = max type).
+                if OPT_LP_OBJECT_LOOP=0
                 move.w  var_2(a6),d0
+                endc
                 if OPT_LEVEL_DISPATCH
+                if OPT_LP_OBJECT_LOOP
+                move.w  (a5)+,d0                        ; a5 = the object's entry in the update list
+                else
                 add.w   d0,d0
                 movea.l #s_game_object_id_array,a0
                 move.w  (a0,d0.w),d0
+                endc
 RunUpdate_LavaPowerhouse_HaveObject:                    ; d0 = the object's entry in the update list
                 if OPT_OBJECT_OFFSETS=0
                 move.w  d0,d1
@@ -112,6 +118,9 @@ RunUpdate_LavaPowerhouse_HaveObject:                    ; d0 = the object's entr
                 add.w   d0,d0
                 move.w  off_E216A(pc,d0.w),d0
                 jmp     off_E216A(pc,d0.w)
+                if OPT_LP_OBJECT_LOOP
+                dcb.w   7,$FFFF                         ; for the shorter list read above
+                endc
                 if OPT_OBJECT_OFFSETS
                 dcb.w   7,$FFFF
                 else
@@ -1458,17 +1467,20 @@ loc_E2F6C:                              ; CODE XREF: RunUpdate_LavaPowerhouse+EF
 loc_E2F78:                              ; CODE XREF: RunUpdate_LavaPowerhouse+F2↑j
                                         ; RunUpdate_LavaPowerhouse+132↑j ...
                 if OPT_LP_OBJECT_LOOP
-                jmp     RunUpdate_LavaPowerhouse_Next_Opt
-                nop                             ; keeps the size of the two below
+                cmpa.l  (sp),a5                         ; the end of the list (pushed at the start)
+                blt.w   loc_E2126
+                addq.l  #4,sp
+                bra.s   loc_E2F8A
 loc_E2F7C:                                      ; (no longer reached)
+                dcb.w   4,$FFFF                         ; keeps the size of the original
                 else
                 addq.w  #1,var_2(a6)
 
 loc_E2F7C:                              ; CODE XREF: RunUpdate_LavaPowerhouse+B8↑j
                 move.w  var_2(a6),d0
-                endc
                 cmp.w   (s_level_num_game_objs_to_update).l,d0
                 blt.w   loc_E2126
+                endc
 
 loc_E2F8A:                              ; CODE XREF: RunUpdate_LavaPowerhouse+2EA↑j
                 movem.l var_34(a6),d2-d7/a2-a5

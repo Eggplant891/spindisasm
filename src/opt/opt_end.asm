@@ -1673,3 +1673,42 @@ RunUpdate_LavaPowerhouse_E2288_Opt:
                 movea.l (sp)+,a5
                 jmp     loc_E22C4
                 endc
+
+                if OPT_LP_OBJECT_LOOP
+; ---------------------------------------------------------------------------
+; RunUpdate_LavaPowerhouse's object loop, second version: the list read and
+; the end test are now in place in src/levels/lava_powerhouse/update.asm
+; (no jumps here and back for every object), so this only sets the loop up.
+; RunUpdate_LavaPowerhouse_LoopStart_Opt and _Next_Opt above are no longer
+; used; they stay so that nothing after them moves.
+; ---------------------------------------------------------------------------
+
+RunUpdate_LavaPowerhouse_LoopStart_Opt2:
+                clr.w   -2(a6)                          ; var_2, as the original
+                lea     (s_game_object_id_array).l,a5
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                ext.l   d0
+                add.l   d0,d0
+                lea     (a5,d0.l),a0
+                move.l  a0,-(sp)                        ; the end of the list
+                jmp     loc_E2F78                       ; the end test
+                endc
+
+                if OPT_TM_OBJECT_LOOP
+; ---------------------------------------------------------------------------
+; RunUpdate_TheMachine's object loop (src/levels/the_machine/update.asm): d3
+; holds the address of the object's entry in the update list instead of its
+; number, so the dispatch reads the entry directly. The loop ends at the
+; list's end, worked out here and kept on the stack. d3 is only used by the
+; loop, and only the level init writes the count and the list.
+; ---------------------------------------------------------------------------
+
+RunUpdate_TheMachine_LoopStart_Opt:
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                ext.l   d0
+                add.l   d0,d0
+                move.l  #s_game_object_id_array,d3
+                add.l   d3,d0
+                move.l  d0,-(sp)                        ; the end of the list
+                jmp     loc_EF44A                       ; the end test
+                endc

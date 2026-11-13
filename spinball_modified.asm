@@ -66,6 +66,7 @@ OPT_FRAME_POOL_WALK       = 1   ; GameSprite_Update: one walk of the sprite fram
 OPT_FRAME_POOL_HASH       = 1   ; GameSprite_Update: frames in the pool found with a hash table at $FFF900 (needs OPT_FRAME_POOL_WALK)
 OPT_FRAME_POOL_FIT        = 1   ; GameSprite_Update: per-size start points for the pool's first-fit walk at $FFFA04 (needs OPT_FRAME_POOL_HASH)
 OPT_GAMESPRITE_PROLOGUE   = 1   ; GameSprite_Update: a new frame's header set-up in registers (needs OPT_GAMESPRITE_UPDATE)
+OPT_ACTIVATION_TABLE      = 1   ; AnimObj_UpdateActivationStates: pass 1 object offsets from a table (needs OPT_ACTIVATION)
 OPT_RING_WRITES           = 1   ; rings skip unchanged sprite table writes (VRAM identical; the write queue in RAM differs)
 OPT_RING_INDEX            = 1   ; rings: per-band ring lists in the scratch area at $FF68D4 (needs OPT_RING_WRITES)
 OPT_OSD_REDRAW            = 1   ; OSD message redraw: blank fill and scroll loop (src/osd/, needs OPT_OSD_RENDER)
@@ -4727,7 +4728,11 @@ var_C           = -$C
 var_4           = -4
 
                 if OPT_ACTIVATION
+                if OPT_ACTIVATION_TABLE
+                jmp     AnimObj_UpdateActivationStates_Opt2 ; the same, pass 1 with an offset table
+                else
                 jmp     AnimObj_UpdateActivationStates_Opt ; replaces link a6,#-$14 / movem.l d2-d7/a2-a5,-(sp)
+                endc
                 dc.w    $FFFF
                 else
                 link    a6,#-$14

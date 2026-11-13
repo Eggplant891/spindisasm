@@ -7,6 +7,7 @@
                 feature_default OPT_OBJECT_OFFSETS
 
                 feature_default OPT_LEVEL_DISPATCH
+                feature_default OPT_TC_OBJECT_LOOP
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -22,19 +23,30 @@ RunUpdate_ToxicCaves:                              ; CODE XREF: RunCurrentLevelU
                 movea.l #s_player_data_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a4
+                if OPT_TC_OBJECT_LOOP
+                jmp     RunUpdate_ToxicCaves_LoopStart_Opt ; d4 walks the object list (src/opt/opt_end.asm)
+                else
                 clr.w   d4
                 bra.w   loc_DB224
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_D8F48:                              ; CODE XREF: RunUpdate_ToxicCaves+2308↓j
 ; Optimised object dispatch (src/opt/opt.asm): word arithmetic and a
 ; zero-extended type replace the long ext/shift sequence, same registers
 ; on entry to each handler (a0 = a2 = object, a3 = (a2), d1 = max type).
+                if OPT_TC_OBJECT_LOOP=0
                 move.w  d4,d0
+                endc
                 if OPT_LEVEL_DISPATCH
+                if OPT_TC_OBJECT_LOOP
+                movea.l d4,a0                           ; d4 = the object's entry in the update list
+                move.w  (a0),d0
+                else
                 add.w   d0,d0
                 movea.l #s_game_object_id_array,a0
                 move.w  (a0,d0.w),d0
+                endc
                 if OPT_OBJECT_OFFSETS=0
                 move.w  d0,d1
                 lsl.w   #4,d0
@@ -53,6 +65,9 @@ loc_D8F48:                              ; CODE XREF: RunUpdate_ToxicCaves+2308�
                 add.w   d0,d0
                 move.w  off_D8F88(pc,d0.w),d0
                 jmp     off_D8F88(pc,d0.w)
+                if OPT_TC_OBJECT_LOOP
+                dcb.w   5,$FFFF                         ; for the shorter list read above
+                endc
                 if OPT_OBJECT_OFFSETS
                 dcb.w   7,$FFFF
                 else
@@ -1355,10 +1370,18 @@ loc_D9E2E:                              ; CODE XREF: RunUpdate_ToxicCaves+F00↑
                 lea     $1C(sp),sp
                 tst.l   4(a2)
                 beq.s   loc_D9EFE
-                move.w  (s_frame_counter).l,d4
+                if OPT_TC_OBJECT_LOOP
+                jsr     RunUpdate_ToxicCaves_FrameIndex_Opt ; the same d0 low byte and loop position
+                pea     (6).w
+                nop
+                nop
+                nop
+                else
+                move.w  (s_frame_counter).l,d4          ; (the loop index: the loop goes on from here)
                 andi.w  #3,d4
                 pea     (6).w
                 move.b  d4,d0
+                endc
                 addi.b  #$1C,d0
                 move.l  d0,-(sp)
                 move.l  4(a2),-(sp)
@@ -3018,11 +3041,20 @@ loc_DB21E:                              ; CODE XREF: RunUpdate_ToxicCaves+6BE↑
 
 loc_DB222:                              ; CODE XREF: RunUpdate_ToxicCaves+58↑j
                                         ; RunUpdate_ToxicCaves+BA↑j ...
+                if OPT_TC_OBJECT_LOOP
+                addq.l  #2,d4                           ; the next entry
+loc_DB224:
+                cmp.l   (sp),d4                         ; the end of the list (pushed at the start)
+                blt.w   loc_D8F48
+                addq.l  #4,sp
+                nop
+                else
                 addq.w  #1,d4
 
 loc_DB224:                              ; CODE XREF: RunUpdate_ToxicCaves+22↑j
                 cmp.w   (s_level_num_game_objs_to_update).l,d4
                 blt.w   loc_D8F48
+                endc
                 movem.l (sp)+,d2-d4/a2-a5
                 rts
 ; End of function RunUpdate_ToxicCaves

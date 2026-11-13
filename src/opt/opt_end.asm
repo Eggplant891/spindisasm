@@ -1712,3 +1712,35 @@ RunUpdate_TheMachine_LoopStart_Opt:
                 move.l  d0,-(sp)                        ; the end of the list
                 jmp     loc_EF44A                       ; the end test
                 endc
+
+                if OPT_TC_OBJECT_LOOP
+; ---------------------------------------------------------------------------
+; RunUpdate_ToxicCaves's object loop (src/levels/toxic_caves/update.asm): d4
+; holds the address of the object's entry in the update list instead of its
+; number, as in The Machine. The loop ends at the list's end, worked out here
+; and kept on the stack (popped before the routine's movem).
+; One handler (after AnimObj_CreateInstance with off_C0EBC) sets the loop
+; index to frame_counter & 3, using it as an animation number too, so the
+; loop goes on from that entry: RunUpdate_ToxicCaves_FrameIndex_Opt does the
+; same with the pointer, and sets only the low byte of d0, as the original.
+; ---------------------------------------------------------------------------
+
+RunUpdate_ToxicCaves_LoopStart_Opt:
+                move.w  (s_level_num_game_objs_to_update).l,d0
+                ext.l   d0
+                add.l   d0,d0
+                move.l  #s_game_object_id_array,d4
+                add.l   d4,d0
+                move.l  d0,-(sp)                        ; the end of the list
+                jmp     loc_DB224                       ; the end test
+
+RunUpdate_ToxicCaves_FrameIndex_Opt:
+                move.w  (s_frame_counter).l,d1
+                andi.w  #3,d1
+                move.b  d1,d0                           ; the animation number, as move.b d4,d0
+                add.w   d1,d1
+                ext.l   d1
+                move.l  #s_game_object_id_array,d4
+                add.l   d1,d4                           ; entry frame_counter & 3
+                rts
+                endc

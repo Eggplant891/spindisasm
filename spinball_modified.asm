@@ -60,6 +60,7 @@ OPT_SHOWDOWN_ZONE_LIST    = 1   ; Showdown collision: zone object offsets from a
 OPT_OBJECT_OFFSETS        = 1   ; game object update list holds byte offsets, not numbers (src/levels/)
 OPT_ANIM_SLOT_LIMIT       = 1   ; level gameplay scans animated object slots only up to the highest allocated (needs FEATURE_ROAU)
 OPT_SLOT_SEARCH           = 1   ; GameSprite_GetMaskedSpriteIndex: free slot search unrolled by four (needs OPT_ANIM_SLOT_LIMIT; src/opt/opt_end.asm)
+OPT_RAND                  = 1   ; Util_rand: the 16 shift register steps worked out at once (src/libc_rand_abs.asm, src/opt/opt_end.asm)
 OPT_ROAU_NEXT_SLOT        = 1   ; animated object loop: a copy that tests the next slot directly after each one (needs FEATURE_ROAU; src/opt/opt_end.asm)
 OPT_COLLISION_MULS        = 1   ; ResolveCollisionWithLineSegment: muls for its 16x16 products instead of Math_Multiply_u32
 OPT_TC_OBJECT_LOOP        = 1   ; RunUpdate_ToxicCaves: d4 walks the object update list (needs OPT_LEVEL_DISPATCH)

@@ -4521,3 +4521,66 @@ GameSprite_GetMaskedSpriteIndex_Opt:
                 moveq   #-1,d0
                 jmp     GameSprite_GetMaskedSpriteIndex_Exit
                 endc
+
+                if OPT_RAND
+; ---------------------------------------------------------------------------
+; Util_rand (OPT_RAND), jumped to from its start. The original steps a
+; 32-bit shift register 16 times: each step shifts the state left one bit
+; and shifts in bit 30 xor bit 2. For a state s the 16 new bits (n0 first,
+; ending at bit 15) are N = A ^ A>>3 ^ A>>6 ^ A>>9 ^ A>>12 ^ A>>15 with
+; A = (s >> 15 & $FFFF) ^ ((s & 7) << 13) (bit 15 - k of A is bit 30 - k of
+; s, and for the first three steps also bit 2 - k; later steps take bit 2
+; from the bit shifted in three steps before), so the result is
+; s << 16 | N, worked out here as B = A ^ A>>3, N = B ^ (B ^ B>>6) >> 6.
+; Checked against the loop for 400,000 random states. As the original
+; leaves them: d1 = the last step's d1 (that step is made from the state
+; after 15 steps, with X = bit 17 of s as the 15th step leaves it), d2 with
+; its high word clear (the loop counter's), a1 = $C00008 only when the seed
+; was 0. d0 = the new state, also stored in s_rand_seed.
+; ---------------------------------------------------------------------------
+
+Util_rand_Opt:
+                move.w  d2,-(sp)
+                movea.l #s_rand_seed,a0
+                move.l  (a0),d0
+                bne.s   @have
+                movea.l #$C00008,a1
+                move.w  (a1),d0
+                swap    d0
+                move.w  (a1),d0
+@have:                                                  ; d0 = s
+                move.l  d0,d1
+                add.l   d1,d1
+                swap    d1                              ; bits 30-15 of s
+                move.w  d0,d2
+                andi.w  #7,d2
+                ror.w   #3,d2                           ; bits 2-0 of s at 15-13
+                eor.w   d2,d1                           ; A
+                move.w  d1,d2
+                lsr.w   #3,d2
+                eor.w   d2,d1                           ; B = A ^ A>>3
+                move.w  d1,d2
+                lsr.w   #6,d2
+                eor.w   d1,d2                           ; B ^ B>>6
+                lsr.w   #6,d2
+                eor.w   d2,d1                           ; N
+                move.l  d0,d2
+                swap    d2
+                move.w  d1,d2                           ; d2 = s << 16 | N, the new state
+                ; the last step's d1: from the state after 15 steps,
+                ; s << 15 | N >> 1
+                move.l  d2,d1
+                swap    d0
+                lsr.w   #1,d0                           ; X = bit 16 of s
+                roxr.l  #1,d1                           ; the state after 15 steps
+                lsr.w   #1,d0                           ; X = bit 17 of s (none of the next three change X)
+                move.l  d1,d0
+                rol.l   #4,d1
+                eor.w   d0,d1
+                roxr.w  #3,d1
+                move.l  d2,d0
+                move.l  d0,(a0)
+                moveq   #0,d2                           ; the loop leaves d2 = $0000FFFF
+                move.w  (sp)+,d2
+                rts
+                endc

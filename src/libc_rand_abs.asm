@@ -1,12 +1,19 @@
 ; C library: rand(), random-range helpers and abs()
 
+                feature_default OPT_RAND
+
 ; =============== S U B R O U T I N E =======================================
 
 
 Util_rand:                              ; CODE XREF: Util_RandomInRange↓p
                                         ; Util_RandomMod↓p ...
+                if OPT_RAND
+                jmp     Util_rand_Opt   ; the 16 steps at once (src/opt/opt_end.asm)
+                dc.w    $FFFF
+                else
                 move.w  d2,-(sp)
                 movea.l #s_rand_seed,a0
+                endc
                 move.l  (a0),d0
                 bne.s   loc_D69CE
                 movea.l #$C00008,a1

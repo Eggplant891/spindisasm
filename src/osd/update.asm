@@ -2,6 +2,7 @@
 
                 feature_default OPT_OSD_RENDER
                 feature_default OPT_OSD_REDRAW
+                feature_default OPT_OSD_REVEAL
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -295,8 +296,12 @@ loc_DEEFC:                              ; CODE XREF: OSD_ProcessAnimationForMsg+
                 moveq   #5,d0
                 cmp.l   8(a4),d0
                 bne.w   loc_DF066
+                if OPT_OSD_REVEAL
+                jmp     OSD_RevealMsgLoop_Opt   ; replaces clr.w d6 / bra.w loc_DF05C (src/opt/opt_end.asm)
+                else
                 clr.w   d6
                 bra.w   loc_DF05C
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_DEF14:                              ; CODE XREF: OSD_ProcessAnimationForMsg+2E6↓j

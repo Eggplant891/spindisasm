@@ -81,6 +81,7 @@ OPT_RING_INDEX            = 1   ; rings: per-band ring lists in the scratch area
 OPT_RING_SMALL_BANDS      = 1   ; rings: 64-pixel bands with a 64-pixel margin instead of 128 (fewer off-screen rings per list; needs OPT_RING_INDEX)
 OPT_OSD_REDRAW            = 1   ; OSD message redraw: blank fill and scroll loop (src/osd/, needs OPT_OSD_RENDER)
 OPT_OSD_TILES             = 1   ; VBlank OSD message tile upload (VDP_UpdateOSDTileData, src/osd/render.asm)
+OPT_OSD_REVEAL            = 1   ; OSD message reveal layout (type 5): column tests made once per character (src/osd/, src/opt/opt_end.asm)
 OPT_ANIM_ROUTINES         = 1   ; AnimObj_UpdateTemporaries, AnimObj_UpdateGameSprite, AnimObj_UpdateStateMachine (src/opt/opt_end.asm)
 OPT_SPRITE_DMA            = 1   ; 1: sprite tiles sent by DMA, from the VDP-order copy in src/sprite_data/vdp_format/
                                 ;    (included only when on; needs OPT_SPRITE_QUEUE). 0: the original CPU copy

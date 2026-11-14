@@ -4152,3 +4152,159 @@ ROAU_BranchException_2:
                 movem.l (sp)+,d2-d7/a1-a6        ; Restore registers
                 jmp     loc_D589E
                 endc
+
+                if OPT_OSD_REVEAL
+; ---------------------------------------------------------------------------
+; OSD_ProcessAnimationForMsg, reveal layout (msg type 5, OPT_OSD_REVEAL):
+; the loop from loc_DF05C, jumped to from loc_DEEFC. d6 = character index,
+; $42(a4) = how far the reveal has got, $44(a4) = its stage. The original
+; makes its tests for every column, but within a character they only depend
+; on d6 and $42(a4), which neither changes, and on the column d2:
+; - d6 < $42: every column is drawn (rows 0-2), with no column range test
+; - $42 < 0, or d6 > $42 + 2: nothing is drawn (the column advances)
+; - otherwise (the two or three characters at the edge of the reveal): the
+;   original tests for each column, in the same order, with the same writes
+;   (tilemap and $44(a4)).
+; Registers as in the original: d2 = column, d3 = first tile of the font,
+; d4 = message width (long), a2 = tilemap row 0 at column d2, a3 = glyph
+; column, a5 = next character, d5 = column within the character, d7 = its
+; columns. a0/a1 hold the row 1 and row 2 offsets (d4 * 2, d4 * 4, longs, as
+; the original computes them for each write). Everything is restored at
+; loc_DF228.
+; ---------------------------------------------------------------------------
+
+
+OSD_RevealMsgLoop_Opt:
+                clr.w   d6
+                move.l  d4,d0
+                add.l   d0,d0
+                movea.l d0,a0                           ; row 1 offset
+                add.l   d0,d0
+                movea.l d0,a1                           ; row 2 offset
+                bra.w   @next_char
+@char:
+                move.b  d5,d0
+                ext.w   d0
+                movea.l #dword_C1430,a3
+                move.b  (a3,d0.w),d7
+                ext.w   d7                              ; columns
+                ext.l   d0
+                add.l   d0,d0
+                movea.l #word_7E45A,a3
+                move.w  (a3,d0.l),d0
+                ext.l   d0
+                add.l   d0,d0
+                movea.l #unk_7DE1A,a3
+                adda.l  d0,a3                           ; glyph
+                clr.w   d5
+                cmp.w   d7,d5
+                bge.w   @char_done                      ; no columns
+                move.w  d6,d1
+                sub.w   $42(a4),d1                      ; d6 - $42
+                blt.s   @full
+                tst.w   $42(a4)
+                blt.s   @skip
+                cmpi.w  #2,d1
+                bls.s   @edge
+@skip:                                                  ; nothing drawn
+                add.w   d7,d2
+                adda.w  d7,a2
+                adda.w  d7,a2
+                bra.w   @char_done
+@full:                                                  ; already revealed: draw every column
+                move.w  0(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2)
+                move.w  8(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2,a0.l)
+                move.w  $10(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2,a1.l)
+                addq.l  #2,a2
+                addq.l  #2,a3
+                addq.w  #1,d2
+                addq.w  #1,d5
+                cmp.w   d7,d5
+                blt.s   @full
+                bra.w   @char_done
+@edge:                                                  ; the original's tests (loc_DEF4A on)
+                tst.w   d2
+                blt.w   @edge_next
+                move.w  d2,d0
+                ext.l   d0
+                cmp.l   d4,d0
+                bge.w   @edge_next
+                cmp.w   $42(a4),d6
+                bne.s   @plus1
+                cmpi.w  #1,$44(a4)
+                bge.s   @at_row1
+                cmpi.w  #1,$42(a4)
+                blt.s   @at_row2
+@at_row1:
+                move.w  8(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2,a0.l)
+                cmpi.w  #2,$44(a4)
+                bne.s   @at_row2
+                move.w  0(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2)
+@at_row2:
+                move.w  $10(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2,a1.l)
+                cmpi.w  #1,$42(a4)
+                blt.s   @plus1
+                move.w  #2,$44(a4)
+@plus1:
+                move.w  d6,d0
+                ext.l   d0
+                move.w  $42(a4),d1
+                ext.l   d1
+                addq.l  #1,d1
+                cmp.l   d1,d0
+                bne.s   @plus2
+                cmpi.w  #1,$44(a4)
+                bge.s   @plus1_draw
+                cmpi.w  #1,$42(a4)
+                blt.s   @plus2
+@plus1_draw:
+                move.w  $10(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2,a1.l)
+                cmpi.w  #2,$44(a4)
+                blt.s   @plus2
+                move.w  8(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2,a0.l)
+@plus2:
+                move.w  d6,d0
+                ext.l   d0
+                move.w  $42(a4),d1
+                ext.l   d1
+                addq.l  #2,d1
+                cmp.l   d1,d0
+                bne.s   @edge_next
+                cmpi.w  #2,$44(a4)
+                bge.s   @plus2_draw
+                cmpi.w  #1,$42(a4)
+                blt.s   @edge_next
+@plus2_draw:
+                move.w  $10(a3),d0
+                add.w   d3,d0
+                move.w  d0,(a2,a1.l)
+@edge_next:
+                addq.l  #2,a2
+                addq.l  #2,a3
+                addq.w  #1,d2
+                addq.w  #1,d5
+                cmp.w   d7,d5
+                blt.w   @edge
+@char_done:
+                addq.w  #1,d6
+@next_char:
+                move.b  (a5)+,d5
+                bne.w   @char
+                jmp     loc_DF228
+                endc

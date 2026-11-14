@@ -4,6 +4,8 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default OPT_TM_COLLISION_LOOPS
+
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
@@ -73,8 +75,13 @@ loc_F14B6:                              ; CODE XREF: RunPlayerCollision_TheMachi
 ; ---------------------------------------------------------------------------
 
 loc_F14F6:                              ; CODE XREF: RunPlayerCollision_TheMachine+87C↓j
+                if OPT_TM_COLLISION_LOOPS
+                jmp     RunPlayerCollision_TheMachine_Loop1_Opt ; tile list loop up to the box test (src/opt/opt_end.asm)
+                dc.w    $FFFF
+                else
                 movea.l var_4(a6),a0
                 addq.l  #2,var_4(a6)
+                endc
                 move.w  (a0),d2
                 move.w  d2,d0
                 ext.l   d0
@@ -156,6 +163,7 @@ loc_F1590:                              ; CODE XREF: RunPlayerCollision_TheMachi
                 ext.l   d1
                 cmp.l   d1,d0
                 bge.w   loc_F1CD6
+RunPlayerCollision_TheMachine_Hit1:                     ; a box overlaps (OPT_TM_COLLISION_LOOPS)
                 move.b  $E(a3),d0
                 ext.w   d0
                 ext.l   d0
@@ -786,14 +794,19 @@ loc_F1CD6:                              ; CODE XREF: RunPlayerCollision_TheMachi
 loc_F1CD8:                              ; CODE XREF: RunPlayerCollision_TheMachine+94↑j
                 cmp.w   d7,d6
                 blt.w   loc_F14F6
+RunPlayerCollision_TheMachine_Loop1Done:                ; (OPT_TM_COLLISION_LOOPS)
                 clr.w   d6
                 bra.w   loc_F253E
 ; ---------------------------------------------------------------------------
 
 loc_F1CE4:                              ; CODE XREF: RunPlayerCollision_TheMachine+10E6↓j
+                if OPT_TM_COLLISION_LOOPS
+                jmp     RunPlayerCollision_TheMachine_Loop2_Opt ; $FFF10C list loop up to the box test (src/opt/opt_end.asm)
+                else
                 move.w  d6,d0
                 ext.l   d0
                 add.l   d0,d0
+                endc
                 movea.l #$FFF10C,a0
                 move.w  (a0,d0.l),d0
                 ext.l   d0
@@ -881,6 +894,7 @@ loc_F1D92:                              ; CODE XREF: RunPlayerCollision_TheMachi
                 ext.l   d1
                 cmp.l   d1,d0
                 bge.w   loc_F253C
+RunPlayerCollision_TheMachine_Hit2:                     ; a box overlaps (OPT_TM_COLLISION_LOOPS)
                 move.b  $E(a3),d0
                 ext.w   d0
                 ext.l   d0

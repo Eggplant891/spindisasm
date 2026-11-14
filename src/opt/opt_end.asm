@@ -3363,3 +3363,149 @@ ZoneList_Build:
                 movem.l (sp)+,d0-d1/a0-a1
                 rts
                 endc
+
+                if OPT_TM_COLLISION_LOOPS
+; ---------------------------------------------------------------------------
+; RunPlayerCollision_TheMachine object loops (OPT_TM_COLLISION_LOOPS), from
+; the start of each loop up to the end of its bounding box test, jumped to
+; from loc_F14F6 and loc_F1CE4. The same tests as the compiled code, in word
+; arithmetic (its ext.l / cmp.l pairs compare sign-extended words), and the
+; same registers on a hit: a3 = game object, a2 = collision box, d2/d5 = box
+; x, d3/d4 = box y (low words only, as the original writes them), a0 as the
+; original leaves it (loop 1: the game object; loop 2: (a3)). d0 and d1 are
+; written by the code at both hit labels before it reads them. The y words
+; are only loaded once the x tests pass: after a rejected object, nothing
+; reads d2-d5 before writing them again (the next object, the next loop, or
+; the register restore at the end of the function). Loop 1 also
+; leaves the object number in d2's low word when an object has no box, and
+; steps var_4 (-4(a6)), as the original does. The ball's box is var_14 (-$14)
+; left, var_12 (-$12) top, var_10 (-$10) right, var_E (-$E) bottom.
+; ---------------------------------------------------------------------------
+
+; Loop 1: the objects of the ball's collision tile, from the list at var_4,
+; d6 = index, d7 = count
+RunPlayerCollision_TheMachine_Loop1_Opt:
+                movea.l -4(a6),a0
+                addq.l  #2,-4(a6)
+                move.w  (a0),d2                         ; object number
+                move.w  d2,d0
+                move.w  d0,d1
+                lsl.w   #4,d0
+                add.w   d1,d0
+                add.w   d0,d0                           ; * sizeof(GameObject) ($22)
+                movea.l #s_game_object_array,a3
+                adda.w  d0,a3
+                movea.l $1C(a3),a2                      ; collision box
+                move.l  a2,d0
+                beq.s   @next
+                move.w  $12(a3),d0                      ; x
+                move.w  (a2),d2
+                add.w   d0,d2
+                move.w  4(a2),d5
+                add.w   d0,d5
+                cmp.w   d5,d2                           ; max x > left
+                bgt.s   @max_x
+                move.w  d5,d0
+                bra.s   @max_x_test
+@max_x:
+                move.w  d2,d0
+@max_x_test:
+                cmp.w   -$14(a6),d0
+                ble.s   @next
+                move.w  d2,d0                           ; min x < right
+                cmp.w   d5,d0
+                blt.s   @min_x
+                move.w  d5,d0
+@min_x:
+                cmp.w   -$10(a6),d0
+                bge.s   @next
+                move.w  $14(a3),d0                      ; y
+                move.w  2(a2),d3
+                add.w   d0,d3
+                move.w  6(a2),d4
+                add.w   d0,d4
+                move.w  d3,d0                           ; max y > top
+                cmp.w   d4,d0
+                bgt.s   @max_y
+                move.w  d4,d0
+@max_y:
+                cmp.w   -$12(a6),d0
+                ble.s   @next
+                move.w  d3,d0                           ; min y < bottom
+                cmp.w   d4,d0
+                blt.s   @min_y
+                move.w  d4,d0
+@min_y:
+                cmp.w   -$E(a6),d0
+                bge.s   @next
+                movea.l a3,a0
+                jmp     RunPlayerCollision_TheMachine_Hit1
+@next:
+                addq.w  #1,d6
+                cmp.w   d7,d6
+                blt.w   RunPlayerCollision_TheMachine_Loop1_Opt
+                jmp     RunPlayerCollision_TheMachine_Loop1Done
+
+; Loop 2: the objects listed at $FFF10C, d6 = index, ($FFF1E8) = count
+RunPlayerCollision_TheMachine_Loop2_Opt:
+                move.w  d6,d0
+                add.w   d0,d0
+                movea.l #$FFF10C,a0
+                move.w  (a0,d0.w),d0
+                move.w  d0,d1
+                lsl.w   #4,d0
+                add.w   d1,d0
+                add.w   d0,d0                           ; * sizeof(GameObject) ($22)
+                movea.l #s_game_object_array,a3
+                adda.w  d0,a3
+                movea.l $1C(a3),a2                      ; collision box
+                move.l  a2,d0
+                beq.s   @next
+                tst.b   8(a3)                           ; enabled
+                beq.s   @next
+                movea.l (a3),a0
+                move.w  8(a0),d0                        ; x
+                move.w  (a2),d2
+                add.w   d0,d2
+                move.w  4(a2),d5
+                add.w   d0,d5
+                move.w  d2,d0                           ; max x > left
+                cmp.w   d5,d0
+                bgt.s   @max_x
+                move.w  d5,d0
+@max_x:
+                cmp.w   -$14(a6),d0
+                ble.s   @next
+                move.w  d2,d0                           ; min x < right
+                cmp.w   d5,d0
+                blt.s   @min_x
+                move.w  d5,d0
+@min_x:
+                cmp.w   -$10(a6),d0
+                bge.s   @next
+                move.w  $A(a0),d0                       ; y
+                move.w  2(a2),d3
+                add.w   d0,d3
+                move.w  6(a2),d4
+                add.w   d0,d4
+                move.w  d3,d0                           ; max y > top
+                cmp.w   d4,d0
+                bgt.s   @max_y
+                move.w  d4,d0
+@max_y:
+                cmp.w   -$12(a6),d0
+                ble.s   @next
+                move.w  d3,d0                           ; min y < bottom
+                cmp.w   d4,d0
+                blt.s   @min_y
+                move.w  d4,d0
+@min_y:
+                cmp.w   -$E(a6),d0
+                bge.s   @next
+                jmp     RunPlayerCollision_TheMachine_Hit2
+@next:
+                addq.w  #1,d6
+                cmp.w   ($FFF1E8).l,d6
+                blt.w   RunPlayerCollision_TheMachine_Loop2_Opt
+                jmp     loc_F2548
+                endc

@@ -4585,71 +4585,116 @@ Util_rand_Opt:
                 rts
                 endc
 
-                if OPT_TM_HANDLERS
+                if OPT_TM_HANDLERS|OPT_TC_HANDLERS|OPT_LP_HANDLERS
 ; ---------------------------------------------------------------------------
-; The Machine's object handlers (OPT_TM_HANDLERS; not the same code as the
-; original, and it relies on an object's type never changing during play).
-; RunUpdate_TheMachine reads each object's type ($E) every update and looks
-; its handler up in off_EDE92. Types are written only by the level init
-; routines (checked with a RAM watch over the demo and the bumper save
-; state: no type byte is written during play), so the handler is looked up
-; once, when the object list is built, into a table of longs kept at
-; TMH_TABLE - OBJ_LIST bytes from each OBJ_LIST entry (the low word is the
-; off_EDE92 entry, or the offset of loc_EF448 for a type outside the table),
-; and the loop reads it with the entry's pointer. The table uses the space of
-; Showdown's ZONE_LIST, which is never used in The Machine (and whose
-; signature these small words cannot match). ObjList_Build clears the
-; table's signature, so the table is rebuilt after the object list is.
+; Level object handlers (OPT_TM_HANDLERS, OPT_TC_HANDLERS, OPT_LP_HANDLERS;
+; not the same code as the original, and they rely on an object's type never
+; changing during play). The Toxic Caves, Lava Powerhouse and The Machine
+; loops read each object's type ($E) every update and look its handler up in
+; the level's jump table. Types are written only by the level init routines
+; (checked with a RAM watch over the three demos and save states, including
+; The Machine's bumper state: no type byte is written during play), so the
+; handlers are looked up once, when the object list is built, into a table
+; of longs kept LVH_TABLE - OBJ_LIST bytes from each OBJ_LIST entry (the low
+; word is the jump table entry, or the offset of the level's default label
+; for a type outside the table), and each loop reads it with the entry's
+; pointer. The table uses the space of Showdown's ZONE_LIST, which those
+; levels never use (its signature sits where this one does, so neither can
+; match the other). Like OBJ_LIST, the table has a signature with the level
+; and object count it was built for (a level's objects and their types come
+; from its init), and the loop set-ups rebuild it when that does not match
+; OBJ_LIST's.
 ; ---------------------------------------------------------------------------
 
-TMH_HEADER              = $FF7000       ; long TMH_MAGIC, word level, word count
-TMH_MAGIC               = $544D4844     ; 'TMHD'
-TMH_TABLE               = $FF7008       ; longs, one per OBJ_LIST entry ($7B at most, to $FF71F4)
+LVH_HEADER              = $FF7000       ; long LVH_MAGIC, word level, word count
+LVH_MAGIC               = $4C564844     ; 'LVHD'
+LVH_TABLE               = $FF7008       ; longs, one per OBJ_LIST entry ($7B at most, to $FF71F4)
 
-RunUpdate_TheMachine_LoopStart_Opt3:
+; Per level: jump table, lowest type in it, entries - 1, default label
+LVH_Levels:
+                dc.l    off_D8F88                       ; Toxic Caves
+                dc.w    0,$27
+                dc.l    loc_DB222
+                dc.l    off_E216A                       ; Lava Powerhouse
+                dc.w    7,$14
+                dc.l    loc_E2F78
+                dc.l    off_EDE92                       ; The Machine
+                dc.w    3,$1E
+                dc.l    loc_EF448
+
+; ObjList_Check, then make sure the handler table matches OBJ_LIST. Keeps
+; every register.
+LVH_Check:
                 bsr.w   ObjList_Check
-                cmpi.l  #TMH_MAGIC,(TMH_HEADER).l
-                bne.s   @build
+                cmpi.l  #LVH_MAGIC,(LVH_HEADER).l
+                bne.s   LVH_Build
+                move.l  d0,-(sp)
                 move.l  (OBJ_LIST_HEADER+4).l,d0        ; level and count
-                cmp.l   (TMH_HEADER+4).l,d0
-                beq.s   @have
-@build:
-                bsr.s   TMH_Build
-@have:
-                jmp     RunUpdate_TheMachine_LoopStart_Opt2+4 ; after its bsr.w ObjList_Check
+                cmp.l   (LVH_HEADER+4).l,d0
+                beq.s   @ok
+                move.l  (sp)+,d0
+                bra.s   LVH_Build
+@ok:
+                move.l  (sp)+,d0
+                rts
 
 ; Look the handlers of OBJ_LIST's objects up. Keeps every register.
-TMH_Build:
-                movem.l d0-d2/a0-a2,-(sp)
+LVH_Build:
+                movem.l d0-d4/a0-a3,-(sp)
+                move.w  (OBJ_LIST_HEADER+4).l,d0        ; level
+                cmpi.w  #2,d0
+                bhi.s   @done                           ; not one of these levels
+                mulu.w  #12,d0
+                lea     LVH_Levels(pc,d0.w),a3
+                movea.l (a3),a2                         ; jump table
+                move.w  4(a3),d2                        ; lowest type
+                move.w  6(a3),d3                        ; entries - 1
+                move.l  8(a3),d4
+                sub.l   a2,d4                           ; default label - jump table
                 move.w  (OBJ_LIST_HEADER+6).l,d1
                 cmpi.w  #$7B,d1
                 bls.s   @count_ok
                 moveq   #$7B,d1
 @count_ok:
                 lea     (OBJ_LIST).l,a0
-                lea     (TMH_TABLE).l,a1
-                lea     off_EDE92,a2
+                lea     (LVH_TABLE).l,a1
                 bra.s   @test
 @entry:
-                movea.l (a0)+,a2
+                movea.l (a0)+,a3
                 moveq   #0,d0
-                move.b  $E(a2),d0
-                subq.w  #3,d0
-                cmpi.w  #$1E,d0
+                move.b  $E(a3),d0
+                sub.w   d2,d0
+                cmp.w   d3,d0
                 bhi.s   @default
                 add.w   d0,d0
-                lea     off_EDE92,a2
                 move.w  (a2,d0.w),d0
+                ext.l   d0
                 bra.s   @store
 @default:
-                move.w  #loc_EF448-off_EDE92,d0
+                move.l  d4,d0
 @store:
-                ext.l   d0
                 move.l  d0,(a1)+
 @test:
                 dbf     d1,@entry
-                move.l  #TMH_MAGIC,(TMH_HEADER).l
-                move.l  (OBJ_LIST_HEADER+4).l,(TMH_HEADER+4).l
-                movem.l (sp)+,d0-d2/a0-a2
+                move.l  #LVH_MAGIC,(LVH_HEADER).l
+                move.l  (OBJ_LIST_HEADER+4).l,(LVH_HEADER+4).l
+@done:
+                movem.l (sp)+,d0-d4/a0-a3
                 rts
+
+                if OPT_TM_HANDLERS
+RunUpdate_TheMachine_LoopStart_Opt3:
+                bsr.w   LVH_Check
+                jmp     RunUpdate_TheMachine_LoopStart_Opt2+4 ; after its bsr.w ObjList_Check
+                endc
+                if OPT_TC_HANDLERS
+RunUpdate_ToxicCaves_LoopStart_Opt3:
+                bsr.w   LVH_Check
+                jmp     RunUpdate_ToxicCaves_LoopStart_Opt2+4
+                endc
+                if OPT_LP_HANDLERS
+RunUpdate_LavaPowerhouse_LoopStart_Opt4:
+                bsr.w   LVH_Check
+                jmp     RunUpdate_LavaPowerhouse_LoopStart_Opt3+4
+                endc
                 endc

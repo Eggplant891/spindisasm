@@ -11,6 +11,7 @@
                 feature_default OPT_LP_OBJECT_LOOP
 
                 feature_default OPT_OBJECT_ADDRESSES
+                feature_default OPT_LP_HANDLERS
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -78,7 +79,11 @@ loc_E211E:                              ; CODE XREF: RunUpdate_LavaPowerhouse+62
                                         ; RunUpdate_LavaPowerhouse+7A↑j ...
                 if OPT_LP_OBJECT_LOOP
                 if OPT_OBJECT_ADDRESSES
+                if OPT_LP_HANDLERS
+                jmp     RunUpdate_LavaPowerhouse_LoopStart_Opt4 ; as _Opt3, and makes sure the handler table is there
+                else
                 jmp     RunUpdate_LavaPowerhouse_LoopStart_Opt3 ; a5 walks the list of object addresses
+                endc
                 else
                 jmp     RunUpdate_LavaPowerhouse_LoopStart_Opt2 ; a5 walks the object list (src/opt/opt_end.asm)
                 endc
@@ -96,6 +101,19 @@ loc_E2126:                              ; CODE XREF: RunUpdate_LavaPowerhouse+F1
                 if OPT_LP_OBJECT_LOOP=0
                 move.w  var_2(a6),d0
                 endc
+                if OPT_LP_HANDLERS
+                ; Each object's handler from the table kept at a fixed distance
+                ; before OBJ_LIST (LVH_TABLE, src/opt/opt_end.asm); the same
+                ; registers on entry to each handler as below
+                movea.l (a5)+,a0
+RunUpdate_LavaPowerhouse_HaveObject:                    ; (only the unused RunUpdate_LavaPowerhouse_Next_Opt)
+                move.w  -$202(a5),d0                    ; LVH_TABLE entry (low word) of the entry just read
+                movea.l a0,a2
+                movea.l (a2),a3
+                moveq   #$14,d1
+                jmp     off_E216A(pc,d0.w)
+                dcb.w   26,$FFFF                    ; keeps off_E216A where it was
+                else
                 if OPT_LEVEL_DISPATCH
                 if OPT_LP_OBJECT_LOOP
                 if OPT_OBJECT_ADDRESSES
@@ -167,6 +185,7 @@ RunUpdate_LavaPowerhouse_HaveObject:                    ; d0 = the object's entr
                 jmp     off_E216A(pc,d0.w)
                 endc
 ; ---------------------------------------------------------------------------
+                endc
 off_E216A:      dc.w loc_E2A5E-*        ; DATA XREF: RunUpdate_LavaPowerhouse+F8↑r
                                         ; RunUpdate_LavaPowerhouse:off_E216A↓o ...
                 dc.w loc_E2F78-off_E216A

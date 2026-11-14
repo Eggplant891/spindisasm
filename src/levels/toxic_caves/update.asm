@@ -9,6 +9,7 @@
                 feature_default OPT_LEVEL_DISPATCH
                 feature_default OPT_TC_OBJECT_LOOP
                 feature_default OPT_OBJECT_ADDRESSES
+                feature_default OPT_TC_HANDLERS
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -26,7 +27,11 @@ RunUpdate_ToxicCaves:                              ; CODE XREF: RunCurrentLevelU
                 movea.l a0,a4
                 if OPT_TC_OBJECT_LOOP
                 if OPT_OBJECT_ADDRESSES
+                if OPT_TC_HANDLERS
+                jmp     RunUpdate_ToxicCaves_LoopStart_Opt3 ; as _Opt2, and makes sure the handler table is there
+                else
                 jmp     RunUpdate_ToxicCaves_LoopStart_Opt2 ; d4 walks the list of object addresses
+                endc
                 else
                 jmp     RunUpdate_ToxicCaves_LoopStart_Opt ; d4 walks the object list (src/opt/opt_end.asm)
                 endc
@@ -43,6 +48,19 @@ loc_D8F48:                              ; CODE XREF: RunUpdate_ToxicCaves+2308â†
                 if OPT_TC_OBJECT_LOOP=0
                 move.w  d4,d0
                 endc
+                if OPT_TC_HANDLERS
+                ; Each object's handler from the table kept at a fixed distance
+                ; before OBJ_LIST (LVH_TABLE, src/opt/opt_end.asm); the same
+                ; registers on entry to each handler as below
+                movea.l d4,a0
+                move.w  -$1FE(a0),d0                    ; LVH_TABLE entry (low word)
+                movea.l (a0),a0
+                movea.l a0,a2
+                movea.l (a2),a3
+                moveq   #$27,d1
+                jmp     off_D8F88(pc,d0.w)
+                dcb.w   23,$FFFF                        ; keeps off_D8F88 where it was
+                else
                 if OPT_LEVEL_DISPATCH
                 if OPT_TC_OBJECT_LOOP
                 movea.l d4,a0                           ; d4 = the object's entry in the update list
@@ -112,6 +130,7 @@ loc_D8F48:                              ; CODE XREF: RunUpdate_ToxicCaves+2308â†
                 jmp     off_D8F88(pc,d0.w)
                 endc
 ; ---------------------------------------------------------------------------
+                endc
 off_D8F88:      dc.w loc_DB1AE-*        ; DATA XREF: RunUpdate_ToxicCaves+5Eâ†‘r
                                         ; RunUpdate_ToxicCaves:off_D8F88â†“o ...
                 dc.w loc_DB222-off_D8F88

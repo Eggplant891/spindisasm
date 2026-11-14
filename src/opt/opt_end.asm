@@ -3784,3 +3784,55 @@ RunPlayerCollision_LavaPowerhouse_Loop2_Opt:
                 blt.w   RunPlayerCollision_LavaPowerhouse_Loop2_Opt
                 jmp     loc_E6032
                 endc
+
+                if OPT_PHYSICS_SCAN
+; ---------------------------------------------------------------------------
+; RunPlayerPinballPhysics collision sector scan (OPT_PHYSICS_SCAN), jumped
+; to from loc_DC480 for each entry (a2, 12 bytes each, d4 = index). The
+; original's loop with PinballPhysics_LineBox_Opt in one routine: bit 15 of
+; the word at 8 selects a radial entry (the original's andi.l #$FFFF8000 of
+; the zero-extended word), which goes to the original's radial test with
+; d0 = $8000 as it leaves it; a line segment entry gets the same box test as
+; PinballPhysics_LineBox_Opt (with d0 cleared first, as the original's
+; moveq leaves it) and goes to RunPlayerPinballPhysics_LineHit when the box
+; overlaps the ball's. A rejected entry steps to the next one here; the
+; original's d0 = $C from loc_DC60E is never read (the next entry and the
+; code after the loop write d0 first). Each pass rereads the entry count, as
+; the original does.
+; ---------------------------------------------------------------------------
+
+PinballPhysics_Scan_Opt:
+                tst.w   8(a2)
+                bmi.s   @radial
+                moveq   #0,d0
+                move.w  (a2),d0
+                move.w  4(a2),d1
+                cmp.w   d1,d0
+                ble.s   @x_sorted
+                exg     d0,d1
+@x_sorted:                                              ; d0 = min x, d1 = max x
+                cmp.w   -$E(a6),d1
+                ble.s   @reject
+                cmp.w   -$A(a6),d0
+                bge.s   @reject
+                move.w  2(a2),d0
+                move.w  6(a2),d1
+                cmp.w   d1,d0
+                ble.s   @y_sorted
+                exg     d0,d1
+@y_sorted:
+                cmp.w   -$C(a6),d1
+                ble.s   @reject
+                cmp.w   -8(a6),d0
+                bge.s   @reject
+                jmp     RunPlayerPinballPhysics_LineHit
+@reject:
+                addq.w  #1,d4
+                lea     $C(a2),a2
+                cmp.w   (s_collision_sector_num_objs).l,d4
+                blt.s   PinballPhysics_Scan_Opt
+                jmp     RunPlayerPinballPhysics_ScanDone
+@radial:
+                move.l  #$8000,d0
+                jmp     RunPlayerPinballPhysics_Radial
+                endc

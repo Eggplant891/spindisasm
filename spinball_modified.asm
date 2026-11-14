@@ -48,6 +48,7 @@ OPT_RINGS                 = 1   ; ring update
 OPT_OSD_RENDER            = 1   ; OSD message renderer
 OPT_FLIPPERS              = 1   ; RunFlippersUpdate fast path
 OPT_BALL_COLLISION        = 1   ; Collision_RadialTest pre-check, line segment box test
+OPT_PHYSICS_SCAN          = 1   ; RunPlayerPinballPhysics: the collision sector scan loop up to a hit in one routine (needs OPT_BALL_COLLISION; src/opt/opt_end.asm)
 OPT_PALETTE_UPLOAD        = 1   ; VBlank palette upload
 OPT_SPRITE_QUEUE          = 1   ; VBlank sprite write queue
 OPT_SPRITE_TILES          = 1   ; VBlank sprite tile copy
@@ -11631,10 +11632,15 @@ loc_DC406:                              ; CODE XREF: RunPlayerPinballPhysics+22â
 ; ---------------------------------------------------------------------------
 
 loc_DC480:                              ; CODE XREF: RunPlayerPinballPhysics+23Câ†“j
+                if OPT_PHYSICS_SCAN
+                jmp     PinballPhysics_Scan_Opt ; the collision sector scan up to a hit (src/opt/opt_end.asm)
+                else
                 moveq   #0,d0
                 move.w  8(a2),d0
+                endc
                 andi.l  #$FFFF8000,d0
                 beq.w   loc_DC512
+RunPlayerPinballPhysics_Radial:                         ; (OPT_PHYSICS_SCAN)
                 pea     var_2(a6)
                 move.l  a3,-(sp)
                 move.l  a2,-(sp)
@@ -11807,6 +11813,7 @@ loc_DC60E:                              ; CODE XREF: RunPlayerPinballPhysics+C4â
 loc_DC614:                              ; CODE XREF: RunPlayerPinballPhysics+9Eâ†‘j
                 cmp.w   (s_collision_sector_num_objs).l,d4
                 blt.w   loc_DC480
+RunPlayerPinballPhysics_ScanDone:                       ; (OPT_PHYSICS_SCAN)
                 move.l  a4,d0
                 beq.s   loc_DC634
                 move.w  8(a4),d0

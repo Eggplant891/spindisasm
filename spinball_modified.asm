@@ -72,6 +72,7 @@ OPT_OBJECT_ADDRESSES      = 1   ; level loops read object addresses from a list 
 OPT_ACTIVATION_TABLE      = 1   ; AnimObj_UpdateActivationStates: pass 1 object offsets from a table (needs OPT_ACTIVATION)
 OPT_RING_WRITES           = 1   ; rings skip unchanged sprite table writes (VRAM identical; the write queue in RAM differs)
 OPT_RING_INDEX            = 1   ; rings: per-band ring lists in the scratch area at $FF68D4 (needs OPT_RING_WRITES)
+OPT_RING_SMALL_BANDS      = 1   ; rings: 64-pixel bands with a 64-pixel margin instead of 128 (fewer off-screen rings per list; needs OPT_RING_INDEX)
 OPT_OSD_REDRAW            = 1   ; OSD message redraw: blank fill and scroll loop (src/osd/, needs OPT_OSD_RENDER)
 OPT_OSD_TILES             = 1   ; VBlank OSD message tile upload (VDP_UpdateOSDTileData, src/osd/render.asm)
 OPT_ANIM_ROUTINES         = 1   ; AnimObj_UpdateTemporaries, AnimObj_UpdateGameSprite, AnimObj_UpdateStateMachine (src/opt/opt_end.asm)

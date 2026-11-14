@@ -1757,7 +1757,7 @@ RunUpdate_ToxicCaves_FrameIndex_Opt:
 ; rings instead of the whole ring array: each entry is the low word of a
 ; ring's address, so reading the next ring costs what stepping through the
 ; array did. The full list holds every ring; the level is split into
-; 128-pixel bands by the camera's top activation bound, and a band's list
+; 128-pixel bands (64 with OPT_RING_SMALL_BANDS) by the camera's top activation bound, and a band's list
 ; holds, in ring order, the rings whose y is within RI_MARGIN of the range in
 ; which they can be on screen while the top bound is in the band (the bounds
 ; are 300 pixels apart).
@@ -1791,12 +1791,21 @@ RI_COUNT                = 6             ; byte: s_level_num_rings it was built f
 RI_FLAGS                = 7             ; byte: bit 0 = the band lists did not fit
 RI_LAST_BAND            = 8             ; word: band whose list holds every active ring, or -1
 RI_NUM_BANDS            = $A            ; word
+                if OPT_RING_SMALL_BANDS
+RI_MAX_BANDS            = 112
+                else
 RI_MAX_BANDS            = 56
+                endc
 RI_OFFSETS              = $C            ; words: each band list's offset from RI_BASE, then the end
 RI_FULL_LIST            = RI_OFFSETS+(RI_MAX_BANDS+1)*2 ; every ring, $51 words at most
 RI_LISTS                = RI_FULL_LIST+$51*2
+                if OPT_RING_SMALL_BANDS
+RI_BAND_SHIFT           = 6             ; 64-pixel bands
+RI_MARGIN               = 64
+                else
 RI_BAND_SHIFT           = 7             ; 128-pixel bands
 RI_MARGIN               = 128
+                endc
 RI_BOUNDS_HEIGHT        = $12C          ; bottom activation bound - top bound
 RUR_RIGHT               = -10           ; word: right activation bound
 RUR_FULL                = -12           ; byte: 1 = running the full list

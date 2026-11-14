@@ -59,6 +59,7 @@ OPT_SHOWDOWN_COLLISION    = 1   ; Showdown collision object loop (src/levels/)
 OPT_SHOWDOWN_ZONE_LIST    = 1   ; Showdown collision: zone object offsets from a list at $FF7000, x tested first (needs OPT_SHOWDOWN_COLLISION)
 OPT_OBJECT_OFFSETS        = 1   ; game object update list holds byte offsets, not numbers (src/levels/)
 OPT_ANIM_SLOT_LIMIT       = 1   ; level gameplay scans animated object slots only up to the highest allocated (needs FEATURE_ROAU)
+OPT_SLOT_SEARCH           = 1   ; GameSprite_GetMaskedSpriteIndex: free slot search unrolled by four (needs OPT_ANIM_SLOT_LIMIT; src/opt/opt_end.asm)
 OPT_ROAU_NEXT_SLOT        = 1   ; animated object loop: a copy that tests the next slot directly after each one (needs FEATURE_ROAU; src/opt/opt_end.asm)
 OPT_COLLISION_MULS        = 1   ; ResolveCollisionWithLineSegment: muls for its 16x16 products instead of Math_Multiply_u32
 OPT_TC_OBJECT_LOOP        = 1   ; RunUpdate_ToxicCaves: d4 walks the object update list (needs OPT_LEVEL_DISPATCH)
@@ -79,6 +80,7 @@ OPT_ACTIVATION_TABLE      = 1   ; AnimObj_UpdateActivationStates: pass 1 object 
 OPT_RING_WRITES           = 1   ; rings skip unchanged sprite table writes (VRAM identical; the write queue in RAM differs)
 OPT_RING_INDEX            = 1   ; rings: per-band ring lists in the scratch area at $FF68D4 (needs OPT_RING_WRITES)
 OPT_RING_SMALL_BANDS      = 1   ; rings: 64-pixel bands with a 64-pixel margin instead of 128 (fewer off-screen rings per list; needs OPT_RING_INDEX)
+OPT_RING_BUILD            = 1   ; rings: the band lists built in one pass over the rings (needs OPT_RING_INDEX)
 OPT_OSD_REDRAW            = 1   ; OSD message redraw: blank fill and scroll loop (src/osd/, needs OPT_OSD_RENDER)
 OPT_OSD_TILES             = 1   ; VBlank OSD message tile upload (VDP_UpdateOSDTileData, src/osd/render.asm)
 OPT_OSD_REVEAL            = 1   ; OSD message reveal layout (type 5): column tests made once per character (src/osd/, src/opt/opt_end.asm)
@@ -22839,8 +22841,13 @@ GameSprite_GetMaskedSpriteIndex:                              ; CODE XREF: AnimO
 
 arg_0           =  4
 
+                if OPT_SLOT_SEARCH
+                jmp     GameSprite_GetMaskedSpriteIndex_Opt ; unrolled search (src/opt/opt_end.asm)
+                dc.w    $FFFF
+                else
                 movem.l d1-d2,-(sp)
                 move.l  8+arg_0(sp),d2
+                endc
                 move.w  d2,d0
                 move.w  d0,d1
                 lsl.w   #2,d1

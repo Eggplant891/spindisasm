@@ -1948,8 +1948,12 @@ RingIndex_AfterFull:
 ; Build the index for the current level and rings. In: a0 = RI_BASE; keeps
 ; every register.
 RingIndex_Build:
+                if OPT_RING_BUILD
+                jmp     RingIndex_Build2                ; one pass over the rings (later in this file)
+                else
                 movem.l d0-d7/a0-a3,-(sp)
                 movea.l a0,a3
+                endc
                 move.l  #RI_MAGIC,(a3)
                 move.w  (s_current_level).l,RI_LEVEL(a3)
                 moveq   #0,d2
@@ -4307,4 +4311,213 @@ OSD_RevealMsgLoop_Opt:
                 move.b  (a5)+,d5
                 bne.w   @char
                 jmp     loc_DF228
+                endc
+
+                if OPT_RING_BUILD
+; ---------------------------------------------------------------------------
+; RingIndex_Build, second version (OPT_RING_BUILD), jumped to from the first.
+; The same index: the first version runs over every ring for every band
+; (32 bands x 81 rings in The Machine with OPT_RING_SMALL_BANDS, about 150k
+; cycles in one update). This one works out from each ring's y the bands
+; whose range it is in, counts them, turns the counts into list offsets,
+; and then writes each ring into its bands' lists, in ring order, so every
+; list is the same as before. A band's range (RingIndex_BandRange) is
+; b*S - S - M < y < b*S + H + M, so the ring is in bands
+; floor((y - H - M) / S) + 1 to floor((y + S + M - 1) / S), clipped to
+; 0..bands - 1. When the lists do not fit below RI_END, bit 0 of RI_FLAGS is
+; set, as the first version does (which also leaves the lists unused).
+; In: a0 = RI_BASE; keeps every register.
+; ---------------------------------------------------------------------------
+
+RingIndex_Build2:
+                movem.l d0-d7/a0-a3,-(sp)
+                movea.l a0,a3
+                move.l  #RI_MAGIC,(a3)
+                move.w  (s_current_level).l,RI_LEVEL(a3)
+                moveq   #0,d2
+                move.b  (s_level_num_rings).l,d2
+                move.b  d2,RI_COUNT(a3)
+                clr.b   RI_FLAGS(a3)
+                move.w  #-1,RI_LAST_BAND(a3)
+                ; the full list
+                lea     RI_FULL_LIST(a3),a1
+                lea     (s_ring_obj_array).l,a0
+                move.w  d2,d0
+                bra.s   @full_test
+@full_ring:
+                move.w  a0,(a1)+
+                addq.l  #8,a0
+@full_test:
+                dbf     d0,@full_ring
+                ; the bands
+                move.w  (s_current_level_camera_max_y).l,d7
+                addi.w  #-$1A+(1<<RI_BAND_SHIFT),d7     ; the highest top bound, + one band
+                bmi.w   @too_big
+                asr.w   #RI_BAND_SHIFT,d7
+                addq.w  #1,d7                           ; bands
+                cmpi.w  #RI_MAX_BANDS,d7
+                bhi.w   @too_big
+                move.w  d7,RI_NUM_BANDS(a3)
+                lea     RI_OFFSETS(a3),a1               ; counts, then offsets: clear bands + 1 words
+                move.w  d7,d0
+@clear:
+                clr.w   (a1)+
+                dbf     d0,@clear
+                ; count the rings in each band
+                lea     (s_ring_obj_array).l,a0
+                move.w  d2,d3
+                bra.s   @count_test
+@count_ring:
+                bsr.w   @bands                          ; d4 = first band, d6 = bands - 1
+                bmi.s   @count_next
+                lea     RI_OFFSETS(a3),a1
+                adda.w  d4,a1
+                adda.w  d4,a1
+@count_band:
+                addq.w  #1,(a1)+
+                dbf     d6,@count_band
+@count_next:
+                addq.l  #8,a0
+@count_test:
+                dbf     d3,@count_ring
+                ; counts to list offsets (each band's start, used as its write cursor)
+                lea     RI_OFFSETS(a3),a1
+                move.w  #RI_LISTS,d0
+                move.w  d7,d6
+                subq.w  #1,d6
+@offset:
+                move.w  (a1),d1
+                move.w  d0,(a1)+
+                add.w   d1,d0
+                add.w   d1,d0
+                dbf     d6,@offset
+                cmpi.w  #RI_END-RI_BASE,d0
+                bhi.s   @too_big                        ; the lists do not fit
+                ; write the rings, in ring order
+                lea     (s_ring_obj_array).l,a0
+                move.w  d2,d3
+                bra.s   @fill_test
+@fill_ring:
+                bsr.w   @bands
+                bmi.s   @fill_next
+                lea     RI_OFFSETS(a3),a1
+                adda.w  d4,a1
+                adda.w  d4,a1
+@fill_band:
+                move.w  (a1),d0
+                move.w  a0,(a3,d0.w)
+                addq.w  #2,(a1)+
+                dbf     d6,@fill_band
+@fill_next:
+                addq.l  #8,a0
+@fill_test:
+                dbf     d3,@fill_ring
+                ; the cursors now hold each band's end: shift them up one word
+                ; for the starts, the last end becoming the end of the table
+                lea     RI_OFFSETS(a3),a1
+                adda.w  d7,a1
+                adda.w  d7,a1                           ; a1 = the end word
+                move.w  d7,d6
+                subq.w  #1,d6
+@shift:
+                move.w  -(a1),2(a1)
+                dbf     d6,@shift
+                move.w  #RI_LISTS,(a1)
+                movem.l (sp)+,d0-d7/a0-a3
+                rts
+@too_big:
+                bset    #0,RI_FLAGS(a3)                 ; the full list is still there
+                movem.l (sp)+,d0-d7/a0-a3
+                rts
+
+; d4 = the first band whose list holds the ring at a0, d6 = the number of
+; them - 1 (N set when none). Uses d0/d5; d7 = bands.
+@bands:
+                move.w  4(a0),d4
+                ext.l   d4
+                move.l  d4,d5
+                subi.l  #RI_BOUNDS_HEIGHT+RI_MARGIN,d4
+                asr.l   #RI_BAND_SHIFT,d4
+                addq.l  #1,d4                           ; first band
+                bpl.s   @first_ok
+                moveq   #0,d4
+@first_ok:
+                addi.l  #(1<<RI_BAND_SHIFT)+RI_MARGIN-1,d5
+                asr.l   #RI_BAND_SHIFT,d5               ; last band
+                move.w  d7,d0
+                subq.w  #1,d0
+                cmp.w   d0,d5
+                ble.s   @last_ok
+                move.w  d0,d5
+@last_ok:
+                move.w  d5,d6
+                sub.w   d4,d6
+                rts
+
+                endc
+
+                if OPT_SLOT_SEARCH
+; ---------------------------------------------------------------------------
+; GameSprite_GetMaskedSpriteIndex (OPT_SLOT_SEARCH), jumped to from its
+; start: the first slot from the start index (4(sp)) up to $FF whose game
+; sprite has no frame asset ($A), or -1. The same search, four slots per
+; pass with fixed offsets. As the original leaves them: a0 = the start
+; index's game sprite, a1 = the slot found (or the one at index $100), and
+; it leaves through GameSprite_GetMaskedSpriteIndex_Exit (which records the
+; highest slot handed out and restores d1-d2).
+; ---------------------------------------------------------------------------
+
+GameSprite_GetMaskedSpriteIndex_Opt:
+                movem.l d1-d2,-(sp)
+                move.l  $C(sp),d2
+                move.w  d2,d0
+                move.w  d0,d1
+                lsl.w   #2,d1
+                add.w   d1,d0
+                lsl.w   #3,d0
+                add.w   d1,d0                           ; * sizeof(GameSprite) ($2C)
+                movea.l #s_active_sprite_array,a0
+                lea     (a0,d0.w),a0
+                movea.l a0,a1
+                move.w  #$100,d1
+                sub.w   d2,d1                           ; slots to search
+                ble.s   @none
+@four:
+                subq.w  #4,d1
+                bmi.s   @fewer
+                tst.l   $A(a1)
+                beq.s   @found
+                tst.l   $2C+$A(a1)
+                beq.s   @found1
+                tst.l   $58+$A(a1)
+                beq.s   @found2
+                tst.l   $84+$A(a1)
+                beq.s   @found3
+                lea     $B0(a1),a1
+                addq.w  #4,d2
+                bra.s   @four
+@found3:
+                lea     $2C(a1),a1
+                addq.w  #1,d2
+@found2:
+                lea     $2C(a1),a1
+                addq.w  #1,d2
+@found1:
+                lea     $2C(a1),a1
+                addq.w  #1,d2
+@found:
+                move.w  d2,d0
+                jmp     GameSprite_GetMaskedSpriteIndex_Exit
+@fewer:
+                addq.w  #4,d1
+                subq.w  #1,d1
+@last:
+                tst.l   $A(a1)
+                beq.s   @found
+                lea     $2C(a1),a1
+                addq.w  #1,d2
+                dbf     d1,@last
+@none:
+                moveq   #-1,d0
+                jmp     GameSprite_GetMaskedSpriteIndex_Exit
                 endc

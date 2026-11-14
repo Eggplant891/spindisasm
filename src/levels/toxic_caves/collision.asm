@@ -4,6 +4,8 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default OPT_TC_COLLISION_LOOPS
+
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
@@ -71,9 +73,13 @@ loc_E6632:                              ; CODE XREF: RunPlayerCollision_ToxicCav
 ; ---------------------------------------------------------------------------
 
 loc_E666C:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+644↓j
+                if OPT_TC_COLLISION_LOOPS
+                jmp     RunPlayerCollision_ToxicCaves_Loop1_Opt ; tile list loop up to the box test (src/opt/opt_end.asm)
+                else
                 move.w  (a5)+,d2
                 move.w  d2,d0
                 ext.l   d0
+                endc
                 move.l  d0,d1
                 lsl.l   #4,d0
                 add.l   d1,d0
@@ -152,6 +158,7 @@ loc_E66FE:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 ext.l   d1
                 cmp.l   d1,d0
                 bge.w   loc_E6C18
+RunPlayerCollision_ToxicCaves_Hit1:                     ; a box overlaps (OPT_TC_COLLISION_LOOPS)
                 move.b  $E(a2),d0
                 ext.w   d0
                 ext.l   d0
@@ -588,14 +595,19 @@ loc_E6C18:                              ; CODE XREF: RunPlayerCollision_ToxicCav
 loc_E6C1A:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+8E↑j
                 cmp.w   var_4(a6),d6
                 blt.w   loc_E666C
+RunPlayerCollision_ToxicCaves_Loop1Done:                ; (OPT_TC_COLLISION_LOOPS)
                 clr.w   d6
                 bra.w   loc_E7130
 ; ---------------------------------------------------------------------------
 
 loc_E6C28:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+B5C↓j
+                if OPT_TC_COLLISION_LOOPS
+                jmp     RunPlayerCollision_ToxicCaves_Loop2_Opt ; $FFF10C list loop up to the box test (src/opt/opt_end.asm)
+                else
                 move.w  d6,d0
                 ext.l   d0
                 add.l   d0,d0
+                endc
                 movea.l #$FFF10C,a0
                 move.w  (a0,d0.l),d0
                 ext.l   d0
@@ -683,6 +695,7 @@ loc_E6CD6:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 ext.l   d1
                 cmp.l   d1,d0
                 bge.w   loc_E712E
+RunPlayerCollision_ToxicCaves_Hit2:                     ; a box overlaps (OPT_TC_COLLISION_LOOPS)
                 move.b  $E(a2),d0
                 ext.w   d0
                 ext.l   d0
@@ -1051,6 +1064,7 @@ loc_E712E:                              ; CODE XREF: RunPlayerCollision_ToxicCav
 loc_E7130:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+64A↑j
                 cmp.w   ($FFF1E8).l,d6
                 blt.w   loc_E6C28
+RunPlayerCollision_ToxicCaves_Loop2Done:                ; (OPT_TC_COLLISION_LOOPS)
                 moveq   #0,d0
 
 loc_E713C:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+216↑j

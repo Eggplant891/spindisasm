@@ -3509,3 +3509,134 @@ RunPlayerCollision_TheMachine_Loop2_Opt:
                 blt.w   RunPlayerCollision_TheMachine_Loop2_Opt
                 jmp     loc_F2548
                 endc
+
+                if OPT_TC_COLLISION_LOOPS
+; ---------------------------------------------------------------------------
+; RunPlayerCollision_ToxicCaves object loops (OPT_TC_COLLISION_LOOPS), as
+; for The Machine (OPT_TM_COLLISION_LOOPS) with this function's registers:
+; a2 = game object, a3 = collision box, d2/d4 = box x, d3/d5 = box y; the
+; ball's box is var_10 (-$10) left, var_C (-$C) right, var_E (-$E) top and
+; var_A (-$A) bottom. Loop 1 reads the tile's object numbers with a5 and
+; counts to var_4 (-4(a6)); loop 2 reads the list at $FFF10C.
+; ---------------------------------------------------------------------------
+
+RunPlayerCollision_ToxicCaves_Loop1_Opt:
+                move.w  (a5)+,d2                        ; object number
+                move.w  d2,d0
+                move.w  d0,d1
+                lsl.w   #4,d0
+                add.w   d1,d0
+                add.w   d0,d0                           ; * sizeof(GameObject) ($22)
+                movea.l #s_game_object_array,a2
+                adda.w  d0,a2
+                movea.l $1C(a2),a3                      ; collision box
+                move.l  a3,d0
+                beq.s   @next
+                move.w  $12(a2),d0                        ; x
+                move.w  (a3),d2
+                add.w   d0,d2
+                move.w  4(a3),d4
+                add.w   d0,d4
+                move.w  d2,d0                           ; max x > left
+                cmp.w   d4,d0
+                bgt.s   @max_x
+                move.w  d4,d0
+@max_x:
+                cmp.w   -$10(a6),d0
+                ble.s   @next
+                move.w  d2,d0                           ; min x < right
+                cmp.w   d4,d0
+                blt.s   @min_x
+                move.w  d4,d0
+@min_x:
+                cmp.w   -$C(a6),d0
+                bge.s   @next
+                move.w  $14(a2),d0                       ; y
+                move.w  2(a3),d3
+                add.w   d0,d3
+                move.w  6(a3),d5
+                add.w   d0,d5
+                move.w  d3,d0                           ; max y > top
+                cmp.w   d5,d0
+                bgt.s   @max_y
+                move.w  d5,d0
+@max_y:
+                cmp.w   -$E(a6),d0
+                ble.s   @next
+                move.w  d3,d0                           ; min y < bottom
+                cmp.w   d5,d0
+                blt.s   @min_y
+                move.w  d5,d0
+@min_y:
+                cmp.w   -$A(a6),d0
+                bge.s   @next
+                movea.l a2,a0
+                jmp     RunPlayerCollision_ToxicCaves_Hit1
+@next:
+                addq.w  #1,d6
+                cmp.w   -4(a6),d6
+                blt.w   RunPlayerCollision_ToxicCaves_Loop1_Opt
+                jmp     RunPlayerCollision_ToxicCaves_Loop1Done
+
+RunPlayerCollision_ToxicCaves_Loop2_Opt:
+                move.w  d6,d0
+                add.w   d0,d0
+                movea.l #$FFF10C,a0
+                move.w  (a0,d0.w),d0
+                move.w  d0,d1
+                lsl.w   #4,d0
+                add.w   d1,d0
+                add.w   d0,d0                           ; * sizeof(GameObject) ($22)
+                movea.l #s_game_object_array,a2
+                adda.w  d0,a2
+                movea.l $1C(a2),a3                      ; collision box
+                move.l  a3,d0
+                beq.s   @next
+                tst.b   8(a2)                           ; enabled
+                beq.s   @next
+                movea.l (a2),a0
+                move.w  8(a0),d0                        ; x
+                move.w  (a3),d2
+                add.w   d0,d2
+                move.w  4(a3),d4
+                add.w   d0,d4
+                move.w  d2,d0                           ; max x > left
+                cmp.w   d4,d0
+                bgt.s   @max_x
+                move.w  d4,d0
+@max_x:
+                cmp.w   -$10(a6),d0
+                ble.s   @next
+                move.w  d2,d0                           ; min x < right
+                cmp.w   d4,d0
+                blt.s   @min_x
+                move.w  d4,d0
+@min_x:
+                cmp.w   -$C(a6),d0
+                bge.s   @next
+                move.w  $A(a0),d0                       ; y
+                move.w  2(a3),d3
+                add.w   d0,d3
+                move.w  6(a3),d5
+                add.w   d0,d5
+                move.w  d3,d0                           ; max y > top
+                cmp.w   d5,d0
+                bgt.s   @max_y
+                move.w  d5,d0
+@max_y:
+                cmp.w   -$E(a6),d0
+                ble.s   @next
+                move.w  d3,d0                           ; min y < bottom
+                cmp.w   d5,d0
+                blt.s   @min_y
+                move.w  d5,d0
+@min_y:
+                cmp.w   -$A(a6),d0
+                bge.s   @next
+                jmp     RunPlayerCollision_ToxicCaves_Hit2
+@next:
+                addq.w  #1,d6
+                cmp.w   ($FFF1E8).l,d6
+                blt.w   RunPlayerCollision_ToxicCaves_Loop2_Opt
+                jmp     RunPlayerCollision_ToxicCaves_Loop2Done
+                endc

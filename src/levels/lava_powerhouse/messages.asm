@@ -1,5 +1,6 @@
 ; Lava Powerhouse section of Level_TriggerOSDMessage (src/osd/level_messages.asm).
 ; Shares that function's registers, locals and exit labels.
+                feature_default REGION_EU_CODE
 
 Messages_LP:                            ; DATA XREF: Level_TriggerOSDMessage+18E↑o
                 move.w  d4,d0
@@ -364,8 +365,12 @@ loc_E07C4:                              ; DATA XREF: Level_TriggerOSDMessage+9E8
 ; ---------------------------------------------------------------------------
 
 loc_E07E4:                              ; DATA XREF: Level_TriggerOSDMessage+9EA↑o
+                if REGION_EU_CODE
+                bsr.w   OSD_ClearMessageQueue
+                else
                 tst.b   d3
                 beq.w   loc_DFF08
+                endc
                 pea     (aTotalAction).l ; "** TOTAL ACTION **"
                 pea     (6).w
                 pea     (off_28).w
@@ -485,7 +490,11 @@ loc_E08DC:                              ; DATA XREF: Level_TriggerOSDMessage+9FA
                 pea     (1).w
                 jsr     (a3)
                 lea     $30(sp),sp
+                if REGION_EU_CODE
+                move.l  #$7A120,d2
+                else
                 move.l  #off_7A120,d2
+                endc
                 bra.w   loc_DFE14
 ; ---------------------------------------------------------------------------
 
@@ -539,7 +548,10 @@ loc_E0986:                              ; CODE XREF: Level_TriggerOSDMessage+E9E
                 move.l  a5,-(sp)
                 jsr     Util_sprintf         ; void Util_sprintf(char *outputBuffer, char *formatString, ...);
                                         ; A specialized version that only handles %%, %d, and %s with no special flags.
+                if REGION_EU_CODE
+                else
                 lea     $C(sp),sp
+                endc
                 move.l  a5,-(sp)
                 pea     (6).w
                 pea     (off_14).w
@@ -550,8 +562,12 @@ loc_E0986:                              ; CODE XREF: Level_TriggerOSDMessage+E9E
 loc_E09AC:                              ; CODE XREF: Level_TriggerOSDMessage+1228↓j
                                         ; Level_TriggerOSDMessage+1550↓j
                 jsr     (a3)
+                if REGION_EU_CODE
+                lea     $24(a7),a7
+                else
                 lea     $18(sp),sp
                 move.l  #$C350,d2
+                endc
 
 loc_E09B8:                              ; CODE XREF: Level_TriggerOSDMessage+1C6E↓j
                 pea     (off_78).w

@@ -4,6 +4,7 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default REGION_EU_CODE
                 feature_default OPT_TC_COLLISION_LOOPS
 
 ; =============== S U B R O U T I N E =======================================
@@ -26,19 +27,41 @@ arg_0           =  8
                 movea.l arg_0(a6),a4
                 move.w  $26(a4),d0
                 addi.w  #-$C,d0
+                if REGION_EU_CODE
+                move.w  d0,-$e(a6)
+                else
                 move.w  d0,var_10(a6)
+                endc
                 move.w  $28(a4),d0
                 addi.w  #-$C,d0
+                if REGION_EU_CODE
+                move.w  d0,-$c(a6)
+                else
                 move.w  d0,var_E(a6)
+                endc
                 move.w  $26(a4),d0
                 addi.w  #$C,d0
+                if REGION_EU_CODE
+                move.w  d0,-$a(a6)
+                else
                 move.w  d0,var_C(a6)
+                endc
                 move.w  $28(a4),d0
                 addi.w  #$C,d0
+                if REGION_EU_CODE
+                move.w  d0,-$8(a6)
+                else
                 move.w  d0,var_A(a6)
+                endc
                 move.w  $26(a4),d0
+                if REGION_EU_CODE
+                andi.l  #$7FF,d0
+                tst.l   d0
+                bge.s   loc_E6622
+                else
                 ext.l   d0
                 bge.s   loc_E6622
+                endc
                 moveq   #$7F,d1
                 add.l   d1,d0
 
@@ -46,8 +69,14 @@ loc_E6622:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 asr.l   #7,d0
                 move.l  d0,-(sp)
                 move.w  $28(a4),d0
+                if REGION_EU_CODE
+                andi.l  #$7FF,d0
+                tst.l   d0
+                bge.s   loc_E6632
+                else
                 ext.l   d0
                 bge.s   loc_E6632
+                endc
                 moveq   #$7F,d1
                 add.l   d1,d0
 
@@ -61,7 +90,11 @@ loc_E6632:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 move.w  d2,d0
                 add.w   d0,d0
                 movea.l #rom_level_data_collision_tile_objects_toxic_caves,a0
+                if REGION_EU_CODE
+                move.w  (a0,d0.w),d7
+                else
                 move.w  (a0,d0.w),var_4(a6)
+                endc
                 clr.w   d6
                 move.w  d2,d0
                 add.w   d6,d0
@@ -92,53 +125,114 @@ loc_E666C:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 beq.w   loc_E6C18
                 move.w  (a3),d2
                 add.w   $12(a2),d2
+                if REGION_EU_CODE
+                move.w  $2(a3),d5
+                else
                 move.w  2(a3),d3
                 add.w   $14(a2),d3
                 move.w  4(a3),d4
                 add.w   $12(a2),d4
                 move.w  6(a3),d5
+                endc
                 add.w   $14(a2),d5
+                if REGION_EU_CODE
+                move.w  $4(a3),d3
+                add.w   $12(a2),d3
+                move.w  $6(a3),d4
+                add.w   $14(a2),d4
+                cmp.w   d3,d2
+                else
                 cmp.w   d4,d2
+                endc
                 ble.s   loc_E66B4
                 move.w  d2,d0
                 bra.s   loc_E66B6
 ; ---------------------------------------------------------------------------
 
 loc_E66B4:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+D4↑j
+                if REGION_EU_CODE
+                move.w  d3,d0
+                else
                 move.w  d4,d0
+                endc
 
 loc_E66B6:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+D8↑j
                 ext.l   d0
+                if REGION_EU_CODE
+                move.w  -$e(a6),d1
+                else
                 move.w  var_10(a6),d1
+                endc
                 ext.l   d1
                 cmp.l   d1,d0
                 ble.w   loc_E6C18
+                if REGION_EU_CODE
+                cmp.w   d3,d2
+                else
                 cmp.w   d4,d2
+                endc
                 bge.s   loc_E66CC
                 move.w  d2,d0
+                if REGION_EU_CODE
+                bra.s   eu_0E603E
+                else
                 bra.s   loc_E66CE
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_E66CC:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+EC↑j
+                if REGION_EU_CODE
+                move.w  d3,d0
+eu_0E603E:
+                ext.l   d0
+                move.w  -$a(a6),d1
+                ext.l   d1
+                cmp.l   d1,d0
+                bge.w   loc_E6C18
+                cmp.w   d4,d5
+                ble.s   eu_0E6054
+                move.w  d5,d0
+                bra.s   loc_E66CE
+eu_0E6054:
                 move.w  d4,d0
+                else
+                move.w  d4,d0
+                endc
 
 loc_E66CE:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+F0↑j
                 ext.l   d0
                 move.w  var_C(a6),d1
                 ext.l   d1
                 cmp.l   d1,d0
+                if REGION_EU_CODE
+                ble.w   loc_E6C18
+                cmp.w   d4,d5
+                bge.s   eu_0E606C
+                else
                 bge.w   loc_E6C18
                 cmp.w   d5,d3
                 ble.s   loc_E66E4
                 move.w  d3,d0
                 bra.s   loc_E66E6
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_E66E4:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+104↑j
                 move.w  d5,d0
 
 loc_E66E6:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+108↑j
+                if REGION_EU_CODE
+                bra.s   eu_0E606E
+eu_0E606C:
+                move.w  d4,d0
+eu_0E606E:
                 ext.l   d0
+                else
+                ext.l   d0
+                endc
+                if REGION_EU_CODE
+                move.w  -$8(a6),d1
+                else
                 move.w  var_E(a6),d1
                 ext.l   d1
                 cmp.l   d1,d0
@@ -155,6 +249,7 @@ loc_E66FC:                              ; CODE XREF: RunPlayerCollision_ToxicCav
 loc_E66FE:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+120↑j
                 ext.l   d0
                 move.w  var_A(a6),d1
+                endc
                 ext.l   d1
                 cmp.l   d1,d0
                 bge.w   loc_E6C18
@@ -237,9 +332,17 @@ loc_E6776:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 pea     ($FF0298).l
                 jsr     ResolveCollisionWithLineSegment
                 lea     $C(sp),sp
+                if REGION_EU_CODE
+                move.l  d0,d2
+                else
                 move.l  d0,d3
+                endc
                 beq.w   loc_E6C18
+                if REGION_EU_CODE
+                move.l  d2,-(a7)
+                else
                 move.l  d3,-(sp)
+                endc
                 pea     ($FF0298).l
                 move.l  a4,-(sp)
                 jsr     PlayerCollisionTest
@@ -428,9 +531,17 @@ loc_E69EC:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 pea     ($FF0298).l
                 jsr     ResolveCollisionWithLineSegment
                 lea     $C(sp),sp
+                if REGION_EU_CODE
+                move.l  d0,d2
+                else
                 move.l  d0,d3
+                endc
                 beq.s   loc_E6A5A
+                if REGION_EU_CODE
+                move.l  d2,-(a7)
+                else
                 move.l  d3,-(sp)
+                endc
                 pea     ($FF0298).l
                 move.l  a4,-(sp)
                 jsr     PlayerCollisionTest
@@ -593,7 +704,11 @@ loc_E6C18:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 addq.w  #1,d6
 
 loc_E6C1A:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+8E↑j
+                if REGION_EU_CODE
+                cmp.w   d7,d6
+                else
                 cmp.w   var_4(a6),d6
+                endc
                 blt.w   loc_E666C
 RunPlayerCollision_ToxicCaves_Loop1Done:                ; (OPT_TC_COLLISION_LOOPS)
                 clr.w   d6
@@ -627,55 +742,120 @@ loc_E6C28:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 move.w  8(a0),d2
                 add.w   (a3),d2
                 movea.l (a2),a0
+                if REGION_EU_CODE
+                move.w  $A(a0),d5
+                add.w   $2(a3),d5
+                else
                 move.w  $A(a0),d3
                 add.w   2(a3),d3
+                endc
                 movea.l (a2),a0
+                if REGION_EU_CODE
+                move.w  $8(a0),d3
+                add.w   $4(a3),d3
+                else
                 move.w  8(a0),d4
                 add.w   4(a3),d4
+                endc
                 movea.l (a2),a0
+                if REGION_EU_CODE
+                move.w  $A(a0),d4
+                add.w   $6(a3),d4
+                cmp.w   d3,d2
+                else
                 move.w  $A(a0),d5
                 add.w   6(a3),d5
                 cmp.w   d4,d2
+                endc
                 ble.s   loc_E6C8C
                 move.w  d2,d0
                 bra.s   loc_E6C8E
 ; ---------------------------------------------------------------------------
 
 loc_E6C8C:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+6AC↑j
+                if REGION_EU_CODE
+                move.w  d3,d0
+                else
                 move.w  d4,d0
+                endc
 
 loc_E6C8E:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+6B0↑j
                 ext.l   d0
+                if REGION_EU_CODE
+                move.w  -$e(a6),d1
+                else
                 move.w  var_10(a6),d1
+                endc
                 ext.l   d1
                 cmp.l   d1,d0
                 ble.w   loc_E712E
+                if REGION_EU_CODE
+                cmp.w   d3,d2
+                else
                 cmp.w   d4,d2
+                endc
                 bge.s   loc_E6CA4
                 move.w  d2,d0
+                if REGION_EU_CODE
+                bra.s   eu_0E6614
+                else
                 bra.s   loc_E6CA6
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_E6CA4:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+6C4↑j
+                if REGION_EU_CODE
+                move.w  d3,d0
+eu_0E6614:
+                ext.l   d0
+                move.w  -$a(a6),d1
+                ext.l   d1
+                cmp.l   d1,d0
+                bge.w   loc_E712E
+                cmp.w   d4,d5
+                ble.s   eu_0E662A
+                move.w  d5,d0
+                bra.s   loc_E6CA6
+eu_0E662A:
                 move.w  d4,d0
+                else
+                move.w  d4,d0
+                endc
 
 loc_E6CA6:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+6C8↑j
                 ext.l   d0
                 move.w  var_C(a6),d1
                 ext.l   d1
                 cmp.l   d1,d0
+                if REGION_EU_CODE
+                ble.w   loc_E712E
+                cmp.w   d4,d5
+                bge.s   eu_0E6642
+                else
                 bge.w   loc_E712E
                 cmp.w   d5,d3
                 ble.s   loc_E6CBC
                 move.w  d3,d0
                 bra.s   loc_E6CBE
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_E6CBC:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+6DC↑j
                 move.w  d5,d0
 
 loc_E6CBE:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+6E0↑j
+                if REGION_EU_CODE
+                bra.s   eu_0E6644
+eu_0E6642:
+                move.w  d4,d0
+eu_0E6644:
                 ext.l   d0
+                else
+                ext.l   d0
+                endc
+                if REGION_EU_CODE
+                move.w  -$8(a6),d1
+                else
                 move.w  var_E(a6),d1
                 ext.l   d1
                 cmp.l   d1,d0
@@ -692,6 +872,7 @@ loc_E6CD4:                              ; CODE XREF: RunPlayerCollision_ToxicCav
 loc_E6CD6:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+6F8↑j
                 ext.l   d0
                 move.w  var_A(a6),d1
+                endc
                 ext.l   d1
                 cmp.l   d1,d0
                 bge.w   loc_E712E
@@ -798,7 +979,11 @@ loc_E6E24:                              ; CODE XREF: RunPlayerCollision_ToxicCav
 loc_E6E2C:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+71C↑j
                 moveq   #0,d0
                 movea.l d0,a5
+                if REGION_EU_CODE
+                move.w  #$7FFF,d3
+                else
                 move.w  #$7FFF,d4
+                endc
                 clr.w   d2
 
 loc_E6E36:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+894↓j
@@ -811,12 +996,20 @@ loc_E6E36:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 move.l  a3,-(sp)
                 jsr     ResolveCollisionWithLineSegment
                 lea     $C(sp),sp
+                if REGION_EU_CODE
+                tst.l   d0
+                beq.s   loc_E6E68
+                cmp.w   -$2(a6),d3
+                ble.s   loc_E6E68
+                move.w  -$2(a6),d3
+                else
                 move.l  d0,d3
                 beq.s   loc_E6E68
                 cmp.w   var_2(a6),d4
                 ble.s   loc_E6E68
                 move.w  var_2(a6),d4
                 move.l  d3,d7
+                endc
                 movea.l a3,a5
 
 loc_E6E68:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+87E↑j
@@ -826,7 +1019,11 @@ loc_E6E68:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 blt.s   loc_E6E36
                 move.l  a5,d0
                 beq.w   loc_E712E
+                if REGION_EU_CODE
+                pea     ($1).w
+                else
                 move.l  d7,-(sp)
+                endc
                 move.l  a5,-(sp)
                 move.l  a4,-(sp)
                 jsr     PlayerCollisionTest
@@ -1382,8 +1579,13 @@ arg_C           =  $14
 arg_12          =  $1A
 
                 link    a6,#-$1C
+                if REGION_EU_CODE
+                movem.l d2-d4/a2-a5,-(a7)
+                move.l  $14(a6),d4
+                else
                 movem.l d2-d6/a2-a5,-(sp)
                 move.l  arg_C(a6),d6
+                endc
                 movea.l arg_0(a6),a2
                 movea.l arg_4(a6),a5
                 move.w  #$7FFF,d3
@@ -1447,12 +1649,19 @@ loc_E742E:                              ; CODE XREF: RunPlayerCollisionOnMultiTi
                 pea     var_E(a6)
                 jsr     ResolveCollisionWithLineSegment
                 lea     $C(sp),sp
+                if REGION_EU_CODE
+                tst.l   d0
+                else
                 move.l  d0,d4
+                endc
                 beq.s   loc_E746C
                 cmp.w   var_2(a6),d3
                 ble.s   loc_E746C
                 move.w  var_2(a6),d3
+                if REGION_EU_CODE
+                else
                 move.l  d4,d5
+                endc
                 lea     var_E(a6),a0
                 lea     var_1A(a6),a1
                 move.l  (a0)+,(a1)+
@@ -1465,11 +1674,19 @@ loc_E746C:                              ; CODE XREF: RunPlayerCollisionOnMultiTi
                 addq.w  #1,d2
 
 loc_E746E:                              ; CODE XREF: RunPlayerCollisionOnMultiTileSprite+1E↑j
+                if REGION_EU_CODE
+                cmp.w   d4,d2
+                else
                 cmp.w   d6,d2
+                endc
                 blt.w   loc_E73AE
                 move.l  a4,d0
                 beq.s   loc_E74CC
+                if REGION_EU_CODE
+                pea     ($1).w
+                else
                 move.l  d5,-(sp)
+                endc
                 move.l  a4,-(sp)
                 move.l  a5,-(sp)
                 jsr     PlayerCollisionTest
@@ -1505,7 +1722,11 @@ loc_E74CC:                              ; CODE XREF: RunPlayerCollisionOnMultiTi
                 moveq   #0,d0
 
 loc_E74CE:                              ; CODE XREF: RunPlayerCollisionOnMultiTileSprite+13E↑j
+                if REGION_EU_CODE
+                movem.l -$38(a6),d2-d4/a2-a5
+                else
                 movem.l var_40(a6),d2-d6/a2-a5
+                endc
                 unlk    a6
                 rts
 ; End of function RunPlayerCollisionOnMultiTileSprite

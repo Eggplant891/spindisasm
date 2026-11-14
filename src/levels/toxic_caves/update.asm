@@ -4,6 +4,7 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default REGION_EU_CODE
                 feature_default OPT_OBJECT_OFFSETS
 
                 feature_default OPT_LEVEL_DISPATCH
@@ -1517,7 +1518,14 @@ off_D9F92:      dc.w loc_D9F9C-*        ; DATA XREF: RunUpdate_ToxicCaves+1068â†
 ; ---------------------------------------------------------------------------
 
 loc_D9F9C:                              ; DATA XREF: RunUpdate_ToxicCaves:off_D9F92â†‘o
+                if REGION_EU_CODE
+                movea.l $22(a2),a0
+                movea.l $3A(a0),a0
+                move.w  #$64,$4(a0)
                 move.w  $C(a2),d0
+                else
+                move.w  $C(a2),d0
+                endc
                 movea.l #rom_animation_lerp_curve1_question,a0
                 move.b  (a0,d0.w),d0
                 ext.w   d0
@@ -2073,7 +2081,13 @@ loc_DA5F4:                              ; CODE XREF: RunUpdate_ToxicCaves+16C8â†
 loc_DA5FC:                              ; DATA XREF: RunUpdate_ToxicCaves+9Aâ†‘o
                 tst.b   9(a2)
                 beq.s   loc_DA662
+                if REGION_EU_CODE
+                movea.l $3A(a3),a0
+                move.w  #$64,$4(a0)
                 cmpi.w  #$280,$12(a2)
+                else
+                cmpi.w  #$280,$12(a2)
+                endc
                 bge.s   loc_DA620
                 move.w  $C(a2),d0
                 movea.l #rom_animation_lerp_curve1_question,a0
@@ -2101,7 +2115,12 @@ loc_DA634:                              ; CODE XREF: RunUpdate_ToxicCaves+16FCâ†
                 blt.s   loc_DA662
                 clr.b   8(a2)
                 clr.b   9(a2)
+                if REGION_EU_CODE
+                clr.b   $A(a2)
                 ori.w   #$8000,$22(a3)
+                else
+                ori.w   #$8000,$22(a3)
+                endc
 
 loc_DA662:                              ; CODE XREF: RunUpdate_ToxicCaves+16DEâ†‘j
                                         ; RunUpdate_ToxicCaves+1730â†‘j
@@ -2116,7 +2135,11 @@ loc_DA662:                              ; CODE XREF: RunUpdate_ToxicCaves+16DEâ†
                 ext.l   d1
                 addi.l  #$20,d1 ; ' '
                 cmp.l   d1,d0
+                if REGION_EU_CODE
+                blt.w   loc_DB222
+                else
                 bne.w   loc_DB222
+                endc
                 clr.b   $A(a2)
                 addi.w  #$20,$14(a2) ; ' '
                 bra.w   loc_DB222
@@ -2473,9 +2496,17 @@ loc_DAA94:                              ; CODE XREF: RunUpdate_ToxicCaves+1B36â†
 
 loc_DAAC0:                              ; CODE XREF: RunUpdate_ToxicCaves+1B7Aâ†‘j
                 addi.l  #$2000,($FF006E).l
+                if REGION_EU_CODE
+                cmpi.l  #$60000,($FF006E).l
+                else
                 cmpi.l  #dword_60000,($FF006E).l
+                endc
                 blt.s   loc_DAAE0
+                if REGION_EU_CODE
+                move.l  #$60000,($FF006E).l
+                else
                 move.l  #dword_60000,($FF006E).l
+                endc
 
 loc_DAAE0:                              ; CODE XREF: RunUpdate_ToxicCaves+1B44â†‘j
                                         ; RunUpdate_ToxicCaves+1B70â†‘j ...
@@ -2530,7 +2561,11 @@ loc_DAB4A:                              ; CODE XREF: RunUpdate_ToxicCaves+1C16â†
                 move.l  d0,-(sp)
                 pea     (off_C0D90).l
                 jsr     AnimObj_InitialiseInstance
+                if REGION_EU_CODE
+                pea     ($6A).w
+                else
                 pea     ($35).w
+                endc
                 jsr     GEMS_StartSound
                 lea     $18(sp),sp
 
@@ -2742,9 +2777,17 @@ loc_DAD7E:                              ; CODE XREF: RunUpdate_ToxicCaves+1E3Eâ†
                 move.l  ($FF006A).l,d0
                 add.l   d0,($FF0062).l
                 addi.l  #$2000,($FF006E).l
+                if REGION_EU_CODE
+                cmpi.l  #$60000,($FF006E).l
+                else
                 cmpi.l  #dword_60000,($FF006E).l
+                endc
                 blt.s   loc_DAE28
+                if REGION_EU_CODE
+                move.l  #$60000,($FF006E).l
+                else
                 move.l  #dword_60000,($FF006E).l
+                endc
 
 loc_DAE28:                              ; CODE XREF: RunUpdate_ToxicCaves+1EFAâ†‘j
                 cmpi.b  #5,$A(a2)
@@ -2758,7 +2801,11 @@ loc_DAE3C:                              ; DATA XREF: RunUpdate_ToxicCaves+17DEâ†
                 movea.l (a4),a0
                 movea.l $3A(a0),a0
                 andi.w  #$FFFB,6(a0)
+                if REGION_EU_CODE
+                move.l  #$A0000,$22(a4)
+                else
                 move.l  #byte_A0000,$22(a4)
+                endc
                 move.b  #$D,9(a2)
                 clr.w   $C(a2)
                 clr.l   -(sp)

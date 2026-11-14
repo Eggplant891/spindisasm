@@ -4,6 +4,7 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default REGION_EU_CODE
                 feature_default OPT_OBJECT_OFFSETS
 
                 feature_default OPT_LEVEL_DISPATCH
@@ -495,15 +496,25 @@ loc_EE244:                              ; DATA XREF: RunUpdate_TheMachine+22A↑
                 move.w  $22(a3),d0
                 andi.w  #$4000,d0
                 beq.s   loc_EE254
+                if REGION_EU_CODE
+                subq.w  #$6,$8(a3)
+                else
                 subq.w  #4,8(a3)
+                endc
                 bra.s   loc_EE258
 ; ---------------------------------------------------------------------------
 
 loc_EE254:                              ; CODE XREF: RunUpdate_TheMachine+45A↑j
+                if REGION_EU_CODE
+                addq.w  #$6,$8(a3)
+loc_EE258:
+                addq.w  #$6,$A(a3)
+                else
                 addq.w  #4,8(a3)
 
 loc_EE258:                              ; CODE XREF: RunUpdate_TheMachine+460↑j
                 addq.w  #4,$A(a3)
+                endc
                 cmpi.w  #$74,$A(a3) ; 't'
                 blt.w   loc_EE170
                 move.b  #6,8(a2)
@@ -520,17 +531,29 @@ loc_EE27A:                              ; DATA XREF: RunUpdate_TheMachine+22C↑
                 andi.w  #$4000,d0
                 beq.s   loc_EE298
                 movea.l 4(a2),a0
+                if REGION_EU_CODE
+                subq.w  #$6,$8(a0)
+                else
                 subq.w  #4,8(a0)
+                endc
                 bra.s   loc_EE2A0
 ; ---------------------------------------------------------------------------
 
 loc_EE298:                              ; CODE XREF: RunUpdate_TheMachine+49A↑j
                 movea.l 4(a2),a0
+                if REGION_EU_CODE
+                addq.w  #$6,$8(a0)
+                else
                 addq.w  #4,8(a0)
+                endc
 
 loc_EE2A0:                              ; CODE XREF: RunUpdate_TheMachine+4A4↑j
                 movea.l 4(a2),a0
+                if REGION_EU_CODE
+                addq.w  #$6,$A(a0)
+                else
                 addq.w  #4,$A(a0)
+                endc
                 movea.l 4(a2),a0
                 cmpi.w  #$74,$A(a0) ; 't'
                 blt.s   loc_EE2C8
@@ -544,15 +567,25 @@ loc_EE2C8:                              ; CODE XREF: RunUpdate_TheMachine+48C↑
                 move.w  $22(a3),d0
                 andi.w  #$4000,d0
                 beq.s   loc_EE2D8
+                if REGION_EU_CODE
+                subq.w  #$6,$8(a3)
+                else
                 subq.w  #4,8(a3)
+                endc
                 bra.s   loc_EE2DC
 ; ---------------------------------------------------------------------------
 
 loc_EE2D8:                              ; CODE XREF: RunUpdate_TheMachine+4DE↑j
+                if REGION_EU_CODE
+                addq.w  #$6,$8(a3)
+loc_EE2DC:
+                subq.w  #$6,$A(a3)
+                else
                 addq.w  #4,8(a3)
 
 loc_EE2DC:                              ; CODE XREF: RunUpdate_TheMachine+4E4↑j
                 subq.w  #4,$A(a3)
+                endc
                 bra.w   loc_EE170
 ; ---------------------------------------------------------------------------
 
@@ -564,17 +597,29 @@ loc_EE2E4:                              ; DATA XREF: RunUpdate_TheMachine+22E↑
                 andi.w  #$4000,d0
                 beq.s   loc_EE304
                 movea.l 4(a2),a0
+                if REGION_EU_CODE
+                subq.w  #$6,$8(a0)
+                else
                 subq.w  #4,8(a0)
+                endc
                 bra.s   loc_EE30C
 ; ---------------------------------------------------------------------------
 
 loc_EE304:                              ; CODE XREF: RunUpdate_TheMachine+506↑j
                 movea.l 4(a2),a0
+                if REGION_EU_CODE
+                addq.w  #$6,$8(a0)
+                else
                 addq.w  #4,8(a0)
+                endc
 
 loc_EE30C:                              ; CODE XREF: RunUpdate_TheMachine+510↑j
                 movea.l 4(a2),a0
+                if REGION_EU_CODE
+                subq.w  #$6,$A(a0)
+                else
                 subq.w  #4,$A(a0)
+                endc
                 movea.l 4(a2),a0
                 cmpi.w  #$14,$A(a0)
                 bgt.w   loc_EF448

@@ -1,5 +1,6 @@
 ; The Machine section of Level_TriggerOSDMessage (src/osd/level_messages.asm).
 ; Shares that function's registers, locals and exit labels.
+                feature_default REGION_EU_CODE
 
 Messages_TM:                            ; DATA XREF: Level_TriggerOSDMessage+190↑o
                 move.w  d4,d0
@@ -336,7 +337,15 @@ loc_E0CF0:                              ; DATA XREF: Level_TriggerOSDMessage+F3A
                 pea     (6).w
                 clr.l   -(sp)
                 pea     (off_4).w
+                if REGION_EU_CODE
+eu_0E0628:
+                jsr     (a3)
+                lea     $18(a7),a7
+                move.l  #$C350,d2
+                bra.w   loc_E09B8
+                else
                 bra.w   loc_E09AC
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_E0D0C:                              ; DATA XREF: Level_TriggerOSDMessage+F3C↑o
@@ -591,10 +600,16 @@ loc_E0F92:                              ; DATA XREF: Level_TriggerOSDMessage+F6C
                 pea     (2).w
                 jsr     (a3)
                 lea     $30(sp),sp
+                if REGION_EU_CODE
+                move.l  #$7A120,d2
+loc_E0FCE:
+                pea     ($6B).w
+                else
                 move.l  #off_7A120,d2
 
 loc_E0FCE:                              ; CODE XREF: Level_TriggerOSDMessage+1536↓j
                 pea     ($6A).w
+                endc
                 jsr     (a4)
                 addq.l  #4,sp
                 bra.w   loc_DFDE2
@@ -627,7 +642,11 @@ loc_E1018:                              ; DATA XREF: Level_TriggerOSDMessage+F70
                 pea     (3).w
                 clr.l   -(sp)
                 pea     (2).w
+                if REGION_EU_CODE
+                bra.w   eu_0E0628
+                else
                 bra.w   loc_E09AC
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_E1034:                              ; DATA XREF: Level_TriggerOSDMessage+F72↑o

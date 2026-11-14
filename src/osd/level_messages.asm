@@ -1,5 +1,6 @@
 ; Level OSD messages: Level_TriggerOSDMessage and the level start messages.
 ; The per-level message sections live in src/levels/<level>/messages.asm.
+                feature_default REGION_EU_CODE
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -62,7 +63,11 @@ Alert_GotAnEmerald:                     ; CODE XREF: Level_TriggerOSDMessage+3C�
                 jsr     (a3)
                 ;jmp     EmeraldPitch_PitchUpEmerald
                 lea     $30(sp),sp
+                if REGION_EU_CODE
+                move.l  #$7A120,d2
+                else
                 move.l  #off_7A120,d2
+                endc
                 pea     ($E).w
 
 loc_DFB76:                              ; CODE XREF: Level_TriggerOSDMessage+E8↓j
@@ -91,7 +96,11 @@ Alert_AllEmeraldsAwardScore:               ; CODE XREF: Level_TriggerOSDMessage+
                 pea     (7).w
                 jsr     (a3)
                 lea     $30(sp),sp
+                if REGION_EU_CODE
+                move.l  #$F4240,d2
+                else
                 move.l  #loc_F4240,d2
+                endc
 
 loc_DFBC4:                              ; CODE XREF: Level_TriggerOSDMessage+800↓j
                 pea     ($17).w

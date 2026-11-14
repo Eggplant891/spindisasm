@@ -1,5 +1,6 @@
 ; Toxic Caves section of Level_TriggerOSDMessage (src/osd/level_messages.asm).
 ; Shares that function's registers, locals and exit labels.
+                feature_default REGION_EU_CODE
 
 Messages_TC:                            ; DATA XREF: Level_TriggerOSDMessage:off_DFC6C↑o
                 move.w  d4,d0
@@ -165,7 +166,11 @@ loc_DFD9C:                              ; DATA XREF: Level_TriggerOSDMessage+1B2
 loc_DFDD6:                              ; CODE XREF: Level_TriggerOSDMessage+1328↓j
                 jsr     (a3)
                 lea     $18(sp),sp
+                if REGION_EU_CODE
+                move.l  #$7A120,d2
+                else
                 move.l  #off_7A120,d2
+                endc
 
 loc_DFDE2:                              ; CODE XREF: Level_TriggerOSDMessage+5C0↓j
                                         ; Level_TriggerOSDMessage+B96↓j ...
@@ -850,7 +855,11 @@ loc_E03A6:                              ; DATA XREF: Level_TriggerOSDMessage+22A
 loc_E03C6:                              ; DATA XREF: Level_TriggerOSDMessage+22C↑o
                 pea     (aQuickJumpInsid).l ; "QUICK, JUMP INSIDE!"
                 clr.l   -(sp)
+                if REGION_EU_CODE
+                pea     ($F).w
+                else
                 pea     ($1E).w
+                endc
                 clr.l   -(sp)
 
 loc_E03D4:                              ; CODE XREF: Level_TriggerOSDMessage+106A↓j

@@ -4,6 +4,7 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default REGION_EU_CODE
                 feature_default OPT_OBJECT_OFFSETS
 
                 feature_default OPT_LEVEL_DISPATCH
@@ -277,7 +278,11 @@ loc_E2214:                              ; CODE XREF: RunUpdate_LavaPowerhouse+1B
 
 loc_E222C:                              ; DATA XREF: RunUpdate_LavaPowerhouse+108↑o
                 cmpi.b  #6,(s_lava_powerhouse_level_mode).l
+                if REGION_EU_CODE
+                bne.w   loc_E22C4
+                else
                 bne.w   loc_E2F78
+                endc
                 tst.w   $10(a2)
                 bne.w   loc_E22C4
                 cmpi.b  #5,$A(a2)
@@ -345,7 +350,12 @@ loc_E22DC:                              ; CODE XREF: RunUpdate_LavaPowerhouse+26
                 clr.w   $C(a2)
                 move.b  #6,$A(a2)
                 ori.w   #$8000,$24(a3)
+                if REGION_EU_CODE
+                move.w  #$50,$38(a3)
                 bra.w   loc_E2F78
+                else
+                bra.w   loc_E2F78
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_E22FA:                              ; CODE XREF: RunUpdate_LavaPowerhouse+26C↑j
@@ -362,7 +372,15 @@ loc_E22FA:                              ; CODE XREF: RunUpdate_LavaPowerhouse+26
                 addq.w  #1,$C(a2)
                 cmpi.w  #$64,$C(a2) ; 'd'
                 blt.w   loc_E2F78
+                if REGION_EU_CODE
+                pea     ($1).w
+                pea     ($12).w
+                move.l  a3,-(a7)
+                jsr     AnimObj_PlayAnimation
+                lea     $C(a7),a7
+                else
                 ori.w   #$8000,$22(a3)
+                endc
                 move.b  #7,$A(a2)
                 cmpi.b  #4,($FFF1F8).l
                 bne.w   loc_E2F78

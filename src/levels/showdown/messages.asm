@@ -1,5 +1,6 @@
 ; Showdown section of Level_TriggerOSDMessage (src/osd/level_messages.asm).
 ; Shares that function's registers, locals and exit labels; falls through into its shared tail.
+                feature_default REGION_EU_CODE
 
 Messages_Show:                          ; DATA XREF: Level_TriggerOSDMessage+192↑o
                 move.w  d4,d0
@@ -596,7 +597,11 @@ loc_E163E:                              ; DATA XREF: Level_TriggerOSDMessage+15C
                 pea     ($12).w
                 jsr     GEMS_PlayJingle
                 lea     $1C(sp),sp
+                if REGION_EU_CODE
+                move.l  #$7A120,d2
+                else
                 move.l  #off_7A120,d2
+                endc
                 bra.w   loc_E193E
 ; ---------------------------------------------------------------------------
 

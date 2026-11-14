@@ -4,6 +4,7 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default REGION_EU_CODE
                 feature_default OPT_TM_COLLISION_LOOPS
 
 ; =============== S U B R O U T I N E =======================================
@@ -38,8 +39,14 @@ arg_0           =  8
                 addi.w  #$C,d0
                 move.w  d0,var_E(a6)
                 move.w  $26(a4),d0
+                if REGION_EU_CODE
+                andi.l  #$7FF,d0
+                tst.l   d0
+                bge.s   loc_F14A6
+                else
                 ext.l   d0
                 bge.s   loc_F14A6
+                endc
                 moveq   #$7F,d1
                 add.l   d1,d0
 
@@ -47,8 +54,14 @@ loc_F14A6:                              ; CODE XREF: RunPlayerCollision_TheMachi
                 asr.l   #7,d0
                 move.l  d0,-(sp)
                 move.w  $28(a4),d0
+                if REGION_EU_CODE
+                andi.l  #$7FF,d0
+                tst.l   d0
+                bge.s   loc_F14B6
+                else
                 ext.l   d0
                 bge.s   loc_F14B6
+                endc
                 moveq   #$7F,d1
                 add.l   d1,d0
 
@@ -1023,9 +1036,17 @@ loc_F1EDE:                              ; CODE XREF: RunPlayerCollision_TheMachi
                 pea     ($FF02B8).l
                 jsr     ResolveCollisionWithLineSegment
                 lea     $C(sp),sp
+                if REGION_EU_CODE
+                tst.l   d0
+                else
                 move.l  d0,d3
+                endc
                 beq.s   loc_F1F6E
+                if REGION_EU_CODE
+                pea     ($1).w
+                else
                 move.l  d3,-(sp)
+                endc
                 pea     ($FF02B8).l
                 move.l  a4,-(sp)
                 jsr     PlayerCollisionTest
@@ -1371,7 +1392,16 @@ loc_F2326:                              ; CODE XREF: RunPlayerCollision_TheMachi
                 move.b  #8,8(a3)
                 addq.b  #1,($FFEDAB).l
                 cmpi.b  #3,($FFEDAB).l
+                if REGION_EU_CODE
+                blt.s   loc_F2376
+                tst.b   ($FF8426).l
+                bne.s   loc_F2360
+                tst.b   ($FF848C).l
+                beq.s   loc_F2376
+                else
                 bne.s   loc_F2376
+                endc
+loc_F2360:
                 pea     (off_30).w
                 jsr     Level_TriggerOSDMessage
                 addq.l  #4,sp

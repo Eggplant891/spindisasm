@@ -4,6 +4,7 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default REGION_EU_CODE
                 feature_default TEST_ONE_CAVE_DRIP
 
 ; =============== S U B R O U T I N E =======================================
@@ -58,7 +59,11 @@ loc_E6278:                              ; CODE XREF: ToxicCaves_InitialiseGameOb
                 lsl.l   #2,d0
                 movea.l d0,a0
                 tst.l   $32(a5,a0.l)
+                if REGION_EU_CODE
+                bne.w   loc_E636C
+                else
                 bne.s   loc_E630A
+                endc
 
 loc_E62C4:                              ; CODE XREF: ToxicCaves_InitialiseGameObjectsForLevel+72↑j
                 moveq   #0,d0

@@ -21,6 +21,7 @@
 ; segment "ROM"
                 include "src/macros.asm"
                 include "src/global_defines.asm"
+                feature_default REGION_EU_CODE ; 1: the EU build's code changes (spinball_eu.asm)
                 dc.l $1000000
 off_4:          dc.l Application_EntryPoint         ; DATA XREF: VDP_LoadTilesetToVRAM+40↓o
                                         ; VDP_LoadCurrentLevelBGTilesToDestinationPlane+46↓o ...
@@ -3238,7 +3239,15 @@ loc_D56E8:                              ; CODE XREF: LevelInitialise_AnimObjectA
                 addq.l  #1,d1
                 cmpi.l  #$100,d1 ; Another animated obj iteration
                 blt.s   loc_D56E8
+                if REGION_EU_CODE
+                pea     ($40).w
+                pea     ($FFAB78).l
+                jsr     Util_ZeroMemory
+                addq.l  #$8,a7
                 rts
+                else
+                rts
+                endc
 ; End of function LevelInitialise_AnimObjectActiveStates
 
 
@@ -7369,7 +7378,17 @@ Level_InitialisePersistentVars_Common:                              ; CODE XREF:
                 clr.w   ($FF0038).l
                 clr.w   ($FF003A).l
                 clr.w   ($FF003C).l
+                if REGION_EU_CODE
+                cmpi.w  #$3,($FF75B0).l
+                bne.s   eu_0D740A
+                move.w  #$FFFF,($FF003E).l
+                bra.s   loc_D7B12
+eu_0D740A:
                 clr.w   ($FF003E).l
+                else
+                clr.w   ($FF003E).l
+                endc
+loc_D7B12:
                 clr.w   (s_palette_animation_state_idx).l
                 clr.w   ($FF0042).l
                 clr.w   ($FF0044).l
@@ -12396,10 +12415,18 @@ RunPlayerSurfaceCollisions:                              ; CODE XREF: RunPlayerU
 
 arg_0           =  4
 
+                if REGION_EU_CODE
+                movem.l d2-d3/a2-a5,-(a7)
+                movea.l $1C(a7),a2
+                movea.l #$FF0080,a3
+                movea.l #SetPlayerAnimation,a4
+                movea.l #Math_abs,a5
+                else
                 movem.l d2-d3/a2-a4,-(sp)
                 movea.l $14+arg_0(sp),a2
                 movea.l #SetPlayerAnimation,a3
                 movea.l #Math_abs,a4         ; int Math_abs(int n);
+                endc
                                         ; Returns the absolute value of n.
                 pea     ($FF0080).l
                 move.l  a2,-(sp)
@@ -12415,22 +12442,45 @@ arg_0           =  4
                 move.w  d2,d0
                 ext.l   d0
                 move.l  d0,-(sp)
+                if REGION_EU_CODE
+                jsr     (a5)
+                else
                 jsr     (a4)
+                endc
                 addq.l  #4,sp
                 cmpi.l  #$2000,d0
                 bls.s   loc_DCF14
                 move.w  d2,d0
                 ext.l   d0
                 move.l  d0,-(sp)
+                if REGION_EU_CODE
+                jsr     (a5)
+                else
                 jsr     (a4)
+                endc
                 addq.l  #4,sp
                 cmpi.l  #$6000,d0
                 bcc.s   loc_DCF14
                 move.b  #8,$D(a2)
                 pea     ($A).w
                 pea     (off_14).w
+                if REGION_EU_CODE
+                jsr     (a4)
+                else
                 jsr     (a3)
+                endc
                 clr.w   $18(a2)
+                if REGION_EU_CODE
+                move.w  $26(a2),d0
+                cmp.w   (a3),d0
+                blt.s   eu_0DC822
+                move.w  (a3),d0
+                addi.w  #$E,d0
+                bra.s   loc_DCF04
+eu_0DC822:
+                move.w  (a3),d0
+                addi.w  #$FFF2,d0
+                else
                 tst.w   d3
                 beq.s   loc_DCEFA
                 moveq   #$E,d0
@@ -12442,6 +12492,8 @@ loc_DCEFA:                              ; CODE XREF: RunPlayerSurfaceCollisions+
 
 loc_DCEFE:                              ; CODE XREF: RunPlayerSurfaceCollisions+74↑j
                 add.w   ($FF0080).l,d0
+                endc
+loc_DCF04:
                 move.w  d0,$16(a2)
                 move.l  a2,-(sp)
                 bsr.w   Player_UpdateSignedPosValues
@@ -12458,7 +12510,11 @@ loc_DCF14:                              ; CODE XREF: RunPlayerSurfaceCollisions+
 
 loc_DCF24:                              ; CODE XREF: RunPlayerSurfaceCollisions+34↑j
                 move.l  $1E(a2),-(sp)
+                if REGION_EU_CODE
+                jsr     (a5)
+                else
                 jsr     (a4)
+                endc
                 addq.l  #4,sp
                 cmpi.l  #off_10000,d0
                 bhi.s   loc_DCF82
@@ -12485,8 +12541,13 @@ loc_DCF52:                              ; CODE XREF: RunPlayerSurfaceCollisions+
                 pea     (1).w
 
 loc_DCF5A:                              ; CODE XREF: RunPlayerSurfaceCollisions+CC↑j
+                if REGION_EU_CODE
+                jsr     (a4)
+                move.w  (a3),$16(a2)
+                else
                 jsr     (a3)
                 move.w  ($FF0080).l,$16(a2)
+                endc
                 clr.w   $18(a2)
                 move.l  a2,-(sp)
                 bsr.w   Player_UpdateSignedPosValues
@@ -12501,7 +12562,11 @@ loc_DCF82:                              ; CODE XREF: RunPlayerSurfaceCollisions+
 
 loc_DCF86:                              ; CODE XREF: RunPlayerSurfaceCollisions+24↑j
                                         ; RunPlayerSurfaceCollisions+8E↑j ...
+                if REGION_EU_CODE
+                movem.l (a7)+,d2-d3/a2-a5
+                else
                 movem.l (sp)+,d2-d3/a2-a4
+                endc
                 rts
 ; End of function RunPlayerSurfaceCollisions
 
@@ -12769,7 +12834,11 @@ loc_DD212:                              ; DATA XREF: RunPlayerUpdate+104↑o
                 jsr     AnimObj_InitialiseInstance
                 lea     $1C(sp),sp
                 move.b  d0,$30(a3)
+                if REGION_EU_CODE
+                move.l  #$80000,($FF007C).l
+                else
                 move.l  #dword_80000,(s_player_spindash_pitch).l
+                endc
                 move.b  #4,$D(a2)
                 move.w  #$1E,(a5)
                 pea     ($6F).w
@@ -13510,12 +13579,20 @@ loc_DD9AC:                              ; CODE XREF: RunPlayerUpdate+9B6↑j
                 movea.l 8(a2),a0
                 cmp.w   6(a0),d0
                 ble.s   loc_DD9D8
+                if REGION_EU_CODE
+                subi.l  #$80000,$1E(a2)
+                else
                 subi.l  #dword_80000,$1E(a2)
+                endc
                 bra.s   loc_DD9E0
 ; ---------------------------------------------------------------------------
 
 loc_DD9D8:                              ; CODE XREF: RunPlayerUpdate+A0C↑j
+                if REGION_EU_CODE
+                addi.l  #$80000,$1E(a2)
+                else
                 addi.l  #dword_80000,$1E(a2)
+                endc
 
 loc_DD9E0:                              ; CODE XREF: RunPlayerUpdate+9A2↑j
                                         ; RunPlayerUpdate+9EA↑j ...
@@ -13594,7 +13671,11 @@ loc_DDA7A:                              ; CODE XREF: RunPlayerUpdate+AA4↑j
                 jsr     Math_abs             ; int Math_abs(int n);
                                         ; Returns the absolute value of n.
                 addq.l  #4,sp
+                if REGION_EU_CODE
+                cmpi.l  #$C0000,d0
+                else
                 cmpi.l  #byte_C0000,d0
+                endc
                 bcc.s   loc_DDADC
                 move.w  (a4),d0
                 andi.w  #4,d0
@@ -14399,7 +14480,15 @@ loc_DE218:                              ; CODE XREF: RunFlipperCollision+632↓j
                 cmp.l   d1,d0
                 blt.s   loc_DE2D4
                 move.w  $28(a4),d0
+                if REGION_EU_CODE
+                ext.l   d0
+                move.w  $6(a2),d1
+                ext.l   d1
+                subi.l  #$1C,d1
+                cmp.l   d1,d0
+                else
                 cmp.w   6(a2),d0
+                endc
                 bgt.s   loc_DE2D4
                 move.w  8(a2),d0
                 andi.w  #$4000,d0

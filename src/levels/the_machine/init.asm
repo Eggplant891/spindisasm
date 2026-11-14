@@ -3,6 +3,7 @@
 ; Shared by spinball.asm and spinball_modified.asm. Code the hack changes is
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
+                feature_default REGION_EU_CODE
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -48,7 +49,11 @@ loc_F10FA:                              ; CODE XREF: TheMachine_InitialiseGameOb
                 move.l  (a0)+,(a1)+
                 move.l  (a0)+,(a1)+
                 tst.l   $18(a2)
+                if REGION_EU_CODE
+                beq.w   loc_F11DC
+                else
                 beq.s   loc_F118A
+                endc
                 cmpi.b  #6,$E(a2)
                 bne.s   loc_F1144
                 move.w  $10(a2),d0
@@ -56,7 +61,11 @@ loc_F10FA:                              ; CODE XREF: TheMachine_InitialiseGameOb
                 lsl.l   #2,d0
                 movea.l d0,a0
                 tst.l   $32(a5,a0.l)
+                if REGION_EU_CODE
+                bne.w   loc_F11DC
+                else
                 bne.s   loc_F118A
+                endc
 
 loc_F1144:                              ; CODE XREF: TheMachine_InitialiseGameObjectsForLevel+70↑j
                 moveq   #0,d0

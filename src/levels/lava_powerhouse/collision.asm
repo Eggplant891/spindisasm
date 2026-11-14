@@ -4,6 +4,7 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default REGION_EU_CODE
                 feature_default OPT_LP_COLLISION_LOOP
                 feature_default OPT_LP_RADIAL_LOOP
 
@@ -38,8 +39,14 @@ arg_0           =  8
                 addi.w  #$C,d0
                 move.w  d0,var_C(a6)
                 move.w  $26(a5),d0
+                if REGION_EU_CODE
+                andi.l  #$7FF,d0
+                tst.l   d0
+                bge.s   loc_E5180
+                else
                 ext.l   d0
                 bge.s   loc_E5180
+                endc
                 moveq   #$7F,d1
                 add.l   d1,d0
 
@@ -47,8 +54,14 @@ loc_E5180:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 asr.l   #7,d0
                 move.l  d0,-(sp)
                 move.w  $28(a5),d0
+                if REGION_EU_CODE
+                andi.l  #$7FF,d0
+                tst.l   d0
+                bge.s   loc_E5190
+                else
                 ext.l   d0
                 bge.s   loc_E5190
+                endc
                 moveq   #$7F,d1
                 add.l   d1,d0
 
@@ -63,9 +76,17 @@ loc_E5190:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 add.w   d0,d0
                 movea.l #rom_level_data_collision_tile_objects_lava_powerhouse,a0
                 move.w  (a0,d0.w),d7
+                if REGION_EU_CODE
+                clr.w   d3
+                else
                 clr.w   d4
+                endc
                 move.w  d2,d0
+                if REGION_EU_CODE
+                add.w   d3,d0
+                else
                 add.w   d4,d0
+                endc
                 add.w   d0,d0
                 movea.l #word_C1766,a0
                 lea     (a0,d0.w),a0
@@ -96,20 +117,39 @@ loc_E51CA:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 beq.w   loc_E5E24
                 move.w  (a3),d2
                 add.w   $12(a2),d2
+                if REGION_EU_CODE
+                move.w  $2(a3),d5
+                else
                 move.w  2(a3),d6
                 add.w   $14(a2),d6
                 move.w  4(a3),d3
                 add.w   $12(a2),d3
                 move.w  6(a3),d5
+                endc
                 add.w   $14(a2),d5
+                if REGION_EU_CODE
+                move.w  $4(a3),d6
+                add.w   $12(a2),d6
+                move.w  $6(a3),d4
+                add.w   $14(a2),d4
+                cmp.w   d6,d2
+                ble.s   loc_E521A
+                else
                 cmp.w   d3,d2
                 ble.s   loc_E521A
+                endc
                 move.w  d2,d0
+                if REGION_EU_CODE
+                bra.s   loc_E521C
+loc_E521A:
+                move.w  d6,d0
+                else
                 bra.s   loc_E521C
 ; ---------------------------------------------------------------------------
 
 loc_E521A:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+DC↑j
                 move.w  d3,d0
+                endc
 
 loc_E521C:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+E0↑j
                 ext.l   d0
@@ -117,14 +157,25 @@ loc_E521C:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 ext.l   d1
                 cmp.l   d1,d0
                 ble.w   loc_E5E24
+                if REGION_EU_CODE
+                cmp.w   d6,d2
+                bge.s   loc_E5232
+                else
                 cmp.w   d3,d2
                 bge.s   loc_E5232
+                endc
                 move.w  d2,d0
+                if REGION_EU_CODE
+                bra.s   loc_E5234
+loc_E5232:
+                move.w  d6,d0
+                else
                 bra.s   loc_E5234
 ; ---------------------------------------------------------------------------
 
 loc_E5232:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+F4↑j
                 move.w  d3,d0
+                endc
 
 loc_E5234:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+F8↑j
                 ext.l   d0
@@ -132,32 +183,58 @@ loc_E5234:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 ext.l   d1
                 cmp.l   d1,d0
                 bge.w   loc_E5E24
+                if REGION_EU_CODE
+                cmp.w   d4,d5
+                ble.s   eu_0E4B96
+                else
                 cmp.w   d5,d6
                 ble.s   loc_E524A
                 move.w  d6,d0
                 bra.s   loc_E524C
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_E524A:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+10C↑j
                 move.w  d5,d0
 
 loc_E524C:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+110↑j
+                if REGION_EU_CODE
+                bra.s   eu_0E4B98
+eu_0E4B96:
+                move.w  d4,d0
+eu_0E4B98:
                 ext.l   d0
+                else
+                ext.l   d0
+                endc
                 move.w  var_10(a6),d1
                 ext.l   d1
                 cmp.l   d1,d0
                 ble.w   loc_E5E24
+                if REGION_EU_CODE
+                cmp.w   d4,d5
+                bge.s   eu_0E4BAE
+                else
                 cmp.w   d5,d6
                 bge.s   loc_E5262
                 move.w  d6,d0
                 bra.s   loc_E5264
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_E5262:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+124↑j
                 move.w  d5,d0
 
 loc_E5264:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+128↑j
+                if REGION_EU_CODE
+                bra.s   eu_0E4BB0
+eu_0E4BAE:
+                move.w  d4,d0
+eu_0E4BB0:
                 ext.l   d0
+                else
+                ext.l   d0
+                endc
                 move.w  var_C(a6),d1
                 ext.l   d1
                 cmp.l   d1,d0
@@ -387,9 +464,17 @@ loc_E54A2:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 pea     ($FF0288).l
                 jsr     ResolveCollisionWithLineSegment
                 lea     $C(sp),sp
+                if REGION_EU_CODE
+                tst.l   d0
+                else
                 move.l  d0,d3
+                endc
                 beq.s   loc_E5536
+                if REGION_EU_CODE
+                pea     ($1).w
+                else
                 move.l  d3,-(sp)
+                endc
                 pea     ($FF0288).l
                 move.l  a5,-(sp)
                 jsr     PlayerCollisionTest
@@ -662,16 +747,29 @@ loc_E57EC:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 
 loc_E57F0:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+698↑j
                                         ; RunPlayerCollision_LavaPowerhouse+69E↑j ...
+                if REGION_EU_CODE
+                clr.w   d4
+                else
                 clr.w   d5
+                endc
                 movea.l #off_C0CA0,a3
+                if REGION_EU_CODE
+                moveq   #$38,d6
+                moveq   #$30,d5
+                else
                 moveq   #$38,d4 ; '8'
                 moveq   #$30,d6 ; '0'
+                endc
                 tst.b   d3
                 beq.s   loc_E5820
                 cmpi.w  #$240,d2
                 bge.s   loc_E5820
                 move.w  #$1D6,d2
+                if REGION_EU_CODE
+                move.w  #$4000,d4
+                else
                 move.w  #$4000,d5
+                endc
                 pea     (dword_6000).w
 
 loc_E5812:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+6FA↓j
@@ -694,8 +792,13 @@ loc_E5820:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 
 loc_E5834:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+6EA↑j
                                         ; RunPlayerCollision_LavaPowerhouse+6F0↑j
+                if REGION_EU_CODE
+                moveq   #$20,d6
+                moveq   #$40,d5
+                else
                 moveq   #$20,d4 ; ' '
                 moveq   #$40,d6 ; '@'
+                endc
                 tst.b   d3
                 beq.s   loc_E5878
                 movea.l #off_C0C94,a3
@@ -725,12 +828,25 @@ loc_E5878:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 
 loc_E5886:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+6E6↑j
                                         ; RunPlayerCollision_LavaPowerhouse+73E↑j
+                if REGION_EU_CODE
+                move.w  d4,d0
+                else
                 move.w  d5,d0
+                endc
                 ori.w   #$80,d0
                 move.l  d0,-(sp)
+                if REGION_EU_CODE
+                move.w  d5,d0
+                move.l  d0,-(a7)
                 move.w  d6,d0
+                else
+                move.w  d6,d0
+                endc
+                if REGION_EU_CODE
+                else
                 move.l  d0,-(sp)
                 move.w  d4,d0
+                endc
                 move.l  d0,-(sp)
                 move.w  $14(a2),d0
                 addi.w  #-$E,d0
@@ -741,12 +857,25 @@ loc_E5886:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 move.l  a2,-(sp)
                 jsr     AnimObj_CreateInstance
                 lea     $1C(sp),sp
+                if REGION_EU_CODE
+                move.w  d4,d0
+                else
                 move.w  d5,d0
+                endc
                 ori.w   #$80,d0
                 move.l  d0,-(sp)
+                if REGION_EU_CODE
+                move.w  d5,d0
+                move.l  d0,-(a7)
                 move.w  d6,d0
+                else
+                move.w  d6,d0
+                endc
+                if REGION_EU_CODE
+                else
                 move.l  d0,-(sp)
                 move.w  d4,d0
+                endc
                 move.l  d0,-(sp)
                 move.w  $14(a2),d0
                 addi.w  #-$E,d0
@@ -1195,9 +1324,17 @@ loc_E5DE6:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 
 loc_E5DF0:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+C00↑j
                 clr.l   $1E(a5)
+                if REGION_EU_CODE
+                cmpi.l  #$80000,$22(a5)
+                else
                 cmpi.l  #dword_80000,$22(a5)
+                endc
                 ble.s   loc_E5E06
+                if REGION_EU_CODE
+                move.l  #$80000,$22(a5)
+                else
                 move.l  #dword_80000,$22(a5)
+                endc
 
 loc_E5E06:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+CC4↑j
                 move.w  $28(a5),d0
@@ -1212,11 +1349,18 @@ loc_E5E06:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 
 loc_E5E24:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+B8↑j
                                         ; RunPlayerCollision_LavaPowerhouse+EE↑j ...
+                if REGION_EU_CODE
+                addq.w  #$1,d3
+loc_E5E26:
+                cmp.w   d7,d3
+                blt.w   loc_E51CA
+                else
                 addq.w  #1,d4
 
 loc_E5E26:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+8E↑j
                 cmp.w   d7,d4
                 blt.w   loc_E51CA
+                endc
 RunPlayerCollision_LavaPowerhouse_Loop1Done:            ; (OPT_LP_COLLISION_LOOP)
                 tst.l   ($FF0294).l
                 beq.s   loc_E5E4C
@@ -1228,8 +1372,13 @@ RunPlayerCollision_LavaPowerhouse_Loop1Done:            ; (OPT_LP_COLLISION_LOOP
 
 loc_E5E4C:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+CFA↑j
                                         ; RunPlayerCollision_LavaPowerhouse+D08↑j
+                if REGION_EU_CODE
+                clr.w   d3
+                move.w  d3,d0
+                else
                 clr.w   d4
                 move.w  d4,d0
+                endc
                 ext.l   d0
                 add.l   d0,d0
                 movea.l #$FFF10C,a0
@@ -1254,11 +1403,23 @@ loc_E5E62:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 movea.l a0,a2
                 movea.l $1C(a2),a3
                 move.l  a3,d0
+                if REGION_EU_CODE
+                beq.w   eu_0E598A
+                else
                 beq.w   loc_E6026
+                endc
                 tst.b   8(a2)
+                if REGION_EU_CODE
+                beq.w   eu_0E598A
+                else
                 beq.w   loc_E6026
+                endc
                 cmpi.b  #2,9(a2)
+                if REGION_EU_CODE
+                bge.w   eu_0E598A
+                else
                 bge.w   loc_E6026
+                endc
                 movea.l (a2),a0
                 move.w  8(a0),d0
                 add.w   (a3),d0
@@ -1276,7 +1437,11 @@ RunPlayerCollision_LavaPowerhouse_Radial:               ; (OPT_LP_RADIAL_LOOP)
                 jsr     Collision_RadialTest
                 lea     $C(sp),sp
                 tst.l   d0
+                if REGION_EU_CODE
+                beq.w   eu_0E598A
+                else
                 beq.w   loc_E6026
+                endc
                 move.l  $22(a5),d2
                 pea     (3).w
                 pea     ($FF0288).l
@@ -1324,7 +1489,11 @@ loc_E5F2E:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 jsr     AnimObj_PlayAnimation
                 lea     $18(sp),sp
                 cmpi.b  #$1B,$E(a2)
+                if REGION_EU_CODE
+                bne.w   loc_E5FF0
+                else
                 bne.s   loc_E5FF0
+                endc
                 move.l  a2,-(sp)
                 jsr     FlipNextAnimObj
                 cmpi.w  #2,$10(a2)
@@ -1367,11 +1536,32 @@ loc_E5FCC:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 
 loc_E5FD0:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+E92↑j
                 jsr     Level_TriggerOSDMessage
+                if REGION_EU_CODE
+                addq.l  #$8,a7
+                cmpi.w  #$3,$10(a2)
+                blt.s   eu_0E593A
+                move.w  $28(a5),d0
+                cmp.w   $14(a2),d0
+                blt.s   eu_0E5948
+eu_0E593A:
+                move.l  #$C350,-(a7)
+                else
                 move.l  #$C350,-(sp)
+                endc
                 jsr     AwardScore
+                if REGION_EU_CODE
+                addq.l  #$4,a7
+eu_0E5948:
                 pea     ($77).w
+                else
+                pea     ($77).w
+                endc
                 jsr     GEMS_StopSong
+                if REGION_EU_CODE
+                addq.l  #$4,a7
+                else
                 lea     $10(sp),sp
+                endc
 
 loc_E5FF0:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+E40↑j
                 clr.l   -(sp)
@@ -1393,10 +1583,17 @@ loc_E5FF0:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 
 loc_E6026:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+D46↑j
                                         ; RunPlayerCollision_LavaPowerhouse+D4E↑j ...
+                if REGION_EU_CODE
+eu_0E598A:
+                addq.w  #$1,d3
+loc_E6028:
+                cmp.w   ($FFF1E8).l,d3
+                else
                 addq.w  #1,d4
 
 loc_E6028:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+D26↑j
                 cmp.w   ($FFF1E8).l,d4
+                endc
                 blt.w   loc_E5E62
 
 loc_E6032:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+522↑j

@@ -1,7 +1,7 @@
 # Europe vs USA ROM differences
 
 Europe ROM: SHA-1 `f61a568314133b60de82ac162b5b52473adc9e1c`. USA ROM: SHA-1 `24bf6342b98c09775089c9f39cfb2f6fbe7806f7`.
-Addresses are given as USA → EU.
+Addresses are given as USA → EU. Function names are the Ghidra (`sbbuilt.bin`) names; a few differ from the asm labels.
 
 For how the Europe build relates to the other builds, and how it's set up in Ghidra, see [regional_builds.md](regional_builds.md).
 

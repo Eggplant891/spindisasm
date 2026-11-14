@@ -3,7 +3,11 @@
 Europe ROM: SHA-1 `f61a568314133b60de82ac162b5b52473adc9e1c`. USA ROM: SHA-1 `24bf6342b98c09775089c9f39cfb2f6fbe7806f7`.
 Addresses are given as USA → EU.
 
+For how the Europe build relates to the other builds, and how it's set up in Ghidra, see [regional_builds.md](regional_builds.md).
+
 ## How this was found
+
+`tools/rom_compare/compare_builds.py regions` and `code` reproduce these steps.
 
 1. **Address map.** Every non-trivial 16-byte block of the USA ROM that occurs exactly once in the EU ROM is an anchor. The longest increasing run of anchors (366k of them) gives a USA → EU address map for the whole ROM.
 2. **Relocations removed.** A difference counts as relocation, not a change, when it is:

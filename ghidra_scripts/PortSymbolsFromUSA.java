@@ -8,10 +8,13 @@
 //   EOL/pre/post comments are copied, and every reference from a USA
 //   instruction to a named ROM address is followed in the other build, so the
 //   label (and its data type) lands on the moved data.
+// - Local variables are copied when both functions are the same size.
 // - Labels and data types outside ROM (RAM and hardware registers) are copied
 //   to the same addresses.
 //
-// Existing non-default names in the destination are never overwritten. Safe to
+// Existing non-default names and user-defined data types in the destination
+// are never overwritten; data auto-analysis guessed (undefinedN, word,
+// pointer) is replaced. Safe to
 // re-run.
 //
 // @category Spinball
@@ -22,9 +25,12 @@ import ghidra.app.script.GhidraScript;
 import ghidra.framework.model.DomainFile;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.address.AddressSet;
+import ghidra.program.model.data.BuiltInDataType;
 import ghidra.program.model.data.DataType;
 import ghidra.program.model.data.DataTypeConflictHandler;
 import ghidra.program.model.data.DataUtilities;
+import ghidra.program.model.data.Pointer;
+import ghidra.program.model.data.Undefined;
 import ghidra.program.model.listing.CommentType;
 import ghidra.program.model.listing.Data;
 import ghidra.program.model.listing.Function;
@@ -32,7 +38,9 @@ import ghidra.program.model.listing.FunctionIterator;
 import ghidra.program.model.listing.Instruction;
 import ghidra.program.model.listing.InstructionIterator;
 import ghidra.program.model.listing.Listing;
+import ghidra.program.model.listing.LocalVariableImpl;
 import ghidra.program.model.listing.Program;
+import ghidra.program.model.listing.Variable;
 import ghidra.program.model.mem.MemoryBlock;
 import ghidra.program.model.symbol.Reference;
 import ghidra.program.model.symbol.SourceType;
@@ -52,7 +60,7 @@ public class PortSymbolsFromUSA extends GhidraScript {
 	private static final CommentType[] INSTRUCTION_COMMENTS = { CommentType.EOL, CommentType.PRE, CommentType.POST };
 
 	private Program src;
-	private int signatures, plates, comments, romLabels, otherLabels, dataTypes, conflicts;
+	private int signatures, plates, locals, comments, romLabels, otherLabels, dataTypes, conflicts;
 
 	@Override
 	protected void run() throws Exception {
@@ -70,9 +78,9 @@ public class PortSymbolsFromUSA extends GhidraScript {
 				pairs++;
 			}
 			portNonRomSymbols();
-			println(String.format("%d function pairs: %d signatures, %d plate comments, %d instruction comments, "
+			println(String.format("%d function pairs: %d signatures, %d plate comments, %d locals, %d instruction comments, "
 				+ "%d ROM labels, %d RAM/hardware labels, %d data types; %d existing names left alone",
-				pairs, signatures, plates, comments, romLabels, otherLabels, dataTypes, conflicts));
+				pairs, signatures, plates, locals, comments, romLabels, otherLabels, dataTypes, conflicts));
 		}
 		finally {
 			src.release(this);
@@ -122,6 +130,9 @@ public class PortSymbolsFromUSA extends GhidraScript {
 			d.setComment(plate);
 			plates++;
 		}
+		if (s.getBody().getNumAddresses() == d.getBody().getNumAddresses()) {
+			portLocals(s, d);
+		}
 
 		Listing sl = src.getListing(), dl = currentProgram.getListing();
 		InstructionIterator si = sl.getInstructions(s.getBody(), true);
@@ -147,6 +158,37 @@ public class PortSymbolsFromUSA extends GhidraScript {
 				}
 			}
 		}
+	}
+
+	// Same-sized pairs are the same code, so register/stack storage and
+	// first-use offsets carry over unchanged.
+	private void portLocals(Function s, Function d) {
+		for (Variable v : s.getLocalVariables()) {
+			if (v.getSource() == SourceType.DEFAULT || hasLocal(d, v)) {
+				continue;
+			}
+			try {
+				DataType dt = currentProgram.getDataTypeManager().resolve(v.getDataType(),
+					DataTypeConflictHandler.DEFAULT_HANDLER);
+				Variable local = new LocalVariableImpl(v.getName(), v.getFirstUseOffset(), dt,
+					v.getVariableStorage().clone(currentProgram), currentProgram);
+				d.addLocalVariable(local, SourceType.USER_DEFINED);
+				locals++;
+			}
+			catch (Exception e) {
+				println("Could not add local " + v.getName() + " to " + d.getName() + ": " + e.getMessage());
+			}
+		}
+	}
+
+	private static boolean hasLocal(Function d, Variable v) {
+		for (Variable existing : d.getLocalVariables()) {
+			if (existing.getName().equals(v.getName()) || (existing.getFirstUseOffset() == v.getFirstUseOffset()
+				&& existing.getVariableStorage().equals(v.getVariableStorage()))) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static Address romTarget(Reference[] refs) {
@@ -195,13 +237,18 @@ public class PortSymbolsFromUSA extends GhidraScript {
 		}
 
 		Data sd = src.getListing().getDefinedDataAt(sa);
-		if (sd != null && currentProgram.getListing().getDefinedDataAt(da) == null
+		Data dd = currentProgram.getListing().getDefinedDataAt(da);
+		// Replace data auto-analysis guessed (undefinedN, word, pointer...), keep anything user-defined
+		boolean replaceable = dd == null || dd.getDataType() instanceof BuiltInDataType || dd.getDataType() instanceof Pointer;
+		if (sd != null && replaceable && !(sd.getDataType() instanceof Undefined)
+			&& (dd == null || !dd.getDataType().isEquivalent(sd.getDataType()))
 			&& currentProgram.getListing().getInstructionContaining(da) == null) {
 			DataType dt = currentProgram.getDataTypeManager().resolve(sd.getDataType(),
 				DataTypeConflictHandler.DEFAULT_HANDLER);
 			try {
 				DataUtilities.createData(currentProgram, da, dt, sd.getLength(),
-					DataUtilities.ClearDataMode.CLEAR_ALL_UNDEFINED_CONFLICT_DATA);
+					dd == null ? DataUtilities.ClearDataMode.CLEAR_ALL_UNDEFINED_CONFLICT_DATA
+						: DataUtilities.ClearDataMode.CLEAR_ALL_CONFLICT_DATA);
 				dataTypes++;
 			}
 			catch (Exception e) {

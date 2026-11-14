@@ -93,6 +93,20 @@ python3 tools/rom_compare/compare_builds.py regions bin/spinball.bin EU.md outpu
 python3 tools/rom_compare/compare_builds.py code    bin/spinball.bin EU.md output/spinball.lst --json regions.json
 ```
 
+## SonicSpintool metadata for the Europe ROM
+
+`tools/rom_compare/spintool_metadata.py` writes SonicSpintool's Europe metadata from the USA ROM, the Europe ROM and SonicSpintool's USA `metadata.json`:
+
+```
+python3 tools/rom_compare/spintool_metadata.py bin/spinball.bin <Europe ROM> \
+    <spintool>/metadata/metadata.json <spintool>/metadata/metadata_eur.json \
+    --version eur --source <spintool>
+```
+
+It maps the level data tables to `metadata_eur.json`. With `--source`, it also collects every USA ROM address SonicSpintool uses from its source and writes their Europe addresses, in three sets: `metadata_eur.json` (`rom_addresses`), `bonus_stage_eur.json` and `frontend_eur.json`. Each address is checked against the Europe ROM's bytes, following any pointers in them one level. Inside the intro and menu data the Europe build edited (`$9942C`–`$9990E`), the address map's anchors can mislead: a table there can match the Europe bytes at the wrong address, because absolute pointers can coincide while pointing at different data. So an offset that the address and the data its pointers lead to all share is preferred, and the tool reports where it overrides the address map.
+
+With these files, SonicSpintool's title screen, Tails plane and bonus stage decoders give the same frames on the Europe ROM as on the USA one.
+
 ## Open questions
 
 - What the RAM flags in the EU fixes are: `0xFF8426`, `0xFF848C`, `0xFFAB78`, `0xFF003E`, `0xFFEDAB`.

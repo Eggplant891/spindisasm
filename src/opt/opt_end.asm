@@ -3711,3 +3711,76 @@ RunPlayerCollision_LavaPowerhouse_Loop1_Opt:
                 blt.w   RunPlayerCollision_LavaPowerhouse_Loop1_Opt
                 jmp     RunPlayerCollision_LavaPowerhouse_Loop1Done
                 endc
+
+                if OPT_LP_RADIAL_LOOP
+; ---------------------------------------------------------------------------
+; RunPlayerCollision_LavaPowerhouse's second loop (OPT_LP_RADIAL_LOOP), over
+; the objects listed at $FFF10C (a4 steps through the list, d4 = index),
+; from the start of the loop up to its Collision_RadialTest call. The same
+; tests and the same writes of the collision entry at $FF0288 (x, y,
+; radius, and the word at $FF0290); then Collision_RadialTest_Opt's
+; pre-check is made here: when max(|dx|, |dy|) - radius > 12 the call
+; would certainly return 0 without writing anything (see
+; Collision_RadialTest_Opt), and the original then goes on to the next
+; object, so that is done without the call. Otherwise the original call
+; and everything after it run (RunPlayerCollision_LavaPowerhouse_Radial),
+; with a2 = game object, a3 = collision box, as there. After a miss, the
+; original's d0 = 0 is not read before the next object or loc_E6032 writes
+; it, nor are d1/a0/a1 (scratch registers in the caller).
+; ---------------------------------------------------------------------------
+
+RunPlayerCollision_LavaPowerhouse_Loop2_Opt:
+                move.w  (a4)+,d0
+                move.w  d0,d1
+                lsl.w   #4,d0
+                add.w   d1,d0
+                add.w   d0,d0                           ; * sizeof(GameObject) ($22)
+                movea.l #s_game_object_array,a2
+                adda.w  d0,a2
+                movea.l $1C(a2),a3                      ; collision box
+                move.l  a3,d0
+                beq.s   @next
+                tst.b   8(a2)                           ; enabled
+                beq.s   @next
+                cmpi.b  #2,9(a2)
+                bge.s   @next
+                movea.l (a2),a0
+                move.w  8(a0),d0
+                add.w   (a3),d0
+                move.w  d0,($FF0288).l                  ; x
+                move.w  $A(a0),d1
+                add.w   2(a3),d1
+                move.w  d1,($FF028A).l                  ; y
+                move.w  4(a3),($FF028C).l               ; radius
+                move.w  8(a3),($FF0290).l
+                neg.w   d0
+                add.w   $26(a5),d0                      ; dx = ball x - x
+                bpl.s   @dx_pos
+                neg.w   d0
+                bmi.s   @call                           ; $8000
+@dx_pos:
+                neg.w   d1
+                add.w   $28(a5),d1                      ; dy = ball y - y
+                bpl.s   @dy_pos
+                neg.w   d1
+                bmi.s   @call
+@dy_pos:
+                cmp.w   d1,d0
+                bge.s   @max
+                move.w  d1,d0
+@max:
+                ext.l   d0
+                move.w  4(a3),d1
+                ext.l   d1
+                sub.l   d1,d0                           ; max - radius
+                moveq   #$C,d1
+                cmp.l   d0,d1
+                blt.s   @next                           ; certainly a miss
+@call:
+                jmp     RunPlayerCollision_LavaPowerhouse_Radial
+@next:
+                addq.w  #1,d4
+                cmp.w   ($FFF1E8).l,d4
+                blt.w   RunPlayerCollision_LavaPowerhouse_Loop2_Opt
+                jmp     loc_E6032
+                endc

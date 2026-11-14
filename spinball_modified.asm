@@ -66,6 +66,7 @@ OPT_TM_VISIBILITY         = 1   ; RunUpdate_TheMachine loc_EF252: camera range t
 OPT_TM_COLLISION_LOOPS    = 1   ; RunPlayerCollision_TheMachine: both object loops up to the box test in word arithmetic (src/opt/opt_end.asm)
 OPT_LP_OBJECT_LOOP        = 1   ; RunUpdate_LavaPowerhouse: a5 walks the object update list (needs OPT_LEVEL_DISPATCH)
 OPT_LP_COLLISION_LOOP     = 1   ; RunPlayerCollision_LavaPowerhouse: the tile object loop up to the box test in word arithmetic (src/opt/opt_end.asm)
+OPT_LP_RADIAL_LOOP        = 1   ; RunPlayerCollision_LavaPowerhouse: the second object loop with the radial test's miss pre-check inline (needs OPT_BALL_COLLISION; src/opt/opt_end.asm)
 OPT_PIECE_QUEUE           = 1   ; GameSprite_Update: new frame's tile upload queue loop, DMA lookup inline
 OPT_FRAME_POOL_WALK       = 1   ; GameSprite_Update: one walk of the sprite frame pool list to look a new frame up and reserve its tiles
 OPT_FRAME_POOL_HASH       = 1   ; GameSprite_Update: frames in the pool found with a hash table at $FFF900 (needs OPT_FRAME_POOL_WALK)

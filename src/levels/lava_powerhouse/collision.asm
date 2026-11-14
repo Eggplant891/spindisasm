@@ -5,6 +5,7 @@
 ; ---------------------------------------------------------------------------
 
                 feature_default OPT_LP_COLLISION_LOOP
+                feature_default OPT_LP_RADIAL_LOOP
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -1238,9 +1239,13 @@ loc_E5E4C:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 ; ---------------------------------------------------------------------------
 
 loc_E5E62:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+EF6↓j
+                if OPT_LP_RADIAL_LOOP
+                jmp     RunPlayerCollision_LavaPowerhouse_Loop2_Opt ; $FFF10C list loop up to the radial test call (src/opt/opt_end.asm)
+                else
                 move.w  (a4)+,d0
                 ext.l   d0
                 move.l  d0,d1
+                endc
                 lsl.l   #4,d0
                 add.l   d1,d0
                 add.l   d0,d0
@@ -1264,6 +1269,7 @@ loc_E5E62:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 move.w  d0,($FF028A).l
                 move.w  4(a3),($FF028C).l
                 move.w  8(a3),($FF0290).l
+RunPlayerCollision_LavaPowerhouse_Radial:               ; (OPT_LP_RADIAL_LOOP)
                 pea     var_6(a6)
                 move.l  a5,-(sp)
                 pea     ($FF0288).l

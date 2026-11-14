@@ -4584,3 +4584,72 @@ Util_rand_Opt:
                 move.w  (sp)+,d2
                 rts
                 endc
+
+                if OPT_TM_HANDLERS
+; ---------------------------------------------------------------------------
+; The Machine's object handlers (OPT_TM_HANDLERS; not the same code as the
+; original, and it relies on an object's type never changing during play).
+; RunUpdate_TheMachine reads each object's type ($E) every update and looks
+; its handler up in off_EDE92. Types are written only by the level init
+; routines (checked with a RAM watch over the demo and the bumper save
+; state: no type byte is written during play), so the handler is looked up
+; once, when the object list is built, into a table of longs kept at
+; TMH_TABLE - OBJ_LIST bytes from each OBJ_LIST entry (the low word is the
+; off_EDE92 entry, or the offset of loc_EF448 for a type outside the table),
+; and the loop reads it with the entry's pointer. The table uses the space of
+; Showdown's ZONE_LIST, which is never used in The Machine (and whose
+; signature these small words cannot match). ObjList_Build clears the
+; table's signature, so the table is rebuilt after the object list is.
+; ---------------------------------------------------------------------------
+
+TMH_HEADER              = $FF7000       ; long TMH_MAGIC, word level, word count
+TMH_MAGIC               = $544D4844     ; 'TMHD'
+TMH_TABLE               = $FF7008       ; longs, one per OBJ_LIST entry ($7B at most, to $FF71F4)
+
+RunUpdate_TheMachine_LoopStart_Opt3:
+                bsr.w   ObjList_Check
+                cmpi.l  #TMH_MAGIC,(TMH_HEADER).l
+                bne.s   @build
+                move.l  (OBJ_LIST_HEADER+4).l,d0        ; level and count
+                cmp.l   (TMH_HEADER+4).l,d0
+                beq.s   @have
+@build:
+                bsr.s   TMH_Build
+@have:
+                jmp     RunUpdate_TheMachine_LoopStart_Opt2+4 ; after its bsr.w ObjList_Check
+
+; Look the handlers of OBJ_LIST's objects up. Keeps every register.
+TMH_Build:
+                movem.l d0-d2/a0-a2,-(sp)
+                move.w  (OBJ_LIST_HEADER+6).l,d1
+                cmpi.w  #$7B,d1
+                bls.s   @count_ok
+                moveq   #$7B,d1
+@count_ok:
+                lea     (OBJ_LIST).l,a0
+                lea     (TMH_TABLE).l,a1
+                lea     off_EDE92,a2
+                bra.s   @test
+@entry:
+                movea.l (a0)+,a2
+                moveq   #0,d0
+                move.b  $E(a2),d0
+                subq.w  #3,d0
+                cmpi.w  #$1E,d0
+                bhi.s   @default
+                add.w   d0,d0
+                lea     off_EDE92,a2
+                move.w  (a2,d0.w),d0
+                bra.s   @store
+@default:
+                move.w  #loc_EF448-off_EDE92,d0
+@store:
+                ext.l   d0
+                move.l  d0,(a1)+
+@test:
+                dbf     d1,@entry
+                move.l  #TMH_MAGIC,(TMH_HEADER).l
+                move.l  (OBJ_LIST_HEADER+4).l,(TMH_HEADER+4).l
+                movem.l (sp)+,d0-d2/a0-a2
+                rts
+                endc

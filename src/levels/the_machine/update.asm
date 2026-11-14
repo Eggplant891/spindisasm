@@ -13,6 +13,7 @@
                 feature_default OPT_TM_VISIBILITY
 
                 feature_default OPT_OBJECT_ADDRESSES
+                feature_default OPT_TM_HANDLERS
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -51,7 +52,9 @@ loc_EDE00:                              ; DATA XREF: ROM:00010D14â†‘o
                 addi.w  #$15C,d0
                 move.w  d0,var_4(a6)
                 if OPT_TM_OBJECT_LOOP
-                if OPT_OBJECT_ADDRESSES
+                if OPT_TM_HANDLERS
+                jmp     RunUpdate_TheMachine_LoopStart_Opt3 ; as _Opt2, and makes sure the handler table is there
+                elseif OPT_OBJECT_ADDRESSES
                 jmp     RunUpdate_TheMachine_LoopStart_Opt2 ; d3 walks the list of object addresses
                 else
                 jmp     RunUpdate_TheMachine_LoopStart_Opt ; d3 walks the object list (src/opt/opt_end.asm)
@@ -69,6 +72,19 @@ loc_EDE50:                              ; CODE XREF: RunUpdate_TheMachine+165Eâ†
                 if OPT_TM_OBJECT_LOOP=0
                 move.w  d3,d0
                 endc
+                if OPT_TM_HANDLERS
+                ; Each object's handler (its jump table entry) from the table kept
+                ; at a fixed distance before OBJ_LIST (src/opt/opt_end.asm); the
+                ; same registers on entry to each handler as below
+                movea.l d3,a0
+                move.w  -$1FE(a0),d0                    ; TMH_TABLE entry (low word)
+                movea.l (a0),a0
+                movea.l a0,a2
+                movea.l (a2),a3
+                moveq   #$1E,d1
+                jmp     off_EDE92(pc,d0.w)
+                dcb.w   24,$FFFF                        ; keeps off_EDE92 where it was
+                else
                 if OPT_LEVEL_DISPATCH
                 if OPT_TM_OBJECT_LOOP
                 movea.l d3,a0                           ; d3 = the object's entry in the update list
@@ -140,6 +156,7 @@ loc_EDE50:                              ; CODE XREF: RunUpdate_TheMachine+165Eâ†
                 jmp     off_EDE92(pc,d0.w)
                 endc
 ; ---------------------------------------------------------------------------
+                endc
 off_EDE92:      dc.w loc_EEC3E-*        ; DATA XREF: RunUpdate_TheMachine+98â†‘r
                                         ; RunUpdate_TheMachine:off_EDE92â†“o ...
                 dc.w loc_EF448-off_EDE92

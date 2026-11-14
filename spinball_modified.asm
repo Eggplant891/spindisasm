@@ -68,6 +68,10 @@ OPT_TC_COLLISION_LOOPS    = 1   ; RunPlayerCollision_ToxicCaves: both object loo
 OPT_TM_OBJECT_LOOP        = 1   ; RunUpdate_TheMachine: d3 walks the object update list (needs OPT_LEVEL_DISPATCH)
 OPT_TM_VISIBILITY         = 1   ; RunUpdate_TheMachine loc_EF252: camera range test with each coordinate loaded once
 OPT_TM_COLLISION_LOOPS    = 1   ; RunPlayerCollision_TheMachine: both object loops up to the box test in word arithmetic (src/opt/opt_end.asm)
+
+; Intrusive optimisations (branch opt-intrusive): not the same code paths as the
+; original; each relies on something the game does not check (see each one)
+OPT_TM_HANDLERS           = 1   ; RunUpdate_TheMachine: object handlers looked up once per level (types never change in play; needs OPT_OBJECT_ADDRESSES)
 OPT_LP_OBJECT_LOOP        = 1   ; RunUpdate_LavaPowerhouse: a5 walks the object update list (needs OPT_LEVEL_DISPATCH)
 OPT_LP_COLLISION_LOOP     = 1   ; RunPlayerCollision_LavaPowerhouse: the tile object loop up to the box test in word arithmetic (src/opt/opt_end.asm)
 OPT_LP_RADIAL_LOOP        = 1   ; RunPlayerCollision_LavaPowerhouse: the second object loop with the radial test's miss pre-check inline (needs OPT_BALL_COLLISION; src/opt/opt_end.asm)

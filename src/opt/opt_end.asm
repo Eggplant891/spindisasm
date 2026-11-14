@@ -3640,3 +3640,74 @@ RunPlayerCollision_ToxicCaves_Loop2_Opt:
                 blt.w   RunPlayerCollision_ToxicCaves_Loop2_Opt
                 jmp     RunPlayerCollision_ToxicCaves_Loop2Done
                 endc
+
+                if OPT_LP_COLLISION_LOOP
+; ---------------------------------------------------------------------------
+; RunPlayerCollision_LavaPowerhouse's tile object loop (OPT_LP_COLLISION_LOOP),
+; as for The Machine (OPT_TM_COLLISION_LOOPS) with this function's registers:
+; a2 = game object, a3 = collision box, d2/d3 = box x, d6/d5 = box y, d4 =
+; index, d7 = count; the ball's box is var_12 (-$12) left, var_E (-$E)
+; right, var_10 (-$10) top and var_C (-$C) bottom. (Its second loop makes a
+; radial test, not a box test, and is left as it is.)
+; ---------------------------------------------------------------------------
+
+RunPlayerCollision_LavaPowerhouse_Loop1_Opt:
+                movea.l -4(a6),a0
+                addq.l  #2,-4(a6)
+                move.w  (a0),d2                         ; object number
+                move.w  d2,d0
+                move.w  d0,d1
+                lsl.w   #4,d0
+                add.w   d1,d0
+                add.w   d0,d0                           ; * sizeof(GameObject) ($22)
+                movea.l #s_game_object_array,a2
+                adda.w  d0,a2
+                movea.l $1C(a2),a3                      ; collision box
+                move.l  a3,d0
+                beq.s   @next
+                move.w  $12(a2),d0                        ; x
+                move.w  (a3),d2
+                add.w   d0,d2
+                move.w  4(a3),d3
+                add.w   d0,d3
+                move.w  d2,d0                           ; max x > left
+                cmp.w   d3,d0
+                bgt.s   @max_x
+                move.w  d3,d0
+@max_x:
+                cmp.w   -$12(a6),d0
+                ble.s   @next
+                move.w  d2,d0                           ; min x < right
+                cmp.w   d3,d0
+                blt.s   @min_x
+                move.w  d3,d0
+@min_x:
+                cmp.w   -$E(a6),d0
+                bge.s   @next
+                move.w  $14(a2),d0                       ; y
+                move.w  2(a3),d6
+                add.w   d0,d6
+                move.w  6(a3),d5
+                add.w   d0,d5
+                move.w  d6,d0                           ; max y > top
+                cmp.w   d5,d0
+                bgt.s   @max_y
+                move.w  d5,d0
+@max_y:
+                cmp.w   -$10(a6),d0
+                ble.s   @next
+                move.w  d6,d0                           ; min y < bottom
+                cmp.w   d5,d0
+                blt.s   @min_y
+                move.w  d5,d0
+@min_y:
+                cmp.w   -$C(a6),d0
+                bge.s   @next
+                movea.l a2,a0
+                jmp     RunPlayerCollision_LavaPowerhouse_Hit1
+@next:
+                addq.w  #1,d4
+                cmp.w   d7,d4
+                blt.w   RunPlayerCollision_LavaPowerhouse_Loop1_Opt
+                jmp     RunPlayerCollision_LavaPowerhouse_Loop1Done
+                endc

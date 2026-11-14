@@ -4,6 +4,8 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default OPT_LP_COLLISION_LOOP
+
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
@@ -71,8 +73,13 @@ loc_E5190:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 ; ---------------------------------------------------------------------------
 
 loc_E51CA:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+CF0↓j
+                if OPT_LP_COLLISION_LOOP
+                jmp     RunPlayerCollision_LavaPowerhouse_Loop1_Opt ; tile list loop up to the box test (src/opt/opt_end.asm)
+                dc.w    $FFFF
+                else
                 movea.l var_4(a6),a0
                 addq.l  #2,var_4(a6)
+                endc
                 move.w  (a0),d2
                 move.w  d2,d0
                 ext.l   d0
@@ -154,6 +161,7 @@ loc_E5264:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 ext.l   d1
                 cmp.l   d1,d0
                 bge.w   loc_E5E24
+RunPlayerCollision_LavaPowerhouse_Hit1:                 ; a box overlaps (OPT_LP_COLLISION_LOOP)
                 move.b  $E(a2),d0
                 ext.w   d0
                 ext.l   d0
@@ -1208,6 +1216,7 @@ loc_E5E24:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 loc_E5E26:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+8E↑j
                 cmp.w   d7,d4
                 blt.w   loc_E51CA
+RunPlayerCollision_LavaPowerhouse_Loop1Done:            ; (OPT_LP_COLLISION_LOOP)
                 tst.l   ($FF0294).l
                 beq.s   loc_E5E4C
                 movea.l ($FF0294).l,a0

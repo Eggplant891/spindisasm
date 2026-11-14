@@ -548,7 +548,7 @@ loc_E00F2:                              ; DATA XREF: Level_TriggerOSDMessage+1EA
                 pea     (2).w
                 jsr     (a3)
                 pea     ($77).w
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 lea     $1C(sp),sp
 
 loc_E011E:                              ; CODE XREF: Level_TriggerOSDMessage+AB8↓j

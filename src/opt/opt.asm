@@ -1629,11 +1629,11 @@ VDP_SpriteQueue_Opt:
 ; 4(a2) = source, 8(a2) = length in words, $12(a2) = VRAM tile.
 ; A DMA source must not cross a 128KB boundary, so a block that does is
 ; sent in two parts. The first DMA of the VBlank tells the GEMS driver to
-; stop reading samples from the ROM (gemsdmastart); @done lets it resume.
+; stop reading samples from the ROM (GEMS_DmaStart); @done lets it resume.
 @dma:
                 move.l  a4,d0
                 bne.s   @dma_ready
-                jsr     gemsdmastart
+                jsr     GEMS_DmaStart
                 movea.w #1,a4
 @dma_ready:
                 movem.l d2/d5,-(sp)
@@ -1666,7 +1666,7 @@ VDP_SpriteQueue_Opt:
                 if OPT_SPRITE_DMA
                 move.l  a4,d0
                 beq.s   @no_dma
-                jsr     gemsdmaend
+                jsr     GEMS_DmaEnd
 @no_dma:
                 endc
                 jmp     loc_FECCA

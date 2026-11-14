@@ -81,7 +81,7 @@ loc_F2F2A:                              ; CODE XREF: MainMenu_Run+FC↑j
                 jsr     LoadToVRAM_Unknown_1
                 pea     var_8(a6)
                 jsr     VDP_LoadToVRAM_Unknown1
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
                 clr.l   -(sp)
                 pea     (rom_anim_sequence_main_menu_instant_entrance).l
                 jsr     (a2)
@@ -91,7 +91,7 @@ loc_F2F5C:                              ; CODE XREF: MainMenu_Run+10C↑j
                 jsr     MainMenu_PaletteCyclingRoutine(pc)
                 nop
                 move.l  d0,d2
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
                 clr.l   -(sp)
                 pea     (rom_anim_sequence_main_menu_exit).l
                 jsr     (a2)

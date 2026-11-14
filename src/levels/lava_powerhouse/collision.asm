@@ -1370,7 +1370,7 @@ loc_E5FD0:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 move.l  #$C350,-(sp)
                 jsr     AwardScore
                 pea     ($77).w
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 lea     $10(sp),sp
 
 loc_E5FF0:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+E40↑j

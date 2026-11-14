@@ -1340,7 +1340,7 @@ loc_E2D78:                              ; CODE XREF: RunUpdate_LavaPowerhouse+CE
 loc_E2D7E:                              ; CODE XREF: RunUpdate_LavaPowerhouse+CF8↑j
                                         ; RunUpdate_LavaPowerhouse+D0C↑j
                 pea     ($69).w
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 addq.l  #4,sp
                 pea     ($6D).w
                 bra.w   loc_E2C82

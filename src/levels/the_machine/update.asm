@@ -271,7 +271,7 @@ loc_EDFD4:                              ; CODE XREF: RunUpdate_TheMachine+1D4↑
 
 loc_EDFDE:                              ; CODE XREF: RunUpdate_TheMachine+BE4↓j
                                         ; RunUpdate_TheMachine+1402↓j
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
 
 loc_EDFE4:                              ; CODE XREF: RunUpdate_TheMachine+99A↓j
                                         ; RunUpdate_TheMachine+15BC↓j
@@ -2344,7 +2344,7 @@ arg_0           =  4
                 andi.b  #$FB,(a0,d0.w)
                 clr.b   $A(a2)
                 pea     (off_54).w
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 lea     $10(sp),sp
                 movea.l (sp)+,a2
                 rts

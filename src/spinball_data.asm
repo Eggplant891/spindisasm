@@ -53180,7 +53180,7 @@ off_A881E:      dc.l off_A1964          ; DATA XREF: sub_F5C98+46↓o
                                         ; sub_F5D02+C2↓o
                 dc.l off_A196C
                 dc.l off_A1408
-rom_GEMS_Driver:   dc.w $F3ED              ; DATA XREF: gemsloadz80+14↓o
+rom_GEMS_Driver:   dc.w $F3ED              ; DATA XREF: GEMS_LoadZ80+14↓o
                 dc.b $56 ; V
                 dc.b $31, $20, $1B
                 dc.l $C3C30800, $FF, $FFFFFF00
@@ -53540,8 +53540,8 @@ off_AA000:      dc.l dword_FC+3         ; DATA XREF: ROM:00024B6C↑o
                 dc.l $18DA1107, $1802DD, $19DD7E00, $67FEFFC8, $CB7F20F3
                 dc.l $DD7E02B9, $20EDDD7E, $3B820E7, $7CE627FE, $262807E6
                 dc.l $27F6C0DD, $77007CC9
-rom_GEMS_Instruments:    dc.l %10010011100000001 ; DATA XREF: gemsloadz80+1A↓o
-                                        ; gemsinit+1C↓o
+rom_GEMS_Instruments:    dc.l %10010011100000001 ; DATA XREF: GEMS_LoadZ80+1A↓o
+                                        ; GEMS_Init+1C↓o
                 dc.l $4E017501, $9C01C301, $EA011102, $38025F02, $8602AD02
                 dc.l $D402FB02, $22034903, $70039703, $BE03E503, $C043304
                 dc.l $5A048104, $A804CF04, $F6041D05, $24052B05, $52057905
@@ -53883,13 +53883,13 @@ dword_AB000:    dc.l $E517F9F, $9F1FFF61, $19F8000, $E25E425, $E4238C17
                 dc.l $7F9F9F1F, $FF38091F, $14143742, $121F0505, $181FFF1F
                 dc.l $FF1FFF1F
                 dc.b $FF, $B, 0
-rom_GEMS_Envelopes:     dc.b $C                 ; DATA XREF: gemsinit+26↓o
+rom_GEMS_Envelopes:     dc.b $C                 ; DATA XREF: GEMS_Init+26↓o
                 dc.l $15001E, $30003C, $510000, $192C01, $4350FB00, $200
                 dc.l $2738FF, $1C, $FEFF3802, $38FEFF, $36020036, $FEFF0014
                 dc.l $F0A00, $131D000D, $A000000, $1CFEFF, $38020038, $FEFF3802
                 dc.l $38FEFF, $1C020000, $20FA
                 dcb.b 2,0
-rom_GEMS_Sequences:  dc.w $FC00              ; DATA XREF: gemsinit+30↓o
+rom_GEMS_Sequences:  dc.w $FC00              ; DATA XREF: GEMS_Init+30↓o
                 dc.b $11
                 dc.b 1, $12, 1
                 dc.l $25012601, $3D013E01, $3F015001, $5D017001, $71018401
@@ -58861,7 +58861,7 @@ unk_B3998:      dc.b $C1                ; DATA XREF: ROM:00031854↑o
                 dc.l $7200796D, $61647205, $89C540, $458ACA49, $60C06A7F
                 dc.l $61566600, $62007205, $84CC18, $C072007D
                 dc.b $60 ; `
-rom_GEMS_Samples:     dc.b $25, 8, 1          ; DATA XREF: gemsinit+3A↓o
+rom_GEMS_Samples:     dc.b $25, 8, 1          ; DATA XREF: GEMS_Init+3A↓o
                 dc.l off_70+3
                 dc.b  $A
                 align 4

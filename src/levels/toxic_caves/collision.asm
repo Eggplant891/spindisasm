@@ -742,7 +742,7 @@ loc_E6D1E:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 tst.l   d0
                 beq.w   loc_E712E
                 pea     ($77).w
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 pea     (3).w
                 pea     ($FF0298).l
                 move.l  a4,-(sp)

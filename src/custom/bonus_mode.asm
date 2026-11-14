@@ -20,7 +20,7 @@ BeginBonusLevel:
                 ;jsr    MainMenu_StartGameForPlayer
                 jsr     ScreenTransition_ToBlack
 BeginBonusLevelFromTitle:
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
                 jsr     VDP_InitialiseSpriteData
                 bra.b   BeginBonus
 GoNextBonus:

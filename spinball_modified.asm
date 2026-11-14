@@ -855,7 +855,7 @@ loc_6CE:                                ; DATA XREF: ROM:000C2E64↓o
 
 loc_6EE:                                ; DATA XREF: ROM:0001F3D4↓o
                                         ; ROM:0001F3E4↓o
-                jsr     gemsinit        ; void gemsinit(void);
+                jsr     GEMS_Init        ; void GEMS_Init(void);
                                         ; Initializes GEMS.
 
 loc_6F4:                                ; DATA XREF: ROM:0001A17C↓o
@@ -2175,7 +2175,7 @@ loc_D49CA:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 bsr.w   AwardScore
                 addq.l  #4,sp
                 pea     ($21).w
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
 
 loc_D49E0:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+19E↓j
                 addq.l  #4,sp
@@ -3026,13 +3026,13 @@ GAME_STATE_NORMAL_LEVEL:                              ; DATA XREF: Application_M
                 tst.b   (a5)
                 beq.s   loc_D5318
                 clr.b   (a5)
-                jsr     gemsresumeall
+                jsr     GEMS_ResumeAll
                 bra.w   WaitForNextMode
 ; ---------------------------------------------------------------------------
 
 loc_D5318:                              ; CODE XREF: Application_MainLoop+DA↑j
                 move.b  #1,(a5)
-                jsr     gemspauseall
+                jsr     GEMS_PauseAll
                 jsr     OSD_ClearMessageQueue
                 pea     (aGamePaused).l ; "GAME PAUSED"
                 clr.l   -(sp)
@@ -4203,7 +4203,7 @@ loc_D5D9C:                              ; DATA XREF: AnimObj_UpdateAnimation+90�
                 move.w  d2,d0
                 andi.w  #$FF,d0
                 move.l  d0,-(sp)
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 bra.s   loc_D5D72
 ; ---------------------------------------------------------------------------
 
@@ -13350,7 +13350,7 @@ loc_DD3EC:                              ; CODE XREF: RunPlayerUpdate+41E↑j
 loc_DD412:                              ; CODE XREF: RunPlayerUpdate+438↑j
                                         ; RunPlayerUpdate+43E↑j
                 pea     ($6F).w
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 pea     ($6F).w
                 jsr     StartSound
                 moveq   #0,d0
@@ -16303,7 +16303,7 @@ var_4           = -4
                 move.l  d0,d2
                 beq.s   loc_F2624
                 jsr     sub_F4ABA
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
 
 loc_F2624:                              ; CODE XREF: IntroCutscene_SegaLogo+C2↑j
                 pea     (off_10).w
@@ -16407,7 +16407,7 @@ arg_3           =  $B
                 lea     $30(sp),sp
                 jsr     VDP_TurnDisplayOn
                 pea     ($49).w
-                jsr     gemsstartsong
+                jsr     GEMS_StartSong
                 addq.l  #4,sp
                 moveq   #0,d0
                 move.b  arg_3(a6),d0
@@ -16445,7 +16445,7 @@ loc_F27BA:                              ; CODE XREF: Cutscene_MountMobius+154↑
                 addq.l  #4,sp
 
 loc_F27C2:                              ; CODE XREF: Cutscene_MountMobius+140↑j
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
                 jsr     VDP_TurnDisplayOff
                 pea     (VBlankCallback___IntroCutscene_AnimateLayerPlanes).l
                 jsr     VBlankFunctionPtr_Remove
@@ -16510,7 +16510,7 @@ loc_F284E:                              ; CODE XREF: Cutscene_RobotnikEscape+114
                 bge.s   loc_F2870
                 moveq   #$1E,d3
                 pea     (off_50).w ; Launching robotnik ship in cutscene
-                jsr     gemsstartsong
+                jsr     GEMS_StartSong
                 addq.l  #4,sp
 
 loc_F2870:                              ; CODE XREF: Cutscene_RobotnikEscape+50↑j
@@ -16602,7 +16602,7 @@ loc_F2912:                              ; CODE XREF: Cutscene_RobotnikEscape+CC�
                 jsr     Sequencer_UpdateSprites_12(pc)
                 nop
                 pea     (off_50).w
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 moveq   #0,d0
                 movem.l var_54(a6),d2-d6/a2-a5
                 unlk    a6
@@ -16643,7 +16643,7 @@ arg_4           =  8
                 jsr     LoadSpriteTile
                 move.l  d0,d6
                 pea     ($33).w ; Falling down
-                jsr     gemsstartsong
+                jsr     GEMS_StartSong
                 lea     $28(sp),sp
                 moveq   #0,d2
                 move.w  d5,d7
@@ -16721,7 +16721,7 @@ loc_F2A4E:                              ; CODE XREF: Cutscene_RobotnikFallsIntoM
                 move.l  d6,-(sp)
                 jsr     Sequencer_UpdateVDPSpriteData
                 pea     ($2B).w ; Boss taking damage
-                jsr     gemsstartsong
+                jsr     GEMS_StartSong
                 lea     $20(sp),sp
                 moveq   #0,d2
                 bra.w   loc_F2B52
@@ -16810,9 +16810,9 @@ loc_F2B52:                              ; CODE XREF: Cutscene_RobotnikFallsIntoM
                 cmp.l   d0,d1
                 blt.w   loc_F2AA6
                 jsr     (a4)
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
                 pea     ($6B).w ; Eruption bonus or boss destruction
-                jsr     gemsstartsong
+                jsr     GEMS_StartSong
                 jsr     ShowdownIntroCutscene_CleanupTileInstances
                 pea     (VBlankCallback___IntroCutscene_AnimateLayerPlanes).l
                 jsr     VBlankFunctionPtr_Remove
@@ -17016,7 +17016,7 @@ var_4           = -4
                 pea     (VBlankCallback___IntroCutscene_AnimateLayerPlanes).l
                 jsr     VBlankFunctionPtr_Add
                 pea     ($16).w ; Intro sequence music
-                jsr     gemsstartsong
+                jsr     GEMS_StartSong
                 lea     $30(sp),sp
                 jsr     VDP_TurnDisplayOn
                 pea     ($FFFFFFFF).w
@@ -17028,7 +17028,7 @@ var_4           = -4
                 jsr     sub_F4F00
                 jsr     sub_F4D00
                 jsr     sub_F54F8
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
 
 loc_F2DCC:                              ; CODE XREF: IntroCutscene_Prologue+130↑j
                 pea     ($1E).w
@@ -19903,9 +19903,9 @@ Sequencer_CallGEMSFunction:                              ; DATA XREF: Sequencer_
 ; End of function Sequencer_ExecuteCommand
 
 ; ---------------------------------------------------------------------------
-Jump_GEMSFunctions:      dc.l gemsstartsong      ; DATA XREF: Sequencer_ExecuteCommand+398↑r
-                dc.l gemsstopsong
-                dc.l gemsstopall
+Jump_GEMSFunctions:      dc.l GEMS_StartSong      ; DATA XREF: Sequencer_ExecuteCommand+398↑r
+                dc.l GEMS_StopSong
+                dc.l GEMS_StopAll
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -20454,7 +20454,7 @@ arg_8           =  $10
                 jsr     LoadSpriteTile
                 move.w  d0,($FF0336).l
                 pea     ($67).w
-                jsr     gemsstartsong
+                jsr     GEMS_StartSong
                 lea     $20(sp),sp
                 moveq   #1,d3
                 movea.l a4,a2
@@ -20585,7 +20585,7 @@ loc_F4F74:                              ; CODE XREF: sub_F4F2A+112↓j
                 jsr     LoadSpriteTile
                 move.w  d0,(a2)
                 pea     ($67).w
-                jsr     gemsstartsong
+                jsr     GEMS_StartSong
                 lea     $1C(sp),sp
                 bra.s   loc_F5034
 ; ---------------------------------------------------------------------------
@@ -21371,7 +21371,7 @@ loc_F5806:                              ; CODE XREF: Cutscene_MountMobius_Sub_Un
                 move.w  #3,2(a2)
                 move.w  #6,4(a2)
                 pea     ($66).w ; Steam launchers
-                jsr     gemsstartsong
+                jsr     GEMS_StartSong
                 addq.l  #4,sp
                 bra.s   loc_F58A0
 ; ---------------------------------------------------------------------------
@@ -21782,7 +21782,7 @@ var_4           = -4
                 jsr     Cutscene_EndingSequence(pc)
                 nop
                 move.l  d0,d2
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
                 tst.l   d2
                 bne.s   loc_F5C46
                 pea     (2).w
@@ -21828,7 +21828,7 @@ Cutscene_EndingSequence:                              ; CODE XREF: Application_L
                 move.l  d0,d2
                 jsr     sub_F5F82(pc)
                 nop
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
                 move.l  d2,d0
                 move.l  (sp)+,d2
                 rts

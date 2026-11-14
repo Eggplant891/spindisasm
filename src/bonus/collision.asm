@@ -1209,7 +1209,7 @@ loc_F8B5E:                              ; CODE XREF: CheckCluckCollisions+15E↑
                 cmpi.w  #8,(a5)
                 bne.s   loc_F8C34
                 pea     ($61).w
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 bra.s   loc_F8C32
 ; ---------------------------------------------------------------------------
 

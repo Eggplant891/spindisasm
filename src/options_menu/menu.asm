@@ -282,7 +282,7 @@ loc_FF014:                              ; CODE XREF: OptionsMenu_Run+BA↑j
 ;                move.b  $FF0A00,d4
 ;                ext.w   d4
 ;                move.l  d4,-(sp)
-;                jsr     gemsstartsong
+;                jsr     GEMS_StartSong
 ;                lea     ($4,sp),sp
 CheckCheatCode:                         ; CODE XREF: OptionsMenu_Run+AA↑j
                 move.w  (a3),d0

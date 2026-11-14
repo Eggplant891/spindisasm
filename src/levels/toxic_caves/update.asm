@@ -305,7 +305,7 @@ loc_D9100:                              ; CODE XREF: RunUpdate_ToxicCaves+1C8↑
                 pea     ($49).w
 
 loc_D9152:                              ; CODE XREF: RunUpdate_ToxicCaves+11F0↓j
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
 
 loc_D9158:                              ; CODE XREF: RunUpdate_ToxicCaves+530↓j
                                         ; RunUpdate_ToxicCaves+1100↓j ...
@@ -2770,7 +2770,7 @@ loc_DAE3C:                              ; DATA XREF: RunUpdate_ToxicCaves+17DE�
                 pea     (off_C0D90).l
                 jsr     AnimObj_InitialiseInstance
                 pea     ($4B).w
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 lea     $18(sp),sp
                 pea     ($4E).w
                 bra.w   loc_DA01C
@@ -2868,7 +2868,7 @@ loc_DAF80:                              ; DATA XREF: RunUpdate_ToxicCaves+17E6�
                 pea     ($43).w
                 jsr     Level_TriggerOSDMessage
                 pea     ($4B).w
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 lea     $1C(sp),sp
                 bra.w   loc_DACCE
 ; ---------------------------------------------------------------------------
@@ -3225,7 +3225,7 @@ loc_DB372:                              ; CODE XREF: ToxicCaves_UpdateMinecart+1
                 pea     ($2E).w
                 jsr     Level_TriggerOSDMessage
                 pea     ($4B).w
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 lea     $2C(sp),sp
                 bra.w   loc_DB49A
 ; ---------------------------------------------------------------------------

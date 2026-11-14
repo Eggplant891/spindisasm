@@ -354,7 +354,7 @@ loc_FA560:                              ; CODE XREF: BonusStage_JackpotRisingTic
                 moveq   #6,d0
                 cmp.l   d2,d0
                 bgt.s   loc_FA560
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
                 addq.l  #1,d3
                 moveq   #$A,d0
                 cmp.l   d3,d0
@@ -2403,7 +2403,7 @@ loc_FC42A:                              ; CODE XREF: RunUpdate_BonusStage+AD2â†‘
                 ;dc.b $FF
                 ;dc.b $FF
 actually_start_bonus:
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
                 pea     (9).w
                 jsr     GEMS_PlayAudio
                 addq.l  #4,sp
@@ -2448,7 +2448,7 @@ loc_FC668:                              ; CODE XREF: RunUpdate_BonusStage+20D8â†
                 move.w  (s_gamepad_input).l,d2
                 btst    #7,d2
                 beq.w   loc_FC780
-                jsr     gemspauseall
+                jsr     GEMS_PauseAll
                 jsr     OSD_ClearMessageQueue
                 pea     ($2B).w
                 bsr.w   StartMessage
@@ -2517,7 +2517,7 @@ loc_FC758:                              ; CODE XREF: RunUpdate_BonusStage+2194â†
                 addq.l  #8,sp
                 jsr     OSD_RunAnimationUpdate
                 jsr     WaitForVBlank
-                jsr     gemsresumeall
+                jsr     GEMS_ResumeAll
 
 loc_FC780:                              ; CODE XREF: RunUpdate_BonusStage+20ECâ†‘j
                 moveq   #$70,d0 ; 'p'
@@ -4971,7 +4971,7 @@ loc_FE26E:                              ; CODE XREF: RunUpdate_BonusStage+3C74â†
 
 loc_FE274:                              ; CODE XREF: RunUpdate_BonusStage+3AFAâ†‘j
                                         ; RunUpdate_BonusStage+3C1Eâ†‘j ...
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
                 tst.w   ($FF547C).l
                 bne.s   loc_FE2CC
                 move.w  (s_bonus_stage_round).l,d0
@@ -5061,7 +5061,7 @@ loc_FE338:                              ; CODE XREF: RunUpdate_BonusStage+3DA2â†
                 neg.l   (s_bonus_stage_score).l
 
 loc_FE360:                              ; CODE XREF: RunUpdate_BonusStage+3DD0â†‘j
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
                 move.l  (s_bonus_stage_score).l,d0
                 movem.l var_7C(a6),d2-d6/a2-a5
                 unlk    a6

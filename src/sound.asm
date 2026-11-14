@@ -14,7 +14,7 @@ arg_0           =  4
                 beq.s   loc_D5628
                 move.w  d2,d0
                 move.l  d0,-(sp)
-                jsr     gemsstartsong
+                jsr     GEMS_StartSong
                 addq.l  #4,sp
 
 loc_D5628:                              ; CODE XREF: StartSound+C↑j
@@ -41,7 +41,7 @@ arg_0           =  4
                 nop
                 move.w  d2,d0
                 move.l  d0,-(sp)
-                jsr     gemsstartsong
+                jsr     GEMS_StartSong
                 addq.l  #4,sp
                 move.w  d2,($FF548E).l
 
@@ -62,7 +62,7 @@ GEMS_PlayAudioOnceThenClearQueuedAudio:                              ; CODE XREF
                 blt.s   loc_D567A
                 move.w  (a2),d0
                 move.l  d0,-(sp)
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 addq.l  #4,sp
                 move.w  #$FFFF,(a2)
 
@@ -88,7 +88,7 @@ arg_0           =  4
                 nop
                 move.w  d2,d0
                 move.l  d0,-(sp)
-                jsr     gemsstartsong
+                jsr     GEMS_StartSong
                 addq.l  #4,sp
                 move.w  d2,(s_current_jingle_playing).l
 
@@ -108,7 +108,7 @@ GEMS_SendJingleToZ80:                              ; CODE XREF: GEMS_PlayJingle+
                 blt.s   loc_D56C4
                 move.w  (a2),d0
                 move.l  d0,-(sp)
-                jsr     gemsstopsong
+                jsr     GEMS_StopSong
                 addq.l  #4,sp
                 move.w  #$FFFF,(a2)
 
@@ -123,7 +123,7 @@ loc_D56C4:                              ; CODE XREF: GEMS_SendJingleToZ80+A↑j
 
 GEMS_MuteAllSounds:                              ; CODE XREF: Application_GoToBonusStage:loc_D3F96↑p
                                         ; Application_StartLevelForCurrentPlayer+10↑p ...
-                jsr     gemsstopall
+                jsr     GEMS_StopAll
                 move.w  #$FFFF,($FF548E).l
                 move.w  #$FFFF,(s_current_jingle_playing).l
                 rts

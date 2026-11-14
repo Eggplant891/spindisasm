@@ -34,7 +34,7 @@ arg_0           =  4
                 move.l  #$FFF48000,$22(a2)
                 move.b  #1,8(a3)
                 pea     ($66).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $C(sp),sp
 
 loc_E5104:                              ; CODE XREF: LavaPowerhouse_SteamArena_SteamBoost+2A↑j
@@ -58,7 +58,7 @@ arg_0           =  4
                 move.l  (a2),-(sp)
                 jsr     AnimObj_PlayAnimation
                 pea     ($7D).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $10(sp),sp
                 move.l  a2,($FF74E0).l
                 movea.l (sp)+,a2

@@ -1041,7 +1041,7 @@ loc_EE790:                              ; DATA XREF: RunUpdate_TheMachine+D4↑o
                 pea     (off_A0).w
                 jsr     Camera_MoveToLocationAtSpeed
                 pea     (off_54).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $10(sp),sp
                 bra.s   loc_EE84A
 ; ---------------------------------------------------------------------------
@@ -1448,7 +1448,7 @@ loc_EEC50:                              ; CODE XREF: RunUpdate_TheMachine+E58↑
 
 loc_EEC52:                              ; CODE XREF: RunUpdate_TheMachine+E5C↑j
                 move.l  d0,-(sp)
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 clr.b   $2F(a3)
                 addq.b  #1,$A(a2)
@@ -1922,7 +1922,7 @@ loc_EF184:                              ; DATA XREF: RunUpdate_TheMachine+C4↑o
                 clr.l   $1E(a4)
                 clr.l   $22(a4)
                 pea     ($4A).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 pea     (off_14).w
 
@@ -2312,7 +2312,7 @@ arg_0           =  4
                 jsr     AnimObj_PlayAnimation
                 move.w  #$3C,($FFF1EA).l ; '<'
                 pea     (off_54).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $10(sp),sp
                 movea.l (sp)+,a2
                 rts

@@ -197,7 +197,7 @@ loc_FEF54:                              ; CODE XREF: OptionsMenu_Run+192↓j
 
 loc_FEF9C:                              ; CODE XREF: OptionsMenu_Run+62↑j
                 pea     ($7A).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
 
 loc_FEFA8:                              ; CODE XREF: OptionsMenu_Run+5C↑j
@@ -212,7 +212,7 @@ loc_FEFA8:                              ; CODE XREF: OptionsMenu_Run+5C↑j
 
 loc_FEFC2:                              ; CODE XREF: OptionsMenu_Run+88↑j
                 pea     ($7A).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
 
 loc_FEFCE:                              ; CODE XREF: OptionsMenu_Run+84↑j
@@ -273,7 +273,7 @@ loc_FF014:                              ; CODE XREF: OptionsMenu_Run+BA↑j
                 jsr     OptionsMenu_RenderText(pc)
                 nop
                 pea     (off_7C).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #8,sp
 ;                bra.s   CheckCheatCode
 ;PlaySoundTestMusic:
@@ -303,7 +303,7 @@ CheckCheatCode:                         ; CODE XREF: OptionsMenu_Run+AA↑j
                 bne.s   CreditsCheatCode
                 if TWEAK_CHEAT_SOUND
                 pea     ($17).w
-                jsr     StartSound ; Play jingle on successful code entry for Credits
+                jsr     GEMS_StartSound ; Play jingle on successful code entry for Credits
                 else
                 pea     ($12).w
                 jsr     GEMS_PlayJingle

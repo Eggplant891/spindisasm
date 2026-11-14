@@ -721,7 +721,7 @@ loc_EAA38:                              ; DATA XREF: RunPlayerCollision_Showdown
                 move.l  d0,$12(a3)
                 move.w  #$32,($FFF1EA).l ; '2'
                 pea     ($37).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 move.l  #$C350,-(sp)
                 jsr     AwardScore
                 addq.l  #8,sp
@@ -845,7 +845,7 @@ loc_EABDC:                              ; DATA XREF: RunPlayerCollision_Showdown
 
 loc_EAC02:                              ; CODE XREF: RunPlayerCollision_Showdown+93E↑j
                 pea     ($58).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 bra.w   loc_EA5EC
 ; ---------------------------------------------------------------------------
 

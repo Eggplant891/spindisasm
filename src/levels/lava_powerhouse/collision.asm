@@ -329,7 +329,7 @@ loc_E5448:                              ; CODE XREF: RunPlayerCollision_LavaPowe
 
 loc_E544C:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+860↓j
                                         ; RunPlayerCollision_LavaPowerhouse+9E2↓j ...
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 bra.w   loc_E52D8
 ; ---------------------------------------------------------------------------
 
@@ -761,7 +761,7 @@ loc_E5886:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 cmpa.l  #off_C0C88,a3
                 beq.s   loc_E58F6
                 pea     ($66).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
 
 loc_E58F6:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+7B0↑j
@@ -1025,7 +1025,7 @@ loc_E5B9C:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 move.l  #off_124F8,-(sp)
                 jsr     AwardScore
                 pea     ($7B).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $14(sp),sp
                 bra.w   loc_E6032
 ; ---------------------------------------------------------------------------
@@ -1076,7 +1076,7 @@ loc_E5C42:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 pea     (off_C0D90).l
                 jsr     AnimObj_InitialiseInstance
                 pea     ($5E).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $24(sp),sp
                 addq.b  #1,$B(a2)
                 cmpi.b  #3,$B(a2)
@@ -1385,7 +1385,7 @@ loc_E5FF0:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 pea     (off_C0D90).l
                 jsr     AnimObj_InitialiseInstance
                 pea     (off_78).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $18(sp),sp
                 pea     ($6A).w
                 bra.w   loc_E544C
@@ -1620,7 +1620,7 @@ loc_E6200:                              ; CODE XREF: PlayerCollidesWithObjectInF
 
 loc_E6208:                              ; CODE XREF: PlayerCollidesWithObjectInFF589C_LavaPowerhouse+1C0↑j
                 pea     ($66).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
 
 loc_E6212:                              ; CODE XREF: PlayerCollidesWithObjectInFF589C_LavaPowerhouse+1E8↓j
                 addq.l  #4,sp

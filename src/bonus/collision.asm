@@ -12,7 +12,7 @@ arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
-                movea.l #StartSound,a5
+                movea.l #GEMS_StartSound,a5
                 move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
@@ -541,7 +541,7 @@ arg_0           =  4
 
                 movem.l d2/a2-a5,-(sp)
                 movea.l $14+arg_0(sp),a2
-                movea.l #StartSound,a3
+                movea.l #GEMS_StartSound,a3
                 movea.l #s_bonus_stage_targets_down,a4
                 movea.l #s_bonus_stage_score,a5
                 tst.w   (s_bonus_stage_power_off).l
@@ -809,7 +809,7 @@ loc_F87D6:                              ; CODE XREF: CheckEggCollision+132↑j
 loc_F880A:                              ; CODE XREF: CheckEggCollision+168↑j
                 sub.l   d0,$E(a3)
                 pea     ($35).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $C(sp),sp
                 addq.w  #1,$14(a2)
                 move.w  $14(a2),d0
@@ -883,7 +883,7 @@ loc_F88A8:                              ; CODE XREF: CheckEggCollision+274↓j
 
 loc_F88B2:                              ; CODE XREF: CheckEggCollision+2C2↓j
                 pea     ($2F).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
 
 loc_F88BC:                              ; CODE XREF: CheckEggCollision+2FC↓j
                 addq.l  #4,sp
@@ -946,7 +946,7 @@ loc_F893E:                              ; DATA XREF: CheckEggCollision+202↑o
                 clr.w   $30(a5)
                 addi.l  #$4E20,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 pea     ($22).w
                 bsr.w   StartMessage
@@ -983,19 +983,19 @@ loc_F8992:                              ; CODE XREF: CheckEggCollision+334↓j
                 bsr.w   BeginAnimation
                 addi.l  #unk_493E0,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 pea     ($23).w
                 bsr.w   StartMessage
                 pea     ($6B).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 pea     ($41).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $18(sp),sp
                 pea     ($41).w
 
 loc_F89EA:                              ; CODE XREF: CheckEggCollision+22C↑j
                                         ; CheckEggCollision+256↑j
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
 
 loc_F89F2:                              ; CODE XREF: CheckEggCollision+116↑j
@@ -1019,7 +1019,7 @@ arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
-                movea.l #StartSound,a4
+                movea.l #GEMS_StartSound,a4
                 movea.l #s_bonus_stage_clucks_destroyed,a5
                 move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
@@ -1265,7 +1265,7 @@ arg_0           =  4
 
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
-                movea.l #StartSound,a5
+                movea.l #GEMS_StartSound,a5
                 move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
@@ -1514,7 +1514,7 @@ arg_0           =  4
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
                 movea.l #Util_rand,a4
-                movea.l #StartSound,a5
+                movea.l #GEMS_StartSound,a5
                 move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
@@ -1744,7 +1744,7 @@ arg_0           =  4
 
                 movem.l d2-d6/a2-a5,-(sp)
                 movea.l $24+arg_0(sp),a3
-                movea.l #StartSound,a4
+                movea.l #GEMS_StartSound,a4
                 movea.l #BeginAnimation,a5
                 move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
@@ -2160,7 +2160,7 @@ loc_F9456:                              ; CODE XREF: CheckSaucerCollision+C0↑j
                 sub.l   d1,d0
                 sub.l   d0,$E(a3)
                 pea     ($35).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 tst.w   (s_bonus_stage_power_off).l
                 bne.w   loc_F95E2
@@ -2236,7 +2236,7 @@ loc_F954C:                              ; DATA XREF: CheckSaucerCollision:off_F9
                 pea     (off_2C).w
 
 loc_F9584:                              ; CODE XREF: CheckSaucerCollision+234↓j
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 bra.s   loc_F95CC
 ; ---------------------------------------------------------------------------
@@ -2268,7 +2268,7 @@ loc_F95CC:                              ; CODE XREF: CheckSaucerCollision+19C↑
                                         ; DATA XREF: ...
                 addi.l  #$BB8,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
 
 loc_F95E2:                              ; CODE XREF: CheckSaucerCollision+130↑j
@@ -3218,7 +3218,7 @@ loc_F9E30:                              ; CODE XREF: CheckPlayfieldCollisions+7D
                 lsl.l   #2,d0
                 add.l   d0,$E(a2)
                 pea     ($29).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
 
 loc_F9E9E:                              ; CODE XREF: CheckPlayfieldCollisions+7EA↑j

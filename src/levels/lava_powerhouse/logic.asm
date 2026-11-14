@@ -355,7 +355,7 @@ loc_E3518:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 pea     (byte_1388).w
                 jsr     AwardScore
                 pea     ($39).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 pea     ($FF7C8C).l
                 jsr     sub_E482A(pc)
                 nop
@@ -812,7 +812,7 @@ loc_E3A3A:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 pea     (byte_1388).w
                 jsr     AwardScore
                 pea     ($39).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 pea     ($FF7CAE).l
                 jsr     sub_E482A(pc)
                 nop
@@ -1181,7 +1181,7 @@ loc_E3E5C:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 jsr     AwardScore
                 addq.l  #4,sp
                 pea     ($39).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
 
 loc_E3E72:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+D0A↑j
                 addq.l  #4,sp
@@ -1433,7 +1433,7 @@ loc_E411A:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 jsr     AwardScore
                 addq.l  #4,sp
                 pea     ($39).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
 
 loc_E4130:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+FC8↑j
                 addq.l  #4,sp
@@ -2274,7 +2274,7 @@ loc_E499A:                              ; CODE XREF: LavaPowerhouse_SteamArena_C
 loc_E49EE:                              ; CODE XREF: LavaPowerhouse_SteamArena_CluckUpdate+76↑j
                 move.w  #$1E,($FF0286).l
                 pea     ($61).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $24(sp),sp
                 bra.s   loc_E4A14
 ; ---------------------------------------------------------------------------

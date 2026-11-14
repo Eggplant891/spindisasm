@@ -1523,7 +1523,7 @@ loc_E8708:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 cmpi.b  #3,$47(a5)
                 bge.s   loc_E8764
                 pea     ($4E).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 clr.w   d2
 
@@ -2094,7 +2094,7 @@ loc_E8DE6:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 cmpi.b  #3,$47(a5)
                 bge.s   loc_E8E42
                 pea     ($4E).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 clr.w   d2
 

@@ -252,7 +252,7 @@ GEMS_Init:                               ; CODE XREF: ROM:loc_6EE↑p
 
 
 ; Segapede ASM/GEMS.ASM line 377: _gemsstartsong
-GEMS_StartSong:                          ; CODE XREF: StartSound+12↑p
+GEMS_StartSong:                          ; CODE XREF: GEMS_StartSound+12↑p
                                         ; GEMS_PlayAudio+20↑p ...
                 jsr     GEMS_StdSetup(pc)
                 moveq   #16,d0

@@ -1210,7 +1210,7 @@ loc_D3EDA:                              ; CODE XREF: AwardScore+32↑j
                 jsr     GEMS_PlayJingle(pc)
                 nop
                 pea     ($28).w
-                jsr     StartSound(pc)
+                jsr     GEMS_StartSound(pc)
                 nop
                 lea     $20(sp),sp
 
@@ -1858,7 +1858,7 @@ loc_D4674:                              ; DATA XREF: RunLevelIntro+15E↑o
                 movea.l $3A(a0),a0
                 ori.w   #4,6(a0)
                 pea     ($2E).w
-                jsr     StartSound(pc)
+                jsr     GEMS_StartSound(pc)
                 nop
                 lea     $C(sp),sp
                 bra.w   lbl_continue_and_increment_level_intro_state_idx
@@ -2045,7 +2045,7 @@ loc_D49A0:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 clr.l   (s_incrementing_display_counter).l
                 move.w  #1,(a5)
                 pea     ($21).w
-                jsr     StartSound(pc)
+                jsr     GEMS_StartSound(pc)
                 nop
                 bra.s   loc_D499A
 ; ---------------------------------------------------------------------------
@@ -2128,7 +2128,7 @@ loc_D4A84:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 andi.w  #3,d0
                 bne.s   loc_D4A9C
                 pea     (off_7C).w
-                jsr     StartSound(pc)
+                jsr     GEMS_StartSound(pc)
                 nop
                 addq.l  #4,sp
 
@@ -2225,7 +2225,7 @@ loc_D4BBA:                              ; CODE XREF: RunUpdate_TallyScoreAndEndL
                 pea     ($2F).w
 
 loc_D4BC8:                              ; CODE XREF: RunUpdate_TallyScoreAndEndLevel+420↓j
-                jsr     StartSound(pc)
+                jsr     GEMS_StartSound(pc)
                 nop
                 addq.l  #4,sp
                 move.w  #$14,(s_global_timer_countdown).l
@@ -3199,7 +3199,7 @@ loc_D55D0:                              ; CODE XREF: Level_SetState+FA↑j
                 pea     (5).w
                 jsr     OSD_QueueMessage
                 pea     ($22).w
-                jsr     StartSound(pc)
+                jsr     GEMS_StartSound(pc)
                 nop
                 lea     $1C(sp),sp
                 bra.s   SetGameState_BOSS_ROOM_EXPLODING
@@ -4003,7 +4003,7 @@ loc_D5D64:                              ; DATA XREF: AnimObj_UpdateAnimation+88�
                 move.w  d2,d0
                 andi.w  #$FF,d0
                 move.l  d0,-(sp)
-                jsr     StartSound
+                jsr     GEMS_StartSound
 
 loc_D5D72:                              ; CODE XREF: AnimObj_UpdateAnimation+24E↓j
                                         ; AnimObj_UpdateAnimation+27C↓j
@@ -11036,7 +11036,7 @@ loc_DC27C:                              ; CODE XREF: Trigger_OnPlayerDeath+8A↑
                 pea     (6).w
                 jsr     OSD_QueueMessage
                 pea     ($45).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $30(sp),sp
                 movea.l (sp)+,a2
                 rts
@@ -11583,7 +11583,7 @@ loc_DC7AE:                              ; CODE XREF: RunPlayerPinballPhysics+3CC
                 move.l  d0,-(sp)
 
 loc_DC7B0:                              ; CODE XREF: RunPlayerPinballPhysics+63E↓j
-                jsr     StartSound
+                jsr     GEMS_StartSound
 
 loc_DC7B6:                              ; CODE XREF: RunPlayerPinballPhysics+54E↓j
                 addq.l  #4,sp
@@ -11677,7 +11677,7 @@ loc_DC8CA:                              ; CODE XREF: RunPlayerPinballPhysics+4B6
                 pea     (off_38).w
 
 loc_DC8CE:                              ; CODE XREF: RunPlayerPinballPhysics+4AA↑j
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
 
 loc_DC8D6:                              ; CODE XREF: RunPlayerPinballPhysics+414↑j
@@ -12775,7 +12775,7 @@ loc_DD212:                              ; DATA XREF: RunPlayerUpdate+104↑o
                 pea     ($6F).w
 
 loc_DD26C:                              ; CODE XREF: RunPlayerUpdate+3F6↓j
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 bra.w   loc_DD6DE
 ; ---------------------------------------------------------------------------
 
@@ -12928,7 +12928,7 @@ loc_DD412:                              ; CODE XREF: RunPlayerUpdate+438↑j
                 pea     ($6F).w
                 jsr     GEMS_StopSong
                 pea     ($6F).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 moveq   #0,d0
                 move.b  $2B(a3),d0
                 moveq   #$A,d1
@@ -14180,7 +14180,7 @@ loc_DE06E:                              ; CODE XREF: RunFlippersUpdate+38↑j
                 tst.b   d6
                 beq.s   loc_DE088
                 pea     (off_4C).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
 
 loc_DE088:                              ; CODE XREF: RunFlippersUpdate+DC↑j
@@ -15313,7 +15313,7 @@ arg_0           =  4
                 move.l  d2,-(sp)
                 jsr     Ring_OnCollected
                 pea     (off_7C).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #8,sp
                 move.w  (s_current_level).l,d0
                 movea.l #rom_level_data_ring_count_array,a0
@@ -15551,7 +15551,7 @@ loc_E1E0A:                              ; CODE XREF: Player_UpdateCollisions_2+E
                 nop
                 lea     $24(sp),sp
                 pea     (off_60).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
 
 loc_E1EB2:                              ; CODE XREF: Player_UpdateCollisions_2+F6↑j
                 addq.l  #4,sp

@@ -73,7 +73,7 @@ sub_F6382:                              ; CODE XREF: RunUpdate_BonusStage+3308â†
                 movem.l d2-d3/a2-a5,-(sp)
                 movea.l #$FF5898,a3
                 movea.l #$FF3CB2,a4
-                movea.l #StartSound,a5
+                movea.l #GEMS_StartSound,a5
                 move.w  (a3),d0
                 ext.l   d0
                 subq.l  #1,d0
@@ -499,7 +499,7 @@ loc_F6D0C:                              ; DATA XREF: BonusStage_EventHandler+32â
 
 loc_F6D18:                              ; DATA XREF: BonusStage_EventHandler+34â†‘o
                 pea     ($5C).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 jsr     Util_rand
                 ext.l   d0
@@ -1292,12 +1292,12 @@ loc_F776C:                              ; DATA XREF: BonusStage_EventHandler+6Câ
                 cmpi.w  #7,(s_bonus_stage_targets_down).l
                 bne.w   loc_F7804
                 pea     ($41).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 pea     ($18).w
                 bsr.w   StartMessage
                 addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 pea     (off_D217E).l
                 move.l  a5,d0
                 addi.l  #$A0,d0
@@ -1332,7 +1332,7 @@ loc_F77F0:                              ; DATA XREF: BonusStage_EventHandler+70â
 
 loc_F77FE:                              ; CODE XREF: BonusStage_EventHandler+112â†‘j
                                         ; BonusStage_EventHandler+192â†‘j
-                jsr     StartSound
+                jsr     GEMS_StartSound
 
 loc_F7804:                              ; CODE XREF: BonusStage_EventHandler+1Eâ†‘j
                                         ; BonusStage_EventHandler+7Aâ†‘j ...
@@ -1814,7 +1814,7 @@ arg_0           =  4
 
                 movem.l d2/a2-a3,-(sp)
                 movea.l $C+arg_0(sp),a2
-                movea.l #StartSound,a3
+                movea.l #GEMS_StartSound,a3
                 subi.l  #$C00,$E(a2)
                 move.l  $E(a2),d0
                 asr.l   #8,d0

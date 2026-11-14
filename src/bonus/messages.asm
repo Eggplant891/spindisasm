@@ -180,7 +180,7 @@ loc_F65C0:                              ; CODE XREF: StartMessage+12↑j
                 move.w  d2,($FFEE7A).l
                 jsr     OSD_ClearMessageQueue
                 pea     ($7A).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 move.w  d2,d0
                 ext.l   d0

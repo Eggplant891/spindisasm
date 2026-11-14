@@ -49,7 +49,7 @@ off_FA28C:      dc.w loc_FA2A8-*        ; DATA XREF: BonusStage_FlipperStateMach
 
 loc_FA2A8:                              ; DATA XREF: BonusStage_FlipperStateMachine:off_FA28Câ†‘o
                 pea     ($4C).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
 
 loc_FA2B4:                              ; DATA XREF: BonusStage_FlipperStateMachine+5Câ†‘o
@@ -204,7 +204,7 @@ off_FA3F6:      dc.w loc_FA412-*        ; DATA XREF: BonusStage_FlipperStateMach
 
 loc_FA412:                              ; DATA XREF: BonusStage_FlipperStateMachine:off_FA3F6â†‘o
                 pea     ($4C).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
 
 loc_FA41E:                              ; DATA XREF: BonusStage_FlipperStateMachine+1C6â†‘o
@@ -343,7 +343,7 @@ arg_0           =  4
 loc_FA54C:                              ; CODE XREF: BonusStage_JackpotRisingTick+4Aâ†“j
                 add.l   d4,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 moveq   #0,d2
 
@@ -2418,7 +2418,7 @@ loc_FC5E0:                              ; CODE XREF: RunUpdate_BonusStage+3976â†
                 bgt.s   loc_FC610
                 move.w  #$1E,($FF7794).l
                 pea     ($61).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
 
 loc_FC610:                              ; CODE XREF: RunUpdate_BonusStage+2060â†‘j
@@ -2546,7 +2546,7 @@ loc_FC7AA:                              ; CODE XREF: RunUpdate_BonusStage+2212â†
 loc_FC7BC:                              ; CODE XREF: RunUpdate_BonusStage+2228â†‘j
                 move.w  #1,(s_bonus_stage_power_off).l
                 pea     ($77).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 pea     ($12).w
 
@@ -2674,7 +2674,7 @@ loc_FC918:                              ; CODE XREF: RunUpdate_BonusStage+3304â†
 
 loc_FC948:                              ; CODE XREF: RunUpdate_BonusStage+3000â†“j
                                         ; RunUpdate_BonusStage+3178â†“j
-                jsr     StartSound
+                jsr     GEMS_StartSound
 
 loc_FC94E:                              ; CODE XREF: RunUpdate_BonusStage+2B92â†“j
                 addq.l  #4,sp
@@ -3075,7 +3075,7 @@ loc_FCD7A:                              ; CODE XREF: RunUpdate_BonusStage+27E8â†
                 move.l  d0,-(sp)
                 bsr.w   sub_F6B92
                 pea     ($63).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $C(sp),sp
 
 loc_FCDC4:                              ; CODE XREF: RunUpdate_BonusStage+27F8â†‘j
@@ -3157,7 +3157,7 @@ loc_FCE6A:                              ; CODE XREF: RunUpdate_BonusStage+2910â†
                                         ; RunUpdate_BonusStage+2928â†“j ...
                 move.w  #8,$12(a2)
                 pea     ($40).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 bra.s   loc_FCEF0
 ; ---------------------------------------------------------------------------
@@ -3381,7 +3381,7 @@ loc_FD0BE:                              ; CODE XREF: RunUpdate_BonusStage+2C98â†
                 move.l  (a0,d0.w),d0
                 add.l   d0,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 move.w  (s_bonus_stage_chambers_destroyed).l,d0
                 lsl.w   #2,d0
@@ -3525,7 +3525,7 @@ loc_FD224:                              ; DATA XREF: RunUpdate_BonusStage+248Eâ†
                 move.l  d0,-(sp)
                 bsr.w   StartExplosion
                 pea     ($6B).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $14(sp),sp
                 bra.s   loc_FD298
 ; ---------------------------------------------------------------------------
@@ -3776,14 +3776,14 @@ loc_FD552:                              ; CODE XREF: RunUpdate_BonusStage+2FAAâ†
                 cmpi.w  #$C,$16(a2)
                 bne.s   loc_FD566
                 pea     ($5F).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
 
 loc_FD566:                              ; CODE XREF: RunUpdate_BonusStage+2FD0â†‘j
                 cmpi.w  #$17,$16(a2)
                 bne.s   loc_FD57A
                 pea     ($79).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
 
 loc_FD57A:                              ; CODE XREF: RunUpdate_BonusStage+2FE4â†‘j
@@ -3878,7 +3878,7 @@ loc_FD642:                              ; DATA XREF: RunUpdate_BonusStage+2492â†
                 addq.w  #1,($FF036C).l
                 addi.l  #$1388,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 pea     ($19).w
                 bsr.w   StartMessage
                 addq.l  #8,sp
@@ -3894,7 +3894,7 @@ loc_FD682:                              ; CODE XREF: RunUpdate_BonusStage+30C0â†
                 addq.w  #1,($FF036C).l
                 addi.l  #$1388,(s_bonus_stage_score).l
                 pea     ($2F).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 pea     ($19).w
                 bsr.w   StartMessage
                 addq.l  #8,sp
@@ -4609,7 +4609,7 @@ loc_FDE00:                              ; CODE XREF: RunUpdate_BonusStage+3870â†
                 addq.w  #1,($FFF1F0).l
                 subq.w  #1,($FF036C).l
                 pea     ($2E).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 tst.w   ($FF036C).l
                 beq.s   loc_FDEF2
@@ -4650,7 +4650,7 @@ loc_FDF46:                              ; CODE XREF: RunUpdate_BonusStage+39ACâ†
                 pea     ($14).w
                 bsr.w   StartMessage
                 pea     ($2E).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #8,sp
                 addq.w  #1,($FF573E).l
                 subq.w  #1,($FFF20C).l
@@ -5011,7 +5011,7 @@ loc_FE2B2:                              ; CODE XREF: RunUpdate_BonusStage+3D1Eâ†
 
 loc_FE2B8:                              ; CODE XREF: RunUpdate_BonusStage+3D06â†‘j
                 pea     ($45).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 move.l  #$F0,d2
                 bra.s   loc_FE2E4
@@ -5021,7 +5021,7 @@ loc_FE2CC:                              ; CODE XREF: RunUpdate_BonusStage+3CF8â†
                 pea     ($33).w
                 bsr.w   StartMessage
                 pea     ($10).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 move.l  #$1F4,d2
 
 loc_FE2E4:                              ; CODE XREF: RunUpdate_BonusStage+3D42â†‘j

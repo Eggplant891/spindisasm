@@ -136,7 +136,7 @@ loc_ED690:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 move.w  #5,$1E(a3)
                 move.w  #$FFFC,$22(a3)
                 pea     ($38).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $10(sp),sp
 
 loc_ED7A2:                              ; CODE XREF: RunCollisionAndLogic_Showdown+188↑j
@@ -156,7 +156,7 @@ loc_ED7A2:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 move.w  #$FFFB,$1E(a3)
                 move.w  #$FFFC,$22(a3)
                 pea     ($38).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $10(sp),sp
 
 loc_ED7EC:                              ; CODE XREF: RunCollisionAndLogic_Showdown+1D6↑j
@@ -232,7 +232,7 @@ loc_ED7EC:                              ; CODE XREF: RunCollisionAndLogic_Showdo
                 move.w  #$A6,($FF783E).l
                 move.w  #$1E,(s_global_timer_used_in_level_update).l
                 pea     ($3A).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 addq.l  #4,sp
                 jsr     sub_EACC2
                 jsr     sub_EACA6

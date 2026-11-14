@@ -395,7 +395,7 @@ loc_EBB26:                              ; CODE XREF: RunUpdate_Showdown+310↑j
 loc_EBB6E:                              ; CODE XREF: RunUpdate_Showdown+3FC↑j
                 clr.w   ($FFABC4).l
                 pea     ($6A).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
 
 loc_EBB7E:                              ; CODE XREF: RunUpdate_Showdown+408↑j
                 addq.l  #4,sp
@@ -892,7 +892,7 @@ loc_EC09E:                              ; DATA XREF: RunUpdate_Showdown+7F6↑o
                 movea.l (a2),a0
                 sub.w   d0,$A(a0)
                 pea     ($6A).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 bra.w   loc_EBFDE
 ; ---------------------------------------------------------------------------
 
@@ -1127,7 +1127,7 @@ loc_EC2C2:                              ; DATA XREF: RunUpdate_Showdown+B46↑o
                 jsr     AnimObj_PlayAnimation
                 move.b  #1,$2D(a2)
                 pea     ($37).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $10(sp),sp
                 bra.w   loc_EC1E4
 ; ---------------------------------------------------------------------------
@@ -1345,7 +1345,7 @@ loc_EC538:                              ; CODE XREF: RunUpdate_Showdown+DF6↓j
 loc_EC544:                              ; CODE XREF: RunUpdate_Showdown+ECE↓j
                                         ; RunUpdate_Showdown+FCE↓j
                 pea     ($3A).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 bra.w   loc_EC166
 ; ---------------------------------------------------------------------------
 
@@ -1604,9 +1604,9 @@ loc_EC83C:                              ; CODE XREF: RunUpdate_Showdown+10A6↑j
                 move.w  #$100B,$C(a3)
                 move.w  #$5A,(s_global_timer_countdown).l ; 'Z'
                 pea     ($3A).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 pea     ($33).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $18(sp),sp
                 move.b  #$64,9(a2) ; 'd'
                 bra.w   loc_ED018

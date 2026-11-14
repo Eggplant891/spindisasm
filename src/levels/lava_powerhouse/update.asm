@@ -1245,7 +1245,7 @@ loc_E2C5C:                              ; CODE XREF: RunUpdate_LavaPowerhouse+BB
 
 loc_E2C82:                              ; CODE XREF: RunUpdate_LavaPowerhouse+CBC↓j
                                         ; RunUpdate_LavaPowerhouse+D24↓j
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 bra.w   loc_E2518
 ; ---------------------------------------------------------------------------
 
@@ -1592,7 +1592,7 @@ arg_0           =  4
                 move.l  (a0,d0.l),-(sp)
                 jsr     AnimObj_PlayAnimation
                 pea     (off_60).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $10(sp),sp
                 movem.l (sp)+,d2/a2
                 rts

@@ -1497,7 +1497,7 @@ loc_F24DA:                              ; CODE XREF: RunPlayerCollision_TheMachi
 loc_F2506:                              ; CODE XREF: RunPlayerCollision_TheMachine+105C↑j
                                         ; RunPlayerCollision_TheMachine+107A↑j ...
                 pea     ($78).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 bra.s   loc_F251C
 ; ---------------------------------------------------------------------------
 

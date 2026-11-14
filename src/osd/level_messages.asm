@@ -16,7 +16,7 @@ arg_0           =  8
                 movem.l d2-d4/a2-a5,-(sp)
                 move.l  arg_0(a6),d4
                 movea.l #OSD_QueueMessage,a3
-                movea.l #StartSound,a4
+                movea.l #GEMS_StartSound,a4
                 lea     var_3C(a6),a5
                 cmp.w   (s_previously_triggered_osd_message_id).l,d4
                 bne.s   loc_DFB08

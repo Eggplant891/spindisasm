@@ -3,7 +3,8 @@
 ; =============== S U B R O U T I N E =======================================
 
 
-StartSound:                               ; CODE XREF: AwardScore+DE↑p
+; Segapede name: StartSound (called 52 times from COLLIDE.C, first at line 192; not defined in the Segapede source)
+GEMS_StartSound:                               ; CODE XREF: AwardScore+DE↑p
                                         ; RunLevelIntro+19E↑p ...
 
 arg_0           =  4
@@ -17,10 +18,10 @@ arg_0           =  4
                 jsr     GEMS_StartSong
                 addq.l  #4,sp
 
-loc_D5628:                              ; CODE XREF: StartSound+C↑j
+loc_D5628:                              ; CODE XREF: GEMS_StartSound+C↑j
                 move.l  (sp)+,d2
                 rts
-; End of function StartSound
+; End of function GEMS_StartSound
 
 
 ; =============== S U B R O U T I N E =======================================

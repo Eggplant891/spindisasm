@@ -1550,7 +1550,7 @@ loc_D9F9C:                              ; DATA XREF: RunUpdate_ToxicCaves:off_D9
 
 loc_DA01C:                              ; CODE XREF: RunUpdate_ToxicCaves+1900â†“j
                                         ; RunUpdate_ToxicCaves+1DB0â†“j ...
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 bra.w   loc_D9158
 ; ---------------------------------------------------------------------------
 
@@ -2455,7 +2455,7 @@ loc_DA9EE:                              ; CODE XREF: RunUpdate_ToxicCaves+1A2Eâ†
                 clr.b   $B(a2)
                 move.l  #$8000,($FF006E).l
                 pea     ($4B).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $C(sp),sp
                 bra.s   loc_DAAE0
 ; ---------------------------------------------------------------------------
@@ -2531,7 +2531,7 @@ loc_DAB4A:                              ; CODE XREF: RunUpdate_ToxicCaves+1C16â†
                 pea     (off_C0D90).l
                 jsr     AnimObj_InitialiseInstance
                 pea     ($35).w
-                jsr     StartSound
+                jsr     GEMS_StartSound
                 lea     $18(sp),sp
 
 loc_DAB84:                              ; CODE XREF: RunUpdate_ToxicCaves+1BFCâ†‘j

@@ -248,7 +248,7 @@ loc_E6776:                              ; CODE XREF: RunPlayerCollision_ToxicCav
 
 loc_E67E6:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+38C↓j
                                         ; RunPlayerCollision_ToxicCaves+84E↓j
-                jsr     StartSound
+                jsr     GEMS_StartSound
 
 loc_E67EC:                              ; CODE XREF: RunPlayerCollision_ToxicCaves+22A↓j
                                         ; RunPlayerCollision_ToxicCaves+2BA↓j ...

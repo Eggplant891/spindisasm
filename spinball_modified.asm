@@ -43,6 +43,7 @@ OPT_ACTIVATION            = 1   ; AnimObj_UpdateActivationStates
 OPT_GAMESPRITE_UPDATE     = 1   ; GameSprite_Update fast path and piece loop
 OPT_REFRESH_SPRITE_DATA   = 1   ; GameSprite_RefreshVDPSpriteData
 OPT_SPRITE_SORT           = 1   ; sprite priority sort (VDPPalette_UpdateAnimations_2)
+OPT_SPRITE_MARK           = 1   ; sprite sort: collects only up to the highest VDP sprite handed out (needs OPT_SPRITE_SORT, OPT_ANIM_SLOT_LIMIT)
 OPT_SPRITE_LINKS          = 1   ; sprite link copy and VBlank link update
 OPT_RINGS                 = 1   ; ring update
 OPT_OSD_RENDER            = 1   ; OSD message renderer
@@ -7604,9 +7605,14 @@ GameSpriteList_DefragmentListQuestion:                              ; CODE XREF:
                 move.b  d2,($FF5684).l
 
 loc_D7BA6:                              ; CODE XREF: GameSpriteList_DefragmentListQuestion+E↑j
+                if OPT_SPRITE_MARK
+                jmp     SpriteMark_AllocExit    ; records the highest sprite handed out (src/opt/opt_end.asm)
+                dc.w    $FFFF
+                else
                 move.b  d2,d0
                 movem.l (sp)+,d2/a2
                 rts
+                endc
 ; End of function GameSpriteList_DefragmentListQuestion
 
 
@@ -8462,7 +8468,13 @@ loc_D8260:                              ; CODE XREF: VDP_LoadSprites+66↑j
                 bcs.s   loc_D8202
                 move.b  #$FF,-2(a2)
                 move.b  #1,($FF5684).l
+                if OPT_SPRITE_MARK
+                jmp     SpriteMark_Reset        ; also clears the sprite high-water mark (src/opt/opt_end.asm)
+                dc.w    $FFFF
+                else
                 move.b  #2,(s_current_vdp_sprite).l
+                endc
+VDP_LoadSprites_FreeListSet:
                 movea.l #s_vdp_sprite_pool,a2
                 pea     (unk_7F8).w
                 move.l  a2,-(sp)

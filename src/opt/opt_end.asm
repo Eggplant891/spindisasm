@@ -4698,3 +4698,512 @@ RunUpdate_LavaPowerhouse_LoopStart_Opt4:
                 jmp     RunUpdate_LavaPowerhouse_LoopStart_Opt3+4
                 endc
                 endc
+
+                if OPT_SPRITE_MARK
+; ---------------------------------------------------------------------------
+; VDP sprite high-water mark (OPT_SPRITE_MARK). The sprite priority sort
+; collects the sprites in use by testing all 80 entries of
+; s_loaded_vdp_sprites (2.6k cycles in The Machine). VDP sprites are handed
+; out only by GameSpriteList_DefragmentListQuestion, which pops a free list
+; that VDP_LoadSprites builds in order (and frees push back onto it), so the
+; numbers in use stay below the most ever in use at once. The allocator's
+; exit records the highest number it has handed out (SPRITE_MARK, low byte),
+; VDP_LoadSprites clears the mark, and the sort then collects only up to it.
+; When the mark is not set (after VDP_LoadSprites, or a save state from an
+; earlier build) the sort tests all 80 and sets it from the highest in use.
+; The mark is only used during level gameplay (ANIM_SLOT_GAMEPLAY): the
+; bonus stage uses the same RAM for other things.
+; ---------------------------------------------------------------------------
+
+SPRITE_MARK             = $FFFA48       ; word: $A5 when set, then the highest sprite in use or handed out
+SPRITE_MARK_MAGIC       = $A5
+
+SpriteMark_AllocExit:
+                cmpi.b  #$FF,d2
+                beq.s   @done                           ; none free
+                cmp.b   (SPRITE_MARK+1).l,d2
+                bls.s   @done
+                move.b  d2,(SPRITE_MARK+1).l
+@done:
+                move.b  d2,d0
+                movem.l (sp)+,d2/a2
+                rts
+
+SpriteMark_Reset:
+                move.b  #2,(s_current_vdp_sprite).l
+                clr.w   (SPRITE_MARK).l
+                jmp     VDP_LoadSprites_FreeListSet
+
+; The sort, as VDPPalette_UpdateAnimations_2_Opt2 except for the collection:
+; from the mark down to sprite 0, writing the entries backwards from the end
+; of the array, so they are in sprite number order as before.
+VDPPalette_UpdateAnimations_2_Opt3:
+                movem.l d1-d6/a2-a4,-(sp)
+                lea     -(80+4)*4(sp),sp
+                lea     (80+4)*4(sp),a2                 ; the end of the entries
+                movea.l #s_loaded_vdp_sprites,a3
+                moveq   #0,d6                           ; 1: set the mark from what is found
+                moveq   #79,d0
+                cmpi.b  #ANIM_SLOT_MAGIC,(ANIM_SLOT_GAMEPLAY).l
+                bne.s   @collect
+                cmpi.b  #SPRITE_MARK_MAGIC,(SPRITE_MARK).l
+                beq.s   @have_mark
+                moveq   #1,d6
+                bra.s   @collect
+@have_mark:
+                move.b  (SPRITE_MARK+1).l,d0
+                cmpi.b  #79,d0
+                bls.s   @collect
+                moveq   #79,d0
+@collect:                                               ; d0 = the highest sprite to test
+                neg.w   d0
+                addi.w  #79,d0
+                mulu.w  #14,d0                          ; bytes per sprite below
+                lea     @sprite79(pc),a0
+                jmp     (a0,d0.w)
+@sprite79:
+                tst.b   632(a3)
+                beq.s   *+2+8
+                move.w  634(a3),-(a2)
+                move.w  #20224,-(a2)
+                tst.b   624(a3)
+                beq.s   *+2+8
+                move.w  626(a3),-(a2)
+                move.w  #19968,-(a2)
+                tst.b   616(a3)
+                beq.s   *+2+8
+                move.w  618(a3),-(a2)
+                move.w  #19712,-(a2)
+                tst.b   608(a3)
+                beq.s   *+2+8
+                move.w  610(a3),-(a2)
+                move.w  #19456,-(a2)
+                tst.b   600(a3)
+                beq.s   *+2+8
+                move.w  602(a3),-(a2)
+                move.w  #19200,-(a2)
+                tst.b   592(a3)
+                beq.s   *+2+8
+                move.w  594(a3),-(a2)
+                move.w  #18944,-(a2)
+                tst.b   584(a3)
+                beq.s   *+2+8
+                move.w  586(a3),-(a2)
+                move.w  #18688,-(a2)
+                tst.b   576(a3)
+                beq.s   *+2+8
+                move.w  578(a3),-(a2)
+                move.w  #18432,-(a2)
+                tst.b   568(a3)
+                beq.s   *+2+8
+                move.w  570(a3),-(a2)
+                move.w  #18176,-(a2)
+                tst.b   560(a3)
+                beq.s   *+2+8
+                move.w  562(a3),-(a2)
+                move.w  #17920,-(a2)
+                tst.b   552(a3)
+                beq.s   *+2+8
+                move.w  554(a3),-(a2)
+                move.w  #17664,-(a2)
+                tst.b   544(a3)
+                beq.s   *+2+8
+                move.w  546(a3),-(a2)
+                move.w  #17408,-(a2)
+                tst.b   536(a3)
+                beq.s   *+2+8
+                move.w  538(a3),-(a2)
+                move.w  #17152,-(a2)
+                tst.b   528(a3)
+                beq.s   *+2+8
+                move.w  530(a3),-(a2)
+                move.w  #16896,-(a2)
+                tst.b   520(a3)
+                beq.s   *+2+8
+                move.w  522(a3),-(a2)
+                move.w  #16640,-(a2)
+                tst.b   512(a3)
+                beq.s   *+2+8
+                move.w  514(a3),-(a2)
+                move.w  #16384,-(a2)
+                tst.b   504(a3)
+                beq.s   *+2+8
+                move.w  506(a3),-(a2)
+                move.w  #16128,-(a2)
+                tst.b   496(a3)
+                beq.s   *+2+8
+                move.w  498(a3),-(a2)
+                move.w  #15872,-(a2)
+                tst.b   488(a3)
+                beq.s   *+2+8
+                move.w  490(a3),-(a2)
+                move.w  #15616,-(a2)
+                tst.b   480(a3)
+                beq.s   *+2+8
+                move.w  482(a3),-(a2)
+                move.w  #15360,-(a2)
+                tst.b   472(a3)
+                beq.s   *+2+8
+                move.w  474(a3),-(a2)
+                move.w  #15104,-(a2)
+                tst.b   464(a3)
+                beq.s   *+2+8
+                move.w  466(a3),-(a2)
+                move.w  #14848,-(a2)
+                tst.b   456(a3)
+                beq.s   *+2+8
+                move.w  458(a3),-(a2)
+                move.w  #14592,-(a2)
+                tst.b   448(a3)
+                beq.s   *+2+8
+                move.w  450(a3),-(a2)
+                move.w  #14336,-(a2)
+                tst.b   440(a3)
+                beq.s   *+2+8
+                move.w  442(a3),-(a2)
+                move.w  #14080,-(a2)
+                tst.b   432(a3)
+                beq.s   *+2+8
+                move.w  434(a3),-(a2)
+                move.w  #13824,-(a2)
+                tst.b   424(a3)
+                beq.s   *+2+8
+                move.w  426(a3),-(a2)
+                move.w  #13568,-(a2)
+                tst.b   416(a3)
+                beq.s   *+2+8
+                move.w  418(a3),-(a2)
+                move.w  #13312,-(a2)
+                tst.b   408(a3)
+                beq.s   *+2+8
+                move.w  410(a3),-(a2)
+                move.w  #13056,-(a2)
+                tst.b   400(a3)
+                beq.s   *+2+8
+                move.w  402(a3),-(a2)
+                move.w  #12800,-(a2)
+                tst.b   392(a3)
+                beq.s   *+2+8
+                move.w  394(a3),-(a2)
+                move.w  #12544,-(a2)
+                tst.b   384(a3)
+                beq.s   *+2+8
+                move.w  386(a3),-(a2)
+                move.w  #12288,-(a2)
+                tst.b   376(a3)
+                beq.s   *+2+8
+                move.w  378(a3),-(a2)
+                move.w  #12032,-(a2)
+                tst.b   368(a3)
+                beq.s   *+2+8
+                move.w  370(a3),-(a2)
+                move.w  #11776,-(a2)
+                tst.b   360(a3)
+                beq.s   *+2+8
+                move.w  362(a3),-(a2)
+                move.w  #11520,-(a2)
+                tst.b   352(a3)
+                beq.s   *+2+8
+                move.w  354(a3),-(a2)
+                move.w  #11264,-(a2)
+                tst.b   344(a3)
+                beq.s   *+2+8
+                move.w  346(a3),-(a2)
+                move.w  #11008,-(a2)
+                tst.b   336(a3)
+                beq.s   *+2+8
+                move.w  338(a3),-(a2)
+                move.w  #10752,-(a2)
+                tst.b   328(a3)
+                beq.s   *+2+8
+                move.w  330(a3),-(a2)
+                move.w  #10496,-(a2)
+                tst.b   320(a3)
+                beq.s   *+2+8
+                move.w  322(a3),-(a2)
+                move.w  #10240,-(a2)
+                tst.b   312(a3)
+                beq.s   *+2+8
+                move.w  314(a3),-(a2)
+                move.w  #9984,-(a2)
+                tst.b   304(a3)
+                beq.s   *+2+8
+                move.w  306(a3),-(a2)
+                move.w  #9728,-(a2)
+                tst.b   296(a3)
+                beq.s   *+2+8
+                move.w  298(a3),-(a2)
+                move.w  #9472,-(a2)
+                tst.b   288(a3)
+                beq.s   *+2+8
+                move.w  290(a3),-(a2)
+                move.w  #9216,-(a2)
+                tst.b   280(a3)
+                beq.s   *+2+8
+                move.w  282(a3),-(a2)
+                move.w  #8960,-(a2)
+                tst.b   272(a3)
+                beq.s   *+2+8
+                move.w  274(a3),-(a2)
+                move.w  #8704,-(a2)
+                tst.b   264(a3)
+                beq.s   *+2+8
+                move.w  266(a3),-(a2)
+                move.w  #8448,-(a2)
+                tst.b   256(a3)
+                beq.s   *+2+8
+                move.w  258(a3),-(a2)
+                move.w  #8192,-(a2)
+                tst.b   248(a3)
+                beq.s   *+2+8
+                move.w  250(a3),-(a2)
+                move.w  #7936,-(a2)
+                tst.b   240(a3)
+                beq.s   *+2+8
+                move.w  242(a3),-(a2)
+                move.w  #7680,-(a2)
+                tst.b   232(a3)
+                beq.s   *+2+8
+                move.w  234(a3),-(a2)
+                move.w  #7424,-(a2)
+                tst.b   224(a3)
+                beq.s   *+2+8
+                move.w  226(a3),-(a2)
+                move.w  #7168,-(a2)
+                tst.b   216(a3)
+                beq.s   *+2+8
+                move.w  218(a3),-(a2)
+                move.w  #6912,-(a2)
+                tst.b   208(a3)
+                beq.s   *+2+8
+                move.w  210(a3),-(a2)
+                move.w  #6656,-(a2)
+                tst.b   200(a3)
+                beq.s   *+2+8
+                move.w  202(a3),-(a2)
+                move.w  #6400,-(a2)
+                tst.b   192(a3)
+                beq.s   *+2+8
+                move.w  194(a3),-(a2)
+                move.w  #6144,-(a2)
+                tst.b   184(a3)
+                beq.s   *+2+8
+                move.w  186(a3),-(a2)
+                move.w  #5888,-(a2)
+                tst.b   176(a3)
+                beq.s   *+2+8
+                move.w  178(a3),-(a2)
+                move.w  #5632,-(a2)
+                tst.b   168(a3)
+                beq.s   *+2+8
+                move.w  170(a3),-(a2)
+                move.w  #5376,-(a2)
+                tst.b   160(a3)
+                beq.s   *+2+8
+                move.w  162(a3),-(a2)
+                move.w  #5120,-(a2)
+                tst.b   152(a3)
+                beq.s   *+2+8
+                move.w  154(a3),-(a2)
+                move.w  #4864,-(a2)
+                tst.b   144(a3)
+                beq.s   *+2+8
+                move.w  146(a3),-(a2)
+                move.w  #4608,-(a2)
+                tst.b   136(a3)
+                beq.s   *+2+8
+                move.w  138(a3),-(a2)
+                move.w  #4352,-(a2)
+                tst.b   128(a3)
+                beq.s   *+2+8
+                move.w  130(a3),-(a2)
+                move.w  #4096,-(a2)
+                tst.b   120(a3)
+                beq.s   *+2+8
+                move.w  122(a3),-(a2)
+                move.w  #3840,-(a2)
+                tst.b   112(a3)
+                beq.s   *+2+8
+                move.w  114(a3),-(a2)
+                move.w  #3584,-(a2)
+                tst.b   104(a3)
+                beq.s   *+2+8
+                move.w  106(a3),-(a2)
+                move.w  #3328,-(a2)
+                tst.b   96(a3)
+                beq.s   *+2+8
+                move.w  98(a3),-(a2)
+                move.w  #3072,-(a2)
+                tst.b   88(a3)
+                beq.s   *+2+8
+                move.w  90(a3),-(a2)
+                move.w  #2816,-(a2)
+                tst.b   80(a3)
+                beq.s   *+2+8
+                move.w  82(a3),-(a2)
+                move.w  #2560,-(a2)
+                tst.b   72(a3)
+                beq.s   *+2+8
+                move.w  74(a3),-(a2)
+                move.w  #2304,-(a2)
+                tst.b   64(a3)
+                beq.s   *+2+8
+                move.w  66(a3),-(a2)
+                move.w  #2048,-(a2)
+                tst.b   56(a3)
+                beq.s   *+2+8
+                move.w  58(a3),-(a2)
+                move.w  #1792,-(a2)
+                tst.b   48(a3)
+                beq.s   *+2+8
+                move.w  50(a3),-(a2)
+                move.w  #1536,-(a2)
+                tst.b   40(a3)
+                beq.s   *+2+8
+                move.w  42(a3),-(a2)
+                move.w  #1280,-(a2)
+                tst.b   32(a3)
+                beq.s   *+2+8
+                move.w  34(a3),-(a2)
+                move.w  #1024,-(a2)
+                tst.b   24(a3)
+                beq.s   *+2+8
+                move.w  26(a3),-(a2)
+                move.w  #768,-(a2)
+                tst.b   16(a3)
+                beq.s   *+2+8
+                move.w  18(a3),-(a2)
+                move.w  #512,-(a2)
+                tst.b   8(a3)
+                beq.s   *+2+8
+                move.w  10(a3),-(a2)
+                move.w  #256,-(a2)
+                tst.b   (a3)
+                beq.s   *+2+8
+                move.w  2(a3),-(a2)
+                move.w  #0,-(a2)
+                lea     (80+4)*4(sp),a0                 ; the end of the entries
+                movea.l a2,a4                           ; a4 = the first entry
+                tst.b   d6
+                beq.s   @mark_done
+                moveq   #1,d0                           ; nothing above the chain head (sprite 1)
+                cmpa.l  a0,a4
+                beq.s   @mark_set
+                move.b  -4(a0),d0                       ; the highest in use
+                cmpi.b  #1,d0
+                bhs.s   @mark_set
+                moveq   #1,d0
+@mark_set:
+                move.b  #SPRITE_MARK_MAGIC,(SPRITE_MARK).l
+                move.b  d0,(SPRITE_MARK+1).l
+@mark_done:
+                move.l  #$7FFF,d0                       ; four sentinels before the first entry
+                move.l  d0,-4(a4)
+                move.l  d0,-8(a4)
+                move.l  d0,-12(a4)
+                move.l  d0,-16(a4)
+                movea.l a0,a2                           ; a2 = the end of the entries, as in _Opt2
+                move.l  a2,d5
+                sub.l   a4,d5
+                lsr.w   #2,d5                           ; d5 = number of sprites
+                cmpi.w  #1,d5
+                ble.w   @link                           ; a2 = end of the entries
+
+                ; Shell sort, highest key first
+                movea.l #SORT_GAPS,a3
+@gap:
+                move.w  (a3)+,d4                        ; gap
+                cmp.w   d5,d4
+                bge.s   @next_gap
+                cmpi.w  #4,d4
+                ble.s   @small_gap
+                move.w  d4,d0
+                add.w   d0,d0
+                add.w   d0,d0
+                lea     (a4,d0.w),a0                    ; a0 = entry being inserted, from the first
+                move.l  a0,d3                           ; d3 = first entry with a predecessor one gap back
+                neg.w   d0                              ; d0 = -gap * 4
+@insert:
+                move.l  (a0),d1
+                movea.l a0,a1                           ; a1 = where it goes
+@shift:
+                cmpa.l  d3,a1
+                bcs.s   @place                          ; no entry one gap back
+                cmp.w   2(a1,d0.w),d1                   ; move up only past strictly lower keys
+                ble.s   @place
+                move.l  (a1,d0.w),(a1)
+                adda.w  d0,a1
+                bra.s   @shift
+@place:
+                move.l  d1,(a1)
+                addq.l  #4,a0
+                cmpa.l  a2,a0
+                bcs.s   @insert
+                bra.s   @next_gap
+@small_gap:                                             ; gap 4 or 1: the sentinels end the shifts
+                cmpi.w  #1,d4
+                beq.s   @gap1
+                lea     4*4(a4),a0                      ; gap 4
+@insert4:
+                move.l  (a0),d1
+                movea.l a0,a1
+@shift4:
+                cmp.w   -16+2(a1),d1
+                ble.s   @place4
+                move.l  -16(a1),(a1)
+                lea     -16(a1),a1
+                bra.s   @shift4
+@place4:
+                move.l  d1,(a1)
+                addq.l  #4,a0
+                cmpa.l  a2,a0
+                bcs.s   @insert4
+                bra.s   @next_gap
+@gap1:
+                lea     4(a4),a0
+@insert1:
+                move.l  (a0),d1
+                movea.l a0,a1
+@shift1:
+                cmp.w   -4+2(a1),d1
+                ble.s   @place1
+                move.l  -(a1),4(a1)
+                bra.s   @shift1
+@place1:
+                move.l  d1,(a1)
+                addq.l  #4,a0
+                cmpa.l  a2,a0
+                bcs.s   @insert1
+@next_gap:
+                cmpi.w  #1,d4
+                bgt.w   @gap
+
+                ; Link the sprites in sorted order after sprite 1
+@link:
+                movea.l #s_loaded_vdp_sprites+1,a0      ; +1 previous, +5 next (SAT link byte)
+                moveq   #1,d2                           ; current tail
+                moveq   #1,d4                           ; sprite before the tail
+                moveq   #0,d6
+                movea.l a4,a2
+                move.w  d5,d3
+                subq.w  #1,d3
+                bmi.s   @tail
+@link_sprite:
+                move.w  d2,d0
+                lsl.w   #3,d0
+                move.b  (a2),d6
+                move.b  d6,4(a0,d0.w)
+                move.b  d4,(a0,d0.w)
+                move.w  d2,d4
+                move.w  d6,d2
+                addq.l  #4,a2
+                dbf     d3,@link_sprite
+@tail:
+                move.b  d2,($FF5684).l                  ; last sprite in the chain
+                lsl.w   #3,d2
+                clr.b   4(a0,d2.w)
+                move.b  d4,(a0,d2.w)
+                lea     (80+4)*4(sp),sp
+                movem.l (sp)+,d1-d6/a2-a4
+                rts
+                endc

@@ -764,7 +764,11 @@ SORT_GAPS               = $DF4          ; word gaps used by the original sort
 VDPPalette_UpdateAnimations_2_Opt:
                 ; Now VDPPalette_UpdateAnimations_2_Opt2 (src/opt/opt_end.asm); the rest
                 ; of this copy is no longer reached and is kept so nothing after it moves.
+                if OPT_SPRITE_MARK
+                jmp     VDPPalette_UpdateAnimations_2_Opt3 ; collects up to the sprite high-water mark (src/opt/opt_end.asm)
+                else
                 jmp     VDPPalette_UpdateAnimations_2_Opt2 ; replaces movem.l d1-d6/a2-a4,-(sp) / lea -80*4(sp),sp
+                endc
                 dc.w    $FFFF
                 movea.l sp,a4                           ; a4 = sort entries
 

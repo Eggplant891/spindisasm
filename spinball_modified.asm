@@ -59,6 +59,7 @@ OPT_SHOWDOWN_COLLISION    = 1   ; Showdown collision object loop (src/levels/)
 OPT_SHOWDOWN_ZONE_LIST    = 1   ; Showdown collision: zone object offsets from a list at $FF7000, x tested first (needs OPT_SHOWDOWN_COLLISION)
 OPT_OBJECT_OFFSETS        = 1   ; game object update list holds byte offsets, not numbers (src/levels/)
 OPT_ANIM_SLOT_LIMIT       = 1   ; level gameplay scans animated object slots only up to the highest allocated (needs FEATURE_ROAU)
+OPT_ROAU_NEXT_SLOT        = 1   ; animated object loop: a copy that tests the next slot directly after each one (needs FEATURE_ROAU; src/opt/opt_end.asm)
 OPT_COLLISION_MULS        = 1   ; ResolveCollisionWithLineSegment: muls for its 16x16 products instead of Math_Multiply_u32
 OPT_TC_OBJECT_LOOP        = 1   ; RunUpdate_ToxicCaves: d4 walks the object update list (needs OPT_LEVEL_DISPATCH)
 OPT_TC_COLLISION_LOOPS    = 1   ; RunPlayerCollision_ToxicCaves: both object loops up to the box test in word arithmetic (src/opt/opt_end.asm)
@@ -3412,7 +3413,11 @@ RunAnimatedObjectsUpdate:                              ; CODE XREF: LoadLevelTil
 loc_D5760:                              ; CODE XREF: RunAnimatedObjectsUpdate+A↑j
                 if FEATURE_ROAU
                 ;move.w  ($FF55AA).l,d0
+                if OPT_ROAU_NEXT_SLOT
+                jmp     RunOptimisedAnimationsUpdate_2  ; copy that steps to the next slot directly (src/opt/opt_end.asm)
+                else
                 jmp RunOptimisedAnimationsUpdate
+                endc
                 else
                 move.w  (s_camera_y_pos).l,d0
                 endc

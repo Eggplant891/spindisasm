@@ -3836,3 +3836,319 @@ PinballPhysics_Scan_Opt:
                 move.l  #$8000,d0
                 jmp     RunPlayerPinballPhysics_Radial
                 endc
+
+                if OPT_ROAU_NEXT_SLOT
+; ---------------------------------------------------------------------------
+; RunOptimisedAnimationsUpdate copy (OPT_ROAU_NEXT_SLOT), jumped to from
+; RunAnimatedObjectsUpdate instead of the one in
+; src/custom/roau_optimised_updates.asm. The same code, labels with _2,
+; except where a slot is done: the copy tests the next slot first and goes
+; straight to it when it is active (most active slots follow another one),
+; instead of entering the eight-slot scan, which would find it with its
+; first test. d2 keeps the same meaning: at ROAU_LoopBegin_2, the slots
+; after the current one; at ROAU_Scan_2, the slots from a2 on. Its calls to
+; ROAU_sub_D65B0 go straight to ROAU_sub_D65B0_Opt.
+; ---------------------------------------------------------------------------
+
+RunOptimisedAnimationsUpdate_2:
+                movem.l d2-d7/a1-a6,-(sp) ; Store registers
+
+ROAU_Initialisation_2:
+                move.w  (s_camera_y_pos).l,d0
+                addi.w  #-$1A,d0
+                move.w  d0,(s_camera_activation_bound_top).l
+                move.w  (s_camera_y_pos).l,d0
+                addi.w  #$112,d0
+                move.w  d0,(s_camera_activation_bound_bottom).l
+                move.w  (s_camera_x_pos).l,d0
+                addi.w  #-$32,d0
+                move.w  d0,(s_camera_activation_bound_left).l
+                move.w  (s_camera_x_pos).l,d0
+                addi.w  #$172,d0
+                move.w  d0,(s_camera_activation_bound_right).l
+                if OPT_ANIM_SLOT_LIMIT
+                jsr     ROAU_SetupSlotScan  ; a2 = slot 0, d2 = slots to scan (src/opt/opt_end.asm)
+                nop                         ; keeps the code after this at the same addresses
+                nop
+                else
+                movea.l #s_animated_game_object_array,a2 ; #$FFAD24
+                move.w  #$100,d2    ; animated object slots left to scan
+                endc
+
+                move.w (s_camera_activation_bound_top).l,d4
+                move.w (s_camera_activation_bound_bottom).l,d5
+                move.w (s_camera_activation_bound_left).l,d6
+                move.w (s_camera_activation_bound_right).l,d7
+
+                move.w (s_camera_x_pos).l,a4
+                move.w (s_camera_y_pos).l,a5
+
+; Find the next active slot. Bit 15 of the word at $24 (slot active) is the
+; sign bit of the byte at $24. Eight slots are tested per pass, so an empty
+; slot costs about 24 cycles; d2 = slots left after the one being processed.
+ROAU_Scan_2:
+                subq.w  #8,d2
+                bmi.s   @fewer_than_8
+                tst.b   $24(a2)
+                bmi.s   @hit0
+                tst.b   $64(a2)
+                bmi.s   @hit1
+                tst.b   $A4(a2)
+                bmi.s   @hit2
+                tst.b   $E4(a2)
+                bmi.s   @hit3
+                tst.b   $124(a2)
+                bmi.s   @hit4
+                tst.b   $164(a2)
+                bmi.s   @hit5
+                tst.b   $1A4(a2)
+                bmi.s   @hit6
+                tst.b   $1E4(a2)
+                bmi.s   @hit7
+                lea     $200(a2),a2
+                bra.s   ROAU_Scan_2
+@hit7:
+                lea     $1C0(a2),a2
+                bra.s   ROAU_LoopBegin_2
+@hit6:
+                lea     $180(a2),a2
+                addq.w  #1,d2
+                bra.s   ROAU_LoopBegin_2
+@hit5:
+                lea     $140(a2),a2
+                addq.w  #2,d2
+                bra.s   ROAU_LoopBegin_2
+@hit4:
+                lea     $100(a2),a2
+                addq.w  #3,d2
+                bra.s   ROAU_LoopBegin_2
+@hit3:
+                lea     $C0(a2),a2
+                addq.w  #4,d2
+                bra.s   ROAU_LoopBegin_2
+@hit2:
+                lea     $80(a2),a2
+                addq.w  #5,d2
+                bra.s   ROAU_LoopBegin_2
+@hit1:
+                lea     $40(a2),a2
+                addq.w  #6,d2
+                bra.s   ROAU_LoopBegin_2
+@hit0:
+                addq.w  #7,d2
+                bra.s   ROAU_LoopBegin_2
+@fewer_than_8:
+                addq.w  #8,d2
+@last:
+                subq.w  #1,d2
+                bmi.w   ROAU_ScanDone_2
+                tst.b   $24(a2)
+                bmi.s   ROAU_LoopBegin_2
+                lea     $40(a2),a2
+                bra.s   @last
+
+ROAU_LoopBegin_2:                         ; a2 = active slot
+                tst.b   $2B(a2)
+                beq.w   ROAU_loc_D57F6_2
+                lea     $22(a2),a6
+                movea.l $3A(a2),a3      ; game_sprite ptr
+                move.l  (a3),d3         ; cached screen xpos|ypos
+                andi.w  #$FFF7,(a6)     ; (untimed objects clear it at ROAU_Untimed_Done_2)
+                ; inline ROAU_IsObjectInsideCameraActivationBorder
+                move.l  8(a2),d1                ; x|y (y = bottom of the bbox)
+                cmp.w   d4,d1                   ; above the top bound?
+                blt.s   @outside
+                move.l  $36(a2),d0              ; width|height
+                sub.w   d0,d1
+                cmp.w   d5,d1                   ; below the bottom bound?
+                bge.s   @outside
+                swap    d0
+                swap    d1
+                lsr.w   #1,d0
+                sub.w   d0,d1                   ; left side
+                cmp.w   d7,d1                   ; past the right bound?
+                bgt.s   @outside
+                add.w   d0,d1
+                add.w   d0,d1                   ; right side
+                cmp.w   d6,d1                   ; before the left bound?
+                bge.s   ROAU_loc_D57E2_2
+@outside:
+                move.w  (a6),d0
+                btst.l  #$7,d0
+                beq.s   ROAU_loc_D57EC_2
+
+ROAU_loc_D57E2_2:
+                if OPT_ANIM_ROUTINES
+                jsr     ROAU_sub_D65B0_Opt
+                else
+                jsr     ROAU_sub_D65B0
+                endc
+
+ROAU_loc_D57EC_2:
+                ; AnimObj_UpdateTemporaries returns at once when none of flags
+                ; $870 are set and the animation timer at $2A was not 0 (it only
+                ; decrements it), so test that here and call it only otherwise
+                move.w  (a6),d0
+                andi.w  #$870,d0
+                bne.s   @temps_call
+                subq.b  #1,$2A(a2)
+                bcc.w   ROAU_loc_D581A_2                  ; timer was not 0
+                addq.b  #1,$2A(a2)                      ; it was 0: let the routine run
+@temps_call:
+                move.l  a2,-(sp)
+                if OPT_ANIM_ROUTINES
+                jsr     AnimObj_UpdateTemporaries_Opt
+                else
+                jsr     AnimObj_UpdateTemporaries
+                endc
+                nop
+                addq.l  #4,sp
+                bra.w   ROAU_loc_D581A_2
+; ---------------------------------------------------------------------------
+
+ROAU_loc_D57F6_2:
+                ; Untimed object (most of them). Clearing bit 3 is deferred to
+                ; ROAU_Untimed_Skip_2 / ROAU_Untimed_Done_2, where it is cleared
+                ; together with bit 6: nothing in between reads it.
+                ; The camera border test runs before the hidden ($3FFF) test:
+                ; neither has side effects and both lead to ROAU_Untimed_Skip_2,
+                ; so the order does not matter, and an object outside the
+                ; border (most of the idle ones) is skipped without loading a3.
+                ; inline ROAU_IsObjectInsideCameraActivationBorder
+                move.l  8(a2),d1                ; x|y (y = bottom of the bbox)
+                cmp.w   d4,d1                   ; above the top bound?
+                blt.s   ROAU_Untimed_Skip_2
+                move.l  $36(a2),d0              ; width|height
+                sub.w   d0,d1
+                cmp.w   d5,d1                   ; below the bottom bound?
+                bge.s   ROAU_Untimed_Skip_2
+                swap    d0
+                swap    d1
+                lsr.w   #1,d0
+                sub.w   d0,d1                   ; left side
+                cmp.w   d7,d1                   ; past the right bound?
+                bgt.s   ROAU_Untimed_Skip_2
+                add.w   d0,d1
+                add.w   d0,d1                   ; right side
+                cmp.w   d6,d1                   ; before the left bound?
+                blt.s   ROAU_Untimed_Skip_2
+                movea.l $3A(a2),a3              ; game_sprite ptr
+                cmpi.w  #$3FFF,8(a3)
+                beq.s   ROAU_Untimed_Skip_2
+                lea     $22(a2),a6
+                move.l  (a3),d3         ; cached screen xpos|ypos
+                jsr     ROAU_AnimObj_UpdateFlags_ShouldRender
+                bra.s   ROAU_Untimed_Done_2
+
+; Hidden or outside the camera border: nothing has written the game sprite
+; in this pass, so its screen position is unchanged (the original's
+; cmp.l (a3),d3 at ROAU_loc_D5834_2 is always equal here). a3 and a6 are
+; only loaded on the rare paths that use them.
+ROAU_Untimed_Skip_2:
+                move.w  $22(a2),d0
+                andi.w  #$FFB7,d0       ; bits 3 and 6, as at ROAU_Untimed_Done_2
+                move.w  d0,$22(a2)
+                tst.b   d0
+                bmi.s   @call_ugs       ; bit 7: update the game sprite
+                tst.w   d0
+                bmi.s   @reset          ; bit 15: reset
+                lea     $40(a2),a2      ; the next slot: active? (sizeof(AnimatedGameObj))
+                subq.w  #1,d2
+                bmi.w   ROAU_ScanDone_2
+                tst.b   $24(a2)
+                bmi.w   ROAU_LoopBegin_2
+                lea     $40(a2),a2      ; no: scan from the one after it
+                bra.w   ROAU_Scan_2
+@call_ugs:
+                lea     $22(a2),a6
+                movea.l $3A(a2),a3
+                move.l  (a3),d3         ; needed by the comparison after the call
+                bra.s   ROAU_CallUpdateGameSprite_2
+@reset:
+                lea     $22(a2),a6
+                movea.l $3A(a2),a3
+                bra.w   ROAU_loc_D5878_2
+
+ROAU_Untimed_Done_2:
+                andi.w  #$FFB7,(a6)     ; bit 3 (from ROAU_LoopBegin_2) and bit 6 (ROAU_loc_D581A_2)
+                move.w  (a6),d0
+                btst.l  #$7,d0
+                bne.s   ROAU_CallUpdateGameSprite_2
+                tst.w   d0
+                bmi.w   ROAU_loc_D5878_2  ; $8000: reset
+                cmp.l   (a3),d3
+                beq.w   ROAU_loc_D5882_2  ; screen position unchanged
+                bra.w   ROAU_loc_D5848_2
+
+ROAU_loc_D581A_2:
+                andi.w  #$FFBF,(a6)
+                move.w  (a6),d0
+                btst.l  #$7,d0
+                beq.s   ROAU_loc_D5834_2
+ROAU_CallUpdateGameSprite_2:
+                move.l  a2,-(sp)
+                if OPT_ANIM_ROUTINES
+                jsr     AnimObj_UpdateGameSprite_Opt
+                else
+                jsr     AnimObj_UpdateGameSprite
+                endc
+                nop
+                addq.l  #4,sp
+
+ROAU_loc_D5834_2:
+                move.w  (a6),d0
+                btst.l  #$F,d0
+                bne.s   ROAU_loc_D5878_2
+                cmp.l   (a3),d3
+                bne.s   ROAU_loc_D5848_2
+                bra.s   ROAU_loc_D5882_2
+
+ROAU_loc_D5848_2:
+                move.w  (a6),d0
+                btst.l  #$3,d0
+                bne.s   ROAU_loc_D5882_2
+                andi.w  #3,d0
+                beq.s   ROAU_loc_D586E_2
+                move.w  8(a3),d0
+                move.l  d0,-(sp)
+                move.l  a3,-(sp)
+                jsr     GameSprite_Update
+                addq.l  #8,sp
+                bra.s   ROAU_loc_D5882_2
+; ---------------------------------------------------------------------------
+
+ROAU_loc_D586E_2:
+                move.l  a3,-(sp)
+                if OPT_ANIM_ROUTINES
+                jsr     GameSprite_RefreshVDPSpriteData_Opt
+                else
+                jsr     GameSprite_RefreshVDPSpriteData
+                endc
+                bra.s   ROAU_loc_D5880_2
+; ---------------------------------------------------------------------------
+
+ROAU_loc_D5878_2:
+                move.l  a2,-(sp)
+                jsr     AnimObj_Reset
+                nop
+
+ROAU_loc_D5880_2:
+                addq.l  #4,sp
+
+ROAU_loc_D5882_2:
+                lea     $40(a2),a2      ; the next slot: active? (sizeof(AnimatedGameObj))
+                subq.w  #1,d2
+                bmi.w   ROAU_ScanDone_2
+                tst.b   $24(a2)
+                bmi.w   ROAU_LoopBegin_2
+                lea     $40(a2),a2      ; no: scan from the one after it
+                bra.w   ROAU_Scan_2
+ROAU_ScanDone_2:
+                tst.b   (s_can_update_rings).l
+                bne.s   ROAU_BranchException_2
+                movem.l (sp)+,d2-d7/a1-a6        ; Restore registers
+                jmp     ReturnFrom_RunOptimisedAnimationsUpdate
+ROAU_BranchException_2:
+                movem.l (sp)+,d2-d7/a1-a6        ; Restore registers
+                jmp     loc_D589E
+                endc

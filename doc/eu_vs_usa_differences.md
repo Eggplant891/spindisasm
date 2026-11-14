@@ -1,0 +1,74 @@
+# Europe vs USA ROM differences
+
+Europe ROM: SHA-1 `f61a568314133b60de82ac162b5b52473adc9e1c`. USA ROM: SHA-1 `24bf6342b98c09775089c9f39cfb2f6fbe7806f7`.
+Addresses are given as USA → EU.
+
+## How this was found
+
+1. **Address map.** Every non-trivial 16-byte block of the USA ROM that occurs exactly once in the EU ROM is an anchor. The longest increasing run of anchors (366k of them) gives a USA → EU address map for the whole ROM.
+2. **Relocations removed.** A difference counts as relocation, not a change, when it is:
+   - a 32-bit ROM address that maps to the EU value;
+   - a 16-bit `bcc.w`, `(d16,PC)` or jump-table displacement whose targets map to each other;
+   - an 8-bit `bcc.s` displacement whose targets map to each other.
+3. **Changed regions.** What remains after that are the real changes. Code regions were disassembled on both sides with `cstool` and diffed with addresses mapped. Each change was then read in the Ghidra decompile and the asm listing.
+
+Most of the code moves 0x670–0x728 bytes earlier in EU, because data before it shrank (mainly the GEMS sequences). Only about 15 functions actually changed.
+
+## Code changes
+
+### Bug fixes
+
+| Function (USA → EU) | USA | EU |
+|---|---|---|
+| `RunPlayerCollision_LavaPowerhouse` E5168 → E4AA8, `RunPlayerCollision_ToxicCaves` E65DC → E5F42, `RunPlayerCollision_TheMachine` F148E → F0E00 | The player's X/Y is sign-extended, then divided by 128 to index the 16×16 collision-cell grid. Out-of-range positions read outside the grid. | `andi.l #$7FF` before the divide, so the index always stays inside the grid. Showdown's collision code is unchanged. |
+| `ToxicCaves_InitialiseGameObjectsForLevel` E62C2 → E5C26, `TheMachine_InitialiseGameObjectsForLevel` F112A/F1142 → F0A98/F0AB2 | When an object isn't spawned (no animation def, or its slot is already used), it still falls into the code that sets flags through `a3`. At that point `a3` is a stale pointer from the previous object. | The branch skips that block. |
+| `RunUpdate_ToxicCaves` DA686 → D9FA0 | A rise-by-2 step stops when `y == target + 0x20` (`bne`). It could step past the target and never stop. | Stops when `y >= target + 0x20` (`blt`). |
+| `RunTriggerDetection_ToxicCaves` E8C36 → E85A4 | `a2 = 0xFF795C` | `a2 = 0xFF797E`, i.e. +0x22, the next entry in the object array. |
+| `RunPlayerCollision_TheMachine` F235E → F1CDE | `if (++s_FFEDAB == 3)` → OSD message 0x30 | `if (++s_FFEDAB >= 3 && (s_FF8426 \|\| s_FF848C))`. Otherwise message 0x15 as before. |
+| `RunPlayerCollision_LavaPowerhouse` E5FC4 → E5914 | Always `AwardScore(50000)` after messages 0x23/0x25/0x15 | Skipped when the object's state is ≥ 3 and the player is above it (`$28(a5) < $14(a2)`). |
+| `RunPlayerSurfaceCollisions` DCEF2 → DC812 | Snap X = `s_FF0080 ± 14`, with the side chosen from the facing flag | The side is chosen by comparing the player's X (`$26(a2)`) with `s_FF0080`, so the player lands on the side they are actually on. |
+| `RunFlipperCollision` DE298 → DDBB8 | `if (y > flipper_y) skip` | `if (y > flipper_y - 0x1C) skip`, a 28-pixel narrower vertical window. |
+| `RunPlayerCollision_*` (Lava E54FE, Toxic E67CE/E6A42/E6E76, multi-tile E7478, Machine F1F3A) | `PlayerCollisionTest(player, seg, result_of_ResolveCollisionWithLineSegment)` | Passes a literal `1` once the result is non-zero. |
+
+### Behaviour and tuning changes
+
+| Function | Change |
+|---|---|
+| `LevelInitialise_AnimObjectActiveStates` D56E0 → D4FB8 | Also calls `Util_ZeroMemory(0xFFAB78, 0x40)`, clearing a 64-byte RAM block on level init. |
+| `Level_InitialisePersistentVars_Common` D7AB8 → D73A2 | `DAT_00ff003e = (s_current_level == LEVEL_SHOWDOWN) ? 0xFFFF : 0`. USA always sets 0. |
+| `RunUpdate_ToxicCaves` DA5F0 → D9F08 | A curve-animated object sets its child's +4 to 100 when it starts, and also clears flag `$A(a2)` when it finishes. |
+| `RunUpdate_ToxicCaves` DAB76 → DA490 | Sound `SFX_HEAVY_METAL_COLLIDE` (0x35) → `SFX_BIG_OBJECT_DESTROYED` (0x6A). |
+| `RunUpdate_LavaPowerhouse` E22C6 → E1BF2 | The end of a curve animation plays animation 0x12 on the object (`AnimObj_PlayAnimation(obj, 0x12, 1)`) instead of setting flag 0x8000. It also sets `bbox_height = 0x50` at an earlier step. |
+| `RunUpdate_TheMachine` EE24E/EE2D2 → EDBBC/EDC40 | An object's X/Y step goes from ±4 to ±6 per frame. |
+| `Level_TriggerOSDMessage` E03CE → DFCFA | "QUICK, JUMP INSIDE!" display time 0x1E → 0x0F. |
+| `Level_TriggerOSDMessage` E0FCE → E08FA | "GET THE OTHER ONE!" sound `SFX_BIG_OBJECT_DESTROYED` (0x6A) → `SFX_ERUPTION_BONUS` (0x6B). |
+| `Level_TriggerOSDMessage` E07E4 → E0110 | "** TOTAL ACTION **" was shown only when a flag (`d3`) was set. EU always shows it, calling `OSD_ClearMessageQueue` first. |
+
+### Code-generation differences only
+
+These don't change behaviour.
+- **Register allocation:** the changed functions often use different registers or a different stack frame (e.g. `RunPlayerCollisionOnMultiTileSprite` saves `d2-d4` instead of `d2-d6`).
+- **Stack pops:** `Level_TriggerOSDMessage` merges stack pops (`lea $C` + `lea $18` → `lea $24`) and duplicates a tail instead of branching into it. That's the deferred-pop behaviour the MCC68K matching notes attribute to a different compiler version, so the changed C files may have been rebuilt with different compiler settings.
+- **Branch promotion:** many `bcc.s` became `bcc.w` because code between branch and target grew.
+- **Intro and cutscene code** (F2xxx–F5xxx) differs only in pointers into resized data.
+
+## Data changes
+
+| USA range | Bytes (USA → EU) | What |
+|---|---|---|
+| 000100–0001F0 | — | Header: "SEGA GENESIS" → "SEGA MEGA DRIVE", checksum, region `U` → `E` |
+| 04C626–04DEB6 | ~1.2 KB, +0x30 | `rom_level_data_collision_data_toxic_caves` |
+| 064024–064B6A | ~0.8 KB, same size | `rom_level_data_collision_data_showdown` |
+| 07B152–07BD84 | ~0.2 KB, same size | `rom_level_data_collision_data_lava_powerhouse` |
+| 09942C–09990E | 1.1 KB → 1.1 KB | Data around `rom_intro_sega_logo_palette_question` and the start of `rom_anim_sequence_main_menu_entrance` |
+| 099EA6–09A580 | 1.7 KB, +0x10 | `rom_anim_sequence_main_menu_exit` |
+| 09AE74–09B11E | 682 B, same size | `rom_intro_sequences_begin` |
+| 09B4B8–09B64C | 404 B, same size | `rom_sequence_sega_logo` |
+| 09BC3C–09BCD2 | 132 B, same size | `rom_intro_sega_logo_sprites_question` / `rom_intro_sprite_array` |
+| 0AB4F8–0AB85E | 870 → 868 B | Start of `rom_GEMS_Sequences` (just after the envelopes) |
+| 0ACD34–0B38C6 | ~19 KB → ~17 KB | `rom_GEMS_Sequences`: music data. Several songs are rewritten and the block shrinks by ~1.8 KB, which is why all the later code moved. Likely retimed for 50 Hz (not verified). |
+| 0BED4C–0BED76 | 42 → 44 B | OSD text typo fixed: "LIGHT ALL GATES FOR EXTRA MULTIPIER" → "MULTIPLIER" |
+
+There are no changes to tilesets, tile layouts, sprites, palettes (apart from the intro area above), object/ring placement or the bonus-stage data.
+
+The collision-data edits don't line up exactly with the code fixes. Toxic Caves and Lava Powerhouse had both changed. Showdown's data changed but not its code, and The Machine's code changed but not its collision data.

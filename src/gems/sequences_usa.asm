@@ -506,39 +506,15 @@ GEMS_Seq7D:     dc.b    1
                 include "src/gems/usa/seq_08.asm"
                 include "src/gems/usa/seq_09.asm"
                 include "src/gems/usa/seq_0B.asm"
-                if REGION_EU_DATA=0
                 include "src/gems/usa/seq_0E.asm"
-                else
-                include "src/gems/usa/seq_0E_for_eu.asm"
-                endc
                 include "src/gems/usa/seq_10.asm"
-                if REGION_EU_DATA=0
                 include "src/gems/usa/seq_11.asm"
-                else
-                include "src/gems/usa/seq_11_for_eu.asm"
-                endc
-                if REGION_EU_DATA=0
                 include "src/gems/usa/seq_12.asm"
-                else
-                include "src/gems/usa/seq_12_for_eu.asm"
-                endc
-                if REGION_EU_DATA=0
                 include "src/gems/usa/seq_13.asm"
-                else
-                include "src/gems/usa/seq_13_for_eu.asm"
-                endc
                 include "src/gems/usa/seq_14.asm"
-                if REGION_EU_DATA=0
                 include "src/gems/usa/seq_15.asm"
-                else
-                include "src/gems/usa/seq_15_for_eu.asm"
-                endc
                 include "src/gems/usa/seq_16.asm"
-                if REGION_EU_DATA=0
                 include "src/gems/usa/seq_17.asm"
-                else
-                include "src/gems/usa/seq_17_for_eu.asm"
-                endc
                 include "src/gems/usa/seq_21.asm"
                 include "src/gems/usa/seq_22.asm"
                 include "src/gems/usa/seq_25.asm"

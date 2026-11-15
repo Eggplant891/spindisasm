@@ -7441,8 +7441,8 @@ dword_BFF8:     dcb.l 3,0               ; DATA XREF: ROM:0001E7A8↓o
                 dc.l off_B8
                 dcb.l 3,0
                 dc.l off_B8+1
-                dc.l byte_B000B
-                dc.l byte_B000B
+                dc.l $B000B
+                dc.l $B000B
                 dc.l dword_AFFC+4
                 dc.l $BB000
                 dc.b $70 ; p
@@ -8256,7 +8256,7 @@ a333C:          dc.b '333"C" ',0
                 dc.b $44 ; D
 aC24332:        dc.b 'C24332 ',0
                 dcb.b   3,0                    ; align 4
-                dc.l word_B2342
+                dc.l $B2342
                 dc.l $22332499, $22222222, $20000000, $234234, $43233988
                 dc.l $32000000, 0
                 dc.l $342346, $55633498, $23220000, 0

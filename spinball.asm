@@ -23,6 +23,9 @@
                 include "src/global_defines.asm"
                 feature_default REGION_EU_CODE ; 1: the EU build's code changes (spinball_eu.asm)
                 feature_default REGION_EU_DATA ; 1: the EU build's data (spinball_eu.asm; needs REGION_EU_CODE)
+                if def(REGION_EU_GEMS)=0
+REGION_EU_GEMS  = REGION_EU_DATA ; 1: the EU build's GEMS songs; follows REGION_EU_DATA unless set, and works with either build's code
+                endc
                 if REGION_EU_DATA
                 dc.b    $01,$00,$00,$00
 off_4:

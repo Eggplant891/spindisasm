@@ -1730,11 +1730,11 @@ byte_34511:     dcb.b 3,0               ; DATA XREF: ROM:00024044↑o
                 dc.l $BBB0000, 0
                 dc.l off_B8+3
                 dcb.l 2,0
-                dc.l unk_B0000
+                dc.l $B0000
                 dc.l 0
                 dc.l off_B8+3
                 dcb.l 2,0
-                dc.l unk_B0000
+                dc.l $B0000
                 dc.l 0
                 dc.l off_B0
                 dcb.l 2,0

@@ -2460,7 +2460,7 @@ loc_F96A2:                              ; CODE XREF: CheckPlayfieldCollisions+44
                 jsr     Math_Multiply_u32
                 sub.l   (sp)+,d0
                 move.l  d0,var_4(a6)
-                cmpi.l  #unk_B0000,var_4(a6)
+                cmpi.l  #$B0000,var_4(a6)
                 bge.w   loc_F99F2
                 cmpi.l  #$FFF50000,var_4(a6)
                 blt.w   loc_F99F2
@@ -3071,7 +3071,7 @@ loc_F9CC4:                              ; CODE XREF: CheckPlayfieldCollisions+89
                 jsr     Math_Multiply_u32
                 sub.l   (sp)+,d0
                 move.l  d0,var_4(a6)
-                cmpi.l  #unk_B0000,var_4(a6)
+                cmpi.l  #$B0000,var_4(a6)
                 bge.w   loc_F9EE4
                 tst.l   var_4(a6)
                 blt.w   loc_F9EE4

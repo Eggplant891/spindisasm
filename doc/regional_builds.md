@@ -80,7 +80,7 @@ Full details are in [eu_vs_usa_differences.md](eu_vs_usa_differences.md).
   - Smaller logic fixes: score awards, a hit counter, the surface-snap side, the flipper hit window.
   - Tuning: two sound effects, a message time, an object's speed, extra RAM clearing on level init.
 - **Data:**
-  - GEMS music sequences (about 1.8 KB smaller).
+  - GEMS music sequences (about 1.8 KB smaller), retimed for 50 Hz: see [the songs](eu_vs_usa_differences.md#the-songs-a-50-hz-retiming).
   - Collision data for Toxic Caves, Showdown and Lava Powerhouse.
   - Intro, Sega logo and main-menu sequence scripts.
   - One OSD typo ("MULTIPIER") and the header (region `E`, "SEGA MEGA DRIVE").
@@ -110,5 +110,4 @@ With these files, SonicSpintool's title screen, Tails plane and bonus stage deco
 ## Open questions
 
 - What the RAM flags in the EU fixes are: `0xFF8426`, `0xFF848C`, `0xFFAB78`, `0xFF003E`, `0xFFEDAB`.
-- Whether the EU music changes are a 50 Hz retiming.
 - The JP and alternate-music USA builds haven't been compared.

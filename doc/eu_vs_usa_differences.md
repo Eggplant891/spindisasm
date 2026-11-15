@@ -108,13 +108,68 @@ Checked by a shift test (`$40` bytes inserted before `cstart`, every pointer mus
 
 ### Music: `REGION_EU_GEMS`
 
-Of the five GEMS banks only the sequence bank (the songs) differs; the Z80 driver, instruments, envelopes and samples are byte-identical. The two sequence banks are whole files, `src/gems/sequences_usa.asm` and `src/gems/sequences_eu.asm`, picked by `REGION_EU_GEMS`. It follows `REGION_EU_DATA` unless it is set before `spinball.asm` is included.
+Of the five GEMS banks only the sequence bank (the songs) differs; the Z80 driver, instruments, envelopes and samples are byte-identical. The two sequence banks, `src/gems/sequences_usa.asm` and `src/gems/sequences_eu.asm` (each including one file per song), are picked by `REGION_EU_GEMS`. It follows `REGION_EU_DATA` unless it is set before `spinball.asm` is included.
 
 The banks hold offsets, not ROM addresses (the samples bank is the same bytes at a different address in each ROM), so either songs bank works with either build's code. For example, `REGION_EU_GEMS = 1` alone gives the USA game with the EU music, and setting it to 0 in `spinball_eu.asm` gives the EU game with the USA music. Neither mixed build updates the header checksum, but the game doesn't check it. The USA game with the EU songs comes out `$772` bytes short of 1 MB, because the USA padding is a fixed length.
 
 Sixteen labels that IDA had put inside the USA songs bank (`unk_B0000`, `byte_B000A`, `dword_B000C` and others) were really numbers used elsewhere: 16.16 values in `cmpi.l #$B0000`, music IDs in `rom_level_data_music_id_array`, and sprite data. They sit at the same addresses in both ROMs. They are now written as numbers, so nothing outside the bank refers into it. The data generator had also given the EU bank fake labels to keep them lining up.
 
 With all of them: `spinball_eu.bin` matches the Europe ROM's SHA-1, `spinball.bin` is still `24bf6342…`, and `spinball_modified.bin` builds unchanged.
+
+#### The songs: a 50 Hz retiming
+
+The EU songs were sped up by 6/5 so they play at the right speed on a 50 Hz console. The GEMS Z80 driver's only clock is the VBlank interrupt (60 Hz NTSC, 50 Hz PAL), so on PAL everything runs at 5/6 speed.
+
+The facts below come from the GEMS 2 driver source in the Segapede tree (`segapede/SEGAPEDE/ASM/Z80.22`: `seqcmdloop`, the `seq*` handlers, `CHECKTICK`, `SETTEMPO`). Spinball's driver has the same code (`CHECKTICK` is at Z80 `$0041`).
+
+- **Sequence bytes:**
+  - `$00`–`$5F` are notes and `$60`–`$72` are commands.
+  - `$80`–`$BF` set the duration and `$C0`–`$FF` set the delay. Each byte carries 6 bits, and consecutive bytes join, high bits first.
+  - Both settings are sticky: every note, and most commands, waits the current delay.
+- **Command argument counts:** `$61`–`$62` 1, `$63` 0, `$64` 1 (loop start, 127 = endless), `$65` 0 (loop end), `$66`–`$6B` 1, `$6C` 2, `$6D` 0, `$6E` 1, `$6F` 2, `$70` 2, `$71` 3, `$72` 2.
+- **`$68` sets the tempo:** BPM = value + 40. The tempo is global, so a song without its own `$68` runs at whatever tempo was last set. `$22`, the boss explosions, is one: it fires sounds `$6A`/`$6B` on tempo-based delays during the boss music, song `$04`.
+- **`$6D` puts a channel on the sfx timebase:** it counts raw frame ticks and ignores the tempo.
+
+Each song is in its own file, `src/gems/usa/seq_NN.asm` and `src/gems/eu/seq_NN.asm`, where NN is the song ID in hex. The labels are the same in both regions, so diffing a song's two files shows the EU changes. The bank files hold the offset and channel tables as `gems_offset` label offsets. `tools/gems/split_sequences.py` regenerates all of it from built ROMs.
+
+66 of the 86 songs with data are the same in both regions. The EU build sped up the others in one of two ways:
+
+| How | Songs | EU change |
+|---|---|---|
+| Tempo raised by 6/5, notes and timing unchanged | `$00` `$04` `$08` `$09` `$0B` `$14` | 132→158, 98→118, 132→158, 137→164, 125→150, 120→140 BPM |
+| Tempo raised, song also re-arranged | `$16` | 121→145 BPM, channels re-arranged |
+| Delays and durations scaled, tempo kept | `$10` | ×5/6 exactly (150 BPM in both); ch4 drops one note |
+| | `$07` (Lava Powerhouse) | ×0.734 rather than 5/6, 145→146 BPM: about 11% faster than a 6/5 retiming |
+| | sfx timebase jingles `$0E` `$11` `$12` `$13` `$15` `$17` | about ×5/6 (see below) |
+| Other | `$02` | re-arranged: half the notes, a third of the length, and a lower tempo (155→135 BPM) |
+| | `$25`, `$2C`, `$5C`, `$6F` | no timing change: retrigger turned off, or (`$25`, which has no notes) two commands dropped |
+
+In the jingles each delay was rounded on its own, so their channels drift apart by a few ticks. Some swing is also flattened: `$12` alternates 3- and 4-tick delays in USA, and EU makes them all 3.
+
+Several of the timing-scaled songs also carry small non-timing edits: a sustain change in `$12`, patches, priorities, command order, and `$15` swaps two channels' contents.
+
+#### Cross-region tempo (`gems_tempo_usa` / `gems_tempo_eu`)
+
+The ten songs that set a tempo (`$00` `$02` `$04` `$07` `$08` `$09` `$0B` `$10` `$14` `$16`) write it with a macro. It scales the tempo when the bank's region and `REGION_EU_DATA` differ, rounded to the nearest BPM:
+
+- a USA song in an EU build gets (value + 40) × 6/5 − 40;
+- an EU song in a USA build gets (value + 40) × 5/6 − 40.
+
+Each bank keeps its original value in its own region, so the USA and EU builds are unchanged. Only the tempo bytes change; the song contents stay as each bank has them.
+
+For the tempo-only songs this lands exactly on the other region's tempo, with two exceptions:
+
+- `$14`: EU rounded to 140 rather than 144, so the conversions give 117 and 144 instead of 120 and 140.
+- `$02`: EU's 135 converts to 113, against USA's 155.
+
+Limits:
+
+- The sfx timebase jingles have no tempo, so they keep EU's faster timing in a USA-region build.
+- `$07` and `$10` were sped up through their timing, so scaling their tempo as well makes them slower than USA: 122 and 125 BPM, against 145 and 150. Later songs without a tempo of their own inherit that.
+
+Converting the jingles' timing was tried and dropped. Scaling each delay separately lets the channels drift apart. Taking each note's timing from the other region's song works, but it changes the song contents.
+
+A driver-level alternative, not applied: patch `CHECKTICK` to skip one frame tick in six (or add one in every five frames for the other direction). The whole driver would then run at the other region's rate, and no song would need changing.
 
 ## Data changes
 
@@ -130,7 +185,7 @@ With all of them: `spinball_eu.bin` matches the Europe ROM's SHA-1, `spinball.bi
 | 09B4B8–09B64C | 404 B, same size | `rom_sequence_sega_logo` |
 | 09BC3C–09BCD2 | 132 B, same size | `rom_intro_sega_logo_sprites_question` / `rom_intro_sprite_array` |
 | 0AB4F8–0AB85E | 870 → 868 B | Start of `rom_GEMS_Sequences` (just after the envelopes) |
-| 0ACD34–0B38C6 | ~19 KB → ~17 KB | `rom_GEMS_Sequences`: music data. Several songs are rewritten and the block shrinks by ~1.8 KB, which is why all the later code moved. Likely retimed for 50 Hz (not verified). |
+| 0ACD34–0B38C6 | ~19 KB → ~17 KB | `rom_GEMS_Sequences`: music data. Several songs are rewritten and the block shrinks by ~1.8 KB, which is why all the later code moved. Retimed for 50 Hz: see [The songs: a 50 Hz retiming](#the-songs-a-50-hz-retiming). |
 | 0BED4C–0BED76 | 42 → 44 B | OSD text typo fixed: "LIGHT ALL GATES FOR EXTRA MULTIPIER" → "MULTIPLIER" |
 
 There are no changes to tilesets, tile layouts, sprites, palettes (apart from the intro area above), object/ring placement or the bonus-stage data.

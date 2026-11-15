@@ -1393,7 +1393,7 @@ loc_EC55C:                              ; DATA XREF: RunUpdate_Showdown+DBC↑o
                 ext.l   d0
                 moveq   #$10,d1
                 lsl.l   d1,d0
-                subi.l  #unk_40000,d0
+                subi.l  #$40000,d0
                 move.l  d0,$E(a3)
                 move.l  #$FFFC0000,$1E(a3)
                 bra.s   loc_EC62C
@@ -1409,9 +1409,9 @@ loc_EC5FC:                              ; CODE XREF: RunUpdate_Showdown+E64↑j
                 ext.l   d0
                 moveq   #$10,d1
                 lsl.l   d1,d0
-                addi.l  #unk_40000,d0
+                addi.l  #$40000,d0
                 move.l  d0,$E(a3)
-                move.l  #unk_40000,$1E(a3)
+                move.l  #$40000,$1E(a3)
 
 loc_EC62C:                              ; CODE XREF: RunUpdate_Showdown+E96↑j
                 move.b  #$64,9(a2) ; 'd'
@@ -1670,7 +1670,7 @@ loc_EC906:                              ; CODE XREF: RunUpdate_Showdown+11F4↓j
 loc_EC908:                              ; CODE XREF: RunUpdate_Showdown+13FE↓j
                 movea.l (a4),a0
                 movea.l $3A(a0),a0
-                move.l  #$E47A,$A(a0)
+                move.l  #rom_level_data_sprite_table_global,$A(a0)
                 movea.l (a4),a0
                 movea.l $3A(a0),a0
                 move.w  #2,6(a0)
@@ -1712,7 +1712,7 @@ loc_EC976:                              ; DATA XREF: RunUpdate_Showdown+1182↑o
                 addq.w  #1,(a5)
                 movea.l (a4),a0
                 movea.l $3A(a0),a0
-                move.l  #$E47A,$A(a0)
+                move.l  #rom_level_data_sprite_table_global,$A(a0)
                 movea.l (a4),a0
                 movea.l $3A(a0),a0
                 move.w  #2,6(a0)
@@ -1725,7 +1725,7 @@ loc_EC976:                              ; DATA XREF: RunUpdate_Showdown+1182↑o
                 movea.l #$FF95C8,a4
                 movea.l (a4),a0
                 movea.l $3A(a0),a0
-                move.l  #$E47A,$A(a0)
+                move.l  #rom_level_data_sprite_table_global,$A(a0)
                 movea.l (a4),a0
                 movea.l $3A(a0),a0
                 move.w  #2,6(a0)
@@ -1748,7 +1748,7 @@ loc_ECA16:                              ; CODE XREF: RunUpdate_Showdown+12A2↑j
 loc_ECA1C:                              ; CODE XREF: RunUpdate_Showdown+147A↓j
                 movea.l (a4),a0
                 movea.l $3A(a0),a0
-                move.l  #$E47A,$A(a0)
+                move.l  #rom_level_data_sprite_table_global,$A(a0)
                 movea.l (a4),a0
                 movea.l $3A(a0),a0
                 move.w  #2,6(a0)
@@ -1877,7 +1877,7 @@ loc_ECB82:                              ; DATA XREF: RunUpdate_Showdown+13D8↑o
                 addq.w  #1,($FFABB6).l
                 movea.l (a4),a0
                 movea.l $3A(a0),a0
-                move.l  #$E47A,$A(a0)
+                move.l  #rom_level_data_sprite_table_global,$A(a0)
                 movea.l (a4),a0
                 movea.l $3A(a0),a0
                 move.w  #2,6(a0)
@@ -2136,7 +2136,7 @@ loc_ECE78:                              ; CODE XREF: RunUpdate_Showdown+16FE↑j
                 ext.l   d0
                 moveq   #$10,d1
                 lsl.l   d1,d0
-                addi.l  #byte_20000,d0
+                addi.l  #$20000,d0
                 move.l  d0,$E(a3)
                 movea.l $22(a2),a0
                 move.w  $A(a0),d0
@@ -2215,7 +2215,7 @@ loc_ECF60:                              ; CODE XREF: RunUpdate_Showdown+17EA↑j
                 ext.l   d0
                 moveq   #$10,d1
                 lsl.l   d1,d0
-                subi.l  #byte_20000,d0
+                subi.l  #$20000,d0
                 move.l  d0,$E(a3)
                 movea.l $22(a2),a0
                 move.w  $A(a0),d0

@@ -316,7 +316,7 @@ loc_EA55A:                              ; DATA XREF: RunPlayerCollision_Showdown
 loc_EA582:                              ; CODE XREF: RunPlayerCollision_Showdown+2B6↑j
                 move.w  #$100B,$C(a3)
                 move.w  #$3C,(s_global_timer_countdown).l ; '<'
-                subi.l  #unk_18000,$22(a3)
+                subi.l  #$18000,$22(a3)
 
 loc_EA598:                              ; CODE XREF: RunPlayerCollision_Showdown+2AE↑j
                 tst.w   $20(a2)
@@ -428,7 +428,7 @@ loc_EA6A0:                              ; CODE XREF: RunPlayerCollision_Showdown
 ; ---------------------------------------------------------------------------
 
 loc_EA6A8:                              ; DATA XREF: RunPlayerCollision_Showdown+20E↑o
-                cmpi.l  #byte_20000,$22(a3)
+                cmpi.l  #$20000,$22(a3)
                 bge.w   loc_EAC92
                 move.b  #1,9(a2)
                 clr.b   8(a2)
@@ -754,7 +754,7 @@ loc_EAACC:                              ; CODE XREF: RunPlayerCollision_Showdown
                 move.w  d0,d2
                 movea.l (a2),a0
                 movea.l $3A(a0),a0
-                move.l  #$E47A,$A(a0)
+                move.l  #rom_level_data_sprite_table_global,$A(a0)
                 movea.l (a2),a0
                 movea.l $3A(a0),a0
                 move.w  #6,6(a0)
@@ -816,7 +816,7 @@ loc_EAB8E:                              ; CODE XREF: RunPlayerCollision_Showdown
                 move.w  d0,d2
                 movea.l (a2),a0
                 movea.l $3A(a0),a0
-                move.l  #$E47A,$A(a0)
+                move.l  #rom_level_data_sprite_table_global,$A(a0)
                 movea.l (a2),a0
                 movea.l $3A(a0),a0
                 move.w  #6,6(a0)

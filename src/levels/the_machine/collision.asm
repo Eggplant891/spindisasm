@@ -940,7 +940,7 @@ loc_F1DE2:                              ; CODE XREF: RunPlayerCollision_TheMachi
                 bne.w   loc_F253C
                 tst.l   $22(a4)
                 blt.s   loc_F1DFC
-                cmpi.l  #byte_20000,$22(a4)
+                cmpi.l  #$20000,$22(a4)
                 ble.w   loc_F1ED0
 
 loc_F1DFC:                              ; CODE XREF: RunPlayerCollision_TheMachine+990↑j
@@ -1357,7 +1357,7 @@ loc_F22D2:                              ; CODE XREF: RunPlayerCollision_TheMachi
                 move.w  d0,d2
                 movea.l (a3),a0
                 movea.l $3A(a0),a0
-                move.l  #$E47A,$A(a0)
+                move.l  #rom_level_data_sprite_table_global,$A(a0)
                 movea.l (a3),a0
                 movea.l $3A(a0),a0
                 move.w  #6,6(a0)
@@ -1456,7 +1456,7 @@ loc_F2404:                              ; CODE XREF: RunPlayerCollision_TheMachi
                 move.w  d0,d2
                 movea.l (a3),a0
                 movea.l $3A(a0),a0
-                move.l  #$E47A,$A(a0)
+                move.l  #rom_level_data_sprite_table_global,$A(a0)
                 movea.l (a3),a0
                 movea.l $3A(a0),a0
                 move.w  #6,6(a0)

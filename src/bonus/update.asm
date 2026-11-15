@@ -2734,7 +2734,7 @@ loc_FC9A6:                              ; CODE XREF: RunUpdate_BonusStage+2402â†
                 lsl.l   #3,d0
                 sub.l   d5,d0
                 lsl.l   #5,d0
-                move.l  #off_10000,d4
+                move.l  #$10000,d4
                 sub.l   d0,d4
                 move.l  d4,d1
                 move.l  d2,d0
@@ -2836,7 +2836,7 @@ loc_FCA78:                              ; DATA XREF: RunUpdate_BonusStage:off_FC
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+6*$1C+$A,a0
                 move.l  (a0,d0.w),d0
-                addi.l  #unk_40000,d0
+                addi.l  #$40000,d0
 
 loc_FCADA:                              ; CODE XREF: RunUpdate_BonusStage+25C8â†“j
                                         ; RunUpdate_BonusStage+262Câ†“j ...
@@ -2935,7 +2935,7 @@ loc_FCBB8:                              ; DATA XREF: RunUpdate_BonusStage+24E8â†
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+6*$1C+$A,a0
                 move.l  (a0,d0.w),d0
-                subi.l  #unk_40000,d0
+                subi.l  #$40000,d0
                 bra.w   loc_FCADA
 ; ---------------------------------------------------------------------------
 
@@ -3123,7 +3123,7 @@ loc_FCE10:                              ; DATA XREF: RunUpdate_BonusStage+2856â†
                 tst.w   d0
                 bne.w   loc_FCEF0
                 move.w  #2,$12(a2)
-                move.l  #off_10000,$A(a2)
+                move.l  #$10000,$A(a2)
                 bra.w   loc_FCEF0
 ; ---------------------------------------------------------------------------
 
@@ -3637,7 +3637,7 @@ loc_FD39C:                              ; CODE XREF: RunUpdate_BonusStage+3244â†
 loc_FD3B0:                              ; CODE XREF: RunUpdate_BonusStage+2DF0â†‘j
                                         ; RunUpdate_BonusStage+2F58â†“j ...
                 addq.w  #2,2(a2)
-                move.l  #byte_20000,$A(a2)
+                move.l  #$20000,$A(a2)
                 bra.w   loc_FD880
 ; ---------------------------------------------------------------------------
 
@@ -3813,7 +3813,7 @@ off_FD5A4:      dc.w loc_FD5AC-*        ; DATA XREF: RunUpdate_BonusStage+3014â†
 loc_FD5AC:                              ; DATA XREF: RunUpdate_BonusStage:off_FD5A4â†‘o
                 cmpi.w  #$2B,2(a2) ; '+'
                 ble.s   loc_FD5CA
-                subi.l  #unk_18000,2(a2)
+                subi.l  #$18000,2(a2)
 
 loc_FD5BC:                              ; CODE XREF: RunUpdate_BonusStage+3210â†“j
                 movea.l $18(a2),a0
@@ -3837,14 +3837,14 @@ loc_FD5DE:                              ; DATA XREF: RunUpdate_BonusStage+301Eâ†
                 tst.w   d0
                 bne.w   loc_FD880
                 move.w  #2,$12(a2)
-                move.l  #unk_18000,$A(a2)
+                move.l  #$18000,$A(a2)
                 bra.w   loc_FD880
 ; ---------------------------------------------------------------------------
 
 loc_FD5FE:                              ; DATA XREF: RunUpdate_BonusStage+3020â†‘o
                 cmpi.w  #$F9,2(a2)
                 bge.s   loc_FD61C
-                addi.l  #unk_18000,2(a2)
+                addi.l  #$18000,2(a2)
 
 loc_FD60E:                              ; CODE XREF: RunUpdate_BonusStage+3220â†“j
                 movea.l $18(a2),a0
@@ -3936,7 +3936,7 @@ loc_FD704:                              ; DATA XREF: RunUpdate_BonusStage+3154â†
                 tst.w   d0
                 bne.w   loc_FD880
                 move.w  #2,$12(a2)
-                move.l  #off_10000,$A(a2)
+                move.l  #$10000,$A(a2)
                 bra.w   loc_FD880
 ; ---------------------------------------------------------------------------
 
@@ -4947,7 +4947,7 @@ loc_FE248:                              ; DATA XREF: RunUpdate_BonusStage+3CA2â†
 ; ---------------------------------------------------------------------------
 
 loc_FE250:                              ; DATA XREF: RunUpdate_BonusStage+3CA4â†‘o
-                move.l  #unk_493E0,-(sp)
+                move.l  #$493E0,-(sp)
                 bra.s   loc_FE26E
 ; ---------------------------------------------------------------------------
 
@@ -4956,7 +4956,7 @@ loc_FE258:                              ; DATA XREF: RunUpdate_BonusStage+3CA6â†
                 ext.l   d0
 
 loc_FE260:                              ; CODE XREF: RunUpdate_BonusStage+3C0Eâ†‘j
-                move.l  #unk_493E0,d1
+                move.l  #$493E0,d1
 
 loc_FE266:                              ; CODE XREF: RunUpdate_BonusStage+3C4Aâ†‘j
                 jsr     Math_Multiply_u32

@@ -246,7 +246,7 @@ aWwr:           dc.b '%wwR',0
                 dc.b 0
                 dc.l 0
                 dc.l $111000, 0
-                dc.l off_10000+1
+                dc.l $10000+1
                 dc.l $6FFF4
                 dc.l $FFF1100A, $1111111, $11111110, $11EE, $EEEEEEEE
                 dc.l $E1000000, $1E444444, $44441000, $1455, $55555554
@@ -782,7 +782,7 @@ aEfrfVfeuuta:   dc.b 'EfRF$VfeUUTA',0
                 dc.l $54318788, $88100000, 0
                 dc.l loc_244
                 dc.l $41777778, $88100000, 0
-                dc.l dword_808+$1A
+                dc.l $822
                 dc.l $28777778, $88210000, 0
                 dc.l 8, $88777778, $88810000
                 dcb.l 2,0
@@ -858,7 +858,7 @@ word_33222:     dc.w 0                  ; DATA XREF: ROM:0000AE5C↑o
                 dc.l dword_17828+$29
                 dc.l $56661566
                 dcb.l 2,0
-                dc.l dword_186A0+$A1
+                dc.l $186A0+$A1
                 dc.b $55 ; U
                 dcb.b 3,$99
                 dcb.l 2,0
@@ -1335,7 +1335,7 @@ aEfrfVfeuuta_0: dc.b 'EfRF$VfeUUTA',0
                 dc.l $66665555, $54100000, $41653666, $11083455, $66666555
                 dc.l $51810000, $11654111, $2445, $66666665, $48810000
                 dc.l $111000, $8244, $56666665, $18810000, 0
-                dc.l dword_808+$2C
+                dc.l $834
                 dc.b $55 ; U
                 dcb.b 2,$66
                 dc.b $51
@@ -1717,7 +1717,7 @@ byte_34511:     dcb.b 3,0               ; DATA XREF: ROM:00024044↑o
                 dc.b $BA
                 dc.b $AB, $B0, 0
                 dc.l 0
-                dc.l byte_BB9+2
+                dc.l $BBB
                 dc.l $B0000000, 0
                 dc.b  $B
                 dc.b $BB, $B0, 0
@@ -1725,7 +1725,7 @@ byte_34511:     dcb.b 3,0               ; DATA XREF: ROM:00024044↑o
                 dc.l off_B8
                 dcb.l 2,0
                 dc.l $BBB000, 0
-                dc.l byte_BB9+2
+                dc.l $BBB
                 dcb.l 2,0
                 dc.l $BBB0000, 0
                 dc.l off_B8+3
@@ -2482,22 +2482,22 @@ dword_35314:    dc.l 0                  ; DATA XREF: ROM:00024150↑o
                 dcb.l 2,0
                 dc.l off_CC+3
                 dc.l $FCCCCFF6, $C0000000, 0
-                dc.l dword_CF4+$A
+                dc.l $CFE
                 dc.b $CC
                 dc.b $55, $5C, $EF
                 dc.b $66 ; f
                 dc.b $C0
                 dcb.b 2,0
                 dc.l 0
-                dc.l dword_CFFC+3
+                dc.l $CFFF
                 dc.l $ECC665CF, $666C0000, 0
-                dc.l a32V+4             ; "&V"
+                dc.l $CFCC             ; "&V"
                 dc.l $FFEC665C, $F666C000, 0
-                dc.l a32V+4             ; "&V"
+                dc.l $CFCC             ; "&V"
                 dc.l $5EFEC55C, $F6666C00, 0
-                dc.l dword_CFEC
+                dc.l $CFEC
                 dc.l $C5CFECCC, $F86666CC, 0
-                dc.l dword_CFEC
+                dc.l $CFEC
                 dc.b $CC
                 dc.b $5C, $FF, $EC
                 dc.b $F3
@@ -2586,7 +2586,7 @@ dword_35314:    dc.l 0                  ; DATA XREF: ROM:00024150↑o
                 dc.b $C0
                 dc.l 0
                 dc.l $CC5555, $59977788, $3386666C, 0
-                dc.l dword_CC4C+9
+                dc.l $CC55
                 dc.b $55 ; U
                 dc.b $59, $97, $78
                 dc.b $88
@@ -2598,7 +2598,7 @@ dword_35314:    dc.l 0                  ; DATA XREF: ROM:00024150↑o
                 dc.b $59
                 dc.l $97883876, $666C0000, 0
                 dc.l $CC5555, $59988338, $66660000, 0
-                dc.l dword_CC4C+9
+                dc.l $CC55
                 dc.b $55 ; U
                 dc.b $59, $98, $83
                 dc.l $86660000, 0
@@ -2625,7 +2625,7 @@ dword_35314:    dc.l 0                  ; DATA XREF: ROM:00024150↑o
                 dc.b   0
                 dc.b   0
                 dc.b   0
-                dc.l dword_CC4C+9
+                dc.l $CC55
                 dc.b $55 ; U
                 dc.b $59
                 dcb.b 2,0
@@ -2643,17 +2643,17 @@ dword_35314:    dc.l 0                  ; DATA XREF: ROM:00024150↑o
                 dc.b $6C ; l
                 dc.b $C0
                 dcb.b 2,0
-                dc.l dword_6628+$34
+                dc.l $665C
                 dc.l 0
                 dc.b $66 ; f
                 dc.b $66, $C0, 0
-                dc.l dword_860C+$5A
+                dc.l $8666
                 dc.b $6C ; l
                 dcb.b   3,0                    ; align $10
                 dc.b $98
                 dcb.b 2,$66
                 dc.b $CC
-                dc.l off_5976+1
+                dc.l $5977
                 dc.b $66 ; f
                 dc.b $65, $C0, 0
 aUyvfl:         dc.b 'UYVfl',0
@@ -2746,7 +2746,7 @@ aUyvfl:         dc.b 'UYVfl',0
                 dc.b   0
                 dc.b   0
                 dc.b   0
-                dc.l dword_C04+$C8
+                dc.l $CCC
                 dc.b $C0
                 dcb.b   7,0                    ; align 8
                 dc.b $6C ; l
@@ -2768,11 +2768,11 @@ aUyvfl:         dc.b 'UYVfl',0
                 dcb.l 3,0
                 dc.l $CCCCC
                 dcb.l 2,0
-                dc.l dword_CC80+$4C
+                dc.l $CCCC
                 dc.b $CC
                 dcb.b 3,$66
                 dc.l 0
-                dc.l dword_C04+$C8
+                dc.l $CCC
                 dc.l $CCC66666, $66666668, $CC, $CCCC6666, $66666666, $66833388
                 dc.l $CC66, $66666666, $66666833, $38888877, $CFFFF, $F6666666
                 dc.l $83338888, $88877777, $CFFEEE, $EFF88333, $88888887
@@ -2788,7 +2788,7 @@ aUyvfl:         dc.b 'UYVfl',0
                 dc.l $CFFFF
                 dc.l $FCCCC000
                 dcb.l 2,0
-                dc.l dword_CC80+$4C
+                dc.l $CCCC
                 dc.b $CC
                 dcb.b   3,0                    ; align $10
                 dcb.l 2,0
@@ -2816,12 +2816,12 @@ aUyvfl:         dc.b 'UYVfl',0
                 dcb.l 2,0
                 dc.l $C, $66630000
                 dcb.l 2,0
-                dc.l dword_C04+$C2
+                dc.l $CC6
                 dc.b $66 ; f
                 dc.b $38
                 dcb.b 2,0
                 dcb.l 2,0
-                dc.l dword_C5F4+$72
+                dc.l $C666
                 dc.l $83870000
                 dcb.l 2,0
                 dc.l $CC6663, $38790000
@@ -2832,14 +2832,14 @@ aUyvfl:         dc.b 'UYVfl',0
                 dc.b $38 ; 8
                 dc.l $77950000, 0
                 dc.l $C, $C6668387, $79550000, 0
-                dc.l dword_C04+$C2
+                dc.l $CC6
                 dc.b $66 ; f
                 dc.b $63, $38, $79
                 dc.b $95
                 dc.b $5C
                 dcb.b 2,0
                 dc.l 0
-                dc.l dword_C5F4+$72
+                dc.l $C666
                 dc.l $68387795, $55C00000, 0
                 dc.l $CC6666, $83877955, $5C000000, 0
                 dc.b  $C
@@ -2850,7 +2850,7 @@ aUyvfl:         dc.b 'UYVfl',0
                 dc.b $66 ; f
                 dc.b $66, $83, $88
                 dc.l $779555C0, 0
-                dc.l aTcDc+5            ; ""
+                dc.l $CC66            ; ""
                 dc.b $66 ; f
                 dc.b $83, $38, $87
                 dc.l $79555C00, 0
@@ -2872,27 +2872,27 @@ aUyvfl:         dc.b 'UYVfl',0
                 dc.l $C, $FFFFF838, $88777955, $5C000000, $CF, $FEEEEFF8
                 dc.l $87779555, $C0000000, $CFE, $CC55CEFF, $8779555C
                 dc.l 0
-                dc.l dword_CFFC
+                dc.l $CFFC
                 dc.b $C5
                 dc.b $66, $EF, $CF
                 dc.b $87
                 dc.b $95, $55, $C0
                 dc.l 0
-                dc.l dword_CFEC
+                dc.l $CFEC
                 dc.l $565EFCCF, $F9555C00, 0
-                dc.l off_CFC4+1
+                dc.l $CFC5
                 dc.b $56 ; V
                 dc.b $EF, $C5, $CE
                 dc.l $F555C000, 0
-                dc.l a32V+4             ; "&V"
+                dc.l $CFCC             ; "&V"
                 dc.l $5EFC5CCE, $F55C0000, 0
-                dc.l dword_CFFC
+                dc.l $CFFC
                 dc.l $EFC5CCCE, $F5C00000, 0
-                dc.l dword_CFFC+2
+                dc.l $CFFE
                 dc.l $FC5CCCEF, $5C000000, 0
-                dc.l dword_CF4+$B
+                dc.l $CFF
                 dc.l $EECCEEEF, $C0000000, 0
-                dc.l dword_CFFC+2
+                dc.l $CFFE
                 dc.l $EEEFFC00, $CFFFFFC, $C00000CC, $CCCC0000, $CCC0
                 dc.l $CC666C, $C66666C, $C66CE55C, $666EE55C, $839555C0
                 dc.l $37955C00, $7955C000, $955C0000, $55C00000, $5C000000
@@ -3100,7 +3100,7 @@ aUyvfl:         dc.b 'UYVfl',0
                 dc.l $EEEEF338, $88200000, 0
                 dc.l $FFFFFEE, $F3333820, 0
                 dc.l $F, $FFFFF233, $33200000, 0
-                dc.l dword_FA0+$5F
+                dc.l $FFF
                 dc.l $F2233320
                 dcb.l 2,0
                 dc.l $F0022
@@ -3183,7 +3183,7 @@ aUyvfl:         dc.b 'UYVfl',0
                 dc.l $6B6BBBF0, 0
                 dc.b $6B ; k
                 dc.b $6B, $BB, $F0
-                dc.l dword_EF4+$C
+                dc.l $F00
                 dc.l $6BBBBF0, $BF0, $6BBBBF0, $6BF, $6BBBBF0, $6BF, $6BBBF0
                 dc.l $6BB, $F06BBBBF, $F0006BB, $F00BBBBF, $BF006BB, $BF06BBBF
                 dc.l $BBF06BB, $BF06BBBF, $6BF06BB, $BB006BBF, $6006BB
@@ -3316,7 +3316,7 @@ aL2C:           dc.b '#L2,C!',0
                 dc.w $D0D
                 dc.l $DED0DD, $EEDEDCEC, 0
                 dc.l $E0D000, $DED0EDE, $DDEDCDCD, 0
-                dc.l dword_D74+$99
+                dc.l $E0D
                 dc.l dword_E000
                 dc.l $EDDEDEDC
                 dcb.l 2,0
@@ -3326,7 +3326,7 @@ aL2C:           dc.b '#L2,C!',0
                 dc.l $EEDEDED, 0
                 dc.l $E, $E00D0, $E0DEDECC
                 dcb.l 2,0
-                dc.l dword_D74+$8C
+                dc.l $E00
                 dc.l $E00DDDE
                 dcb.l 2,0
                 dc.l $E, $E0D00EDD, $E00D0ED, $E00D0D, $E000, $E0, $E000000
@@ -3382,7 +3382,7 @@ aL2C:           dc.b '#L2,C!',0
                 dc.b   1
                 dcb.b 3,$11
                 dc.l $11112112, $31222110, 0
-                dc.l dword_11100
+                dc.l $11100
                 dc.l $1111123, $3111100, 2, $9FFEC, $FFF11010, $CFFFA
                 dc.l $5040000, $127, $82100128, $72100128, $72100000, $127
                 dc.l $82100128, $72100128, $72100000, $127, $82100128
@@ -3425,7 +3425,7 @@ aL2C:           dc.b '#L2,C!',0
                 dc.b $11, $1E, $10
                 dc.l $1111111
                 dcb.l 2,0
-                dc.l dword_11C0+$21
+                dc.l $11E1
                 dc.l $1E10000
                 dcb.l 2,0
                 dc.l asc_110+1          ; "C)SEGA 1993.SEP"
@@ -3433,11 +3433,11 @@ aL2C:           dc.b '#L2,C!',0
                 dc.l 1, $11100151, $D1123100, 0
                 dc.l asc_110+$F         ; "P"
                 dc.l $FFF11557, $11255210, 0
-                dc.l dword_1F50+$AE
+                dc.l $1FFE
                 dc.b $DD
                 dc.b $EE, $15, $7C
                 dc.l $CC775510, 0
-                dc.l dword_1FDF4+$D9
+                dc.l $1FECD
                 dc.l $DEFFE167, $C7765310, 0
                 dc.b   1
                 dc.b $1F, $EC, $DD
@@ -3469,9 +3469,9 @@ aL2C:           dc.b '#L2,C!',0
                 dc.l $4210003C, $110000C1, $1111, $3332, $10004343, $2100C4C4
                 dc.l $C2103333, $32101111, $11000000
                 dcb.l 7,0
-                dc.l dword_1100
-                dc.l dword_EF0C+5
-                dc.l dword_DC50+$1D2
+                dc.l $1100
+                dc.l $EF11
+                dc.l $DE22
                 dc.b $10
                 dcb.b   1,0                    ; align 2
                 dc.w $CDF2
@@ -3483,7 +3483,7 @@ aL2C:           dc.b '#L2,C!',0
                 dc.l $3310F2ED, $F110FEDF, $11001221, $1000EF21, $2210
                 dc.l $2100, $1000, 2, $DFFF8, $FFDB1110, $18FFDD, $1020000
                 dc.l 0
-                dc.l dword_AA0+8
+                dc.l $AA8
                 dc.b $BB
                 dcb.b   1,0                    ; align 2
                 dc.w $AAB
@@ -3497,12 +3497,12 @@ aL2C:           dc.b '#L2,C!',0
                 dc.l $A, $8AAABBBA, $AABB0000, 0
                 dc.l $B, $AB00AAB0
                 dcb.l 2,0
-                dc.l dword_CC80+$4C
+                dc.l $CCCC
                 dcb.l 3,0
                 dc.l $CCC040, $C0000000, 0
                 dc.l $C, $CCCC0404
                 dcb.l 2,0
-                dc.l dword_C04+$C8
+                dc.l $CCC
                 dc.b $40 ; @
                 dcb.b 2,$C0
                 dc.b $40
@@ -3526,9 +3526,9 @@ aL2C:           dc.b '#L2,C!',0
                 dcb.l 2,0
                 dc.l $CC040C
                 dcb.l 3,0
-                dc.l dword_CC80+$40
+                dc.l $CCC0
                 dc.l 0
-                dc.l off_BBB0
+                dc.l $BBB0
                 dc.l off_20010+2
                 dc.l $8FFD1
                 dc.l $200C000C, $FFF1100A, $111, $33000000, 0
@@ -4177,11 +4177,11 @@ dword_38000:    dc.l $33333333, $33343343, $3333BABA, $BBBB3434, $3433BBBB
                 dc.l $55522210, 0
                 dc.l off_AC
                 dc.l $CEE4E444, $45222100, 0
-                dc.l dword_AA0+$2E
+                dc.l $ACE
                 dc.b $CE
                 dc.b $EE, $4E, $44
                 dc.l $42221000, 0
-                dc.l dword_AA0+$2C
+                dc.l $ACC
                 dc.l $ECEEE4E4, $22210000, 0
                 dc.l loc_3CE
                 dc.b $CE

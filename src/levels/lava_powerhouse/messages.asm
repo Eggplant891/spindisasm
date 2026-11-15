@@ -100,7 +100,7 @@ loc_E054C:                              ; CODE XREF: Level_TriggerOSDMessage+138
                                         ; Level_TriggerOSDMessage+1A7C↓j
                 jsr     (a3)
                 lea     $18(sp),sp
-                move.l  #dword_186A0,d2
+                move.l  #$186A0,d2
                 bra.w   loc_DFE14
 ; ---------------------------------------------------------------------------
 

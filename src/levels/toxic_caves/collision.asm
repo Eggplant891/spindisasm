@@ -944,7 +944,7 @@ loc_E6DAE:                              ; CODE XREF: RunPlayerCollision_ToxicCav
                 move.w  d0,d2
                 movea.l (a2),a0
                 movea.l $3A(a0),a0
-                move.l  #$E47A,$A(a0)
+                move.l  #rom_level_data_sprite_table_global,$A(a0)
                 movea.l (a2),a0
                 movea.l $3A(a0),a0
                 move.w  #6,6(a0)

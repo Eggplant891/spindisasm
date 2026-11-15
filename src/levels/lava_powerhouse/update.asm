@@ -964,7 +964,7 @@ LavaPowerhouse_EscapedFromChain:                              ; CODE XREF: RunUp
                                         ; RunUpdate_LavaPowerhouse+7EE↑j ...
                 tst.b   $31(a3)
                 beq.s   loc_E29B0
-                move.l  #byte_20000,$1E(a4)
+                move.l  #$20000,$1E(a4)
                 cmpi.w  #$300,$26(a4)
                 bge.s   loc_E2980
                 neg.l   $1E(a4)
@@ -1385,7 +1385,7 @@ loc_E2DD6:                              ; DATA XREF: RunUpdate_LavaPowerhouse+C5
                 subq.b  #1,9(a2)
                 bgt.w   loc_E2F78
                 clr.w   $C(a4)
-                move.l  #unk_40000,$22(a4)
+                move.l  #$40000,$22(a4)
                 clr.l   $1E(a4)
                 move.b  #$78,9(a2) ; 'x'
                 move.b  #6,8(a2)

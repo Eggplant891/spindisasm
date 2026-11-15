@@ -88,7 +88,7 @@ loc_FF91A:                              ; CODE XREF: Math_Divide+30↑j
 
 Math_Divide_Unsigned:                              ; CODE XREF: Math_Divide:loc_FF912↑p
                                         ; sub_FF982:loc_FF998↓p ...
-                cmpi.l  #off_10000,d1
+                cmpi.l  #$10000,d1
                 bcc.s   loc_FF95A
                 divu.w  d1,d0
                 bvs.s   loc_FF93A
@@ -150,7 +150,7 @@ loc_FF978:                              ; CODE XREF: Math_Divide_Unsigned+50↑j
 sub_FF982:
                 move.l  (a0),d1
                 exg     d0,d1
-                cmpi.l  #off_10000,d1
+                cmpi.l  #$10000,d1
                 bcc.s   loc_FF998
                 divu.w  d1,d0
                 bvs.s   loc_FF998
@@ -334,7 +334,7 @@ loc_FFA8C:                              ; CODE XREF: sub_FFA4A:loc_FFA8E↓j
 
 loc_FFA8E:                              ; CODE XREF: sub_FFA4A+40↑j
                 dbf     d1,loc_FFA8C
-                subi.l  #off_10000,d1
+                subi.l  #$10000,d1
                 cmpi.l  #$FFFFFFFF,d1
                 bne.s   loc_FFA8C
                 bra.s   loc_FFAA4

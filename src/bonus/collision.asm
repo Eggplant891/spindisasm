@@ -981,7 +981,7 @@ loc_F8992:                              ; CODE XREF: CheckEggCollision+334↓j
                 pea     (rom_bonus_stage_anim_egg_wrecked).l
                 move.l  a4,-(sp)
                 bsr.w   BeginAnimation
-                addi.l  #unk_493E0,(s_bonus_stage_score).l
+                addi.l  #$493E0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     GEMS_StartSound
                 pea     ($23).w
@@ -1930,7 +1930,7 @@ loc_F924A:                              ; CODE XREF: CheckSlidingThumperCollisio
                 pea     (rom_bonus_stage_anim_crab_die).l
                 move.l  $18(a2),-(sp)
                 jsr     (a5)
-                addi.l  #unk_493E0,(s_bonus_stage_score).l
+                addi.l  #$493E0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a4)
                 pea     (off_78).w

@@ -348,7 +348,7 @@ loc_EE082:                              ; CODE XREF: RunUpdate_TheMachine+27A↑
                 move.w  #$E,$A(a0)
                 movea.l (a5),a0
                 movea.l $3A(a0),a0
-                move.l  #$E47A,$A(a0)
+                move.l  #rom_level_data_sprite_table_global,$A(a0)
                 movea.l (a5),a0
                 movea.l $3A(a0),a0
                 move.w  #2,6(a0)
@@ -453,7 +453,7 @@ loc_EE1A6:                              ; CODE XREF: RunUpdate_TheMachine+39E↑
 loc_EE1B6:                              ; CODE XREF: RunUpdate_TheMachine+3B2↑j
                 move.w  #$E,$A(a3)
                 movea.l $3A(a3),a0
-                move.l  #$E47A,$A(a0)
+                move.l  #rom_level_data_sprite_table_global,$A(a0)
                 movea.l $3A(a3),a0
                 move.w  #2,6(a0)
                 pea     (6).w

@@ -170,7 +170,7 @@ off_E6394:      dc.w loc_E63C2-*        ; DATA XREF: ToxicCaves_InitialiseGameOb
                 dc.w loc_E63B2-off_E6394
                 dc.w loc_E63CA-off_E6394
                 dc.w loc_E63DA-off_E6394
-off_E63A8:      dc.l dword_30614        ; DATA XREF: ToxicCaves_InitialiseGameObjectsForLevel+13A↑o
+off_E63A8:      dc.b $00,$03,$06,$14    ; the switch's case values (IDA took them for dword_30614); DATA XREF: ToxicCaves_InitialiseGameObjectsForLevel+13A↑o
 ; ---------------------------------------------------------------------------
                 move.b  (a0)+,-(a2)
                 move.b  (a3)+,d5

@@ -1910,7 +1910,7 @@ loc_DA426:                              ; CODE XREF: RunUpdate_ToxicCaves+1454â†
                 movea.l (a4),a0
                 tst.b   $2F(a0)
                 beq.s   loc_DA43A
-                move.l  #off_10000,($FF006E).l
+                move.l  #$10000,($FF006E).l
                 bra.s   loc_DA45A
 ; ---------------------------------------------------------------------------
 
@@ -2499,13 +2499,13 @@ loc_DAAC0:                              ; CODE XREF: RunUpdate_ToxicCaves+1B7Aâ†
                 if REGION_EU_CODE
                 cmpi.l  #$60000,($FF006E).l
                 else
-                cmpi.l  #dword_60000,($FF006E).l
+                cmpi.l  #$60000,($FF006E).l
                 endc
                 blt.s   loc_DAAE0
                 if REGION_EU_CODE
                 move.l  #$60000,($FF006E).l
                 else
-                move.l  #dword_60000,($FF006E).l
+                move.l  #$60000,($FF006E).l
                 endc
 
 loc_DAAE0:                              ; CODE XREF: RunUpdate_ToxicCaves+1B44â†‘j
@@ -2780,13 +2780,13 @@ loc_DAD7E:                              ; CODE XREF: RunUpdate_ToxicCaves+1E3Eâ†
                 if REGION_EU_CODE
                 cmpi.l  #$60000,($FF006E).l
                 else
-                cmpi.l  #dword_60000,($FF006E).l
+                cmpi.l  #$60000,($FF006E).l
                 endc
                 blt.s   loc_DAE28
                 if REGION_EU_CODE
                 move.l  #$60000,($FF006E).l
                 else
-                move.l  #dword_60000,($FF006E).l
+                move.l  #$60000,($FF006E).l
                 endc
 
 loc_DAE28:                              ; CODE XREF: RunUpdate_ToxicCaves+1EFAâ†‘j
@@ -2866,7 +2866,7 @@ loc_DAEF0:                              ; DATA XREF: RunUpdate_ToxicCaves+17E2â†
                 cmpi.w  #$34F,8(a3)
                 blt.w   loc_DB222
                 move.b  #$10,9(a2)
-                move.l  #unk_40000,$1E(a4)
+                move.l  #$40000,$1E(a4)
 
 loc_DAF24:                              ; CODE XREF: RunUpdate_ToxicCaves+205Câ†“j
                 pea     (2).w

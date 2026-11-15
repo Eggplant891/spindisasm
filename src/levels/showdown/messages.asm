@@ -132,7 +132,7 @@ loc_E1170:                              ; CODE XREF: Level_TriggerOSDMessage+185
                 move.w  ($FF5892).l,d2
                 ext.l   d2
                 move.l  d2,d0
-                move.l  #dword_186A0,d1
+                move.l  #$186A0,d1
                 jsr     Math_Multiply_u32
 
 loc_E11A8:                              ; CODE XREF: Level_TriggerOSDMessage+1852↓j

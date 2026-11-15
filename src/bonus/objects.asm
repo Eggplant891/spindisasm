@@ -122,7 +122,7 @@ loc_F63D6:                              ; CODE XREF: sub_F6382+84↓j
 ; ---------------------------------------------------------------------------
 
 loc_F63EA:                              ; CODE XREF: sub_F6382+5E↑j
-                move.l  #off_10000,d0
+                move.l  #$10000,d0
 
 loc_F63F0:                              ; CODE XREF: sub_F6382+66↑j
                 move.w  d3,d1
@@ -538,7 +538,7 @@ loc_F6D74:                              ; CODE XREF: BonusStage_EventHandler+BEE
 ; ---------------------------------------------------------------------------
 
 loc_F6D7A:                              ; DATA XREF: BonusStage_EventHandler+36↑o
-                addi.l  #unk_493E0,(s_bonus_stage_score).l
+                addi.l  #$493E0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 bra.w   loc_F77FE
 ; ---------------------------------------------------------------------------
@@ -709,7 +709,7 @@ loc_F6EC0:                              ; DATA XREF: BonusStage_EventHandler+5E�
 
 loc_F6F08:                              ; DATA XREF: BonusStage_EventHandler+60↑o
                 moveq   #0,d2
-                movea.l #$133C,a2
+                movea.l #dword_132C+$10,a2
                 movea.l #$FF4224,a3
 
 loc_F6F16:                              ; CODE XREF: BonusStage_EventHandler+328↓j

@@ -926,13 +926,13 @@ loc_E592A:                              ; DATA XREF: RunPlayerCollision_LavaPowe
                 move.l  $1E(a5),d0
                 asr.l   #1,d0
                 move.l  d0,$1E(a5)
-                move.l  #byte_20000,d2
+                move.l  #$20000,d2
                 move.l  #$FFFD6000,$22(a5)
                 bra.s   loc_E5970
 ; ---------------------------------------------------------------------------
 
 loc_E5962:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+80E↑j
-                move.l  #byte_20000,d2
+                move.l  #$20000,d2
                 move.l  #$FFFA8000,$22(a5)
 
 loc_E5970:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+828↑j
@@ -1066,7 +1066,7 @@ loc_E5AA4:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 bne.w   loc_E5B70
                 tst.b   $A(a2)
                 beq.s   loc_E5B1E
-                cmpi.l  #byte_20000,$22(a5)
+                cmpi.l  #$20000,$22(a5)
                 ble.s   loc_E5B1E
                 move.l  d3,-(sp)
                 pea     ($FF0288).l
@@ -1327,13 +1327,13 @@ loc_E5DF0:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 if REGION_EU_CODE
                 cmpi.l  #$80000,$22(a5)
                 else
-                cmpi.l  #dword_80000,$22(a5)
+                cmpi.l  #$80000,$22(a5)
                 endc
                 ble.s   loc_E5E06
                 if REGION_EU_CODE
                 move.l  #$80000,$22(a5)
                 else
-                move.l  #dword_80000,$22(a5)
+                move.l  #$80000,$22(a5)
                 endc
 
 loc_E5E06:                              ; CODE XREF: RunPlayerCollision_LavaPowerhouse+CC4↑j
@@ -1477,7 +1477,7 @@ loc_E5F2E:                              ; CODE XREF: RunPlayerCollision_LavaPowe
                 move.w  d0,d2
                 movea.l (a2),a0
                 movea.l $3A(a0),a0
-                move.l  #$E47A,$A(a0)
+                move.l  #rom_level_data_sprite_table_global,$A(a0)
                 movea.l (a2),a0
                 movea.l $3A(a0),a0
                 move.w  #6,6(a0)

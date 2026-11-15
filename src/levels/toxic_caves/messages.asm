@@ -456,7 +456,7 @@ loc_E000E:                              ; DATA XREF: ROM:00029FDC↑o
                 pea     (5).w
                 jsr     (a3)
                 lea     $18(sp),sp
-                move.l  #dword_186A0,d2
+                move.l  #$186A0,d2
                 bra.w   loc_E193E
 ; ---------------------------------------------------------------------------
 
@@ -505,7 +505,7 @@ loc_E0080:                              ; DATA XREF: ROM:000C8DE4↑o
                 pea     (5).w
                 jsr     (a3)
                 lea     $18(sp),sp
-                move.l  #dword_186A0,d2
+                move.l  #$186A0,d2
                 bra.w   loc_DFDE2
 ; ---------------------------------------------------------------------------
 
@@ -592,7 +592,7 @@ loc_E0162:                              ; DATA XREF: ROM:0007A890↑o
                 lea     $18(sp),sp
 
 loc_E0172:                              ; CODE XREF: Level_TriggerOSDMessage+672↑j
-                move.l  #dword_30D40,d2
+                move.l  #$30D40,d2
                 bra.w   loc_DFF90
 ; ---------------------------------------------------------------------------
 
@@ -829,7 +829,7 @@ loc_E036C:                              ; DATA XREF: Level_TriggerOSDMessage+226
 loc_E0384:                              ; CODE XREF: Level_TriggerOSDMessage+930↓j
                 jsr     (a3)
                 lea     $18(sp),sp
-                move.l  #dword_30D40,d2
+                move.l  #$30D40,d2
                 bra.w   loc_DFE14
 ; ---------------------------------------------------------------------------
 
@@ -910,7 +910,7 @@ loc_E0426:                              ; DATA XREF: Level_TriggerOSDMessage+232
                 pea     (7).w
                 jsr     (a3)
                 lea     $30(sp),sp
-                move.l  #dword_186A0,d2
+                move.l  #$186A0,d2
                 pea     ($6B).w
                 bra.w   loc_DFC4C
 ; ---------------------------------------------------------------------------

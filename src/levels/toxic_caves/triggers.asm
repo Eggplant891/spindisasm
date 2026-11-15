@@ -822,7 +822,7 @@ loc_E7E8E:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 bne.s   loc_E7EB4
                 clr.b   8(a3)
                 clr.l   $22(a5)
-                move.l  #unk_40000,$22(a5)
+                move.l  #$40000,$22(a5)
                 jsr     Player_UpdateFacingFlag
 
 loc_E7EB4:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+82E↑j
@@ -2245,7 +2245,7 @@ loc_E8FBE:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 bne.w   loc_E98BA
                 clr.b   $B(a3)
                 jsr     Player_UpdateFacingFlag
-                move.l  #byte_20000,$1E(a5)
+                move.l  #$20000,$1E(a5)
                 bra.s   loc_E8FAE
 ; ---------------------------------------------------------------------------
 

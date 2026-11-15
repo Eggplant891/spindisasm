@@ -301,7 +301,7 @@ loc_E0C80:                              ; DATA XREF: Level_TriggerOSDMessage+F34
                 pea     (6).w
                 jsr     (a3)
                 lea     $18(sp),sp
-                move.l  #dword_30D40,d2
+                move.l  #$30D40,d2
                 bra.w   loc_E084E
 ; ---------------------------------------------------------------------------
 
@@ -325,7 +325,7 @@ loc_E0CBE:                              ; DATA XREF: Level_TriggerOSDMessage+F38
                 pea     (1).w
                 jsr     (a3)
                 lea     $18(sp),sp
-                move.l  #dword_186A0,d2
+                move.l  #$186A0,d2
                 pea     ($41).w
                 bra.w   loc_DFC4C
 ; ---------------------------------------------------------------------------
@@ -631,7 +631,7 @@ loc_E0FDA:                              ; DATA XREF: Level_TriggerOSDMessage+F6E
                 pea     (1).w
                 jsr     (a3)
                 lea     $30(sp),sp
-                move.l  #dword_186A0,d2
+                move.l  #$186A0,d2
                 bra.s   loc_E0FCE
 ; ---------------------------------------------------------------------------
 

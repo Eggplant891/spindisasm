@@ -1,3 +1,4 @@
+                feature_default REGION_EU_DATA
 aExtraBall:     dc.b '** EXTRA BALL **',0
                                         ; DATA XREF: NewLife+B2↓o
                 dc.b $FF
@@ -38,7 +39,7 @@ aJackpotRising: dc.b 'JACKPOT RISING',0 ; DATA XREF: main+14E↓o
 aLetSGo:        dc.b 'LET',$27,'S GO!',0
                                         ; DATA XREF: main+16E↓o
 aWelcomeBack:   dc.b 'WELCOME BACK!'    ; DATA XREF: main+18A↓o
-                align 4
+                dcb.b   1,0                    ; align 4
 aCongratulation:dc.b '* CONGRATULATIONS *',0
                                         ; DATA XREF: sub_D54CE+CA↓o
 aLevelCompleted:dc.b '* LEVEL COMPLETED *',0
@@ -65,7 +66,7 @@ aSorryYouNeedDM:dc.b 'SORRY, YOU NEED %d MORE EMERALD%s...',0
                                         ; DATA XREF: sub_DFAE0+138↓o
                 dc.b $FF
 s_suffix_plural_2:      dc.b $53 ; S            ; DATA XREF: sub_DFAE0+124↓o
-                align 4
+                dcb.b   1,0                    ; align 4
 s_suffix_no_plural_2:   dc.b 0, $FF             ; DATA XREF: sub_DFAE0:loc_DFC0C↓o
 aCorkPoppingUp_:dc.b 'CORK POPPING UP...',0
                                         ; DATA XREF: sub_DFAE0+23A↓o
@@ -352,6 +353,24 @@ aOverheating:   dc.b '! OVERHEATING !',0
                                         ; DATA XREF: sub_DFAE0:loc_E1066↓o
 aChimney3x:     dc.b 'CHIMNEY 3X',0     ; DATA XREF: sub_DFAE0:loc_E116A↓o
                 dc.b $FF
+                if REGION_EU_DATA
+aChimneyRamp:
+                dc.b    $2A,$2A,$20,$43,$48,$49,$4D,$4E,$45,$59,$20,$52,$41,$4D,$50,$20
+                dc.b    $2A,$2A,$00,$FF
+aDxMultiplier_0:
+                dc.b    $2A,$2A,$20,$25,$64,$58,$20,$4D,$55,$4C,$54,$49,$50,$4C,$49,$45
+                dc.b    $52,$20,$2A,$2A,$00,$FF
+aLightAllGate_0:
+                dc.b    $4C,$49,$47,$48,$54,$20,$41,$4C,$4C,$20,$47,$41,$54,$45,$53,$20
+                dc.b    $46,$4F,$52,$20,$45,$58,$54,$52,$41,$20,$4D,$55,$4C,$54,$49,$50
+                dc.b    $4C,$49,$45,$52,$00,$FF
+aHitOtherTarget:
+                dc.b    $48,$49,$54,$20,$4F,$54,$48,$45,$52,$20,$54,$41,$52,$47,$45,$54
+                dc.b    $53,$00
+aReadyToFry?:
+                dc.b    $28,$29,$20,$52,$45,$41,$44,$59,$20,$54,$4F,$20,$46,$52,$59,$3F
+                dc.b    $20,$28,$29,$00
+                else
 aChimneyRamp:   dc.b '** CHIMNEY RAMP **',0
                                         ; DATA XREF: sub_DFAE0:loc_E11C6↓o
                 dc.b $FF
@@ -363,6 +382,7 @@ aLightAllGate_0:dc.b 'LIGHT ALL GATES FOR EXTRA MULTIPIER',0
 aHitOtherTarget:dc.b 'HIT OTHER TARGETS',0
                                         ; DATA XREF: sub_DFAE0+179E↓o
 aReadyToFry?:   dc.b '() READY TO FRY? ()',0
+                endc
                                         ; DATA XREF: sub_DFAE0:loc_E12AC↓o
 aEruptionBonus: dc.b '!! ERUPTION BONUS !!',0
                                         ; DATA XREF: sub_DFAE0+17E2↓o
@@ -404,7 +424,7 @@ aTargetsReset:  dc.b 'TARGETS RESET',0  ; DATA XREF: sub_DFAE0:loc_E1560↓o
 aGetDMore:      dc.b 'GET %d MORE!',0   ; DATA XREF: sub_DFAE0+1AE8↓o
                 dc.b $FF
 unk_BEEBC:      dc.b $20                ; DATA XREF: sub_DFAE0:loc_E15F2↓o
-                align 2
+                dcb.b   1,0                    ; align 2
 aBlockDestroyed:dc.b 'BLOCK DESTROYED !',0
                                         ; DATA XREF: sub_DFAE0+1B2C↓o
 aHitTriggerAgai:dc.b 'HIT TRIGGER AGAIN',0

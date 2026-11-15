@@ -2679,7 +2679,7 @@ loc_F9934:                              ; CODE XREF: CheckPlayfieldCollisions+26
 
 loc_F999C:                              ; CODE XREF: CheckPlayfieldCollisions+22A↑j
                                         ; CheckPlayfieldCollisions+236↑j ...
-                cmpi.l  #byte_A0000,var_4(a6)
+                cmpi.l  #$A0000,var_4(a6)
                 bge.s   loc_F99EE
                 move.w  d2,d0
                 move.w  d0,d1
@@ -3223,7 +3223,7 @@ loc_F9E30:                              ; CODE XREF: CheckPlayfieldCollisions+7D
 
 loc_F9E9E:                              ; CODE XREF: CheckPlayfieldCollisions+7EA↑j
                                         ; CheckPlayfieldCollisions+802↑j
-                cmpi.l  #byte_A0000,var_4(a6)
+                cmpi.l  #$A0000,var_4(a6)
                 bge.s   loc_F9EDC
                 move.w  d4,d0
                 move.w  d0,d1

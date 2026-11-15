@@ -57,7 +57,7 @@ loc_EB7E0:                              ; CODE XREF: RunUpdate_Showdown+56↑j
                 move.l  $22(a3),d0
                 asr.l   #5,d0
                 sub.l   d0,$22(a3)
-                cmpi.l  #byte_C0000,$1A(a3)
+                cmpi.l  #$C0000,$1A(a3)
                 bge.s   loc_EB80E
                 tst.l   $22(a3)
                 bge.s   loc_EB80E
@@ -1575,7 +1575,7 @@ loc_EC78A:                              ; DATA XREF: RunUpdate_Showdown+F6A↑o
                 lsl.l   d1,d0
                 addi.l  #$1E0000,d0
                 move.l  d0,$E(a3)
-                move.l  #unk_70000,$1E(a3)
+                move.l  #$70000,$1E(a3)
                 bra.s   loc_EC83C
 ; ---------------------------------------------------------------------------
 
@@ -1631,7 +1631,7 @@ loc_EC8B0:                              ; CODE XREF: RunUpdate_Showdown+14C8↓j
                 ext.l   d0
                 moveq   #$10,d1
                 lsl.l   d1,d0
-                addi.l  #unk_D0000,d0
+                addi.l  #$D0000,d0
                 move.l  d0,$12(a3)
                 bra.w   loc_ED018
 ; ---------------------------------------------------------------------------
@@ -1815,7 +1815,7 @@ loc_ECAD4:                              ; CODE XREF: RunUpdate_Showdown+116E↑j
                 ext.l   d0
                 moveq   #$10,d1
                 lsl.l   d1,d0
-                addi.l  #unk_D0000,d0
+                addi.l  #$D0000,d0
                 move.l  d0,$12(a3)
                 move.b  #1,8(a2)
                 clr.b   9(a2)
@@ -1929,7 +1929,7 @@ loc_ECC30:                              ; CODE XREF: RunUpdate_Showdown+14B8↑j
                 ext.l   d0
                 moveq   #$10,d1
                 lsl.l   d1,d0
-                addi.l  #unk_D0000,d0
+                addi.l  #$D0000,d0
                 move.l  d0,$12(a3)
                 move.b  #1,8(a2)
                 clr.b   9(a2)
@@ -2087,7 +2087,7 @@ loc_ECDFE:                              ; DATA XREF: ROM:off_FF00↑o
 loc_ECE06:                              ; CODE XREF: RunUpdate_Showdown:loc_ECDEE↑j
                 move.b  #1,9(a2)
                 move.b  #2,$C(a3)
-                move.l  #unk_70000,$1E(a3)
+                move.l  #$70000,$1E(a3)
                 clr.l   $22(a3)
                 pea     (1).w
                 pea     (off_20).w

@@ -1853,14 +1853,14 @@ loc_F7C70:                              ; CODE XREF: BonusStage_BallPhysics+64�
                 asr.l   d1,d0
                 move.l  d0,d2
                 sub.l   d2,$A(a2)
-                cmpi.l  #dword_80000,$A(a2)
+                cmpi.l  #$80000,$A(a2)
                 ble.s   loc_F7C8E
-                move.l  #dword_80000,$A(a2)
+                move.l  #$80000,$A(a2)
 
 loc_F7C8E:                              ; CODE XREF: BonusStage_BallPhysics+7C↑j
-                cmpi.l  #dword_80000,$E(a2)
+                cmpi.l  #$80000,$E(a2)
                 ble.s   loc_F7CA0
-                move.l  #dword_80000,$E(a2)
+                move.l  #$80000,$E(a2)
 
 loc_F7CA0:                              ; CODE XREF: BonusStage_BallPhysics+8E↑j
                 cmpi.l  #$FFF80000,$A(a2)

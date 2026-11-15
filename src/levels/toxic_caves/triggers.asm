@@ -4,6 +4,8 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default REGION_EU_CODE
+
 ; =============== S U B R O U T I N E =======================================
 
 
@@ -709,7 +711,7 @@ loc_E7D2C:                              ; CODE XREF: RunTriggerDetection_ToxicCa
 ; ---------------------------------------------------------------------------
 
 loc_E7D54:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+794↑j
-                move.l  #byte_C0000,d0
+                move.l  #$C0000,d0
 
 loc_E7D5A:                              ; CODE XREF: RunTriggerDetection_ToxicCaves+79C↑j
                 move.l  d0,$1E(a5)
@@ -1960,7 +1962,11 @@ loc_E8C1A:                              ; CODE XREF: RunTriggerDetection_ToxicCa
                 cmpi.w  #2,d2
                 blt.w   loc_E8B40
                 movea.l #$FF79A0,a3
+                if REGION_EU_CODE
+                movea.l #$FF797E,a2
+                else
                 movea.l #$FF795C,a2
+                endc
                 move.b  #1,9(a3)
                 cmpi.b  #4,8(a3)
                 bne.s   loc_E8CA8

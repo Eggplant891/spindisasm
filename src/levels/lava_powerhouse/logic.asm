@@ -1969,7 +1969,7 @@ loc_E46D4:                              ; CODE XREF: RunCollisionAndLogic_LavaPo
                 lea     $C(sp),sp
                 move.b  #2,$C(a4)
                 clr.l   $1E(a4)
-                move.l  #byte_A0000,$22(a4)
+                move.l  #$A0000,$22(a4)
                 move.b  #1,($FF0285).l
 
 loc_E4728:                              ; CODE XREF: RunCollisionAndLogic_LavaPowerhouse+1594↑j

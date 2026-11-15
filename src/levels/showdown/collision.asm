@@ -669,7 +669,7 @@ loc_EA9B0:                              ; DATA XREF: RunPlayerCollision_Showdown
                 ext.l   d0
                 moveq   #$10,d1
                 lsl.l   d1,d0
-                addi.l  #unk_D0000,d0
+                addi.l  #$D0000,d0
                 bra.w   loc_EA6A0
 ; ---------------------------------------------------------------------------
 
@@ -681,7 +681,7 @@ loc_EA9D8:                              ; DATA XREF: RunPlayerCollision_Showdown
                 ext.l   d0
                 moveq   #$10,d1
                 lsl.l   d1,d0
-                addi.l  #unk_D0000,d0
+                addi.l  #$D0000,d0
                 move.l  d0,$1A(a3)
                 clr.l   -(sp)
                 clr.l   -(sp)
@@ -717,7 +717,7 @@ loc_EAA38:                              ; DATA XREF: RunPlayerCollision_Showdown
                 ext.l   d0
                 moveq   #$10,d1
                 lsl.l   d1,d0
-                addi.l  #unk_D0000,d0
+                addi.l  #$D0000,d0
                 move.l  d0,$12(a3)
                 move.w  #$32,($FFF1EA).l ; '2'
                 pea     ($37).w

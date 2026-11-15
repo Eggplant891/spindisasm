@@ -22,6 +22,173 @@
                 include "src/macros.asm"
                 include "src/global_defines.asm"
                 feature_default REGION_EU_CODE ; 1: the EU build's code changes (spinball_eu.asm)
+                feature_default REGION_EU_DATA ; 1: the EU build's data (spinball_eu.asm; needs REGION_EU_CODE)
+                if REGION_EU_DATA
+                dc.b    $01,$00,$00,$00
+off_4:
+                dc.b    $00,$00,$02,$00
+off_8:
+                dc.b    $00,$0D,$37,$20
+off_C:
+                dc.b    $00,$0D,$37,$3A
+off_10:
+                dc.b    $00,$0D,$37,$22
+off_14:
+                dc.b    $00,$0D,$37,$3E
+off_18:
+                dc.b    $00,$0D,$37,$24
+off_1C:
+                dc.b    $00,$0D,$37,$26
+off_20:
+                dc.b    $00,$0D,$37,$28
+off_24:
+                dc.b    $00,$0D,$37,$2A
+off_28:
+                dc.b    $00,$0D,$37,$2C
+off_2C:
+                dc.b    $00,$0D,$37,$2E
+off_30:
+                dc.b    $00,$0D,$37,$30
+off_34:
+                dc.b    $00,$0D,$37,$30
+off_38:
+                dc.b    $00,$0D,$37,$32
+off_3C:
+                dc.b    $00,$0D,$37,$34
+off_40:
+                dc.b    $00,$0D,$37,$30
+off_44:
+                dc.b    $00,$0D,$37,$30
+off_48:
+                dc.b    $00,$0D,$37,$30
+off_4C:
+                dc.b    $00,$0D,$37,$30
+off_50:
+                dc.b    $00,$0D,$37,$30
+off_54:
+                dc.b    $00,$0D,$37,$30
+off_58:
+                dc.b    $00,$0D,$37,$30
+off_5C:
+                dc.b    $00,$0D,$37,$30
+off_60:
+                dc.b    $00,$0D,$37,$36
+off_64:
+                dc.b    $00,$0D,$37,$18
+off_68:
+                dc.b    $00,$0D,$37,$3C
+off_6C:
+                dc.b    $00,$0D,$37,$1A
+off_70:
+                dc.b    $00,$0D,$36,$CA
+off_74:
+                dc.b    $00,$0D,$37,$1C
+off_78:
+                dc.b    $00,$0D,$36,$24
+off_7C:
+                dc.b    $00,$0D,$37,$1E
+off_80:
+                dc.b    $00,$0D,$37,$38
+off_84:
+                dc.b    $00,$0D,$37,$38
+off_88:
+                dc.b    $00,$0D,$37,$38
+off_8C:
+                dc.b    $00,$0D,$37,$38
+off_90:
+                dc.b    $00,$0D,$37,$38
+off_94:
+                dc.b    $00,$0D,$37,$38
+off_98:
+                dc.b    $00,$0D,$37,$38
+off_9C:
+                dc.b    $00,$0D,$37,$38
+off_A0:
+                dc.b    $00,$0D,$37,$38
+off_A4:
+                dc.b    $00,$0D,$37,$38
+off_A8:
+                dc.b    $00,$0D,$37,$38
+off_AC:
+                dc.b    $00,$0D,$37,$38
+off_B0:
+                dc.b    $00,$0D,$37,$38
+off_B4:
+                dc.b    $00,$0D,$37,$38
+off_B8:
+                dc.b    $00,$0D,$37,$38
+off_BC:
+                dc.b    $00,$0D,$37,$38
+off_C0:
+                dc.b    $00,$0D,$37,$30
+off_C4:
+                dc.b    $00,$0D,$37,$30
+off_C8:
+                dc.b    $00,$0D,$37,$30
+off_CC:
+                dc.b    $00,$0D,$37,$30
+off_D0:
+                dc.b    $00,$0D,$37,$30
+off_D4:
+                dc.b    $00,$0D,$37,$30
+off_D8:
+                dc.b    $00,$0D,$37,$30
+off_DC:
+                dc.b    $00,$0D,$37,$30
+off_E0:
+                dc.b    $00,$0D,$37,$30
+off_E4:
+                dc.b    $00,$0D,$37,$30
+off_E8:
+                dc.b    $00,$0D,$37,$30
+off_EC:
+                dc.b    $00,$0D,$37,$30
+off_F0:
+                dc.b    $00,$0D,$37,$30,$00,$0D,$37,$30
+off_F8:
+                dc.b    $00,$0D,$37,$30
+dword_FC:
+                dc.b    $FC,$37,$00,$00
+asc_100:
+                dc.b    $53,$45,$47,$41,$20,$4D,$45,$47,$41,$20,$44,$52,$49,$56,$45,$20
+asc_110:
+                dc.b    $28,$43,$29,$53,$45,$47,$41,$20,$31,$39,$39,$33,$2E,$53,$45,$50
+asc_120:
+                dc.b    $53,$6F,$6E,$69,$63,$20,$53,$70,$69,$6E,$62,$61,$6C,$6C,$20,$20
+                dc.b    $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+                dc.b    $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+asc_150:
+                dc.b    $53,$6F,$6E,$69,$63,$20,$53,$70,$69,$6E,$62,$61,$6C,$6C,$20,$20
+                dc.b    $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+                dc.b    $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+asc_180:
+                dc.b    $47,$4D,$20,$4D,$4B,$2D,$31,$35,$33,$37,$20,$2D,$30,$30,$79,$5E
+asc_190:
+                dc.b    $4A,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+                dc.b    $00,$00,$00,$00
+dword_1A4:
+                dc.b    $00,$0F,$FF,$FF
+dword_1A8:
+                dc.b    $00,$FF,$00,$00,$00,$FF,$FF,$FF
+dword_1B0:
+                dc.b    $20,$20,$20,$20
+dword_1B4:
+                dc.b    $20,$20,$20,$20
+dword_1B8:
+                dc.b    $20,$20,$20,$20
+asc_1BC:
+                dc.b    $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+                dc.b    $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+                dc.b    $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+                dc.b    $20,$20,$20,$20
+rom_country_code:
+                dc.b    $45,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+                dc.b    $4A,$B9,$00,$A1,$00,$08,$66,$06
+loc_208:
+                dc.b    $4A,$79,$00,$A1,$00,$0C,$66,$7C
+loc_210:
+                dc.b    $4B,$FA,$00,$7C
+                else
                 dc.l $1000000
 off_4:          dc.l Application_EntryPoint         ; DATA XREF: VDP_LoadTilesetToVRAM+40↓o
                                         ; VDP_LoadCurrentLevelBGTilesToDestinationPlane+46↓o ...
@@ -196,6 +363,7 @@ PortA_OK:                               ; CODE XREF: ROM:00000206↑j
 loc_210:                                ; DATA XREF: ROM:000042E8↓o
                                         ; ROM:0001444C↓o ...
                 lea     SetupValues(pc),a5
+                endc
 
 loc_214:                                ; DATA XREF: ROM:000C2DB4↓o
                 movem.w (a5)+,d5-d7
@@ -619,7 +787,7 @@ locret_40C:                             ; CODE XREF: RegionLockout_PrintString+1
 
 ; ---------------------------------------------------------------------------
 rom_region_codes:    dc.b $4A                ; DATA XREF: ROM:loc_30C↑o
-                align $10
+                dcb.b   1,0                    ; align $10
 byte_410:       dc.b $55, $45           ; DATA XREF: ROM:00033700↓o
                                         ; ROM:00033710↓o
 rom_region_error_list:dc.w $4A                ; DATA XREF: ROM:0000039A↑o
@@ -23099,6 +23267,9 @@ dword_FFAC0:    dc.l 0                  ; DATA XREF: MainMenu_Run+E↑r
 dword_FFAC4:    dc.l 0                  ; DATA XREF: MainMenu_Run+16↑r
 dword_FFAC8:    dc.l 0                  ; DATA XREF: Application_LoadAssetsToReturnToFrontend+6↑r
 dword_FFACC:    dc.l 0                  ; DATA XREF: Application_LoadAssetsToReturnToFrontend+E↑r
+                if REGION_EU_DATA
+                dcb.b   $100000-*,$FF                   ; the EU ROM pads to 1 MB from the end of its smaller code
+                else
                 dcb.l $118,$FFFFFFFF
                 dcb.b 3,$FF
 byte_FFF33:     dc.b $FF                ; DATA XREF: ROM:0003602C↑o
@@ -23118,4 +23289,5 @@ byte_FFFFF:     dc.b $FF                ; DATA XREF: ROM:000363CC↑o
 ; end of 'ROM'
 
 
+                endc
                 END

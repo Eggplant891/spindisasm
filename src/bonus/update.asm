@@ -999,7 +999,7 @@ loc_FABD2:                              ; CODE XREF: RunUpdate_BonusStage+65Eâ†“
                 move.l  #$1130000,(s_bonus_stage_things+$2).l
                 jsr     Util_rand
                 ext.l   d0
-                addi.l  #dword_80000,d0
+                addi.l  #$80000,d0
                 move.l  d0,(s_bonus_stage_things+$E).l
                 move.l  #$FF7798,(s_bonus_stage_things+$18).l
                 move.w  ($FF5486).l,d0
@@ -1013,7 +1013,7 @@ loc_FABD2:                              ; CODE XREF: RunUpdate_BonusStage+65Eâ†“
                 move.l  #$1130000,(s_bonus_stage_things+1*$1C+$2).l
                 jsr     Util_rand
                 ext.l   d0
-                addi.l  #dword_80000,d0
+                addi.l  #$80000,d0
                 move.l  d0,(s_bonus_stage_things+1*$1C+$E).l
                 move.l  #$FF77B8,(s_bonus_stage_things+1*$1C+$18).l
                 move.w  ($FF5486).l,d0
@@ -1029,7 +1029,7 @@ loc_FACA0:                              ; CODE XREF: RunUpdate_BonusStage+6CCâ†‘
                 move.l  #$1130000,(s_bonus_stage_things+2*$1C+$2).l
                 jsr     Util_rand
                 ext.l   d0
-                addi.l  #dword_80000,d0
+                addi.l  #$80000,d0
                 move.l  d0,(s_bonus_stage_things+2*$1C+$E).l
                 move.l  #$FF77D8,(s_bonus_stage_things+2*$1C+$18).l
                 move.w  ($FF5486).l,d0
@@ -1045,7 +1045,7 @@ loc_FACF4:                              ; CODE XREF: RunUpdate_BonusStage+720â†‘
                 move.l  #$1130000,(s_bonus_stage_things+3*$1C+$2).l
                 jsr     Util_rand
                 ext.l   d0
-                addi.l  #dword_80000,d0
+                addi.l  #$80000,d0
                 move.l  d0,(s_bonus_stage_things+3*$1C+$E).l
                 move.l  #$FF77F8,(s_bonus_stage_things+3*$1C+$18).l
                 move.w  ($FF5486).l,d0
@@ -1061,7 +1061,7 @@ loc_FAD48:                              ; CODE XREF: RunUpdate_BonusStage+774â†‘
                 move.l  #$1130000,(s_bonus_stage_things+4*$1C+$2).l
                 jsr     Util_rand
                 ext.l   d0
-                addi.l  #dword_80000,d0
+                addi.l  #$80000,d0
                 move.l  d0,(s_bonus_stage_things+4*$1C+$E).l
                 move.l  #$FF7818,(s_bonus_stage_things+4*$1C+$18).l
                 move.w  ($FF5486).l,d0
@@ -2875,7 +2875,7 @@ loc_FCAEE:                              ; DATA XREF: RunUpdate_BonusStage+24E4â†
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+6*$1C+$A,a0
                 move.l  (a0,d0.w),d0
-                addi.l  #dword_60000,d0
+                addi.l  #$60000,d0
                 bra.s   loc_FCADA
 ; ---------------------------------------------------------------------------
 
@@ -2905,7 +2905,7 @@ loc_FCB52:                              ; DATA XREF: RunUpdate_BonusStage+24E6â†
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+6*$1C+$A,a0
                 move.l  (a0,d0.w),d0
-                subi.l  #dword_60000,d0
+                subi.l  #$60000,d0
                 bra.w   loc_FCADA
 ; ---------------------------------------------------------------------------
 
@@ -4567,7 +4567,7 @@ loc_FDE00:                              ; CODE XREF: RunUpdate_BonusStage+3870â†
                 clr.l   (a0,d0.w)
                 jsr     Util_rand
                 ext.l   d0
-                addi.l  #unk_70000,d0
+                addi.l  #$70000,d0
                 move.l  d0,-(sp)
                 move.w  ($FFF1F0).l,d0
                 move.w  d0,d1
@@ -4660,7 +4660,7 @@ loc_FDF46:                              ; CODE XREF: RunUpdate_BonusStage+39ACâ†
                 clr.l   (s_bonus_stage_things+$A).l
                 jsr     Util_rand
                 ext.l   d0
-                addi.l  #dword_80000,d0
+                addi.l  #$80000,d0
                 move.l  d0,(s_bonus_stage_things+$E).l
                 move.l  #$FF7798,(s_bonus_stage_things+$18).l
                 clr.w   (s_bonus_stage_things+$12).l
@@ -4895,7 +4895,7 @@ loc_FE1D6:                              ; DATA XREF: RunUpdate_BonusStage+3C3Aâ†
 ; ---------------------------------------------------------------------------
 
 loc_FE1FE:                              ; CODE XREF: RunUpdate_BonusStage+3C6Câ†‘j
-                move.l  #unk_55730,-(sp)
+                move.l  #$55730,-(sp)
                 bra.s   loc_FE26E
 ; ---------------------------------------------------------------------------
 

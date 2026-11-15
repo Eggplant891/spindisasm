@@ -4,11 +4,11 @@
                 dc.l word_2222
                 dcb.b 2,$22
                 dc.b $20
-                align $10
+                dcb.b   8,0                    ; align $10
                 dc.l $2202233, $33332222, $20000000, 0
                 dc.b   9
 a4dc24b2:       dc.b '"4DC24B2 ',0
-                align $10
+                dcb.b   5,0                    ; align $10
                 dc.b  $B
 byte_1511:      dc.b $23, $44, $33      ; DATA XREF: ROM:000122B8↓o
                 dc.b $33 ; 3
@@ -16,7 +16,7 @@ byte_1511:      dc.b $23, $44, $33      ; DATA XREF: ROM:000122B8↓o
                 dc.b $33 ; 3
                 dc.b $32
                 dcb.b 2,0
-                align $10
+                dcb.b   4,0                    ; align $10
 dword_1520:     dc.l $2344333, $33398832, $22222000, 0
                                         ; DATA XREF: ROM:0002D9E0↓o
 dword_1530:     dc.l $23333333, $33349832
@@ -24,20 +24,20 @@ dword_1530:     dc.l $23333333, $33349832
                 dcb.l 2,0
                 dc.b $46 ; F
 aCfucdi2:       dc.b 'CFUcDI2 ',0
-                align $10
+                dcb.b   6,0                    ; align $10
                 dc.b $65 ; e
 aTeutft2:       dc.b 'TeUTFT#2',0
-                align $10
+                dcb.b   6,0                    ; align $10
                 dc.b $55 ; U
 aVuuv4d:        dc.b 'VUUV4d"# ',0      ; DATA XREF: ROM:00033E2C↓o
                                         ; ROM:00033E3C↓o ...
                 dc.l off_60
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.b $51 ; Q
                 dc.b $65, $16, $55
 aV3c2:          dc.b 'V3C""2',0
                 dc.l dword_744+$12
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.b $51 ; Q
                 dc.b $15, $11, $55
 aV33:           dc.b 'V33""# ',0
@@ -47,7 +47,7 @@ dword_158C:     dc.l $75075600, $61151155, $58933222, $22232000, $76565500
                 dc.l $889B2232, $766700, $765759, $9B988888, $9B229889
                 dc.l $65655670, $655676B, $BBBBBB1B, $B22BBBBB, $56576576
                 dc.l $7777177, $B9999, $9B222232, $76517575, 0
-                dc.l unk_B9888
+                dc.l $B9888
                 dc.b $94
                 dc.b $32, $20, $22
                 dc.l $7661177, 0
@@ -67,7 +67,7 @@ byte_1615:      dc.b $23, $20, 2        ; DATA XREF: ROM:000122C8↓o
                 dc.l byte_7567
 dword_1650:     dc.l $BB104327, $2000, 0
                                         ; DATA XREF: ROM:00007E54↓o
-                dc.l unk_BBB76
+                dc.l $BBB76
                 dc.b $11
                 dc.b 5, $42, $16
 dword_1664:     dc.l $70000000, 0       ; DATA XREF: ROM:00032EEC↓o
@@ -77,7 +77,7 @@ dword_1664:     dc.l $70000000, 0       ; DATA XREF: ROM:00032EEC↓o
                 dc.b   1
                 dcb.b 2,$11
                 dc.b $10
-                dc.l byte_A8AAB
+                dc.l $A8AAB
                 dc.l $BB100000
                 dcb.l 2,0
                 dc.l $7656AA, $B1000000
@@ -132,11 +132,11 @@ word_1776:      dc.w $765               ; DATA XREF: ROM:00009CF8↓o
 dword_17FC:     dc.l $B9888943, $22200200, 0
                                         ; DATA XREF: ROM:00055414↓o
                                         ; ROM:00058DA8↓o
-                dc.l unk_76322
+                dc.l $76322
 dword_180C:     dc.l $2B999432, $23200200, 0
                                         ; DATA XREF: ROM:0005A250↓o
                                         ; ROM:0005A260↓o
-                dc.l unk_54220
+                dc.l $54220
                 dc.l $2344322, $33200000, 0
 dword_1828:     dc.l $B66700, $2432, $23200000, 0
                                         ; DATA XREF: ROM:0005A7C0↓o
@@ -145,7 +145,7 @@ dword_1828:     dc.l $B66700, $2432, $23200000, 0
                 dc.b $BB, $B1, 0
                 dc.l off_4420
                 dc.b   2
-                align 4
+                dcb.b   3,0                    ; align 4
 dword_1844:     dc.l $B, $B76BB100, $4300, $2000000, $BB, $BB761000, $64370
                                         ; DATA XREF: ROM:00056BFC↓o
                                         ; ROM:000577B4↓o
@@ -156,9 +156,9 @@ dword_1868:     dc.l $BBB10000, $653267, $10000000, $BBB, $BB100000, $655567
                                         ; ROM:00055060↓o ...
                 dc.l $B1000000, $111, $11000000, $6567B, $B1000000
                 dcb.l 2,0
-                dc.l byte_BBBBB
+                dc.l $BBBBB
                 dc.b $B1
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 2,0
 dword_18AC:     dc.l $7656AB, $10000000 ; DATA XREF: ROM:00056C58↓o
                                         ; ROM:00057A90↓o
@@ -190,9 +190,9 @@ dword_18AC:     dc.l $7656AB, $10000000 ; DATA XREF: ROM:00056C58↓o
                 dc.l off_20+2
                 dc.l $23944436, $55643464, 0
 unk_1968:       dc.b   6                ; DATA XREF: ROM:00093A68↓o
-                align 2
+                dcb.b   1,0                    ; align 2
 a32edeuvev:     dc.b '"32EdEUVEV',0
-                align 4
+                dcb.b   3,0                    ; align 4
 aUb3Fceuueu:    dc.b 'ub3""FCeUUeU',0
                 dc.b $65, 7, $50
 dword_1988:     dc.l $75632222, $12343365, $55675675, $650765, $65522222
@@ -227,7 +227,7 @@ dword_1A18:     dc.l $20000322, $22344B00
 off_1A64:       dc.l dword_1A4+3        ; DATA XREF: ROM:000C26D0↓o
                                         ; ROM:000C26E4↓o
 aVfwf:          dc.b 'vfwf`',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.l 0
 off_1A74:       dc.l dword_1A8+3        ; DATA XREF: ROM:000C27E8↓o
                                         ; ROM:000C27FC↓o
@@ -264,7 +264,7 @@ aPwegvpg:       dc.b 'pWegVpg',0
                 dc.l word_2222
 a332:           dc.b '#332 "',0         ; DATA XREF: ROM:000052E4↓o
                                         ; ROM:00007EC4↓o
-                align 4
+                dcb.b   1,0                    ; align 4
 dword_1B14:     dc.l 7, $70223244, $32334444, $32290000, 5, $67367239
                                         ; DATA XREF: ROM:000C2180↓o
                                         ; ROM:000C2194↓o ...
@@ -340,9 +340,9 @@ dword_1CF4:     dc.l $344324B3, $22000000, $2233, $43324B94, $23220000
                 dc.l $55557AB0, $200221, $23422271, $6556AB10, $202222
                 dc.l $12222766, $777AB100, $2200, $1112B77, $B5AB1000
                 dc.l $2000, $BAAB, $57110000, 0
-                dc.l byte_BAAAB
+                dc.l $BAAAB
                 dc.b $11
-                align 4
+                dcb.b   3,0                    ; align 4
 dword_1DEC:     dc.l 0                  ; DATA XREF: ROM:000343CC↓o
                 dc.l byte_11111
                 dc.l 0
@@ -378,7 +378,7 @@ unk_1F40:       dc.b   2                ; DATA XREF: ROM:off_D20F0↓o
                                         ; ROM:000D20F4↓o ...
                 dc.b $20
                 dcb.b 2,0
-                dc.l byte_BA677
+                dc.l $BA677
 aEr42:          dc.b 'er42#  ',0
 dword_1F50:     dc.l $BA6556, $17223343, $23200200, $B65555, $75999343
                 dc.l $22002200, $BA76555, $76888933, $20023200, $B065555
@@ -391,7 +391,7 @@ dword_1F50:     dc.l $BA6556, $17223343, $23200200, $B65555, $75999343
                 dc.l $39BB3333, $22220000, $223333, $988B3232
 unk_2000:       dc.b $20                ; DATA XREF: ROM:00007020↓o
                                         ; ROM:000076F0↓o ...
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l unk_22332
                 dc.b $98
                 dc.b $93
@@ -443,7 +443,7 @@ dword_2068:     dc.l $89B676AB, 2, $34246555, $8875656A, $B0000023, $43265555
                 dc.l $223320, 0
                 dc.l aEub3              ; "eUb3\""
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $2200
                 dc.l 0
                 dc.l loc_220+2
@@ -454,7 +454,7 @@ dword_2158:     dc.l $22000000, 1, $9FFF4, $FFE9180C, 0
                 dc.l 0
                 dc.l off_20+2
 a3333:          dc.b '3333"',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.l loc_232+1
                 dc.b $34 ; 4
 aDdd3:          dc.b 'DDD3 ',0          ; DATA XREF: ROM:00042120↓o
@@ -504,7 +504,7 @@ unk_22AA:       dc.b   0                ; DATA XREF: ROM:00038EE0↓o
                 dc.l 0
                 dc.l word_2222+1
 a343:           dc.b '343"',0           ; DATA XREF: ROM:00003624↓o
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 2, $22222332, $43232000, 0
                 dc.b   2
                 dc.b $23
@@ -608,7 +608,7 @@ byte_233D:      dc.b $2B, $B2, $29      ; DATA XREF: ROM:0001D92C↓o
                 dc.b $84
 aEua:           dc.b 'eUa! ',0          ; DATA XREF: ROM:0000A7D4↓o
                                         ; ROM:0000C7B4↓o ...
-                align 4
+                dcb.b   1,0                    ; align 4
 dword_2348:     dc.l $2322298, $91255865, $551161B0, $2220, $B892B56, $68885579
                                         ; DATA XREF: ROM:0000CCFC↓o
                                         ; ROM:00037F1C↓o ...
@@ -623,11 +623,11 @@ dword_2348:     dc.l $2322298, $91255865, $551161B0, $2220, $B892B56, $68885579
                 dcb.l 2,0
                 dc.b $55 ; U
 aVpevp:         dc.b 'VpeVp',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l byte_6677
 aPgwp:          dc.b 'pgwp',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 1, $BB77711B, $BB700000, 0
 dword_240C:     dc.l $1AA756, $AAB1179B, 0
                                         ; DATA XREF: ROM:00025998↓o
@@ -651,7 +651,7 @@ dword_2434:     dc.l 1, $10FFF0, $FFE8190E
                 dc.b $42 ; B
                 dc.b $20, 0, $24
                 dc.b $32 ; 2
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l $223342, $234200, 0
                 dc.l 2, $23342023, $34200000, $222, $22002233, $42233432
@@ -661,7 +661,7 @@ dword_24A0:     dc.l 2, $23444322, $22333323, $33420000, $2222223, $34432256
                 dc.l 0
                 dc.b $22 ; "
 aUub332w:       dc.b '#uUb332w',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.b $22 ; "
 a3euudc6u:      dc.b '""3eUUdC6U',0
 dword_24E8:     dc.l $223432, $23456655, $52244432, $27002222, $22223BB6
@@ -679,33 +679,33 @@ dword_24E8:     dc.l $223432, $23456655, $52244432, $27002222, $22223BB6
                 dc.b $42 ; B
                 dc.b '""""',0
                 dc.l dword_42000
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l loc_226+3
                 dc.b $B3
 aB4d3:          dc.b 'B4D3"',0
                 dc.b 'C ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l off_22329
 dword_25DC:     dc.l $89342334, $443223B9, $20000000, $233329, $88233333
                 dc.l $43333398, $20000000, $232222B, $92365843, $33485439
                 dc.l $20000000, $23222222, $23485884, $3499983B, $20000000
                 dc.l $22000022, $34899999, $36556932, 0
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $222
                 dc.b $34 ; 4
                 dc.b $96, $55, $65
 aVuvc:          dc.b 'VUVC ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l byte_2331+1
                 dc.b $34 ; 4
                 dc.b $65, $57, $15
 aQuuc:          dc.b 'QuUC ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l word_23322
                 dc.b $34 ; 4
 aUvuweuc:       dc.b 'UVuWeUC ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l byte_23222
                 dc.b $33 ; 3
                 dc.b $65
@@ -749,11 +749,11 @@ dword_26CC:     dc.l $89B2BB98, $89BB2B98, $90000000, $78, $9B122BBB, $BBB220B9
                 dc.l off_20010+1
                 dc.l $FFEEFFE1, $2010000E, $FFED0602, 0
                 dc.b $24 ; $
-                align $10
+                dcb.b   3,0                    ; align $10
                 dcb.l 3,0
                 dc.b $23 ; #
 aB:             dc.b 'B""""',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.b   4
                 dc.b $20
                 dcb.b 2,0
@@ -777,12 +777,12 @@ dword_28E0:     dc.l $9889BB20          ; DATA XREF: ROM:00055FAC↓o
                 dc.l $222122B, $BBBBB220
                 dcb.l 2,0
                 dc.b   2
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b   3
                 dc.b $22
                 dc.l $BBBB2230
                 dcb.l 2,0
-                dc.l byte_63211
+                dc.l $63211
                 dc.b $22 ; "
                 dc.b $22, $11, $23
 dword_2914:     dcb.l 2,0               ; DATA XREF: ROM:00059DA0↓o
@@ -824,7 +824,7 @@ dword_29E4:     dc.l $765706, $70222311, $58115112, 7, $76575, $72224955
                 dc.l $222122B, $BBBBB220
                 dcb.l 2,0
                 dc.b   2
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b   3
                 dc.b $22
                 dc.l $BBBB2230
@@ -835,7 +835,7 @@ dword_29E4:     dc.l $765706, $70222311, $58115112, 7, $76575, $72224955
                 dc.b $11
                 dc.b $30 ; 0
                 dcb.l 2,0
-                dc.l dword_63220
+                dc.l $63220
 off_2B0C:       dc.l loc_220+3          ; DATA XREF: ROM:0009B9A5↓o
                 dcb.l 2,0
 dword_2B18:     dc.l $752257, $11522, $50000000, 0
@@ -910,7 +910,7 @@ off_2D28:       dc.l asc_110+1          ; DATA XREF: ROM:00021DBC↓o
                 dcb.l 3,0
                 dc.l off_64+1
                 dc.b $70 ; p
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l off_20+2
                 dc.b $22 ; "
                 dcb.b 2,$22
@@ -957,11 +957,11 @@ dword_2EE0:     dcb.l 2,0               ; DATA XREF: PrintBonusStageMsg+26E↓o
                 dcb.l 2,0
                 dc.l loc_220+3
 a343_0:         dc.b '343"',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l byte_22222
                 dc.b $22 ; "
 a2c:            dc.b '""""2C# ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l loc_220+3
                 dc.b $33 ; 3
                 dc.b $44, $43, $32
@@ -970,7 +970,7 @@ a2c:            dc.b '""""2C# ',0
                 dc.l $223233, $34988423, $43290000, 0
                 dc.l byte_22233
 aV33342:        dc.b 'V33342',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l dword_2224+$10
                 dc.b $64 ; d
@@ -980,7 +980,7 @@ a4c342:         dc.b '4C342',0
                 dc.b $22 ; "
                 dc.b $22, $12, $34
 aCfd342:        dc.b 'CFd342',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.b   7
                 dc.b $75 ; u
                 dc.b $99
@@ -1129,7 +1129,7 @@ unk_3037:       dc.b $11                ; DATA XREF: ROM:000580E8↓o
                 dc.b $23, $1B, $A8
                 dc.b $10
                 dc.b 1, $10, 0
-                align $10
+                dcb.b   8,0                    ; align $10
                 dc.l $1655B5AA, $10B11000
                 dcb.l 2,0
                 dc.b $65 ; e
@@ -1187,13 +1187,13 @@ unk_3220:       dc.b $BB                ; DATA XREF: ROM:00001A28↑o
                 dc.l 0
                 dc.b   2
                 dc.b '"""""',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
 dword_325C:     dc.l 2, $23444444, $43332200, 0
                                         ; DATA XREF: ROM:0003F3A0↓o
                 dc.l loc_220+3
 aD33332:        dc.b 'D3333$2 ',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l dword_22344
 a3232ibb2:      dc.b '323"2IBB"2',0
                 dc.l word_2222
@@ -1245,11 +1245,11 @@ dword_33D0:     dc.l $2343332, $29889323, $44320000, $2222, $23222989
                 dcb.l 2,0
                 dc.b $55 ; U
 aFpwvp:         dc.b 'fpwVp',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
-                dc.l byte_66555
+                dc.l $66555
 aVu:            dc.b '`vU`',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 1, $BB77711B, $BB700000, 0
                 dc.l $1AA756, $AAB1179B, 0
                 dc.l dword_1B8+3
@@ -1275,7 +1275,7 @@ dword_3554:     dc.l $222489, $42333342, $23B00000, $222, $24889423, $33432900
                 dcb.b 2,$23
                 dc.b $84
 a33342:         dc.b '33342',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l byte_23223
                 dc.b $34 ; 4
 aDc3342:        dc.b 'DC3342',0
@@ -1399,7 +1399,7 @@ dword_3600:     dc.l $BBBBBB20, 0       ; DATA XREF: ROM:0004E81D↓o
                 dc.b $99
                 dc.b $B2
                 dcb.b 2,0
-                align 8
+                dcb.b   4,0                    ; align 8
                 dc.b $22 ; "
                 dc.b $B8, $92, $B5
                 dc.b $66 ; f
@@ -1414,13 +1414,13 @@ dword_3628:     dc.l $85755556, $8889B767, $75500000, $222B8565, $56779889
                 dc.l byte_2200
                 dc.l $222000, $11100000, 0
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $6222
                 dc.l $761100, 0
                 dc.l 7, $55567765, $56700000, 0
-                dc.l byte_76677
+                dc.l $76677
 aQgwp:          dc.b 'qgwp',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 1, $BB77711B, $BB700000, 0
                 dc.l $1AA756, $AAB1179B, 0
                 dc.l dword_1B8+3
@@ -1432,15 +1432,15 @@ aQgwp:          dc.b 'qgwp',0
                 dc.l $222333, $32234433, $22000000, 0
                 dc.b   2
 aB3dc:          dc.b '""##B3DC ',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $222
                 dc.b $24 ; $
                 dc.b $94, $23, $33
 a42:            dc.b '42# ',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l off_20+2
                 dc.b $24 ; $
                 dc.b $89, $42, $33
@@ -1454,7 +1454,7 @@ a42:            dc.b '42# ',0
                 dc.l byte_23223
                 dc.b $34 ; 4
 aD6vcB:         dc.b 'D6VC#b',0
-                dc.l dword_AB000
+                dc.l $AB000
 dword_3764:     dc.l $232223, $35634555, $64265200, $ABB100, $2322223
                 dc.l $36436567, $56475200, $ABB100, $2322213, $33336511
                 dc.l $55115200, $A1B100, $23222212, $33336511, $55115200
@@ -1474,13 +1474,13 @@ dword_3764:     dc.l $232223, $35634555, $64265200, $ABB100, $2322223
                 dc.l byte_22233
                 dc.b $33 ; 3
 a4c2:           dc.b '"4C2 ',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l $222222, $32342334, $44320000, 0
                 dc.b   2
                 dc.l word_2222
 aIb33c2:        dc.b 'IB33C"2',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 2, $22489423, $33342239, 0
                 dc.l off_20+2
                 dc.b $22 ; "
@@ -1490,7 +1490,7 @@ aIb33c2:        dc.b 'IB33C"2',0
                 dc.l 0
                 dc.l loc_220+2
 a8c4d2c:        dc.b '#8C4D2C ',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l unk_2322
                 dc.b $33 ; 3
 aDc34b6Vv:      dc.b 'DC34B6 VV',0
@@ -1510,7 +1510,7 @@ dword_3924:     dc.l $232222, $33643456, $75427525, $41711708, $232221
                 dc.l $10000000
                 dcb.l 2,0
                 dc.b $51 ; Q
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.b $67 ; g
                 dc.b $10
                 dcb.b 2,0
@@ -1520,13 +1520,13 @@ dword_3924:     dc.l $232222, $33643456, $75427525, $41711708, $232221
                 dc.l byte_22233
                 dc.b $33 ; 3
 a4c2_0:         dc.b '"4C2 ',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l $222222, $32342334, $44320000, 0
                 dc.b   2
                 dc.l word_2222
 aIb33c2_0:      dc.b 'IB33C"2',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 2, $22489423, $33342239, 0
                 dc.l off_20+2
                 dc.b $22 ; "
@@ -1556,7 +1556,7 @@ dword_3ACC:     dc.l $232222, $33643456, $75427525, $11714000, $232221
                 dc.l $11000000, $67100000, $7B110000, $6AAB1100, $AA88AB10
                 dc.l $11111110, $1000C, $FFEEFFE1, $200C0000, 0
                 dc.b $29 ; )
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l loc_220+2
                 dc.b $22 ; "
@@ -1621,7 +1621,7 @@ dword_3D00:     dc.l $712000, 0         ; DATA XREF: ROM:00063D0D↓o
                 dc.l dword_1000C
                 dc.l $FFEEFFE2, $1F0C0000, $222222, $22222000, 0
 a3d232:         dc.b '"3D2#32"',0
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b   3
                 dc.b 2
 a4d322:         dc.b '4D3$22"" ',0      ; DATA XREF: ROM:000637B5↓o
@@ -1629,7 +1629,7 @@ a4d322:         dc.b '4D3$22"" ',0      ; DATA XREF: ROM:000637B5↓o
                 dc.b   3
 aC32ib:         dc.b '#C32IB" ',0
                 dc.b   2
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b   2
                 dc.b $24
                 dc.l $33332498, $42220000, $234, $24444988, $42222000
@@ -1647,7 +1647,7 @@ aC32ib:         dc.b '#C32IB" ',0
                 dc.l $123456AA, $B0000000, 7, $1122567A
 unk_4000:       dc.b $B0                ; DATA XREF: ROM:000637CD↓o
                                         ; ROM:000C3AD8↓o ...
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 7, $5676677A, $B0000000, 0
                 dc.l $771777BA, $B0000000, 0
 dword_4020:     dc.l $BBB11BAA, $B0000000, 7, $67B17656, $B0000000, $BA
@@ -1689,7 +1689,7 @@ dword_409C:     dc.l $2342444, $49884222, $20000000, $3424322, $33483322
                 dc.l $11, $11111000, $1000C, $FFEEFFE1, $200C0000, $222222
                 dc.l $22222000, 0
 a3d232_0:       dc.b '"3D2#32"',0
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b   3
                 dc.b 2
 a4d322_0:       dc.b '4D3$22"" ',0      ; DATA XREF: ROM:00007028↓o
@@ -1697,7 +1697,7 @@ a4d322_0:       dc.b '4D3$22"" ',0      ; DATA XREF: ROM:00007028↓o
                 dc.b   3
 aC32ib_0:       dc.b '#C32IB" ',0
                 dc.b   2
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b   2
                 dc.b $24
 dword_4210:     dc.l $33332498, $42220000, $234, $24444988, $42222000
@@ -1743,7 +1743,7 @@ dword_4330:     dc.l $11                ; DATA XREF: ROM:0000DE90↓o
                 dc.l word_2222+1
                 dc.b $44 ; D
 aDbib:          dc.b 'DBIB"',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l $223333, $33332498, $42332000, 0
                 dc.b $22 ; "
@@ -1756,7 +1756,7 @@ off_43C0:       dc.l loc_220+3          ; DATA XREF: ROM:00014270↓o
                 dc.l $2233399B, $33333420, 0
                 dc.l byte_22343
 a3432B:         dc.b '#3432"#B',0
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.b   2
 aD23ec2fb2:     dc.b '#D2#3eC2fB2',0
                 dc.l loc_220+3
@@ -1790,7 +1790,7 @@ dword_4470:     dc.l $B, $223B9885, $75556700, 0
                 dc.b $21 ; !
                 dc.b $3B, $98, $8B
                 dc.l $7667000, 0
-                dc.l dword_BA8B0
+                dc.l $BA8B0
                 dc.l $243BBB2
                 dcb.l 2,0
                 dc.l $BAAAB0, $332211, $30000000, 0
@@ -1799,7 +1799,7 @@ dword_4470:     dc.l $B, $223B9885, $75556700, 0
                 dc.l $320001, $23000000, 0
                 dc.b $B5
 aEtd2:          dc.b '[etD2',0
-                align 4
+                dcb.b   1,0                    ; align 4
 dword_44E8:     dc.l $12300000, $B, $A7617612, $22200000, $1760000, $BA
                 dc.l $BB771767, 0
                 dc.b   7
@@ -1816,7 +1816,7 @@ dword_4548:     dc.l $1BBB11, $B1100000 ; DATA XREF: ROM:00014C44↓o
                 dcb.l 2,0
                 dc.l byte_1B1B1
 unk_455C:       dc.b $10                ; DATA XREF: ROM:00013A98↓o
-                align $10
+                dcb.b   3,0                    ; align $10
 dword_4560:     dcb.l 2,0               ; DATA XREF: ROM:0002893C↓o
                 dc.l dword_1100+$10
                 dc.l dword_AAB0
@@ -1882,7 +1882,7 @@ dword_46FC:     dc.l $1B, $BB71B66A, $B0000000, 0
                 dc.l word_2222+1
                 dc.b $42 ; B
 a9b32:          dc.b '9B32"',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l $223333, $32489424, $43320000, 0
                 dc.b   2
@@ -1893,13 +1893,13 @@ a9b32:          dc.b '9B32"',0
                 dc.b $32 ; 2
                 dc.b $9B, $B3, $33
 a343_1:         dc.b '343 ',0
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l byte_22322
 a34323:         dc.b '3432"#3 ',0
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.b   2
 aD3ec2fb2p:     dc.b '#D"3eC2fB2p',0
-                align $10
+                dcb.b   3,0                    ; align $10
 a433fc6ub:      dc.b '#43"3FC6Ub',$27,'`',0
                 dc.l loc_220+2
                 dcb.b 3,$22
@@ -1926,7 +1926,7 @@ a433fc6ub:      dc.b '#43"3FC6Ub',$27,'`',0
                 dcb.l 2,0
                 dc.l byte_11111
                 dc.b $10
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l 2, $12FFEC, $FFE11F10, $CFFEE, $B040000, 0
                 dc.l word_2222
@@ -1952,7 +1952,7 @@ a433fc6ub:      dc.b '#43"3FC6Ub',$27,'`',0
                 dc.b $9B
                 dc.b $B6
                 dcb.b 2,0
-                dc.l word_65556
+                dc.l $65556
                 dc.l $2002B23B, $99B1111B, $B5670000, $75767, $2223B9
                 dc.l $88B2BBB9, $96760000, $770, $2212398, $89B20000, $7170000
                 dc.l 0
@@ -1980,7 +1980,7 @@ word_4AF6:      dc.w 0                  ; DATA XREF: Player_LaunchVertically+32�
                 dc.l 0
                 dc.l dword_1B8+3
                 dc.b $11
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 2,0
                 dc.l dword_1B0+1
                 dcb.l 3,0
@@ -1996,9 +1996,9 @@ word_4AF6:      dc.w 0                  ; DATA XREF: Player_LaunchVertically+32�
                 dc.l dword_22224
                 dc.b $22 ; "
                 dc.b $22, $20, 2
-                align $10
+                dcb.b   8,0                    ; align $10
 aB9b32:         dc.b '"#B9B32"',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l off_20+2
                 dc.l $33333248, $94244332, 0
                 dc.l loc_220+2
@@ -2139,7 +2139,7 @@ unk_4E20:       dc.b $76 ; v            ; DATA XREF: ROM:000D2104↓o
                 dc.l $223412, $2333B988, $88889120, 2, $22234321, $2222B988
                 dc.l $8889B000, 0
                 dc.l $222222, $43322B96, $557B0000, 0
-                dc.l unk_B9224
+                dc.l $B9224
 dword_4FFC:     dc.l $3B8B1675, $55560000, 0
                                         ; DATA XREF: ROM:00006E00↓o
                                         ; ROM:0001062C↓o
@@ -2440,7 +2440,7 @@ dword_51C0:     dc.l $3B986558, $81600000, 2, $34122333, $B9888888, $91200000
                 dc.b $56 ; V
                 dc.b $75
                 dcb.b 2,0
-                dc.l unk_BBB00
+                dc.l $BBB00
                 dc.l $43220000, $166, $7B550000, $BAB564, $32000000, $177
                 dc.l $BA660000, $B5B6573, $20000000, $1B, $AA770000, $B55B7672
                 dc.l 0
@@ -2451,7 +2451,7 @@ dword_51C0:     dc.l $3B986558, $81600000, 2, $34122333, $B9888888, $91200000
                 dcb.l 2,0
                 dc.l dword_1B38+$79
                 dc.b $10
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 2,0
                 dc.l a332+4             ; " \""
                 dcb.l 3,0
@@ -2466,15 +2466,15 @@ off_5310:       dc.l dword_7000         ; DATA XREF: ROM:00024114↓o
                 dc.l $1000, 1, $10FFEE, $FFE1200E, $222, $22222222, 0
                 dc.l off_20+2
 a32D3:          dc.b '#32#D3"',0
-                align 8
+                dcb.b   4,0                    ; align 8
                 dc.b   2
 aB3dc_0:        dc.b '""##B3DC ',0
                 dc.l off_20
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.b   2
                 dc.b $22, $24, $94
 a342_0:         dc.b '#342# ',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l off_20+2
                 dc.b $24 ; $
                 dc.b $89, $42, $33
@@ -2517,12 +2517,12 @@ dword_5514:     dc.l $222333, $32234433, $22000000, $222, $22232342, $33444320
                                         ; DATA XREF: ROM:0001A9B8↓o
                 dc.l 0
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $222
                 dc.b $24 ; $
                 dc.b $94, $23, $33
 a42_0:          dc.b '42# ',0
-                align $10
+                dcb.b   3,0                    ; align $10
 dword_5540:     dc.l $222489, $42333342, $23900000, $222, $24889444, $42432900
                                         ; DATA XREF: ROM:00014648↓o
                                         ; ROM:0001CD80↓o ...
@@ -2539,7 +2539,7 @@ aD6vcB_0:       dc.b 'D6VC#b',0         ; DATA XREF: ROM:0001ABAC↓o
                 dc.l off_20+3
                 dc.b $22 ; "
 a5ceubR:        dc.b '#5cEUb&R',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.b   2
                 dc.b $32 ; 2
                 dc.b $22 ; "
@@ -2699,7 +2699,7 @@ off_5600:       dc.l off_20+2           ; DATA XREF: ROM:00004B2C↑o
 dword_564C:     dc.l $71320122          ; DATA XREF: ROM:0001F944↓o
                 dcb.l 2,0
                 dc.b   2
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b   1
                 dc.b $32
 dword_565C:     dc.l $122000            ; DATA XREF: ROM:0001E55C↓o
@@ -2708,7 +2708,7 @@ dword_565C:     dc.l $122000            ; DATA XREF: ROM:0001E55C↓o
                 dc.b $67 ; g
                 dc.b $32, 0, 1
                 dc.b $65 ; e
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l 0
                 dc.l word_5566
                 dc.b $70 ; p
@@ -2735,17 +2735,17 @@ dword_5694:     dc.l $711BB66B, $BBB11110, $1A, $A756AAB1, $177B1111, $10000000
                 dc.l 2, $23333333, $33220000, 0
                 dc.b   2
 a4dddd3:        dc.b '#4DDDD3 ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l aEub3+1            ; "Ub3\""
 unk_5700:       dc.b $44 ; D            ; DATA XREF: ROM:00023BFC↓o
 aCcfdc2:        dc.b 'CCFdC2',0
                 dc.l off_20+2
                 dc.b $33 ; 3
 aC3344fd2:      dc.b 'C3344fD2',0       ; DATA XREF: ROM:off_124F8↓o
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.b   2
 a3333cfudc:     dc.b '#3333CFUdC ',0
-                align 2
+                dcb.b   1,0                    ; align 2
 a333334eutc:    dc.b '"333334EUTC ',0
                 dc.b 2
 a33333ceutc:    dc.b '#33333CEUTC ',0
@@ -2759,7 +2759,7 @@ a2333334fudc:   dc.b '"2333334FUdC ',0
                 dc.l $23333333, $33222000, $2322, $22223233, $23232222
                 dc.l 0
                 dc.b '#2"""""""',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l loc_232+1
                 dc.b $22 ; "
                 dc.b '""""" ',0
@@ -2767,22 +2767,22 @@ a2333334fudc:   dc.b '"2333334FUdC ',0
                 dc.l $223222, $22222220
                 dcb.l 2,0
                 dc.b '"""" ',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.l 0
                 dc.l dword_1000C
                 dc.l $FFF6FFEC, $150E0000, 0
                 dc.b $22 ; "
                 dc.b '""" ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l 0
                 dc.l $223333, $33333220, 0
                 dc.l dword_2224+$F
                 dc.b $34 ; 4
 aDddc2:         dc.b 'DDDC2',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l off_20+2
 a34334fd3:      dc.b '34334FD3 ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.b   2
 a3333cfdc:      dc.b '#3333CFdC ',0
                 dc.l dword_2224+$F
@@ -2812,11 +2812,11 @@ dword_5938:     dc.l $FFF6FFEB, $160E0000, 0
                                         ; DATA XREF: ROM:00014014↓o
                 dc.b   2
                 dc.b '""""',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l 0
                 dc.l byte_22333
 a333_0:         dc.b '333"',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l loc_220+3
 a3333d3:        dc.b '3333D3 ',0
                 dc.l 0
@@ -2825,7 +2825,7 @@ off_5976:       dc.l off_20+2           ; DATA XREF: ROM:00035874↓o
 a333344fd2:     dc.b '333344fD2',0
                 dc.l loc_220+3
 a3333cfudc_0:   dc.b '3333CFUdC ',0
-                align 4
+                dcb.b   1,0                    ; align 4
 a333334eutc_0:  dc.b '"333334EUTC ',0   ; DATA XREF: ROM:00014101↓o
                                         ; ROM:00017F84↓o ...
                 dc.b 2, $23, $33
@@ -2853,10 +2853,10 @@ a2333334fudc_0: dc.b '"2333334FUdC ',0  ; DATA XREF: ROM:0001845C↓o
                 dc.l 0
                 dc.l off_20+2
 a33332:         dc.b '33332 ',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
 a3333cc2:       dc.b '"3333CC2',0
-                align 4
+                dcb.b   3,0                    ; align 4
 dword_5AA8:     dc.l $223333, $33333444, $44332000, $223, $33433333, $43466443
                 dc.l $20000000, $22334433, $33343465, $56443200, $22324
                 dc.l $43333333, $44555544, $32000002, $22443333, $33343455
@@ -2870,10 +2870,10 @@ dword_5AA8:     dc.l $223333, $33333444, $44332000, $223, $33433333, $43466443
                 dc.l byte_22322
                 dc.b $22 ; "
                 dc.b '""" ',0
-                align 8
+                dcb.b   6,0                    ; align 8
                 dc.b $22 ; "
                 dc.b '"""""',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l off_20+2
                 dc.b $22 ; "
@@ -2891,17 +2891,17 @@ dword_5BBC:     dc.l 2, $23333333, $33220000, 0
                                         ; ROM:00018574↓o
                 dc.b   2
 a4dddd3_0:      dc.b '#4DDDD3 ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l aEub3+1            ; "Ub3\""
                 dc.b $44 ; D
 aCcddc2:        dc.b 'CCDDC2',0
                 dc.l off_20+2
                 dc.b $33 ; 3
 aDc344fd2:      dc.b 'DC344fD2',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.b   2
 a4d33cfudc:     dc.b '#4D33CFUdC ',0
-                align 2
+                dcb.b   1,0                    ; align 2
 a3dc334eutc:    dc.b '"3DC334EUTC ',0
                 dc.b 2
 a4d333ceutc:    dc.b '#4D333CEUTC ',0
@@ -2915,7 +2915,7 @@ a24d3334fudc:   dc.b '"24D3334FUdC ',0
                 dc.l $23333333, $33222000, $2322, $22223233, $23232222
                 dc.l 0
                 dc.b '#2"""""""',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l loc_232+1
                 dc.b $22 ; "
                 dc.b '""""" ',0
@@ -2923,23 +2923,23 @@ a24d3334fudc:   dc.b '"24D3334FUdC ',0
                 dc.l $223222, $22222220
                 dcb.l 2,0
                 dc.b '"""" ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l 0
                 dc.l dword_1000C
                 dc.l $FFF6FFEC, $150E0000, 0
                 dc.b $22 ; "
                 dc.b '""" ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l 0
                 dc.l $223333, $33333220, 0
                 dc.l dword_2224+$F
                 dc.b $44 ; D
 aDddc2_0:       dc.b 'DDDC2',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l off_20+2
                 dc.b $33 ; 3
 aDdddfd3:       dc.b 'DDDDFD3 ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.b   2
 a4dcccfdc:      dc.b '#4DCCCFdC ',0
                 dc.l dword_2224+$F
@@ -2967,7 +2967,7 @@ aD3333devd2:    dc.b 'D3333DeVD2',0
                 dc.l $222222, $22000000, 0
                 dc.l off_10008
                 dc.l $FFF2FFF8, $90E0000, 0
-                dc.l unk_55550
+                dc.l $55550
                 dcb.l 2,0
                 dc.l aCcCc+4            ; "c>"
                 dc.b $55 ; U
@@ -2976,13 +2976,13 @@ aD3333devd2:    dc.b 'D3333DeVD2',0
                 dcb.l 2,0
                 dc.b $55 ; U
 aUuup:          dc.b 'UUUP',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l 0
-                dc.l byte_55555
+                dc.l $55555
                 dc.l $55555000, 0
                 dc.l off_54+1
 aUuuuu:         dc.b 'UUUUU',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.l off_54+1
                 dc.b $55 ; U
 aUuuuuu:        dc.b 'UUUUUU',0
@@ -3000,7 +3000,7 @@ aUuuuuu:        dc.b 'UUUUUU',0
                 dc.l 5, $55555555, $55000000, 0
                 dc.l aCcCc+4            ; "c>"
 aUuuuu_0:       dc.b 'UUUUU',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.l 0
                 dc.l $555555, $55555555, $55500000, $5500, $5555555, $55555555
                 dc.l $55500000, $5555, $5555555, $55555555, $55550000
@@ -3018,7 +3018,7 @@ aUuuuu_0:       dc.b 'UUUUU',0
                 dc.b   5
                 dc.b $55, 0, $55
                 dcb.l 2,0
-                dc.l unk_55000
+                dc.l $55000
                 dc.l $55550000
                 dcb.l 2,0
                 dc.b   5
@@ -3029,7 +3029,7 @@ aUuuuu_0:       dc.b 'UUUUU',0
                 dcb.l 2,0
                 dc.b $55 ; U
 aUuup_0:        dc.b 'UUUP',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l dword_5050+5
                 dc.l $50005555, $55555500, 0
                 dc.l $5555555, $55555555, $55000000, 5, $55555555, $55555550
@@ -3054,18 +3054,18 @@ dword_6000:     dc.l $55000000, $55555, $55555555, $55555550, $55, $55550005
                 dc.l $55550555
                 dcb.l 2,0
 aUuuuup:        dc.b 'UUUUUP',0         ; DATA XREF: ROM:off_391A1↓o
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l dword_5540+$15
 aUuup_1:        dc.b 'UUUP',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
 aUuuuuu_0:      dc.b 'UUUUUU',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l dword_5540+$15
 aUuuu:          dc.b 'UUUU',0
-                align 8
+                dcb.b   7,0                    ; align 8
 dword_60B8:     dc.l $5555555, $55550000, 0
                                         ; DATA XREF: ROM:000259B8↓o
                                         ; ROM:000259C8↓o ...
@@ -3082,7 +3082,7 @@ dword_60B8:     dc.l $5555555, $55550000, 0
                 dc.b $50
                 dcb.b 2,0
                 dc.b $55 ; U
-                align $10
+                dcb.b   3,0                    ; align $10
                 dcb.l 2,0
                 dc.b $55 ; U
                 dc.b $50, $55, 5
@@ -3093,7 +3093,7 @@ dword_60B8:     dc.l $5555555, $55550000, 0
                 dc.l aCcCc+4            ; "c>"
                 dc.l $5000000
                 dcb.l 2,0
-                dc.l dword_55500
+                dc.l $55500
                 dcb.l 3,0
                 dc.l $555500, $5550000
                 dcb.l 2,0
@@ -3111,7 +3111,7 @@ dword_61A8:     dcb.l 3,0               ; DATA XREF: sub_FA588:loc_FE242↓o
                 dc.b $55 ; U
                 dc.b $55, 0, $55
                 dc.b $50 ; P
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l 5, $55555005, $55000000, 0
                 dc.l 5, $55505555, $55000000, 0
@@ -3131,7 +3131,7 @@ aUuuuuuu:       dc.b 'UUUUUUU',0
                 dcb.b 2,0
 word_6222:      dc.w $55                ; DATA XREF: ROM:000023D4↑o
 aUuuuuuuup:     dc.b 'UUUUUUUUP',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.l 0
                 dc.b   5
 aUuup_2:        dc.b 'UUUP',0
@@ -3148,10 +3148,10 @@ aUuuuuuu_0:     dc.b 'UUUUUUU',0
                 dc.l off_54+1
                 dc.b $50 ; P
                 dc.l dword_54D4+$2C
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l unk_550
-                dc.l byte_50005
+                dc.l $50005
                 dc.l $50000000, 0
                 dc.l unk_550
                 dc.l $550000
@@ -3160,7 +3160,7 @@ aUuuuuuu_0:     dc.b 'UUUUUUU',0
                 dc.l unk_550
                 dcb.l 2,0
                 dc.l aCcCc+4            ; "c>"
-                dc.l unk_50500
+                dc.l $50500
                 dcb.l 2,0
                 dc.l dword_5540+$15
                 dc.l $50500000
@@ -3181,7 +3181,7 @@ dword_62FC:     dc.l $5500005, $550     ; DATA XREF: ROM:0002604C↓o
                 dc.l $55000555, $55550000
                 dcb.l 2,0
                 dc.b   5
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $505
                 dc.l $55555505, $50000555, $55000000, $55, $50005555, $55005555
                 dc.l $55555500, $2000D, $FFF4FFDB, $200CFFFC, $FFFB0604
@@ -3191,7 +3191,7 @@ dword_62FC:     dc.l $5500005, $550     ; DATA XREF: ROM:0002604C↓o
                 dc.l $222222
                 dcb.l 2,0
 a4dc:           dc.b '"4DC"',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.l off_20+2
                 dc.b $33 ; 3
 aC34c:          dc.b 'C34C ',0
@@ -3213,7 +3213,7 @@ dword_63BC:     dc.l $44333222, $22231000, $22398, $8B332466, $71147610
                 dc.l 0
                 dc.l dword_3170+$A1
                 dc.b $10
-                align $10
+                dcb.b   7,0                    ; align $10
                 dc.l $BAB52111
                 dcb.l 2,0
                 dc.l $BAA65110
@@ -3455,7 +3455,7 @@ byte_6677:      dc.b $20                ; DATA XREF: ROM:000023F0↑o
                 dc.l off_54+1
                 dc.b $66 ; f
 aPwvp:          dc.b 'pwVp',0
-                align 4
+                dcb.b   2,0                    ; align 4
 dword_6698:     dc.l 0                  ; DATA XREF: ROM:000171BC↓o
                 dc.l $655560, $76556000, 0
                 dc.l dword_1B8+3
@@ -3481,16 +3481,16 @@ off_66C4:       dc.l unk_1BBA6          ; DATA XREF: ROM:0001F190↓o
                 dcb.l 2,0
                 dc.l word_2222
 a333_1:         dc.b '333" ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dcb.l 2,0
 a3dd2:          dc.b '"3DD2 ',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dcb.b 3,0
 off_6723:       dc.l dword_2224+$F      ; DATA XREF: ROM:00003CFC↑o
                                         ; ROM:0000CD2C↓o
 a3b2:           dc.b '3B2 ',0
-                align $10
+                dcb.b   4,0                    ; align $10
                 dc.b $22 ; "
                 dc.b $22
 a22:            dc.b '"""""#$22',0      ; DATA XREF: ROM:0000549C↑o
@@ -3500,23 +3500,23 @@ dword_6740:     dc.l $223334, $44332332, $49424322, $32000000, $2223, $33323324
                 dc.l 0
                 dc.b $22 ; "
 a5c333c:        dc.b '#5c333C ',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.l 0
                 dc.b   2
 aFcd33c:        dc.b '#FCD33C ',0
                 dc.l byte_22222
                 dc.b $22 ; "
 aD4fc3c:        dc.b '""#D4fC3C ',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.b   2
 a3323fut33:     dc.b '#332#3FUT33 ',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.l byte_22333
                 dc.b $21 ; !
 a9fuv2:         dc.b '"9FUV#2 ',0
                 dc.w $76
                 dc.b $67 ; g
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b $22 ; "
                 dc.b $22
                 dc.l $21229846, $55571212, $765, $5656BB22, $22128886
@@ -3559,7 +3559,7 @@ dword_686C:     dc.l $B1B10000, 0       ; DATA XREF: ROM:0001A14C↓o
                 dc.l 2, $33344432, $20000000, 2, $22222000, $22333343
                 dc.l $32200000, 0
 a3222:          dc.b '"32"""#$22',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l $223444, $33233249, $42432232, 0
                 dc.l aEub3              ; "eUb3\""
@@ -3585,7 +3585,7 @@ byte_6999:      dc.b $20, 0, 2          ; DATA XREF: ROM:00032DCC↓o
 aFcd33c_0:      dc.b 'FCD33C ',0
                 dc.l loc_220+3
 a2D4fc3c:       dc.b '2"!#D4fC3C ',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l $2333331, $23334655, $54333320, 0
                 dc.l $223321, $22394655, $56233220, 0
                 dc.l byte_22222
@@ -3627,11 +3627,11 @@ a2D4fc3c:       dc.b '2"!#D4fC3C ',0
                 dcb.l 2,0
                 dc.l loc_220+3
 a343_2:         dc.b '343"',0
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l byte_22222
                 dc.b $22 ; "
 a2c_0:          dc.b '""""2C# ',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.l loc_220+3
                 dc.b $33 ; 3
                 dc.b $44, $43, $32
@@ -3640,7 +3640,7 @@ a2c_0:          dc.b '""""2C# ',0
                 dc.l $223233, $34988423, $43290000, 0
                 dc.l byte_22233
 aV33342_0:      dc.b 'V33342',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l dword_2224+$10
                 dc.b $64 ; d
@@ -3650,7 +3650,7 @@ a4c342_0:       dc.b '4C342',0
                 dc.b $22 ; "
                 dc.b $22, $12, $34
 aCfd342_0:      dc.b 'CFd342',0         ; DATA XREF: ROM:0002F10C↓o
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.b   7
                 dc.b $75 ; u
                 dc.b $99
@@ -3847,16 +3847,16 @@ dword_6CD4:     dc.l $FFFAFFF3, $E080000, $66000000, $65, $55600600, $655
                 dc.l $4FFFA, $FFF70906, $55, $550, $560000, $5600000, 0
                 dc.l dword_4FFC+4
                 dc.b   5
-                align $10
+                dcb.b   11,0                   ; align $10
                 dc.b   5
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l $560000, $50000, 2, $12FFD8, $FFC91F10, $FFF8FFCC
                 dc.l $10040000, 0
                 dc.l off_20+2
                 dc.b $22 ; "
 aB_0:           dc.b '""B  ',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l dword_22234
                 dc.b $44 ; D
@@ -3875,19 +3875,19 @@ aB_0:           dc.b '""B  ',0
                 dc.l $233399B3, $32230000, 0
                 dc.l $223432, $33334333, $36620000, 0
 a4c36t3et:      dc.b '"4C"36T3eT',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l off_20+2
                 dc.b $33 ; 3
 aC334d3ev:      dc.b 'C3"34d3eV',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l loc_220+2
                 dc.b $22 ; "
 a33d3eu:        dc.b '"""33D3eU',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l off_20+2
 a3333eu:        dc.b '3333EU',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
 dword_6EE8:     dc.l $222222, $233333B9, $86550000, $22, $22234421, $22333B98
                                         ; DATA XREF: ROM:0001F3C4↓o
@@ -3933,7 +3933,7 @@ dword_6EE8:     dc.l $222222, $233333B9, $86550000, $22, $22234421, $22333B98
                 dc.b $1B
                 dc.b $10
                 dcb.b 2,0
-                align $10
+                dcb.b   8,0                    ; align $10
 dword_7000:     dc.l 0                  ; DATA XREF: ROM:00001AD4↑o
                                         ; ROM:00005308↑o ...
                 dc.b $1B
@@ -3941,7 +3941,7 @@ dword_7000:     dc.l 0                  ; DATA XREF: ROM:00001AD4↑o
                 dcb.b 2,0
                 dcb.l 3,0
                 dc.b $11
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 2,0
                 dc.l unk_2000
                 dc.l dword_3170+$90
@@ -3965,7 +3965,7 @@ dword_7048:     dc.l $656789B6, $5756B775, $65677575, $55708565, $5670B676
                 dc.l off_20+2
 a4dc_0:         dc.b '4DC"',0
                 dc.l a312+3             ; "$2"
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l dword_2224+$F
 aC34c_0:        dc.b 'C34C ',0
                 dc.b   7
@@ -3995,7 +3995,7 @@ dword_7108:     dc.l $54333655, $5888B986, $23, $32222323, $64333346, $888B98B7
                 dc.b $32 ; 2
                 dc.b $23, $33, $38
                 dc.b $8B
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l 0
                 dc.l byte_2331+1
                 dc.l $223333B8, $9B000000, 0
@@ -4043,7 +4043,7 @@ dword_71FC:     dcb.l 3,0               ; DATA XREF: ROM:0000AC14↓o
                 dcb.l 2,0
                 dc.l unk_6567
                 dc.b $70 ; p
-                align $10
+                dcb.b   3,0                    ; align $10
                 dcb.l 2,0
                 dc.b $57 ; W
                 dc.b $55, $67, 0
@@ -4085,7 +4085,7 @@ dword_739C:     dc.l $64333243, $33889000, $2422, $33364333, $33344498
                 dc.l $BB71B700, 0
                 dc.b $1B
 aEvafp:         dc.b 'eVafp',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l dword_1B4+2
                 dc.b $55 ; U
                 dc.b $6B, $1B, $BB
@@ -4113,23 +4113,23 @@ unk_7500:       dc.b   0                ; DATA XREF: ROM:0000F574↓o
                 dc.b   0
                 dc.l off_B8+3
                 dc.b $10
-                align $10
+                dcb.b   3,0                    ; align $10
                 dcb.l 2,0
                 dc.l off_B8+2
                 dc.b $10
-                align $10
+                dcb.b   3,0                    ; align $10
                 dcb.l 2,0
                 dc.l off_B8+2
                 dc.b $B1
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.b $60 ; `
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l off_B8+3
                 dc.b $B1
                 dc.b $11, 0, 7
                 dc.b $50 ; P
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l off_74+2
                 dc.l $7B110006, $56667700
@@ -4164,7 +4164,7 @@ dword_7580:     dc.l $77777698, $B0000000, $766, $70650000, $11BB9, $8B000000
 a312:           dc.b '31"$2',0          ; DATA XREF: ROM:0000709D↑o
                                         ; ROM:0001BBC4↓o
                 dc.b $20
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 2, $32489B22, $33222002, $33200000, 0
                 dc.b $22 ; "
                 dc.b $48, $93, $23
@@ -4185,23 +4185,23 @@ dword_7698:     dc.l $2200000, 0        ; DATA XREF: ROM:00032DDC↓o
 off_7700:       dc.l dword_1A8+3        ; DATA XREF: ROM:00004B3C↑o
                                         ; ROM:0000A74C↓o ...
                 dc.b $10
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $1BAA
                 dc.b $B0
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $1BAA
                 dc.b $B0
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $BAAA
                 dc.b $B0
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $77AA
                 dc.b $B0
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b $66 ; f
                 dc.b $6A
                 dc.b $B0
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $B556
                 dc.l $B000BA55, $60006AA5, $500056AA, $B00056AA, $B0000BBB
                 dc.l 2, $11FFFA, $FFB81F10, $1AFFC5, $8020000
@@ -4363,7 +4363,7 @@ unk_7803:       dc.b   0                ; DATA XREF: ROM:0009770D↓o
                 dc.b $21 ; !
                 dc.b $12, $33, $32
                 dc.b $20
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l unk_22332
                 dc.b $65 ; e
                 dc.b $55, $64, $93
@@ -4389,7 +4389,7 @@ dword_78C4:     dc.l $56932243, $66565673, $23333222, $665, $65232236
                 dc.l off_20+2
                 dc.b $22 ; "
                 dc.b '""""  ',0
-                align $10
+                dcb.b   12,0                   ; align $10
                 dc.b ' ',0
                 dc.l dword_1000C
                 dc.w $FFFC
@@ -4402,9 +4402,9 @@ dword_78C4:     dc.l $56932243, $66565673, $23333222, $665, $65232236
                 dc.l loc_232+1
                 dc.b $44 ; D
 aDdddc:         dc.b 'DDDDC ',0
-                align 8
+                dcb.b   4,0                    ; align 8
 a4c334dd2:      dc.b '#4C334DD2',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l byte_23343
 a333cfdc:       dc.b '333CFdC ',0
                 dc.l loc_232+1
@@ -4413,7 +4413,7 @@ a33334evd0:     dc.b '33334eVD0',0
 a3333duud2_0:   dc.b '3333DUUD2',0
                 dc.l a34euc32           ; "34eUC32"
 a33344uudc:     dc.b '33344UUDC',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.b   2
 a33333devdc:    dc.b '"33333DeVDC ',0
                 dc.b   2
@@ -4437,7 +4437,7 @@ a33333432:      dc.b '"33333432',0
 a333333:        dc.b '""333333 ',0
                 dc.l off_20+3
                 dc.b '"""3###"',0
-                align 8
+                dcb.b   4,0                    ; align 8
                 dc.l $2322222, $22323232, $20000000, $23, $22222222, $22220000
                 dc.l 0
                 dc.l byte_22222
@@ -4450,10 +4450,10 @@ a333333:        dc.b '""333333 ',0
                 dc.l 0
                 dc.l off_20+2
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $234
                 dc.b $20
-                align $10
+                dcb.b   3,0                    ; align $10
 off_7AB0:       dc.l word_2222+1        ; DATA XREF: ROM:0000D250↓o
 dword_7AB4:     dc.l $42200023, $42020000, 2, $34320023, $43202000, $222200
                 dc.l $23432023, $34202200, $23320, $23342223, $33323200
@@ -4486,13 +4486,13 @@ dword_7BD8:     dc.l $24B94232, $20000000, $2222, $22323B98, $33443200
                 dc.l $20022, $12342227, $16556AB1, 2, $2222122, $22766777
                 dc.l $AB100000, $220, $1112B7, $7B5AB100, 0
                 dc.b   2
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l $BAAB571, $10000000, 0
                 dc.l unk_BAAA
                 dc.b $B1
                 dc.b $10
                 dcb.b 2,0
-                align $10
+                dcb.b   8,0                    ; align $10
                 dc.b $11
                 dc.b $11, $10, 0
                 dc.l 0
@@ -4502,13 +4502,13 @@ dword_7CFC:     dc.l $FFF6FFB6, $20100000, $22222222, $22222000
                 dcb.l 2,0
                 dc.l byte_22223
 a332_0:         dc.b '332"',0
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l 0
                 dc.l 2, $23344443, $22000000
                 dcb.l 2,0
                 dc.b   2
 a343_3:         dc.b '#343"',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 2, $22222222, $22222232, $43232000, 0
                 dc.b   2
                 dc.b $23, $33, $44
@@ -4546,21 +4546,21 @@ dword_7DA8:     dc.l $12344346, $64333432, $775, $99889333, $12333465
                 dc.b $B5
                 dc.b $AA, $10, $B1
                 dc.b $10
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l 0
                 dc.l unk_656B
                 dc.b $55 ; U
                 dc.b $AB, $1B, $B1
                 dc.b $10
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l 0
-                dc.l word_766BA
+                dc.l $766BA
                 dc.l $56B1BA11, $10000000, 0
-                dc.l word_77BAA
+                dc.l $77BAA
                 dc.b $67 ; g
                 dc.b $1B, $AB, $11
                 dc.b $10
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l 0
                 dc.l byte_1AA9+1
                 dc.l $717BB111
@@ -4581,12 +4581,12 @@ dword_7DA8:     dc.l $12344346, $64333432, $775, $99889333, $12333465
                 dc.l 1, $11100000
                 dcb.l 3,0
                 dc.b $11
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l 1, $8FFF6, $FFCB0F10, 0
                 dc.l loc_220+2
                 dc.b $22 ; "
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 2,0
                 dc.l aEua+3             ; "! "
                 dc.b $44 ; D
@@ -4606,12 +4606,12 @@ dword_7F30:     dc.l $22224BB, $BB323443, $2232B000, $22, $23444239, $8B333334
                 dc.l $10000000, $1000C, $FFF6FFC5, $15100000, 0
 unk_800C:       dc.b   2                ; DATA XREF: ROM:00056B08↓o
                 dc.b '"""""',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l 2, $23444444, $43332200, 0
                 dc.l loc_220+3
 aD33332_0:      dc.b 'D3333$2 ',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l dword_22344
 a3232ibb2_0:    dc.b '323"2IBB"2',0
                 dc.l word_2222
@@ -4653,7 +4653,7 @@ byte_8109:      dc.b $27, $26, $55      ; DATA XREF: ROM:0005750C↓o
                 dc.l $222222, $22222000, 0
                 dc.l dword_2224+$F
 aD232:          dc.b 'D2#32"',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 2, $34443324, $32322222, $20000002, $32234333, $32494222
                 dc.l $20000200, $93224, $33332498, $42220000, 0
                 dc.l $92342444, $49884222, $20000000, $342, $43223348
@@ -4872,9 +4872,9 @@ unk_8289:       dc.b $15                ; DATA XREF: ROM:0003310C↓o
                 dc.b   0
                 dc.b   0
                 dc.b   0
-                dc.l byte_77657
+                dc.l $77657
                 dc.b $B0
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $7125
                 dc.b $67 ; g
                 dc.b $A1
@@ -4882,7 +4882,7 @@ unk_8289:       dc.b $15                ; DATA XREF: ROM:0003310C↓o
                 dc.l 1, $777BAB00, $766677A1, 0
                 dc.l dword_1B38+$7F
                 dc.b $56 ; V
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $777
                 dc.l $7BA10000, 0
                 dc.l $1776AAB0, $1BBAA1, 0
@@ -4904,10 +4904,10 @@ dword_8338:     dc.l $75600000          ; DATA XREF: ROM:00033034↓o
                 dc.b $60
                 dcb.b 2,0
                 dcb.l 2,0
-                dc.l byte_75567
+                dc.l $75567
                 dc.l $56770000
                 dcb.l 2,0
-                dc.l byte_76567
+                dc.l $76567
                 dc.l $77167000
                 dcb.l 2,0
                 dc.l dword_7768+$D
@@ -4928,21 +4928,21 @@ dword_8338:     dc.l $75600000          ; DATA XREF: ROM:00033034↓o
                 dcb.l 2,0
                 dc.b   2
 aDc3423:        dc.b 'DC342#3 ',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.l 0
                 dc.b   2
 aEc33c42:       dc.b 'EC33C"42',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.l 0
                 dc.b $23 ; #
 aF33342C:       dc.b 'F33342#C ',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
 a3333c42:       dc.b '#333"3C#42',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
 a333243b:       dc.b '#3332#4"3B',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l $23333333, $43223432, $13342000, 0
                 dc.l $23333333, $34322332, $12332000, 0
@@ -4951,7 +4951,7 @@ a3333c22:       dc.b '"3333C"22# ',0
                 dc.b   2
 a32342:         dc.b '#3234!2 # ',0
                 dc.b $BB
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.b  $B
                 dc.b $22, $23, $32
                 dc.l $23342123, $20022000, $BAB00000, $B922222, $12332234
@@ -4975,9 +4975,9 @@ a32342:         dc.b '#3234!2 # ',0
                 dc.b $60
                 dcb.b 2,0
                 dc.l 0
-                dc.l byte_75567
+                dc.l $75567
                 dc.l $56770000, 0
-                dc.l byte_76567
+                dc.l $76567
                 dc.l $77167000, 0
                 dc.l dword_7768+$D
                 dc.b $51 ; Q
@@ -4997,15 +4997,15 @@ a32342:         dc.b '#3234!2 # ',0
                 dc.l $2323443, $33323322, 0
                 dc.b   2
 aDc34c3:        dc.b 'DC34C#3"',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.b   2
 aEc33423c:      dc.b 'EC33423C ',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.b $23 ; #
 aF3333b42:      dc.b 'F3333B#42',0
-                align 4
+                dcb.b   1,0                    ; align 4
 a33343b:        dc.b '#333"#4#3B',0
-                align $10
+                dcb.b   1,0                    ; align $10
 a333332C:       dc.b '#3333"32#C ',0
 dword_860C:     dc.l $23333333, $44322233, $12342000, $23333333, $33431223
                 dc.l $22233200, $22333333, $33342122, $32023200, $2233332
@@ -5043,12 +5043,12 @@ dword_877C:     dc.l 7, $65677716, $70000000, 0
                 dc.l $77755117, $77000000, 0
                 dc.b   7
 aFwew:          dc.b 'fWeW',0
-                align $10
+                dcb.b   2,0                    ; align $10
                 dc.l 0
                 dc.b $76 ; v
                 dc.b $17, $67, $65
                 dc.b $67 ; g
-                align 4
+                dcb.b   3,0                    ; align 4
 dword_87AC:     dc.l 7, $66111177, $70000000, $27, $67711766, $70200000
                 dc.l $232, $77222222, $72320000, $233, $22344443, $22320000
                 dc.l $232, $34433332, $23222200, $244, $43333443, $32334320
@@ -5080,7 +5080,7 @@ word_8916:      dc.w $AA                ; DATA XREF: ROM:00007040↑o
                 dc.b $AA
                 dc.b $70
                 dcb.b 2,0
-                dc.l word_7AAAA
+                dc.l $7AAAA
                 dc.l dword_1B8+3
 dword_8924:     dc.l $AA000000, $AABB, $100001BB, $B5000000, $5BBB, $100001BB
                 dc.l $B6000000, $6BBB, $100001BB, $BA000000, $ABBB, $100001BB
@@ -5088,7 +5088,7 @@ dword_8924:     dc.l $AA000000, $AABB, $100001BB, $B5000000, $5BBB, $100001BB
                 dc.l $BBB00000, $BBBBB, $1000001B, $BB000000, $BBB1, 1
                 dc.l $BB000000, $BB10, 0
                 dc.b $10
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l asc_100            ; "SEGA GENESIS    "
 dword_8998:     dc.l 2, $12FFF6, $FFD1200C, $FFF4FFF1, $100C0000, $75
                                         ; DATA XREF: ROM:00015CCC↓o
@@ -5096,16 +5096,16 @@ dword_8998:     dc.l 2, $12FFF6, $FFD1200C, $FFF4FFF1, $100C0000, $75
                 dc.l $60000000, 0
 off_89B8:       dc.l off_54+1           ; DATA XREF: ROM:00016A34↓o
                 dc.b $60 ; `
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l 0
                 dc.b   7
 aUgvw:          dc.b 'UgVw',0
-                align $10
+                dcb.b   6,0                    ; align $10
                 dc.b   7
                 dc.b $65, $67, $77
                 dc.l $16700000, 0
                 dc.l $777551, $17770000, 0
-                dc.l byte_76657
+                dc.l $76657
                 dc.b $65 ; e
                 dc.b $57
                 dcb.b 2,0
@@ -5129,7 +5129,7 @@ a3d230:         dc.b '#3D"230',0
                 dc.l 0
 a33b2:          dc.b '#33B""2',0        ; DATA XREF: ROM:0002C698↓o
                                         ; ROM:0002C9F0↓o
-                align 8
+                dcb.b   4,0                    ; align 8
 dword_8B08:     dc.l $22332232, $21022200, 0
                                         ; DATA XREF: ROM:0002C6E0↓o
                                         ; ROM:0002EC6C↓o
@@ -5145,7 +5145,7 @@ dword_8B08:     dc.l $22332232, $21022200, 0
                 dc.l $BBA00000, $ABBBB, $100001BB, $BBB00000, $BBBBB, $1000001B
                 dc.l $BB000000, $BBB1, 1, $BB000000, $BB10, 0
                 dc.b $10
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l asc_100            ; "SEGA GENESIS    "
                 dc.l 2, $10FFD8, $FFC91810, $FFF8FFCC, $10060000, 2, $22222222
                 dc.l $22222242, $20200000, 0
@@ -5164,16 +5164,16 @@ dword_8B08:     dc.l $22332232, $21022200, 0
                 dc.l $33340000, $222, $22222232, $233399B3, $32230000
                 dc.l $22, $33444432, $33334333, $36620000, 0
 a3336t3et:      dc.b '"33"36T3eT',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l $223322, $33346433, $65560000, 0
                 dc.l word_2222
 a33d3eu_0:      dc.b '33D3eU',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l off_20+2
 a3333eu_0:      dc.b '3333EU',0         ; DATA XREF: ROM:0003002C↓o
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l off_20+2
                 dc.b $22 ; "
                 dcb.b 3,$22
@@ -5203,9 +5203,9 @@ word_8CCA:      dc.w $BBB               ; DATA XREF: ROM:off_30018↓o
                 dc.l off_74+3
                 dcb.l 2,0
                 dc.l unk_2000
-                align $10
+                dcb.b   4,0                    ; align $10
                 dc.b $32 ; 2
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l a4d322_0+8         ; " "
                 dc.l 0
                 dc.b $34 ; 4
@@ -5213,7 +5213,7 @@ word_8CCA:      dc.w $BBB               ; DATA XREF: ROM:off_30018↓o
                 dcb.b 2,0
                 dc.l unk_2320
                 dc.b $65 ; e
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.b $42 ; B
                 dc.b $20, $65, $50
                 dc.l dword_1100+$20
@@ -5302,7 +5302,7 @@ dword_8FF4:     dc.l $1BAB0000, $BAAB100, $1AB0000, $1BA1000, $1BB0000
                 dcb.l 3,0
                 dc.l off_64+1
                 dc.b $50 ; P
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 2,0
                 dc.l off_74+2
                 dc.b $57 ; W
@@ -5351,7 +5351,7 @@ dword_90A8:     dc.l $11100000, 2, $23444432, $20000777, $65570000, $223
                 dcb.l 2,0
                 dc.b   2
 a3dc4:          dc.b '"3DC4',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l 2, $22222334, $30234000
                 dcb.l 2,0
@@ -5400,7 +5400,7 @@ dword_9220:     dc.l 2, $34002266, $AA5A0000
                 dc.l off_20+3
                 dc.b $44 ; D
 aDc30:          dc.b 'DC3"""0',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l loc_232
 dword_93CC:     dc.l $3988B332, $4666717B, $61000000, $243, $23993333
                 dc.l $65551169, $11000000, $2343, $223B3443, $36556158
@@ -5422,7 +5422,7 @@ dword_943C:     dc.l $34323333, $339811B0, 0
                 dc.l $32002222, $343BBB00, 0
                 dc.l byte_2331+1
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $2322
                 dc.l $333329B0, 0
                 dc.l unk_22220
@@ -5441,14 +5441,14 @@ off_94CC:       dc.l off_20+3           ; DATA XREF: ROM:000141F0↓o
                 dcb.l 2,0
                 dc.l word_2222
                 dc.b '"""4',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 2,0
                 dc.l a34euc32           ; "34eUC32"
                 dc.l $40000000
                 dcb.l 2,0
                 dc.l loc_232
                 dc.b $34 ; 4
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 2,0
                 dc.l off_20+3
                 dc.l $23400000
@@ -5461,7 +5461,7 @@ dword_9520:     dc.l 2, $62346600, $77B26, $57B7000B, $BA556BA5, $BAB66
                 dcb.l 2,0
                 dc.l off_54+1
                 dc.b $60 ; `
-                align $10
+                dcb.b   3,0                    ; align $10
                 dcb.l 2,0
 dword_95A8:     dc.l $556756, $77000000 ; DATA XREF: ROM:off_B9A8↓o
                 dcb.l 2,0
@@ -5473,28 +5473,28 @@ dword_95A8:     dc.l $556756, $77000000 ; DATA XREF: ROM:off_B9A8↓o
                 dcb.b 2,$22
                 dc.b $20
                 dc.l $2320000, 0
-                dc.l word_75562
+                dc.l $75562
 aDd22:          dc.b '#DD2#2',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
-                dc.l byte_76223
+                dc.l $76223
 a233d22:        dc.b '233D22',0         ; DATA XREF: ROM:0001E480↓o
                                         ; ROM:0001EC00↓o
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l byte_22333
                 dc.b $23 ; #
 aD33c2:         dc.b 'D33C2',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l $234332, $34333333, $33320000, 0
                 dc.l $2343322, $43333333, $33332000, 0
                 dc.b   2
 aC33333:        dc.b 'C3$3"#333 ',0
-                align 8
+                dcb.b   4,0                    ; align 8
                 dc.b $23 ; #
 aC3234c3:       dc.b 'C"32#34C3 ',0
-                align 8
+                dcb.b   4,0                    ; align 8
 dword_9658:     dc.l $24321233, $22344345, $43332000, 2, $33221232, $23433336
                                         ; DATA XREF: ROM:00025B20↓o
                 dc.l $43332000, 2, $32002122, $24333333, $33322000, $22
@@ -5509,7 +5509,7 @@ dword_9658:     dc.l $24321233, $22344345, $43332000, 2, $33221232, $23433336
                 dc.l 0
                 dc.l off_20+3
 a23234:         dc.b '23234 ',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l loc_232+1
 a2C330:         dc.b '"2$C330',0
@@ -5520,7 +5520,7 @@ a2C330:         dc.b '"2$C330',0
                 dc.b   2
 a22_0:          dc.b '"2$2',0
 a35:            dc.b '"35`',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 2, $22222222, $22000022, $567A0000, 0
                 dc.l 2, $23400000, $67BA0000
                 dcb.l 2,0
@@ -5531,7 +5531,7 @@ a35:            dc.b '"35`',0
                 dcb.l 2,0
 dword_9770:     dc.l $236560, $10000    ; DATA XREF: ROM:0001DFE4↓o
                 dcb.l 2,0
-                dc.l byte_65677
+                dc.l $65677
 dword_9784:     dc.l 5, $6BAA1000, $71AA1, $BB000000, $11BBBBB, $1B, $BBBB0000
                                         ; DATA XREF: ROM:00019FB4↓o
                                         ; ROM:00019FC8↓o ...
@@ -5579,9 +5579,9 @@ dword_9934:     dc.l $12, $B7655000     ; DATA XREF: ROM:00013E74↓o
                 dc.l asc_120+$B         ; "all                                  "
                 dc.b $AA
 byte_9955:      dc.b $AA, $A5, $50      ; DATA XREF: ROM:00013010↓o
-                align $10
+                dcb.b   8,0                    ; align $10
                 dc.l $7121BBAA, $65AA0000, 0
-                dc.l byte_76655
+                dc.l $76655
 dword_9970:     dc.l $11BB76AA, $A0000000, 7, $77660011, $1BBA88AB, 0
 dword_9988:     dc.l $BBB777, $70000111, $11110000, $BAA, $767A9B00
                                         ; DATA XREF: ROM:0001A498↓o
@@ -5611,7 +5611,7 @@ dword_99D4:     dc.l $222333, $32234433, $22000000, $2222223, $23423344
                 dc.l $221223, $32271260, 0
                 dc.b   2
 aVep:           dc.b '"!"!veP',0
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l $11, $10777660, 0
 dword_9ADC:     dc.l 1, $2BBB777B, $B0000000, 1, $BAA767AA, $AABB0000
                 dc.l $1B, $BBB67BBB, $BAAAABB0, $11711, $11111111, $11111110
@@ -5622,11 +5622,11 @@ byte_9B19:      dc.b $BA, $77, $76      ; DATA XREF: ROM:0000A8C4↓o
                 dc.l $1BBB11, $10000000, 0
                 dc.l byte_1BBBB
                 dc.b $70 ; p
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l dword_1B38+$7E
                 dc.b $6B ; k
-                align 8
+                dcb.b   7,0                    ; align 8
                 dc.l $176AAB0, $1B, $BAAAB000, $11111, $10000001, $10FFEA
                 dc.l $FFE12010, $222, $22222222
                 dcb.l 2,0
@@ -5635,7 +5635,7 @@ byte_9B19:      dc.b $BA, $77, $76      ; DATA XREF: ROM:0000A8C4↓o
 aB3dc0:         dc.b '""##B3DC 0',0
                 dc.l 0
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
 word_9B96:      dc.w $222               ; DATA XREF: ROM:00017ED0↓o
                                         ; ROM:00018514↓o
                 dc.b $24 ; $
@@ -5667,7 +5667,7 @@ aD6vc2:         dc.b 'D6VC#2',0
                 dc.b $20, 0, $11
                 dc.l $33B98715, $55B98B00, 0
                 dc.b $22 ; "
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $221
                 dc.b $23 ; #
                 dc.b $98, $88, $55
@@ -5700,7 +5700,7 @@ aD6vc2:         dc.b 'D6VC#2',0
                 dc.b   0
                 dc.b   0
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $7227
                 dc.l $60000123, $56110000, 0
                 dc.l dword_7758+$D
@@ -5725,19 +5725,19 @@ aD6vc2:         dc.b 'D6VC#2',0
                 dc.l $EFFE8, $1102000E, $FFF90102
                 dcb.l 2,0
                 dc.b $20
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 3,0
                 dc.b $20
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 2,0
                 dc.l unk_20002
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $200
                 dcb.l 2,0
                 dc.l unk_20002
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $200
                 dcb.l 2,0
                 dc.l $220023, $20002200
@@ -5757,7 +5757,7 @@ a3d22:          dc.b '"#3D22',0
                 dcb.b 2,0
                 dc.l 0
 aB34b:          dc.b '#B#34B# $ ',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l $29B34234, $44432222, $43200000, 0
                 dc.l $29893423, $34443223, $B9200000, 0
@@ -5938,7 +5938,7 @@ aB34b:          dc.b '#B#34B# $ ',0
                 dc.l $110000, $77006700, $70005560, $77705670, $77000000
                 dc.l 0
                 dc.b $B1
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $B100
 dword_9FF8:     dcb.l 2,$B100B100       ; DATA XREF: ROM:0000E98C↓o
                                         ; ROM:00022D40↓o ...
@@ -5946,7 +5946,7 @@ dword_9FF8:     dcb.l 2,$B100B100       ; DATA XREF: ROM:0000E98C↓o
                 dc.l $EFFEF, $A02000E, $FFF90302, 0
                 dcb.b 2,0
                 dc.l off_20
-                align 4
+                dcb.b   2,0                    ; align 4
                 dcb.l 3,0
                 dc.l $200000
                 dcb.l 2,0
@@ -5972,14 +5972,14 @@ dword_A088:     dc.l $33200232          ; DATA XREF: ROM:0002C728↓o
                 dc.b $33 ; 3
 a422:           dc.b '"42"2',0
                 dc.b ' ',0
-                align $10
+                dcb.b   1,0                    ; align $10
 dword_A0B0:     dc.l 0                  ; DATA XREF: ROM:0000F2A8↓o
                 dc.b $24 ; $
                 dc.b $22, $33, $32
                 dc.l $34332232, $2200000, 0
                 dc.b $23 ; #
 aB34c2:         dc.b 'B#34C"2$ ',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l $29B34234, $44443222, $43200000, 0
                 dc.l $29893423, $34443323, $B9200000, 0
@@ -5987,7 +5987,7 @@ aB34c2:         dc.b 'B#34C"2$ ',0
                 dc.l $2B923655, $63334664, $39200000, 0
                 dc.b   2
 aEut4uv:        dc.b '#eUT4UV; ',0
-                align $10
+                dcb.b   1,0                    ; align $10
 dword_A120:     dc.l 0                  ; DATA XREF: ROM:000219D8↓o
                 dc.l $2345555, $56355555, $32000000, 0
                 dc.l $2345555, $55555555, $43200000, 0
@@ -6291,7 +6291,7 @@ unk_A245:       dc.b $55 ; U            ; DATA XREF: ROM:000A17E0↓o
                 dc.b   2
                 dc.b $20, 2, $22
 aD:             dc.b '"D""""" ',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l $2222333, $24942444, $43322000, 0
                 dc.b  $B
                 dc.b $23, $34, $42
@@ -6301,7 +6301,7 @@ aD:             dc.b '"D""""" ',0
                 dc.b $98
                 dc.b $89, $22, $32
                 dc.b $20
-                align 8
+                dcb.b   7,0                    ; align 8
                 dc.l $23343333, $B9892222, 0
                 dc.l 2, $33433333, $3BB92322, $22200000, 2, $33324663
                 dc.l $33433323, $34322000, 7, $23246563, $34563322, $33443200
@@ -6346,12 +6346,12 @@ aD:             dc.b '"D""""" ',0
 aC334v32:       dc.b 'C334V32! ',0
                 dc.l off_30+3
 aC6c4d322:      dc.b 'C6c4d32"2',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.b $33 ; 3
 aBec3c333:      dc.b 'BEc3C3!#33 ',0
-                align 2
+                dcb.b   1,0                    ; align 2
 a32ev333:       dc.b '32EV333!""" ',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l $22326556, $33B33312, $22222000, $7621, $1155899B
                 dc.l $21122120, 0
                 dc.b   5
@@ -6399,7 +6399,7 @@ dword_A55C:     dc.l $776700            ; DATA XREF: ROM:0000D034↓o
 dword_A600:     dcb.l 2,0               ; DATA XREF: ROM:0000D030↓o
                 dc.l aEua+3             ; "! "
                 dc.b $22 ; "
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $222
                 dc.b $22 ; "
                 dc.b $20
@@ -6410,7 +6410,7 @@ dword_A600:     dcb.l 2,0               ; DATA XREF: ROM:0000D030↓o
                 dc.b $23 ; #
                 dc.b $44, $89, $32
 a32:            dc.b '3"2 ',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l aEua+3             ; "! "
 dword_A650:     dc.l $88932332, $22222342, $20000002, $344498B9, $33332212
                 dc.l $34332200, $23444, $BBB46433, $22233322, $2332, $34433334
@@ -6450,21 +6450,21 @@ dword_A650:     dc.l $88932332, $22222342, $20000002, $344498B9, $33332212
                 dc.l $10007771, 2, $FFFF2, $FFCE200C, $FFF2FFEE, $20C0000
                 dc.l 0
                 dc.b $22 ; "
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l 2, $32000000, 0
                 dc.l off_20+3
                 dc.b $32 ; 2
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l off_24
                 dc.b $32 ; 2
                 dc.l $200
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l loc_234
                 dc.b $32 ; 2
                 dc.l byte_2200
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l loc_234
                 dc.l $32000232, 0
                 dc.l aEua+2             ; "a! "
@@ -6475,7 +6475,7 @@ dword_A650:     dc.l $88932332, $22222342, $20000002, $344498B9, $33332212
                 dc.l 0
                 dc.l off_23453
 a32_0:          dc.b '32!"',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.b $32 ; 2
                 dc.b 2, $46, $44
                 dc.l $32933212, $200000, $32233443, $29823321, $2300000
@@ -6485,7 +6485,7 @@ a32_0:          dc.b '32!"',0
                 dc.l $2555235, $55634333, $21000000, $2555565, $55563982
                 dc.l $10000000, $651755, $17578889, $10000000, $251155
                 dc.l $11588889, $10000000, $B5586, $5588889B, 0
-                dc.l dword_B8888
+                dc.l $B8888
                 dc.l $888889B0, 0
                 dc.l byte_B871
                 dc.l $88889B00, 0
@@ -6494,23 +6494,23 @@ a32_0:          dc.b '32!"',0
                 dc.b $9B, $B0, 0
                 dcb.l 4,0
                 dc.l dword_968+$48
-                dc.l unk_B9000
+                dc.l $B9000
                 dc.l 0
                 dc.l byte_9B19+2
                 dc.l $99BBB900, 0
-                dc.l byte_BB10B
+                dc.l $BB10B
                 dc.l $99B00B00, $77, $670B0000, $BB000076, $70000755, $56000000
                 dc.l $766, $57000555, $67000000, $65, $56000656, $70000000
                 dc.l $65, $51000177, $10000000, $16, $61000011, 0
                 dc.l 1, $10000001, $10FFF2, $FFD61D0E, 0
                 dc.l off_20+3
-                align $10
+                dcb.b   12,0                   ; align $10
                 dc.b   2
                 dc.b $34, $30, 0
                 dcb.l 2,0
                 dc.l loc_242+1
                 dc.b $20
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 2,0
                 dc.b $22 ; "
                 dc.b $43, $20, 0
@@ -6568,7 +6568,7 @@ byte_AABB:      dc.b 0                  ; DATA XREF: ROM:00009300↑o
 unk_AB00:       dc.b $33 ; 3            ; DATA XREF: ROM:0000D24C↓o
                                         ; ROM:00034E78↓o
 aCR:            dc.b 'C"',$27,'r ',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.b   6
                 dc.b $66, $71, 0
                 dc.l 3, $3432222B, $77B00000, $111000, $34, $23322222
@@ -6608,7 +6608,7 @@ off_ABBC:       dc.l off_10008+1        ; DATA XREF: ROM:0001DDD0↓o
                 dcb.l 7,0
                 dc.l dword_71FC+4
                 dcb.l 2,0
-                dc.l off_77700
+                dc.l $77700
                 dcb.l 2,0
                 dc.l $227720
                 dcb.l 2,0
@@ -6622,7 +6622,7 @@ off_ABBC:       dc.l off_10008+1        ; DATA XREF: ROM:0001DDD0↓o
                 dc.l $3432BB20, 0
                 dc.l loc_220+2
 a432:           dc.b '432 ',0
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l word_2222
                 dc.l $33332200, 0
                 dc.l byte_22222
@@ -6632,7 +6632,7 @@ a432:           dc.b '432 ',0
                 dc.l $222233, $22000000, 0
                 dc.b $22 ; "
                 dc.b '"3" ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l loc_220+2
                 dc.b $20
                 dcb.b 2,$22
@@ -6651,7 +6651,7 @@ a432:           dc.b '432 ',0
                 dc.b $BB
                 dc.b $43, $1B, $BB
                 dc.b $BB
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.b $17
                 dc.b $65, 0, 2
                 dc.l $32222222, $122B9888, $89BB0000, $1770000, $23322221
@@ -6690,7 +6690,7 @@ a432:           dc.b '432 ',0
                 dc.b $22 ; "
                 dc.b 2, $20, 0
                 dc.b '3"""" ',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.b   2
                 dcb.b 2,$22
@@ -6731,40 +6731,40 @@ a432:           dc.b '432 ',0
                 dcb.l 2,0
                 dc.b $20
                 dc.l $320
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $4320
                 dcb.l 2,0
                 dc.l off_20+3
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $4322
                 dcb.l 2,0
                 dc.b $20
                 dc.l unk_2322
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $4332
                 dcb.l 2,0
                 dc.b $20
                 dc.l word_2432
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $3432
                 dc.b $20
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.b $22 ; "
                 dc.l dword_2434+$F
                 dc.b ' $3 ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l 0
                 dc.b $23 ; #
                 dc.b $20, 0, $24
 aC3:            dc.b 'C #3"',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l 0
                 dc.b $23 ; #
                 dc.b $22, 0, $23
                 dc.b 'C"!#"',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l 0
                 dc.l $24322223, $22233211, $11200000, 0
                 dc.b $23 ; #
@@ -6773,7 +6773,7 @@ aC3:            dc.b 'C #3"',0
                 dc.l $23333333, $31120000, 0
                 dc.b   2
 aC2233332:      dc.b 'C223333"2',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
 dword_AFFC:     dc.l $2343322, $23464333, $B9BB0000, 0
                                         ; DATA XREF: ROM:0000C090↓o
@@ -6792,7 +6792,7 @@ dword_AFFC:     dc.l $2343322, $23464333, $B9BB0000, 0
 dword_B070:     dc.l $33324651, $1188890B, $110000, $23, $33333222, $6581B0BB
                 dc.l $7661000, 2, $33333333, $211B0000, $6557000, 0
 aC32a:          dc.b 'C"32a`',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.b   7
                 dc.b $55, $61, 0
 dword_B0AC:     dc.l 4, $22B23226, $5500B000, $757000, 2, $2B000022, $BB000
@@ -6826,7 +6826,7 @@ dword_B110:     dc.l 6, $56700000       ; DATA XREF: ROM:0002ECAC↓o
                 dc.l $322000, $2200000, 0
                 dc.l off_40+2
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $320
                 dcb.l 2,0
                 dc.l $432000, $23300000, 0
@@ -6843,17 +6843,17 @@ a22_1:          dc.b '$2"#2 ',0
                 dc.l 0
                 dc.l loc_220+3
                 dc.b '3"#$"',0
-                align 8
+                dcb.b   6,0                    ; align 8
                 dc.l $2333322, $22422220, 0
                 dc.l dword_2224+$F
 a33:            dc.b '33$)" ',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l $22333333, $3299B322, 0
                 dc.l dword_2224+$F
                 dc.l $4433399B, $23322000, 0
 a4fc33:         dc.b '"4fC3"3" ',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.l dword_2224+$10
                 dc.b $44 ; D
                 dc.b $43, $32, $27
@@ -6876,14 +6876,14 @@ dword_B22C:     dc.l $2334433, $32777299, $B2000000, $233, $43333265, $6B99B200
                 dc.l byte_1100B
                 dc.l asc_150+$15        ; "                           "
                 dc.b $57 ; W
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l dword_AE4+$1C
                 dc.l $BB00000, $1766700, $110, 0
                 dc.l $17, $71000000, $1677100, 0
                 dc.l off_10000
                 dc.l dword_598+$BD
                 dc.b $67 ; g
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 2,0
                 dc.b   6
                 dc.b $56, $77, 0
@@ -7061,10 +7061,10 @@ aUt333:         dc.b 'uT333" ',0        ; DATA XREF: ROM:00031860↓o
                 dc.b $66 ; f
                 dc.b $55, $57, $BB
                 dc.b $B0
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l dword_1B8+2
                 dc.b $A0
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $1666
                 dc.l $71B00000, 0
                 dc.b   1
@@ -7114,15 +7114,15 @@ dword_B47C:     dc.l 2, $20000222, $22222200, $B11, 9, $22022344, $44322222
                 dc.l $FFCD0904, 0
                 dc.l dword_6000
                 dcb.l 3,0
-                dc.l dword_75600
-                align $10
+                dc.l $75600
+                dcb.b   12,0                   ; align $10
                 dc.l $75075602, $20000222, $22222200, 0
                 dc.b $76 ; v
                 dc.b $56, $55, 9
                 dc.b $22
 byte_B655:      dc.b 2, $23, $33        ; DATA XREF: ROM:00007264↑o
 a32_1:          dc.b '32""',0
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.b   7
                 dc.b $6B, $11, $60
                 dc.l $92234444, $33234423, 0
@@ -7196,7 +7196,7 @@ dword_B8EC:     dc.l $9B121B9B, $99B77222, $30000000, $20022B8, $B11221B9
                 dcb.l 2,0
 off_B988:       dc.l off_98+1           ; DATA XREF: ROM:0000C004↓o
                 dc.b $B0
-                align $10
+                dcb.b   3,0                    ; align $10
                 dcb.l 2,0
 off_B998:       dc.l dword_968+$23      ; DATA XREF: ROM:0002B9C0↓o
                                         ; ROM:0000CFD4↓o ...
@@ -7212,7 +7212,7 @@ dword_B9D4:     dc.l 9, $85588B00, $985558, $9B000998, $8589B000, $9988889B
                 dc.l $9998, $89B00000, $99999B00, 0
                 dc.b $B0
                 dc.l dword_AE4+$CC
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $70B9
                 dc.l $B0007BAB, $100000B1, 0
                 dc.l $B00000, $BA1000BA, $A100BB8B, $1100BAB1, $1000BB11
@@ -7254,7 +7254,7 @@ aD3ec2fb2we:    dc.b 'D"3eC2fB2we',0    ; DATA XREF: ROM:0001BCD8↓o
                                         ; ROM:0001BCF8↓o
                 dc.l aEub3+1            ; "Ub3\""
 a33fc6ubW:      dc.b '3"3FC6Ub!',$1B,'w',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.b   2
                 dcb.b 3,$22
                 dc.l $22333443, $36551161, $B9B00000, $22220000, $2333333
@@ -7291,9 +7291,9 @@ dword_BB90:     dc.l $99755557, $11BBAA57
 dword_BBA0:     dc.l $BB765577, $BAAB71 ; DATA XREF: ROM:0000D258↓o
                                         ; ROM:0000FD44↓o ...
                 dcb.l 2,0
-off_BBB0:       dc.l off_77770          ; DATA XREF: ROM:0002F9F4↓o
+off_BBB0:       dc.l $77770          ; DATA XREF: ROM:0002F9F4↓o
                                         ; ROM:000375B4↓o ...
-                dc.l byte_BBB11
+                dc.l $BBB11
                 dc.b 0
 byte_BBB9:      dcb.b 3,0               ; DATA XREF: ROM:0000B3EC↑o
                                         ; ROM:00010550↓o ...
@@ -7302,18 +7302,18 @@ dword_BBBC:     dc.l 0                  ; DATA XREF: ROM:0001F200↓o
                 dc.l unk_99B0
                 dc.l dword_1100+$11
 dword_BBC8:     dcb.l 2,0               ; DATA XREF: ROM:0001DDEC↓o
-                dc.l dword_B88B0
+                dc.l $B88B0
                 dcb.l 3,0
 dword_BBE0:     dc.l $B988B0            ; DATA XREF: ROM:0002E980↓o
                                         ; ROM:0002E98C↓o ...
                 dcb.l 3,0
                 dc.b  $B
                 dc.b $98, $88, $B0
-                align $10
+                dcb.b   12,0                   ; align $10
                 dc.b  $B
                 dcb.b 2,$88
                 dc.b $B0
-                align $10
+                dcb.b   12,0                   ; align $10
                 dc.l $B98889B0
                 dcb.l 3,0
                 dc.b $B8
@@ -7364,7 +7364,7 @@ dword_BD58:     dc.l $B89570, 2, $321233B9, $88888811, $2B8977B, $23, $422122B9
                 dc.l $BB76557B, $200, $22000212, $2BBB9888, $99B767B8
                 dc.l 0
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $211
                 dc.b $12
                 dc.b $2B
@@ -7419,7 +7419,7 @@ dword_BEAC:     dc.l $33324894, $24433200, $6600000, $22222, $22229889
                 dcb.l 3,0
                 dc.l $BA7771
                 dcb.l 3,0
-                dc.l byte_BB9B1
+                dc.l $BB9B1
 dword_BFE8:     dcb.l 3,0               ; DATA XREF: ROM:0002BBC0↓o
                 dc.l dword_B884+$17
 dword_BFF8:     dcb.l 3,0               ; DATA XREF: ROM:0001E7A8↓o
@@ -7444,20 +7444,20 @@ dword_BFF8:     dcb.l 3,0               ; DATA XREF: ROM:0001E7A8↓o
                 dc.l byte_B000B
                 dc.l byte_B000B
                 dc.l dword_AFFC+4
-                dc.l dword_BB000
+                dc.l $BB000
                 dc.b $70 ; p
                 dc.b $B9, $B0, 0
                 dc.l $7BAB1000, $B10000, $B0, $BA10, $BAA100, $BB8B1100
                 dc.l $BAB11000, $BB110000, $11100000, $11000000, $10000000
                 dcb.l 2,0
                 dc.b $B0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.b $B0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.b $9B
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.b $8B
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.b $89
                 dc.b $B0
                 dcb.b 2,0
@@ -7543,7 +7543,7 @@ aUuuuuuuu_0:    dc.b 'UUUUUUUU',0
                 dc.b $9B, $32, $22
                 dc.b $33 ; 3
 aD32:           dc.b 'D3"$2',0
-                align $10
+                dcb.b   5,0                    ; align $10
                 dc.l $2989334, $33343432, $3B920000, 0
                 dc.b   2
                 dc.b $98, $82, $34
@@ -7580,7 +7580,7 @@ aD32:           dc.b 'D3"$2',0
                 dc.l 1, $11000000
                 dcb.l 2,0
                 dc.b $70 ; p
-                align 2
+                dcb.b   1,0                    ; align 2
 aPwegvpg_0:     dc.b 'pWegVpg',0
                 dc.b $55 ; U
                 dc.b $60
@@ -7592,7 +7592,7 @@ aPwegvpg_0:     dc.b 'pWegVpg',0
                 dc.l $22333333, $22020000, 0
                 dc.l unk_22324
 aC4dc:          dc.b 'C#4DC"',0         ; DATA XREF: ROM:00014638↓o
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l $233323, $99423332, $34330000, 0
                 dc.b   2
@@ -7628,12 +7628,12 @@ dword_C5F4:     dc.l $5533B985, $58880000, $22, $27655555, $57B2B988, $88880000
                 dc.l byte_BB9+2
                 dc.b $B1
                 dc.l off_BBB0+1
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l byte_BB9+2
                 dc.b $10
                 dc.l dword_BB04+$C
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l dword_AE4+$CD
                 dc.l $11
@@ -7641,15 +7641,15 @@ dword_C5F4:     dc.l $5533B985, $58880000, $22, $27655555, $57B2B988, $88880000
                 dc.l asc_110            ; "(C)SEGA 1993.SEP"
                 dcb.l 3,0
                 dc.l unk_2000
-                align $10
+                dcb.b   4,0                    ; align $10
                 dc.b $20
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l dword_8FF4+$C
                 dc.l 0
                 dc.b $20
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l dword_3170+$90
-                align 8
+                dcb.b   4,0                    ; align 8
                 dc.b $33 ; 3
                 dc.b $20
                 dcb.b 2,0
@@ -7659,7 +7659,7 @@ dword_C5F4:     dc.l $5533B985, $58880000, $22, $27655555, $57B2B988, $88880000
                 dc.b $70
                 dcb.b 2,0
                 dc.l dword_26CC+$94
-                align $10
+                dcb.b   4,0                    ; align $10
                 dc.b $61 ; a
                 dc.b $50
                 dcb.b 2,0
@@ -7674,12 +7674,12 @@ dword_C5F4:     dc.l $5533B985, $58880000, $22, $27655555, $57B2B988, $88880000
                 dc.l $222200
                 dcb.l 3,0
 a33_0:          dc.b '"33"',0
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l 0
                 dc.l loc_220+2
 a4dd3:          dc.b '4DD3"',0
                 dc.b   2
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l byte_22333
 a333d3:         dc.b '333D3 "',0
@@ -7692,25 +7692,25 @@ a333d3:         dc.b '333D3 "',0
                 dc.l 2, $23222234, $333B9900, 0
                 dc.l loc_224
 a224dd3c:       dc.b '224DD3C ',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l aEua+2             ; "a! "
                 dc.b $24 ; $
 aC34t2:         dc.b '#C"34T2',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l byte_22222
 aC334d2:        dc.b 'C#"334d2',0
-                align 4
-                dc.l byte_75223
+                dcb.b   3,0                    ; align 4
+                dc.l $75223
                 dc.b $32 ; 2
 a333432:        dc.b '"333432',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l $75075222, $BAB22333, $33333332, 0
                 dc.b $76 ; v
                 dc.b $56, $22, $2B
                 dc.b $AA
                 dc.b $AB, $22, $23
 a333_2:         dc.b '333 ',0
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b $BA
                 dc.b $A0
                 dc.l $762222B, $AAAB4332, $333332B0, $BABA1, $7227BA, $AAB14433
@@ -7727,20 +7727,20 @@ a333_2:         dc.b '333 ',0
                 dc.b $AA, $A1, 0
                 dc.l unk_BAAA
                 dc.b $B1
-                align $10
+                dcb.b   7,0                    ; align $10
                 dc.b  $B
                 dc.b $AA, $B1, 0
                 dc.l a34323W            ; "#\"3432\"#3%W"
                 dc.b $10
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l $BA1000, $BAB1
                 dcb.l 2,0
-                dc.l dword_B1000
+                dc.l $B1000
                 dc.l asc_110            ; "(C)SEGA 1993.SEP"
                 dcb.l 2,0
                 dc.l dword_598+$BF
-                align 8
+                dcb.b   4,0                    ; align 8
                 dc.b   6
                 dc.b $57, 5, $70
                 dc.l $560656, $56700065, $66556700, $88887756, $7000BBBB
@@ -7750,15 +7750,15 @@ a333_2:         dc.b '333 ',0
                 dc.b $65 ; e
                 dc.b $50
                 dcb.b 2,0
-                dc.l dword_56000
+                dc.l $56000
                 dc.b   5
                 dc.b $56
                 dcb.b 2,0
                 dc.l 0
-                dc.l dword_60000
-                dc.l dword_60000
+                dc.l $60000
+                dc.l $60000
                 dc.b $60 ; `
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 3,0
                 dc.l off_64+1
                 dc.b $56 ; V
@@ -8027,7 +8027,7 @@ dword_CA90:     dc.l $556670, $77567000 ; DATA XREF: ROM:000200B8↓o
                 dcb.l 2,0
                 dc.b   6
 aEuVu:          dc.b 'eU`vU`',0
-                align $10
+                dcb.b   8,0                    ; align $10
                 dc.l $1BB7771, $1BBB7000
                 dcb.l 2,0
                 dc.b $1A
@@ -8039,21 +8039,21 @@ aEuVu:          dc.b 'eU`vU`',0
                 dcb.l 2,$11111111
                 dc.l $10005000, 0
                 dc.b $50 ; P
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 5,0
                 dc.l off_64+1
                 dc.b $56 ; V
-                align $10
-                dc.l dword_76550
-                align 8
+                dcb.b   3,0                    ; align $10
+                dc.l $76550
+                dcb.b   4,0                    ; align 8
                 dc.l $65500000
                 dcb.l 3,0
-                dc.l unk_65600
+                dc.l $65600
                 dc.l $20000000, $65002600, 0
                 dc.l $25700000, $2570, $57000000, $25656700, $B556, $70000000
                 dc.l $B5670000, $7655, $60000000, $17777000, 0
                 dc.b   7
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l off_60
                 dc.l 0
                 dc.l $766000, 6, $55000000, $75500, 0
@@ -8063,12 +8063,12 @@ aEuVu:          dc.b 'eU`vU`',0
                 dc.l $FFE12010, $8FFE3, $1D080000
                 dcb.l 3,0
                 dc.b $60 ; `
-                align 4
+                dcb.b   3,0                    ; align 4
                 dcb.l 2,0
                 dc.l 6, $60000000, $7556, $60000000, 6, 0
                 dc.l unk_6560
                 dc.b   6
-                align $10
+                dcb.b   3,0                    ; align $10
                 dcb.l 2,0
                 dc.l dword_7580+$80
                 dcb.l 8,0
@@ -8080,7 +8080,7 @@ dword_CC0C:     dc.l $2229B3, $42344433, $22000006, 0
                 dc.b $34 ; 4
 a4d2:           dc.b '#4D2#',0
                 dc.b '`',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l dword_2984+4
                 dc.l $23334343, $43330560, 0
                 dc.l dword_AE4+$AE
@@ -8091,13 +8091,13 @@ dword_CC4C:     dc.l $222223, $33333233, $33330000, 0
                 dc.l byte_22233
                 dc.b $36 ; 6
 aTcDc:          dc.b 'TC#DC',0          ; DATA XREF: ROM:00035CB8↓o
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l off_60
                 dc.l dword_2224+$10
 a2dB:           dc.b '"2D$B"',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.b $60 ; `
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b   7
                 dc.b $56
                 dc.l loc_232+1
@@ -8110,7 +8110,7 @@ dword_CC80:     dc.l $33442313, $23330006, $750756, $233, $33211111, $11230750
                 dc.b $89
                 dc.b $1B, $B9, $8B
                 dc.b $BB
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l dword_2348+3
                 dc.b $BB
@@ -8130,7 +8130,7 @@ dword_CC80:     dc.l $33442313, $23330006, $750756, $233, $33211111, $11230750
                 dc.b $70 ; p
                 dc.b $77, $56, $70
                 dc.l 6, 0
-                dc.l byte_66555
+                dc.l $66555
                 dc.b $60 ; `
                 dc.b $76, $55, $60
                 dc.l off_54+3
@@ -8152,7 +8152,7 @@ dword_CDB8:     dc.l 0                  ; DATA XREF: ROM:00025504↓o
                 dc.l dword_B8EC+$34
                 dc.l 0
                 dc.b $60 ; `
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b $98
                 dc.b $20
                 dc.l 0
@@ -8167,14 +8167,14 @@ dword_CDDC:     dc.l $6503B20, 0        ; DATA XREF: ROM:00020D34↓o
                 dc.l $55600000, $717, $77700000
                 dcb.l $C,0
                 dc.b $70 ; p
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l 0
                 dc.b $60 ; `
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l $75000000, 0
                 dc.b $66 ; f
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l $77000002, $12FFE8, $FFE11A10, $8FFF1, $F040000, $2000
                 dc.l $2222222, $22200000, 0
@@ -8184,7 +8184,7 @@ a3322:          dc.b '#332$2"',0
                 dc.l dword_9220+3
                 dc.b $44 ; D
 aD3C33:         dc.b 'D3#C33"',0
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l dword_B22C+8
                 dc.b $22 ; "
                 dc.b $23, $32, $49
@@ -8201,11 +8201,11 @@ aD3C33:         dc.b 'D3#C33"',0
                 dc.l $55556346, $43233343, $32200000, $351651, $65556334
                 dc.l $33222222, $22220000, $351151, $15556333, $32200000
                 dc.l 0
-                dc.l byte_61151
+                dc.l $61151
                 dc.b $15
                 dc.b $55, $89, $33
                 dc.b '""" ',0
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b   7
                 dc.b $65
                 dc.l $60087281, $75588892, $21244322, $22200657, $560B1198
@@ -8214,15 +8214,15 @@ aD3C33:         dc.b 'D3#C33"',0
                 dc.l $55658888, $89B23344, $32233200, $B0007, $5676BBBB
                 dc.l $BB222233, $43222220, $BA0000, $77070000, $B98B23
                 dc.l $33322000, $55A0000, 0
-off_CFC4:       dc.l byte_B989B         ; DATA XREF: ROM:00035D44↓o
+off_CFC4:       dc.l $B989B         ; DATA XREF: ROM:00035D44↓o
 a32V:           dc.b '#32"&V',0         ; DATA XREF: ROM:000356F0↓o
                                         ; ROM:00035700↓o ...
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l off_B998+1
                 dc.b $B2
 a337g:          dc.b '"337g',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l byte_BB9+2
                 dc.b $11
@@ -8252,10 +8252,10 @@ dword_CFFC:     dc.l $11110000          ; DATA XREF: ROM:00035D24↓o
                 dc.l word_22022
 a333C:          dc.b '333"C" ',0
                 dc.l 0
-                dc.l unk_92234
+                dc.l $92234
                 dc.b $44 ; D
 aC24332:        dc.b 'C24332 ',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l word_B2342
                 dc.l $22332499, $22222222, $20000000, $234234, $43233988
                 dc.l $32000000, 0
@@ -8266,11 +8266,11 @@ aEutdiC:        dc.b '##eUTDI#C"',0     ; DATA XREF: ROM:00036E88↓o
                 dc.l $3722655, $55564654, $32344322, 0
                 dc.b   3
 aWUuv4d2343:    dc.b 'W%UUV4d2343"',0
-                align 4
+                dcb.b   2,0                    ; align 4
                 dc.b   3
                 dc.b $61, $15, $16
 aUv3c2:         dc.b 'UV3C2"""" ',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l $3771511, $55563333, $22000000, 0
                 dc.l $987511, $55589332, $22222200, $7656, $B26817, $55888922
                 dc.l $12443222, $22006575, $60B11988, $88889B21, $23334422
@@ -8280,9 +8280,9 @@ aUv3c2:         dc.b 'UV3C2"""" ',0
                 dc.l $AA560007, $70700000, $B989333, $22000265, $6B550000
                 dc.l 0
                 dc.l $B889B3, $33222376, $7B550000, 0
-                dc.l word_B99B2
+                dc.l $B99B2
 a32wE:          dc.b '#32w{e',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l 0
                 dc.l unk_BB22
                 dc.b $22 ; "
@@ -8316,16 +8316,16 @@ a32wE:          dc.b '#32w{e',0
                 dc.l $B100, $1100, 1, $9FFF6, $FFE9180C, 0
                 dc.l dword_7768+$F
                 dc.b $70 ; p
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l 0
-                dc.l byte_76555
+                dc.l $76555
                 dc.b $67 ; g
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l $765555, $57000000, 0
                 dc.l $755555, $67000000, 0
 aWvugw:         dc.b 'wvUgw',0
-                align $10
+                dcb.b   2,0                    ; align $10
 dword_D2C0:     dc.l 7, $65557677, $71000000, $76, $55556177, $17770000
                 dc.l $765, $55555611, $76567000, $7655, $55655617, $65555700
                 dc.l $76555, $55576776, $55567700, $765555, $65567765
@@ -8338,7 +8338,7 @@ dword_D2C0:     dc.l 7, $65557677, $71000000, $76, $55556177, $17770000
                 dc.l $111, $11176577, $10182644, $165, $55555671, $182444
                 dc.l $176, $55566710, $182444, $10010, $FFF0FFE4, $1D100000
                 dc.l 0
-                dc.l off_77700
+                dc.l $77700
                 dcb.l 3,0
                 dc.l $765670
                 dcb.l 3,0
@@ -8347,7 +8347,7 @@ dword_D2C0:     dc.l 7, $65557677, $71000000, $76, $55556177, $17770000
                 dc.l off_7700
                 dc.l $165557
                 dcb.l 2,0
-                dc.l dword_76670
+                dc.l $76670
                 dc.l $175556, $70000000, 0
                 dc.l $765567, $16555, $70000000, 0
                 dc.l $165556, $17555, $70000000, 0
@@ -8417,14 +8417,14 @@ aCcev44d3:      dc.b 'CCeV44D3 ',0
                 dc.l 0
                 dc.b   2
                 dc.b '"""""""" ',0
-                align 4
+                dcb.b   1,0                    ; align 4
                 dc.l off_20+2
                 dc.b $22 ; "
                 dc.b '#""2""',0
                 dc.l 0
                 dc.l word_2222
 a4c:            dc.b '4C""',0
-                align $10
+                dcb.b   3,0                    ; align $10
                 dc.l 0
                 dc.l $222222, $22000000, 1, $10FFF0, $FFDD1E10, 0
                 dc.l word_2222
@@ -8436,7 +8436,7 @@ a4c:            dc.b '4C""',0
                 dcb.l 2,0
                 dc.b $22 ; "
 a34c32:         dc.b '#34C32"',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 2, $23334444, $44443332, $20000000, $22, $33444446
                 dc.l $64444433, $22000000, $223, $34444465, $56444443
                 dc.l $32200000, $2233, $44444455, $55444444, $33220000
@@ -8475,7 +8475,7 @@ aCcdevd44d3:    dc.b 'CCDeVD44D3 ',0
                 dc.l $22000000, 0
                 dc.b $22 ; "
 a22_2:          dc.b '#2""#2"',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l 0
                 dc.l $2222346, $64322220
                 dcb.l 2,0
@@ -8485,17 +8485,17 @@ a22_2:          dc.b '#2""#2"',0
                 dc.l $FFF0FFDC, $20100000, 2, $22222222, $20000000, 0
                 dc.l loc_220+2
 a332_1:         dc.b '#332" ',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l dword_2224+$10
                 dc.b $44 ; D
 aDddc:          dc.b 'DDDC"',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l $223444, $44444444, $44432200, 0
                 dc.b   2
 aDddfdddd2:     dc.b '#DDDFdDDD2 ',0
-                align 4
+                dcb.b   3,0                    ; align 4
 a4dddevdddc:    dc.b '"4DDDeVDDDC"',0
                 dc.l loc_220+3
 aDdd6uucddd2:   dc.b 'DDD6UUcDDD2 ',0
@@ -8537,16 +8537,16 @@ aDcdfuudd4dc:   dc.b 'DCDFUUdD4DC"',0
                 dc.l 0
                 dc.b   2
                 dc.b '"""""""""" ',0
-                align 4
+                dcb.b   3,0                    ; align 4
                 dc.l $222232, $22222222, $23222200, 0
                 dc.l word_2222+1
 a22_3:          dc.b '2""#2"',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l loc_220+2
                 dc.b $23 ; #
 aFd2:           dc.b 'Fd2" ',0
-                align $10
+                dcb.b   1,0                    ; align $10
 dword_DC00:     dc.l 0                  ; DATA XREF: ROM:0002BFFC↓o
                 dc.l 2, $22222222, $20000000, 4, $19FFEC, $FFD92010, $FFF0FFF9
                 dc.l $60E000C, $FFDE1B04, $CFFF9, $2020000, 0
@@ -8557,7 +8557,7 @@ dword_DC00:     dc.l 0                  ; DATA XREF: ROM:0002BFFC↓o
                 dcb.l 2,0
                 dc.b   2
                 dc.b '"""""" ',0
-                align $10
+                dcb.b   3,0                    ; align $10
 dword_DC50:     dc.l 2, $22233333, $33333222, $20000000, $222, $33334444
                 dc.l $44443333, $22200000, $2233, $34444444, $44444443
                 dc.l $33220000, $22334
@@ -8604,7 +8604,7 @@ dword_DC50:     dc.l 2, $22233333, $33333222, $20000000, $222, $33334444
                 dc.l $32222000, 0
                 dc.b   2
                 dc.b '"""""" ',0
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.b $20
                 dc.l off_20+2
                 dc.l off_30+2
@@ -8612,16 +8612,16 @@ dword_DC50:     dc.l 2, $22233333, $33333222, $20000000, $222, $33334444
                 dc.l dword_32A4+$7E
                 dc.l dword_4330+2
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $4332
                 dc.b $20
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $4433
                 dc.b $22 ; "
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $4443
                 dc.b $22 ; "
-                align 2
+                dcb.b   1,0                    ; align 2
 aDc24d2Cd24433d334:dc.b 'DC2 4D2 CD2 443"3D3"343"333"343"332"33""33" 32" 3"" 2""',0
                 dc.b $22 ; "
                 dc.b $22
@@ -8647,28 +8647,28 @@ dword_DEDC:     dc.l $22002222          ; DATA XREF: ROM:0001F7AC↓o
                 dc.l off_30+3
                 dc.b $44 ; D
                 dc.b 'C""""',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l off_30+3
                 dc.b $44 ; D
 aC3_0:          dc.b 'C"!"3',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l off_20+3
                 dc.l $44432211, $23340000, 0
                 dc.l $12, $34432112, $33460000, 0
                 dc.l off_20+1
 a34d:           dc.b '#3!#4D',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l off_30+2
 a33233d:        dc.b '33233D',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l off_40+3
                 dc.b $34 ; 4
 aDddc3:         dc.b 'DDDC3',0
-                align $10
+                dcb.b   1,0                    ; align $10
                 dc.l 0
                 dc.l off_30+3
                 dc.b $44 ; D
@@ -8709,19 +8709,19 @@ dword_E000:     dc.l $88891233, $13344334, $65555644, $44441B88, $88891232
                 dc.l byte_17447
                 dc.l $10761111, 0
                 dc.l 1, $11116765, $61110000, 0
-                dc.l byte_77777
+                dc.l $77777
                 dc.b $67 ; g
                 dc.b $65, $56, $11
                 dc.l 0
                 dc.l $B, $77766017, $65610000, 0
-                dc.l byte_BBBBB
+                dc.l $BBBBB
                 dc.b $B0
                 dc.b 1, $75, $61
                 dc.l 0
                 dc.l $B, $BBBB1000, $16710000, 0
-                dc.l byte_BBBBB
+                dc.l $BBBBB
                 dc.b $10
-                align 2
+                dcb.b   1,0                    ; align 2
                 dc.w $1110
                 dcb.l 2,0
 dword_E274:     dc.l $BBB10000          ; DATA XREF: ROM:000A3020↓o
@@ -8729,7 +8729,7 @@ dword_E274:     dc.l $BBB10000          ; DATA XREF: ROM:000A3020↓o
                 dcb.l 2,0
 off_E280:       dc.l dword_1100+$10     ; DATA XREF: ROM:000A3068↓o
                                         ; ROM:000A3078↓o
-                align 8
+                dcb.b   4,0                    ; align 8
 dword_E288:     dc.l $2222222, $22200000, $2233, $33333332, $20000000
                 dc.l $34664443, $33333200, $4644, $43332222, $33200000
                 dc.l $64443332, $22222320, $4443, $33222222, $22320000

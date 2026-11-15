@@ -4,7 +4,7 @@
 
 GEMS_Seq04_Ch0:
                 dc.b    $C0,$70,$00,$04
-                dc.b    $68,78     ; tempo: 118 BPM (value + 40)
+                gems_tempo_eu 78    ; tempo: 118 BPM (value + 40), scaled to the region built
                 dc.b    $64,$7F,$DE,$C0,$63,$C0,$61,$04,$86,$C5,$29,$CD,$1D,$E3,$1D,$C6
                 dc.b    $1D,$85,$20,$86,$22,$8B,$CC,$23,$89,$CD,$22,$86,$C6,$1D,$87,$CC
                 dc.b    $29,$86,$C1,$CD,$1D,$C6,$29,$CD,$1D,$E3,$1D,$C6,$1D,$85,$20,$86

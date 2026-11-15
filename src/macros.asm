@@ -67,3 +67,91 @@ OSD_MSG_NEXT: macro
 gems_offset: macro
 	dc.b	((\1)-rom_GEMS_Sequences)&$FF,((\1)-rom_GEMS_Sequences)>>8
 	endm
+
+; ---------------------------------------------------------------------------
+; gems_tempo_usa value / gems_tempo_eu value: a GEMS tempo command ($68,
+; BPM = value + 40) from that region's song bank. The EU build raised these
+; songs' tempo by 6/5 for 50 Hz, so the tempo is scaled to the region built
+; (REGION_EU_DATA): a USA song in an EU build plays 6/5 faster, an EU song in a
+; USA build 5/6 slower, rounded to the nearest BPM. Each bank's own region gets
+; its original value.
+; ---------------------------------------------------------------------------
+gems_tempo_usa: macro
+	if REGION_EU_DATA
+	dc.b	$68,(((\1)+40)*6+2)/5-40
+	else
+	dc.b	$68,\1
+	endc
+	endm
+
+gems_tempo_eu: macro
+	if REGION_EU_DATA
+	dc.b	$68,\1
+	else
+	dc.b	$68,(((\1)+40)*5+3)/6-40
+	endc
+	endm
+
+; ---------------------------------------------------------------------------
+; gems_delay_usa value,bytes / gems_delay_eu / gems_dur_usa / gems_dur_eu: a
+; GEMS delay ($C0-$FF) or duration ($80-$BF) setting from that region's song
+; bank, for songs whose EU version scaled these by 5/6 instead of raising the
+; tempo (the sfx timebase jingles count 60 Hz ticks). Scaled to the region
+; built like gems_tempo_*, rounded to the nearest tick. bytes is the original
+; encoding's length (6 bits per byte, high bits first); a scaled value gets
+; more bytes if it needs them.
+; ---------------------------------------------------------------------------
+gems_delay_usa: macro
+	if REGION_EU_DATA
+	gems_time $C0,((\1)*5+3)/6,\2
+	else
+	gems_time $C0,\1,\2
+	endc
+	endm
+
+gems_delay_eu: macro
+	if REGION_EU_DATA
+	gems_time $C0,\1,\2
+	else
+	gems_time $C0,((\1)*6+2)/5,\2
+	endc
+	endm
+
+gems_dur_usa: macro
+	if REGION_EU_DATA
+	gems_time $80,((\1)*5+3)/6,\2
+	else
+	gems_time $80,\1,\2
+	endc
+	endm
+
+gems_dur_eu: macro
+	if REGION_EU_DATA
+	gems_time $80,\1,\2
+	else
+	gems_time $80,((\1)*6+2)/5,\2
+	endc
+	endm
+
+; gems_time prefix,value,bytes: value in 6-bit groups, high first, each ORed
+; with prefix ($C0 delay, $80 duration); at least bytes long (up to 3)
+gems_time: macro
+gems_time_n = \3
+	if (\2)>=$40
+	if gems_time_n<2
+gems_time_n = 2
+	endc
+	endc
+	if (\2)>=$1000
+gems_time_n = 3
+	endc
+	if gems_time_n=1
+	dc.b	(\1)|(\2)
+	else
+	if gems_time_n=2
+	dc.b	(\1)|((\2)>>6),(\1)|((\2)&$3F)
+	else
+	dc.b	(\1)|(((\2)>>12)&$3F),(\1)|(((\2)>>6)&$3F),(\1)|((\2)&$3F)
+	endc
+	endc
+	endm

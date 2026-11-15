@@ -59,3 +59,11 @@ OSD_MSG_NEXT: macro
 @osdnext\@:
 	endc
 	endm
+
+; ---------------------------------------------------------------------------
+; gems_offset label: a GEMS sequence bank offset, a little-endian word from
+; rom_GEMS_Sequences to label (src/gems/sequences_*.asm)
+; ---------------------------------------------------------------------------
+gems_offset: macro
+	dc.b	((\1)-rom_GEMS_Sequences)&$FF,((\1)-rom_GEMS_Sequences)>>8
+	endm

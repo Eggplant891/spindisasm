@@ -386,7 +386,7 @@ a3ffff32:       dc.b '#3ffff32',0
                 dcb.l 2,0
                 dc.l $FFFFEEEE, $EECCFCCC, $EE000000, 0
                 dc.l $FFFFEE, $EEEECCC6, $CCEE0000, 0
-                dc.l byte_FFFF
+                dc.l $FFFF
                 dc.l $EECEEECC, $C6CCEE00, 0
                 dc.l dword_FC+3
                 dc.l $FFFEEEEE, $CCCC5CEE
@@ -395,7 +395,7 @@ a3ffff32:       dc.b '#3ffff32',0
                 dcb.l 2,0
                 dc.l $FFFFEE, $EEEECCCC
                 dcb.l 2,0
-                dc.l byte_FFFF
+                dc.l $FFFF
                 dc.l $EECEEECC
                 dcb.l 2,0
                 dc.l dword_FC+3
@@ -405,7 +405,7 @@ a3ffff32:       dc.b '#3ffff32',0
                 dcb.l 3,0
                 dc.l $FFFFEE
                 dcb.l 3,0
-                dc.l byte_FFFF
+                dc.l $FFFF
                 dcb.l 3,0
                 dc.l dword_FC+3
                 dc.b $EE
@@ -423,9 +423,9 @@ a3ffff32:       dc.b '#3ffff32',0
                 dc.l 0
                 dc.l $FFFFEEEF, 0
                 dc.l $FFFFFF, 0
-                dc.l byte_FFFF
+                dc.l $FFFF
                 dc.l 0
-                dc.l byte_FFFF
+                dc.l $FFFF
                 dc.l byte_2000E
                 dc.b $FF
                 dc.b $E4, $FF, $F1
@@ -1752,7 +1752,7 @@ byte_34511:     dcb.b 3,0               ; DATA XREF: ROM:00024044↑o
                 dc.l $F54F0003, $12FFF0, $FFDA2010, $CFFFA, $3020010, $FFF30602
                 dc.l $FFF
                 dcb.l 3,0
-                dc.l dword_FFF0+4
+                dc.l $FFF4
                 dc.b $E0
                 dcb.b   3,0                    ; align 4
                 dcb.l 2,0
@@ -2955,7 +2955,7 @@ aUyvfl:         dc.b 'UYVfl',0
                 dcb.l 2,0
                 dc.l $FFFFEE, $FEEE0000
                 dcb.l 2,0
-                dc.l byte_FFFF
+                dc.l $FFFF
                 dc.l $FFFE0000
                 dcb.l 2,0
                 dc.l dword_FC+3
@@ -3041,7 +3041,7 @@ aUyvfl:         dc.b 'UYVfl',0
                 dcb.l 2,0
                 dc.l $FFFFEE, $F8880000
                 dcb.l 2,0
-                dc.l byte_FFFF
+                dc.l $FFFF
                 dc.l $F3380000
                 dcb.l 2,0
                 dc.l dword_FC+3

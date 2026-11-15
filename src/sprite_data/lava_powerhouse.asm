@@ -2855,7 +2855,7 @@ off_24851:      dc.l $7A008          ; DATA XREF: ROM:0000AA1C↑o
                 dcb.l 2,0
                 dc.l $FFBBF0
                 dcb.l 2,0
-                dc.l dword_FFB0+$B
+                dc.l $FFBB
                 dc.l $BBBF0000, 0
                 dc.l dword_FC+3
                 dc.l $BBBBBBBF
@@ -2905,7 +2905,7 @@ off_24851:      dc.l $7A008          ; DATA XREF: ROM:0000AA1C↑o
                 dcb.l 2,0
                 dc.l $CDDDDD, $DC000000, 0
                 dc.l $B, $CDDCB000, $10009, $FFF8FFEC, $150C0000, 0
-off_25554:      dc.l off_FF00           ; DATA XREF: ROM:000382BC↓o
+off_25554:      dc.l $FF00           ; DATA XREF: ROM:000382BC↓o
                                         ; ROM:000382CC↓o ...
                 dcb.l 2,0
                 dc.l $FFBBF0
@@ -2913,7 +2913,7 @@ off_25554:      dc.l off_FF00           ; DATA XREF: ROM:000382BC↓o
                 dc.l $FFBBBBBF, 0
                 dc.l dword_FC+3
                 dc.l $BBBBBBBF, 0
-                dc.l off_FFC8+3
+                dc.l $FFCB
                 dc.l $BBBBBFF0, 0
                 dc.l $FFBCCB, $BBBFF000, 0
                 dc.l $FFBBBCCB, $BFF00000, $FF, $BBBBBCCF, $F0000000, $FBB
@@ -4514,7 +4514,7 @@ aEfut:          dc.b 'EfUT',0
                 dc.b $F0
                 dcb.b 2,0
                 dc.l $2442210, 0
-                dc.l dword_FF98+1
+                dc.l $FF99
                 dc.l $FF000000, $442210, 0
                 dc.l $FF99F
                 dc.l $F0000000, $442210, 0

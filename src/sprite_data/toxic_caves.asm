@@ -4369,7 +4369,7 @@ byte_1771B:     dc.b 0                  ; DATA XREF: ROM:000046F0↑o
                 dc.l $FFF00000, $10009, $FFF8FFEC, $150C0000, 0
                 dc.l dword_FC+3
                 dcb.l 2,0
-                dc.l dword_FF98+1
+                dc.l $FF99
                 dc.l $F0000000, 0
                 dc.l $FF97F8, $AF000000, 0
                 dc.l $FF97FF58, $AF000000, $FF, $97FF588A, $F0000000, $FF97

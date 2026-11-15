@@ -4,6 +4,9 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default FEATURE_SOUND_TEST
+                feature_default FEATURE_BONUS_MODE
+
                 feature_default TWEAK_CHEAT_SOUND
 
 ; =============== S U B R O U T I N E =======================================
@@ -118,17 +121,19 @@ loc_FEECE:                              ; CODE XREF: OptionsMenu_Initialise+13C�
 loc_FEED0:                              ; CODE XREF: OptionsMenu_Initialise+136↑j
                 move.w  d3,d0
                 lsl.w   #2,d0
-;                cmpi.w  #2,d2
-;                bne.s   QueueOptionText
-;QueueSoundTestText:
-;                jsr     PrintSoundTest
-;                movea.l #$FF0A60,a0
-;                move.l  a0,-(sp)
-;                bra.s   QueueOptionMsg
-;QueueOptionText:
+                if FEATURE_SOUND_TEST
+                cmpi.w  #2,d2
+                bne.s   QueueOptionText
+QueueSoundTestText:
+                jsr     PrintSoundTest
+                movea.l #$FF0A60,a0
+                move.l  a0,-(sp)
+                bra.s   QueueOptionMsg
+QueueOptionText:
+                endc
                 movea.l #rom_option_items_num_players,a0
                 move.l  (a0,d0.w),-(sp)
-;QueueOptionMsg:
+QueueOptionMsg:
                 pea     ($4).w
                 pea     ($A).w
                 pea     ($4).w
@@ -150,7 +155,11 @@ loc_FEF0E:                              ; CODE XREF: OptionsMenu_Initialise+180�
                 addq.l  #1,a2
                 addq.w  #1,d2
                 cmpi.w  #6,d2
+                if FEATURE_SOUND_TEST
+                blt.w   loc_FEEA4       ; out of short range with the sound test text code
+                else
                 blt.s   loc_FEEA4
+                endc
                 clr.l   -(sp)
                 jsr     OSD_UpdateMessageQueue(pc)
                 nop
@@ -164,7 +173,11 @@ loc_FEF0E:                              ; CODE XREF: OptionsMenu_Initialise+180�
 
 
 OptionsMenu_Run:                              ; CODE XREF: Frontend_MainLoop:loc_D47EA↑p
+                if FEATURE_SOUND_TEST
+                movem.l d2-d4/a2-a5,-(sp)       ; the sound test keeps its value in d4
+                else
                 movem.l d2-d3/a2-a5,-(sp)
+                endc
                 movea.l #s_gamepad_input,a3
                 movea.l #s_options_num_players,a4
                 movea.l #s_cheat_level_select_code_count,a5     ; Used by CreditsCheatCode as cheat code counter storage ptr
@@ -216,26 +229,37 @@ loc_FEFC2:                              ; CODE XREF: OptionsMenu_Run+88↑j
                 addq.l  #4,sp
 
 loc_FEFCE:                              ; CODE XREF: OptionsMenu_Run+84↑j
-;PollForPlayMusicBtn:
-;                move.w  (a3),d0 ; (a3)/d0 -> Joystick state
-;                andi.w  #aJoystickButtonMask_C,d0
-;                beq.s   SoundTest_PlayNotPressed ; Branch if C button not pressed
-;                ;jmp     BeginBonusModeFromOptionsScreen
-;                jmp     PlaySoundTestMusic ; Now can play music
-;SoundTest_PlayNotPressed:
+                if FEATURE_SOUND_TEST
+PollForPlayMusicBtn:
+                move.w  (a3),d0 ; (a3)/d0 -> Joystick state
+                andi.w  #aJoystickButtonMask_C,d0
+                beq.s   SoundTest_PlayNotPressed ; Branch if C button not pressed
+                if FEATURE_BONUS_MODE
+                jmp     BeginBonusModeFromOptionsScreen ; C starts bonus mode from the stage in d4
+                else
+                jmp     PlaySoundTestMusic ; Now can play music
+                endc
+SoundTest_PlayNotPressed:
+                endc
                 move.w  (a3),d0
                 andi.w  #aJoystickButtonMask_LeftAndRight,d0
+                if FEATURE_SOUND_TEST
+                beq.w   CheckCheatCode       ; out of short range with the sound test code
+                else
                 beq.s   CheckCheatCode  ; Options menu Level Select cheat code routine
+                endc
                 move.w  (a3),d0
                 andi.w  #aJoystickButtonMask_Left,d0
                 beq.s   loc_FEFFC
                 movea.w d2,a0
-;                move.b  $FF0A00,d4
-;                subq.b  #1,d4
-;				bpl.s   no_sountest_loop
-;				move.b  #$7F,d4 ; Value is negative so should wrap first before executing print
-;                move.b  d4,$FF0A00
-;no_sountest_loop:
+                if FEATURE_SOUND_TEST
+                move.b  ($FF0A00).l,d4
+                subq.b  #1,d4
+                bpl.s   no_sountest_loop
+                move.b  #$7F,d4 ; Value is negative so should wrap first before executing print
+                move.b  d4,($FF0A00).l
+no_sountest_loop:
+                endc
                 subq.b  #1,(a4,a0.w)
                 bpl.s   loc_FF014
                 movea.l #rom_options_num_items_per_option_array,a0
@@ -252,12 +276,14 @@ loc_FEFFC:                              ; CODE XREF: OptionsMenu_Run+B2↑j
 loc_FF000:                              ; DATA XREF: ROM:00010EAC↑o
                                         ; ROM:0001774C↑o ...
                 movea.l a0,a2
-;                move.b  $FF0A00,d4
-;                addi.b  #1,d4
-;				cmpi.b  #$7F,d4
-;				bls.s   dont_loop_soundtest
-;				clr.b   d4
-;dont_loop_soundtest:
+                if FEATURE_SOUND_TEST
+                move.b  ($FF0A00).l,d4
+                addi.b  #1,d4
+                cmpi.b  #$7F,d4
+                bls.s   dont_loop_soundtest
+                clr.b   d4
+dont_loop_soundtest:
+                endc
                 addq.b  #1,(a0)
                 move.b  (a0),d0
                 movea.l #rom_options_num_items_per_option_array,a0
@@ -267,7 +293,9 @@ loc_FF000:                              ; DATA XREF: ROM:00010EAC↑o
 
 loc_FF014:                              ; CODE XREF: OptionsMenu_Run+BA↑j
                                         ; OptionsMenu_Run+D0↑j ...
-;                move.b  d4,$FF0A00
+                if FEATURE_SOUND_TEST
+                move.b  d4,($FF0A00).l
+                endc
                 move.w  d2,d0
                 move.l  d0,-(sp)
                 jsr     OptionsMenu_RenderText(pc)
@@ -275,15 +303,17 @@ loc_FF014:                              ; CODE XREF: OptionsMenu_Run+BA↑j
                 pea     (off_7C).w
                 jsr     GEMS_StartSound
                 addq.l  #8,sp
-;                bra.s   CheckCheatCode
-;PlaySoundTestMusic:
-;                jsr     GEMS_MuteAllSounds
-;                nop
-;                move.b  $FF0A00,d4
-;                ext.w   d4
-;                move.l  d4,-(sp)
-;                jsr     GEMS_StartSong
-;                lea     ($4,sp),sp
+                if FEATURE_SOUND_TEST
+                bra.s   CheckCheatCode
+PlaySoundTestMusic:
+                jsr     GEMS_MuteAllSounds
+                nop
+                move.b  ($FF0A00).l,d4
+                ext.w   d4
+                move.l  d4,-(sp)
+                jsr     GEMS_StartSong
+                lea     ($4,sp),sp
+                endc
 CheckCheatCode:                         ; CODE XREF: OptionsMenu_Run+AA↑j
                 move.w  (a3),d0
                 andi.w  #$FF00,d0
@@ -361,17 +391,19 @@ loc_FF0C0:                              ; CODE XREF: OptionsMenu_Run+184↑j
                 ext.w   d2
                 move.w  d2,d0
                 lsl.w   #2,d0
-;                cmpi.w  #2,d2
-;                bne.s   QueueOptionText_2
-;QueueSoundTestText_2:
-;                jsr     PrintSoundTest
-;                movea.l #$FF0A60,a0
-;                move.l  a0,-(sp)
-;                bra.s QueueOptionMsg_2
-;QueueOptionText_2:
+                if FEATURE_SOUND_TEST
+                cmpi.w  #2,d2
+                bne.s   QueueOptionText_2
+QueueSoundTestText_2:
+                jsr     PrintSoundTest
+                movea.l #$FF0A60,a0
+                move.l  a0,-(sp)
+                bra.s   QueueOptionMsg_2
+QueueOptionText_2:
+                endc
                 movea.l #rom_option_items_num_players,a0
                 move.l  (a0,d0.w),-(sp)
-;QueueOptionMsg_2:
+QueueOptionMsg_2:
                 pea     (off_4).w
                 pea     ($A).w
                 clr.l   -(sp) ; pea     (off_4).w
@@ -412,7 +444,11 @@ loc_FF13C:                              ; CODE XREF: OptionsMenu_Run+20E↑j
 
 loc_FF168:                              ; CODE XREF: OptionsMenu_Run+236↑j
                 clr.b   (s_can_update_rings).l
+                if FEATURE_SOUND_TEST
+                movem.l (sp)+,d2-d4/a2-a5
+                else
                 movem.l (sp)+,d2-d3/a2-a5
+                endc
                 rts
 ; End of function OptionsMenu_Run
 

@@ -1,5 +1,7 @@
 ; Level OSD messages: Level_TriggerOSDMessage and the level start messages.
 ; The per-level message sections live in src/levels/<level>/messages.asm.
+
+                feature_default FEATURE_GREETINGS
                 feature_default REGION_EU_CODE
 
 ; =============== S U B R O U T I N E =======================================
@@ -248,12 +250,14 @@ ls_messageBuffer= -$3C
                 pea     (off_28).w
                 pea     (5).w
                 pea     (2).w
+                if FEATURE_GREETINGS
+                jmp     DoCustomIntro   ; in place of the next two instructions, which it does itself before
+                                        ; queueing the greetings; it returns to CustIntroRtn with d0 set
+                else
                 pea     (7).w
                 jsr     (a3)
                 move.w  (s_current_player_index).l,d0
-                ;jmp     DoCustomIntro
-				;dcb.b   2,$FF
-				;dcb.b   4,$FF
+                endc
 
 CustIntroRtn:   move.w  d0,d1
                 lsl.w   #2,d1

@@ -3,6 +3,8 @@
 ; Shared by spinball.asm and spinball_modified.asm.
 ; ---------------------------------------------------------------------------
 
+                feature_default FEATURE_BONUS_MODE
+
 ; =============== S U B R O U T I N E =======================================
 
 
@@ -2399,9 +2401,9 @@ loc_FC42A:                              ; CODE XREF: RunUpdate_BonusStage+AD2↑
                 move.w  #$140,($FF41A8).l
                 move.w  #$50,($FF41AA).l ; 'P'
                 move.l  #$FF4180,($FF41A4).l
-                ;jmp     bonus_stage_fade_up
-                ;dc.b $FF
-                ;dc.b $FF
+                if FEATURE_BONUS_MODE
+                jmp     bonus_stage_fade_up
+                endc
 actually_start_bonus:
                 jsr     GEMS_StopAll
                 pea     (9).w

@@ -1,5 +1,7 @@
 ; Bonus stage OSD messages
 
+                feature_default FEATURE_OSD_QUEUE_EXTENDED
+
 ; =============== S U B R O U T I N E =======================================
 
 
@@ -99,7 +101,7 @@ BonusStage_OSD_Update_Queue:                              ; CODE XREF: RunOSDUpd
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #s_OSD_msg_array,a0
+                OSD_MSG_BASE a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
 

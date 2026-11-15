@@ -28,8 +28,6 @@ DoCustomIntro:  pea     (7).w
                 lea     $18(sp),sp
                 move.w  (s_current_player_index).l,d0
 
-                jmp CustIntroRtn
-
                 pea     (aGreets).l
                 pea     (1).w
                 pea     (30).l

@@ -106,6 +106,8 @@ s_current_level_camera_max_y                 = $FF55A2
 s_camera_y_pos                               = $FF55AA
 s_OSD_msg_array                              = $FF55AC
 s_OSD_current_msg_time_remaining             = $FF55B8
+s_OSD_msg_array_ext                          = $FFA080 ; FEATURE_OSD_QUEUE_EXTENDED: slots 3 and up, $48 bytes each (to $FFA428 for 16).
+                                                        ; Past where 80 entries of s_sprite_buffer_A_unknown would end ($FFA06C)
 s_player_previous_lava_powerhouse_level_mode = $FF5685
 s_level_num_game_objs_to_update              = $FF5686
 s_num_tiles_to_load                          = $FF5690

@@ -4,6 +4,8 @@
 ; under its feature flag (set in spinball_modified.asm).
 ; ---------------------------------------------------------------------------
 
+                feature_default FEATURE_SOUND_TEST
+
 ; =============== S U B R O U T I N E =======================================
 
 
@@ -109,18 +111,20 @@ loc_FF54C:                              ; CODE XREF: OptionsMenu_RenderText+3Aâ†
                 add.w   d0,d3
                 move.w  d3,d0
                 lsl.w   #2,d0
-;                cmpi.w  #2,d2
-;                bne.s   QueueOptionText_3
-;QueueSoundTestText_3:
-;                jsr     PrintSoundTest
-;                movea.l #$FF0A60,a0
-;                move.l  a0,-(sp)
-;                bra.s QueueOptionMsg_3
-;QueueOptionText_3:
+                if FEATURE_SOUND_TEST
+                cmpi.w  #2,d2
+                bne.s   QueueOptionText_3
+QueueSoundTestText_3:
+                jsr     PrintSoundTest
+                movea.l #$FF0A60,a0
+                move.l  a0,-(sp)
+                bra.s   QueueOptionMsg_3
+QueueOptionText_3:
+                endc
                 movea.l #rom_option_items_num_players,a0
                 move.l  (a0,d0.w),-(sp)
+QueueOptionMsg_3:                       ; before the clr.l, so both paths push six longs
                 clr.l   -(sp)
-;QueueOptionMsg_3:
 ;                pea     (off_4).w
                 pea     ($A).w
                 clr.l   -(sp)

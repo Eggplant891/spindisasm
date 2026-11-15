@@ -1,5 +1,10 @@
 ; OSD message queue: queueing, clearing and tile building
 
+                feature_default FEATURE_OSD_QUEUE_EXTENDED
+                if FEATURE_OSD_QUEUE_EXTENDED
+NUM_OSD_MSGS    = $10   ; the level start queues 11 with the greetings, plus room for in-game messages; slots 3 and up are at s_OSD_msg_array_ext
+                endc
+
                 feature_default OPT_OSD_RENDER
                 feature_default OPT_OSD_REDRAW
 
@@ -154,7 +159,7 @@ OSD_ClearMessageQueue:                              ; CODE XREF: RunUpdate_Tally
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #s_OSD_msg_array,a0
+                OSD_MSG_BASE a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a1
 
@@ -163,6 +168,7 @@ loc_DE9C2:                              ; CODE XREF: OSD_ClearMessageQueue+38↓
                 moveq   #$48,d0 ; 'H'
                 adda.l  d0,a1
                 addq.w  #1,d2
+                OSD_MSG_NEXT a1,d2
                 cmpi.w  #NUM_OSD_MSGS,d2
                 blt.s   loc_DE9C2
                 move.l  (sp)+,d2
@@ -217,7 +223,7 @@ loc_DEA0E:                              ; CODE XREF: OSD_QueueMessage+1D0↓j
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #s_OSD_msg_array,a0
+                OSD_MSG_BASE a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 moveq   #4,d5
@@ -421,7 +427,7 @@ arg_0           =  4
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #s_OSD_msg_array,a0
+                OSD_MSG_BASE a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
 
@@ -471,6 +477,7 @@ loc_DEC58:                              ; CODE XREF: sub_DEBB4+22↑j
                 moveq   #$48,d0 ; 'H'
                 adda.l  d0,a2
                 addq.w  #1,d2
+                OSD_MSG_NEXT a2,d2
                 cmpi.w  #NUM_OSD_MSGS,d2
                 blt.w   loc_DEBD4
 

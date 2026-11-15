@@ -25,3 +25,37 @@ feature_default: macro
 \1 = 0
 	endc
 	endm
+
+; ---------------------------------------------------------------------------
+; OSD message slots. The original queue has 3 slots of $48 bytes at
+; s_OSD_msg_array; FEATURE_OSD_QUEUE_EXTENDED (the greetings) adds slots 3 and
+; up in a second block at s_OSD_msg_array_ext, so the RAM after the first 3
+; ($FF5684 on) keeps its owners.
+; OSD_MSG_BASE areg: areg = the block holding the slot at byte offset d0
+;   (index*$48); add d0 to it as before. Assembles to the original movea.l
+;   when the feature is off.
+; OSD_MSG_NEXT areg,dreg: after a loop steps areg by $48 and increments the
+;   slot index dreg, move areg to the second block when it reaches slot 3.
+; ---------------------------------------------------------------------------
+OSD_MSG_BASE: macro
+	if FEATURE_OSD_QUEUE_EXTENDED
+	cmpi.w	#3*$48,d0
+	bcs.s	@osdbase\@
+	movea.l	#s_OSD_msg_array_ext-3*$48,\1
+	bra.s	@osddone\@
+@osdbase\@:
+	movea.l	#s_OSD_msg_array,\1
+@osddone\@:
+	else
+	movea.l	#s_OSD_msg_array,\1
+	endc
+	endm
+
+OSD_MSG_NEXT: macro
+	if FEATURE_OSD_QUEUE_EXTENDED
+	cmpi.w	#3,\2
+	bne.s	@osdnext\@
+	movea.l	#s_OSD_msg_array_ext,\1
+@osdnext\@:
+	endc
+	endm

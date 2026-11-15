@@ -1,5 +1,7 @@
 ; Runs OSD/animation updates until the message queue empties
 
+                feature_default FEATURE_OSD_QUEUE_EXTENDED
+
 ; =============== S U B R O U T I N E =======================================
 
 
@@ -16,7 +18,7 @@ arg_0           =  4
                 lsl.l   #3,d0
                 add.l   d1,d0
                 lsl.l   #3,d0
-                movea.l #s_OSD_msg_array,a0
+                OSD_MSG_BASE a0
                 adda.l  d0,a0
                 movea.l a0,a2
                 bra.s   loc_FF864

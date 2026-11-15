@@ -28,8 +28,9 @@
 
 ; Custom features (src/custom/)
 FEATURE_GREETINGS         = 1   ; hack credit and greetings strings (needed by FEATURE_CUSTOM_INTRO)
-FEATURE_CUSTOM_INTRO      = 1   ; DoCustomIntro (its hook in Level_QueueLevelStartOSDMessages is commented out)
-FEATURE_SOUND_TEST        = 1   ; PrintSoundTest (its options menu code is commented out)
+FEATURE_CUSTOM_INTRO      = 1   ; DoCustomIntro, in place of the level start's first message wait
+FEATURE_OSD_QUEUE_EXTENDED = FEATURE_GREETINGS ; 16 OSD message slots (the greetings need 11); slots 3 and up at s_OSD_msg_array_ext
+FEATURE_SOUND_TEST        = 1   ; PrintSoundTest on the options menu
 FEATURE_BONUS_MODE        = 1   ; play the bonus stages in sequence
 FEATURE_BOSS_HACK         = 1   ; bosshack
 FEATURE_NEW_JUMP_PHYSICS  = 1   ; launch X velocity from the player's X velocity

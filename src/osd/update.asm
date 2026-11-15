@@ -1,5 +1,7 @@
 ; OSD per-frame update and message animation
 
+                feature_default FEATURE_OSD_QUEUE_EXTENDED
+
                 feature_default OPT_OSD_RENDER
                 feature_default OPT_OSD_REDRAW
                 feature_default OPT_OSD_REVEAL
@@ -33,7 +35,7 @@ loc_DEC9C:                              ; CODE XREF: RunOSDUpdate+2Câ†‘j
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #s_OSD_msg_array,a0
+                OSD_MSG_BASE a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
                 tst.l   (a2)
@@ -700,7 +702,7 @@ var_4           = -4
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #s_OSD_msg_array,a0
+                OSD_MSG_BASE a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 move.l  $3A(a3),d0
@@ -1056,7 +1058,7 @@ loc_DF52E:                              ; CODE XREF: OSD_RunAnimationUpdate+20â†
                 lsl.w   #3,d0
                 add.w   d1,d0
                 lsl.w   #3,d0
-                movea.l #s_OSD_msg_array,a0
+                OSD_MSG_BASE a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 movea.l #$FF4204,a2

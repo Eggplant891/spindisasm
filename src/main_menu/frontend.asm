@@ -1,5 +1,7 @@
 ; =============== S U B R O U T I N E =======================================
 
+                feature_default FEATURE_BONUS_MODE
+
 
 MainMenu_PlayAttractDemo:                              ; CODE XREF: Frontend_MainLoop+3C↓p
                 movem.l d2-d6/a2-a4,-(sp)
@@ -123,9 +125,12 @@ loc_D47F2:                              ; CODE XREF: Frontend_MainLoop+A↑j
 ; ---------------------------------------------------------------------------
 
 loc_D480A:                              ; CODE XREF: Frontend_MainLoop+22↑j
+                if FEATURE_BONUS_MODE
+                jmp     BeginBonusModeFromTitleScreen   ; Start plays the bonus stages in sequence
+                else
                 bsr.w   MainMenu_StartGameForPlayer
                 bra.s   loc_D482C
-                ;jmp     BeginBonusModeFromTitleScreen
+                endc
 ; ---------------------------------------------------------------------------
 
 loc_D4810:                              ; CODE XREF: Frontend_MainLoop+2A↑j

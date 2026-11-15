@@ -22,7 +22,7 @@
                 include "src/macros.asm"
                 include "src/global_defines.asm"
                 feature_default REGION_EU_CODE ; 1: the EU build's code changes (spinball_eu.asm)
-                feature_default REGION_EU_DATA ; 1: the EU build's data (spinball_eu.asm; needs REGION_EU_CODE)
+                feature_default REGION_EU_DATA ; 1: the EU build's data (spinball_eu.asm; works with either build's code)
                 if def(REGION_EU_GEMS)=0
 REGION_EU_GEMS  = REGION_EU_DATA ; 1: the EU build's GEMS songs; follows REGION_EU_DATA unless set, and works with either build's code
                 endc
@@ -31,125 +31,126 @@ REGION_EU_GEMS  = REGION_EU_DATA ; 1: the EU build's GEMS songs; follows REGION_
 off_4:
                 dc.b    $00,$00,$02,$00
 off_8:
-                dc.b    $00,$0D,$37,$20
+                dc.l    Error_BusError
 off_C:
-                dc.b    $00,$0D,$37,$3A
+                dc.l    Error_AddressError
 off_10:
-                dc.b    $00,$0D,$37,$22
+                dc.l    Error_IllegalInstruction
 off_14:
-                dc.b    $00,$0D,$37,$3E
+                dc.l    Error_ZeroDivide
 off_18:
-                dc.b    $00,$0D,$37,$24
+                dc.l    Error_CHKException
 off_1C:
-                dc.b    $00,$0D,$37,$26
+                dc.l    Error_TRAPVException
 off_20:
-                dc.b    $00,$0D,$37,$28
+                dc.l    Error_PivilegeViolation
 off_24:
-                dc.b    $00,$0D,$37,$2A
+                dc.l    Error_TraceException
 off_28:
-                dc.b    $00,$0D,$37,$2C
+                dc.l    LINE1010Emulator
 off_2C:
-                dc.b    $00,$0D,$37,$2E
+                dc.l    LINE1111Emulator
 off_30:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_34:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_38:
-                dc.b    $00,$0D,$37,$32
+                dc.l    ReservedException1
 off_3C:
-                dc.b    $00,$0D,$37,$34
+                dc.l    ReservedException2
 off_40:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_44:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_48:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_4C:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_50:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_54:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_58:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_5C:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_60:
-                dc.b    $00,$0D,$37,$36
+                dc.l    IRQ_SpuriousException
 off_64:
-                dc.b    $00,$0D,$37,$18
+                dc.l    IRQ1
 off_68:
-                dc.b    $00,$0D,$37,$3C
+                dc.l    IRQ2
 off_6C:
-                dc.b    $00,$0D,$37,$1A
+                dc.l    IRQ3
 off_70:
-                dc.b    $00,$0D,$36,$CA
+                dc.l    IRQ_HBlank
 off_74:
-                dc.b    $00,$0D,$37,$1C
+                dc.l    IRQ5
 off_78:
-                dc.b    $00,$0D,$36,$24
+                dc.l    IRQ_VBlank
 off_7C:
-                dc.b    $00,$0D,$37,$1E
+                dc.l    IRQ7
 off_80:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_84:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_88:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_8C:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_90:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_94:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_98:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_9C:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_A0:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_A4:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_A8:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_AC:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_B0:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_B4:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_B8:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_BC:
-                dc.b    $00,$0D,$37,$38
+                dc.l    Trap
 off_C0:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_C4:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_C8:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_CC:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_D0:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_D4:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_D8:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_DC:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_E0:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_E4:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_E8:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_EC:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 off_F0:
-                dc.b    $00,$0D,$37,$30,$00,$0D,$37,$30
+                dc.l    Error
+                dc.l    Error
 off_F8:
-                dc.b    $00,$0D,$37,$30
+                dc.l    Error
 dword_FC:
                 dc.b    $FC,$37,$00,$00
 asc_100:

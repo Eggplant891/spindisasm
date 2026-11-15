@@ -2034,7 +2034,7 @@ aFevffP:        dc.b 'feVff%P',0
                 dc.l 0
                 dc.l dword_968+$31
                 dcb.l 3,0
-                dc.l byte_99999
+                dc.l $99999
                 dc.b $90
                 dcb.b   3,0                    ; align 4
                 dcb.l 2,0

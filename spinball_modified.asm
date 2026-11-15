@@ -3374,7 +3374,6 @@ loc_D56E8:                              ; CODE XREF: LevelInitialise_AnimObjectA
 
 
 GameSprite_UpdateVisible:                              ; CODE XREF: LoadLevelTileData+9A↑p
-                ;jmp     GameSprite_UpdateVisible_Optimised
                 movem.l d2/a2,-(sp)
                 moveq   #0,d2
                 movea.l #s_animated_game_object_array,a2
@@ -3406,7 +3405,6 @@ loc_D573A:                              ; CODE XREF: GameSprite_UpdateVisible+1E
                 cmpi.l  #$100,d2 ; Animated obj iteration of some kind
                 blt.s   loc_D5706
                 movem.l (sp)+,d2/a2
-GameSprite_UpdateVisible_Optimised_Return:
                 rts
 ; End of function GameSprite_UpdateVisible
 

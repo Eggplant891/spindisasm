@@ -8,40 +8,6 @@
 
 SPRITE_CMD_SIZE         = $16                   ; size of a queued sprite table write (used by several sections)
 
-GameSprite_UpdateVisible_Optimised:                              ; CODE XREF: LoadLevelTileData+9A↑p
-                movem.l d2-d3/a2-a5,-(sp)
-                moveq   #0,d2
-                movea.l #s_animated_game_object_array,a2
-                movea.l $24(a2),a3
-                movea.l $3A(a2),a4
-                movea.l $8(a4),a5
-
-@loop:                         ; CODE XREF: GameSprite_UpdateVisible+4C↓j
-                move.w  (a3),d3
-                btst.l  #$F,d3
-                beq.s   @loc_D5724
-                btst.l  #$D,d3
-                beq.s   @loc_D573A
-
-@loc_D5724:                              ; CODE XREF: GameSprite_UpdateVisible+14↑j
-                movea.l (a4),a0
-                move.w  (a5),d0
-                move.l  d0,-(sp)
-                move.l  (a4),-(sp)
-                jsr     GameSprite_Update
-                addq.l  #8,sp
-
-@loc_D573A:                              ; CODE XREF: GameSprite_UpdateVisible+1E↑j
-                                        ; GameSprite_UpdateVisible+28↑j
-                moveq   #$40,d0 ; '@'
-                adda.l  d0,a2
-                addq.l  #1,d2
-                cmpi.l  #$100,d2 ; Animated obj iteration of some kind
-                blt.s   @loop
-                movem.l (sp)+,d2-d5/a2-a5
-                jmp     GameSprite_UpdateVisible_Optimised_Return
-; End of function GameSprite_Optimised_UpdateVisible
-
 ; ---------------------------------------------------------------------------
 ; AnimObj_UpdateActivationStates replacement
 ;

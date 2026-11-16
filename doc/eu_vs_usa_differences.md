@@ -51,7 +51,7 @@ Most of the code moves 0x670–0x728 bytes earlier in EU, because data before it
 ### Code-generation differences only
 
 These don't change behaviour.
-- **Register allocation:** the changed functions often use different registers or a different stack frame (e.g. `RunPlayerCollisionOnMultiTileSprite` saves `d2-d4` instead of `d2-d6`).
+- **Register allocation:** the changed functions often use different registers or a different stack frame (e.g. `RunPlayerCollisionOnMultiTileSprite` saves `d2-d4` instead of `d2-d6`). Code that jumps into these functions has to follow that: see [Registers in the recompiled functions](#registers-in-the-recompiled-functions-and-the-optimisations).
 - **Stack pops:** `Level_TriggerOSDMessage` merges stack pops (`lea $C` + `lea $18` → `lea $24`) and duplicates a tail instead of branching into it. That's the deferred-pop behaviour the MCC68K matching notes attribute to a different compiler version, so the changed C files may have been rebuilt with different compiler settings.
 - **Branch promotion:** many `bcc.s` became `bcc.w` because code between branch and target grew.
 - **Intro and cutscene code** (F2xxx–F5xxx) differs only in pointers into resized data.
@@ -84,6 +84,31 @@ Checks:
 - Every absolute ROM address in the EU build's code maps to the address the EU ROM uses, except 13 references into the intro data that the EU build resized (`$99906`–`$9BCC6`). Those are data changes, which `REGION_EU_CODE` does not cover.
 
 The generator skipped `RunTriggerDetection_ToxicCaves` at first, because its only change is a RAM address (`$FF795C` → `$FF797E`) and its masked comparison hid RAM addresses too. That switch was added by hand, and the generator now masks only ROM addresses.
+
+#### Registers in the recompiled functions, and the optimisations
+
+The EU recompile often keeps a function's values in different registers or stack slots. Optimisations in `spinball_modified.asm` that replace part of such a function and jump back into it must leave the same values where the EU code expects them. With `REGION_EU_CODE` they otherwise freeze or corrupt state. Toxic Caves froze at the first mud launcher, and Lava Powerhouse read from unmapped `$900198`.
+
+These are the known differences. `src/opt/opt_end.asm` maps them with register aliases (`equr`/`equ`) under `if REGION_EU_CODE`.
+
+| Function (optimisation) | Value | USA | EU |
+|---|---|---|---|
+| `RunPlayerCollision_ToxicCaves` (`OPT_TC_COLLISION_LOOPS`) | box x0 / x1 | `d2` / `d4` | `d2` / `d3` |
+| | box y0 / y1 | `d3` / `d5` | `d5` / `d4` |
+| | ball box left / right / top / bottom | `-$10` / `-$C` / `-$E` / `-$A(a6)` | `-$E` / `-$A` / `-$C` / `-$8(a6)` |
+| | loop 1 count | `-4(a6)` (`var_4`) | `d7` |
+| `RunPlayerCollision_LavaPowerhouse` (`OPT_LP_COLLISION_LOOP`, `OPT_LP_RADIAL_LOOP`) | box x0 / x1 | `d2` / `d3` | `d2` / `d6` |
+| | box y0 / y1 | `d6` / `d5` | `d5` / `d4` |
+| | loop index | `d4` | `d3` |
+| | ball box, count, list pointer | `var_12`/`var_E`/`var_10`/`var_C`, `d7`, `a4` | the same |
+
+The Machine's collision loops (`OPT_TM_COLLISION_LOOPS`), the level object loops and handlers, and `OPT_TM_VISIBILITY` behave the same with EU code. They were checked with the comparison below.
+
+When an optimisation misbehaves only with `REGION_EU_CODE`:
+- **Bisect:** turn off one `OPT_*` flag at a time on top of `REGION_EU_CODE = 1`.
+- **Find the instruction:** the patched blastem prints the PC with "Machine freeze due to unmapped read", and its watch log records the writing PC.
+- **Compare the switches:** in the function the optimisation hooks into, read the `if REGION_EU_CODE` blocks next to the hook and its return labels, and note which registers and `(a6)` slots each version uses.
+- **Check for exactness:** build EU code with only `OPT_DEMO_TIMING` and EU code with all the optimisations. Run the attract demo in each level (temporarily change `clr.w d3` to `moveq #level,d3` in `src/main_menu/start_game.asm`). Compare their write logs for `$FF5754`–`$FF57FF` (camera and player data). They should match write for write.
 
 ### Data: `REGION_EU_DATA`
 

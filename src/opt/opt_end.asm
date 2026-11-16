@@ -3518,11 +3518,36 @@ RunPlayerCollision_TheMachine_Loop2_Opt:
 ; ---------------------------------------------------------------------------
 ; RunPlayerCollision_ToxicCaves object loops (OPT_TC_COLLISION_LOOPS), as
 ; for The Machine (OPT_TM_COLLISION_LOOPS) with this function's registers:
-; a2 = game object, a3 = collision box, d2/d4 = box x, d3/d5 = box y; the
-; ball's box is var_10 (-$10) left, var_C (-$C) right, var_E (-$E) top and
-; var_A (-$A) bottom. Loop 1 reads the tile's object numbers with a5 and
-; counts to var_4 (-4(a6)); loop 2 reads the list at $FFF10C.
+; a2 = game object, a3 = collision box, then the box corners and the ball's
+; box, which the EU recompile (REGION_EU_CODE) keeps elsewhere:
+;   USA: x0/x1 = d2/d4, y0/y1 = d3/d5; ball left/right/top/bottom at
+;        var_10/var_C/var_E/var_A (-$10/-$C/-$E/-$A); loop 1 counts to var_4
+;   EU:  x0/x1 = d2/d3, y0/y1 = d5/d4; ball box at -$E/-$A/-$C/-$8; loop 1
+;        counts to d7
+; Loop 1 reads the tile's object numbers with a5; loop 2 reads the list at
+; $FFF10C. The hit code after Hit1/Hit2 reads these registers, so they must
+; hold what the original loop leaves in them.
 ; ---------------------------------------------------------------------------
+
+                if REGION_EU_CODE
+TC_X0           equr    d2
+TC_X1           equr    d3
+TC_Y0           equr    d5
+TC_Y1           equr    d4
+TC_LEFT         equ     -$E
+TC_RIGHT        equ     -$A
+TC_TOP          equ     -$C
+TC_BOTTOM       equ     -$8
+                else
+TC_X0           equr    d2
+TC_X1           equr    d4
+TC_Y0           equr    d3
+TC_Y1           equr    d5
+TC_LEFT         equ     -$10
+TC_RIGHT        equ     -$C
+TC_TOP          equ     -$E
+TC_BOTTOM       equ     -$A
+                endc
 
 RunPlayerCollision_ToxicCaves_Loop1_Opt:
                 move.w  (a5)+,d2                        ; object number
@@ -3537,48 +3562,52 @@ RunPlayerCollision_ToxicCaves_Loop1_Opt:
                 move.l  a3,d0
                 beq.s   @next
                 move.w  $12(a2),d0                        ; x
-                move.w  (a3),d2
-                add.w   d0,d2
-                move.w  4(a3),d4
-                add.w   d0,d4
-                move.w  d2,d0                           ; max x > left
-                cmp.w   d4,d0
+                move.w  (a3),TC_X0
+                add.w   d0,TC_X0
+                move.w  4(a3),TC_X1
+                add.w   d0,TC_X1
+                move.w  TC_X0,d0                        ; max x > left
+                cmp.w   TC_X1,d0
                 bgt.s   @max_x
-                move.w  d4,d0
+                move.w  TC_X1,d0
 @max_x:
-                cmp.w   -$10(a6),d0
+                cmp.w   TC_LEFT(a6),d0
                 ble.s   @next
-                move.w  d2,d0                           ; min x < right
-                cmp.w   d4,d0
+                move.w  TC_X0,d0                        ; min x < right
+                cmp.w   TC_X1,d0
                 blt.s   @min_x
-                move.w  d4,d0
+                move.w  TC_X1,d0
 @min_x:
-                cmp.w   -$C(a6),d0
+                cmp.w   TC_RIGHT(a6),d0
                 bge.s   @next
                 move.w  $14(a2),d0                       ; y
-                move.w  2(a3),d3
-                add.w   d0,d3
-                move.w  6(a3),d5
-                add.w   d0,d5
-                move.w  d3,d0                           ; max y > top
-                cmp.w   d5,d0
+                move.w  2(a3),TC_Y0
+                add.w   d0,TC_Y0
+                move.w  6(a3),TC_Y1
+                add.w   d0,TC_Y1
+                move.w  TC_Y0,d0                        ; max y > top
+                cmp.w   TC_Y1,d0
                 bgt.s   @max_y
-                move.w  d5,d0
+                move.w  TC_Y1,d0
 @max_y:
-                cmp.w   -$E(a6),d0
+                cmp.w   TC_TOP(a6),d0
                 ble.s   @next
-                move.w  d3,d0                           ; min y < bottom
-                cmp.w   d5,d0
+                move.w  TC_Y0,d0                        ; min y < bottom
+                cmp.w   TC_Y1,d0
                 blt.s   @min_y
-                move.w  d5,d0
+                move.w  TC_Y1,d0
 @min_y:
-                cmp.w   -$A(a6),d0
+                cmp.w   TC_BOTTOM(a6),d0
                 bge.s   @next
                 movea.l a2,a0
                 jmp     RunPlayerCollision_ToxicCaves_Hit1
 @next:
                 addq.w  #1,d6
+                if REGION_EU_CODE
+                cmp.w   d7,d6
+                else
                 cmp.w   -4(a6),d6
+                endc
                 blt.w   RunPlayerCollision_ToxicCaves_Loop1_Opt
                 jmp     RunPlayerCollision_ToxicCaves_Loop1Done
 
@@ -3600,42 +3629,42 @@ RunPlayerCollision_ToxicCaves_Loop2_Opt:
                 beq.s   @next
                 movea.l (a2),a0
                 move.w  8(a0),d0                        ; x
-                move.w  (a3),d2
-                add.w   d0,d2
-                move.w  4(a3),d4
-                add.w   d0,d4
-                move.w  d2,d0                           ; max x > left
-                cmp.w   d4,d0
+                move.w  (a3),TC_X0
+                add.w   d0,TC_X0
+                move.w  4(a3),TC_X1
+                add.w   d0,TC_X1
+                move.w  TC_X0,d0                        ; max x > left
+                cmp.w   TC_X1,d0
                 bgt.s   @max_x
-                move.w  d4,d0
+                move.w  TC_X1,d0
 @max_x:
-                cmp.w   -$10(a6),d0
+                cmp.w   TC_LEFT(a6),d0
                 ble.s   @next
-                move.w  d2,d0                           ; min x < right
-                cmp.w   d4,d0
+                move.w  TC_X0,d0                        ; min x < right
+                cmp.w   TC_X1,d0
                 blt.s   @min_x
-                move.w  d4,d0
+                move.w  TC_X1,d0
 @min_x:
-                cmp.w   -$C(a6),d0
+                cmp.w   TC_RIGHT(a6),d0
                 bge.s   @next
                 move.w  $A(a0),d0                       ; y
-                move.w  2(a3),d3
-                add.w   d0,d3
-                move.w  6(a3),d5
-                add.w   d0,d5
-                move.w  d3,d0                           ; max y > top
-                cmp.w   d5,d0
+                move.w  2(a3),TC_Y0
+                add.w   d0,TC_Y0
+                move.w  6(a3),TC_Y1
+                add.w   d0,TC_Y1
+                move.w  TC_Y0,d0                        ; max y > top
+                cmp.w   TC_Y1,d0
                 bgt.s   @max_y
-                move.w  d5,d0
+                move.w  TC_Y1,d0
 @max_y:
-                cmp.w   -$E(a6),d0
+                cmp.w   TC_TOP(a6),d0
                 ble.s   @next
-                move.w  d3,d0                           ; min y < bottom
-                cmp.w   d5,d0
+                move.w  TC_Y0,d0                        ; min y < bottom
+                cmp.w   TC_Y1,d0
                 blt.s   @min_y
-                move.w  d5,d0
+                move.w  TC_Y1,d0
 @min_y:
-                cmp.w   -$A(a6),d0
+                cmp.w   TC_BOTTOM(a6),d0
                 bge.s   @next
                 jmp     RunPlayerCollision_ToxicCaves_Hit2
 @next:
@@ -3655,6 +3684,23 @@ RunPlayerCollision_ToxicCaves_Loop2_Opt:
 ; radial test, not a box test, and is left as it is.)
 ; ---------------------------------------------------------------------------
 
+; Registers the EU recompile (REGION_EU_CODE) assigns differently in
+; RunPlayerCollision_LavaPowerhouse (x0 = d2 and the count d7 are the same):
+;   USA: x1 = d3, y0/y1 = d6/d5, index d4    EU: x1 = d6, y0/y1 = d5/d4, index d3
+; The code after Hit1 and the radial test read these, so they must hold what
+; the original loops leave in them.
+                if REGION_EU_CODE
+LP_X1           equr    d6
+LP_Y0           equr    d5
+LP_Y1           equr    d4
+LP_INDEX        equr    d3
+                else
+LP_X1           equr    d3
+LP_Y0           equr    d6
+LP_Y1           equr    d5
+LP_INDEX        equr    d4
+                endc
+
 RunPlayerCollision_LavaPowerhouse_Loop1_Opt:
                 movea.l -4(a6),a0
                 addq.l  #2,-4(a6)
@@ -3672,46 +3718,46 @@ RunPlayerCollision_LavaPowerhouse_Loop1_Opt:
                 move.w  $12(a2),d0                        ; x
                 move.w  (a3),d2
                 add.w   d0,d2
-                move.w  4(a3),d3
-                add.w   d0,d3
+                move.w  4(a3),LP_X1
+                add.w   d0,LP_X1
                 move.w  d2,d0                           ; max x > left
-                cmp.w   d3,d0
+                cmp.w   LP_X1,d0
                 bgt.s   @max_x
-                move.w  d3,d0
+                move.w  LP_X1,d0
 @max_x:
                 cmp.w   -$12(a6),d0
                 ble.s   @next
                 move.w  d2,d0                           ; min x < right
-                cmp.w   d3,d0
+                cmp.w   LP_X1,d0
                 blt.s   @min_x
-                move.w  d3,d0
+                move.w  LP_X1,d0
 @min_x:
                 cmp.w   -$E(a6),d0
                 bge.s   @next
                 move.w  $14(a2),d0                       ; y
-                move.w  2(a3),d6
-                add.w   d0,d6
-                move.w  6(a3),d5
-                add.w   d0,d5
-                move.w  d6,d0                           ; max y > top
-                cmp.w   d5,d0
+                move.w  2(a3),LP_Y0
+                add.w   d0,LP_Y0
+                move.w  6(a3),LP_Y1
+                add.w   d0,LP_Y1
+                move.w  LP_Y0,d0                        ; max y > top
+                cmp.w   LP_Y1,d0
                 bgt.s   @max_y
-                move.w  d5,d0
+                move.w  LP_Y1,d0
 @max_y:
                 cmp.w   -$10(a6),d0
                 ble.s   @next
-                move.w  d6,d0                           ; min y < bottom
-                cmp.w   d5,d0
+                move.w  LP_Y0,d0                        ; min y < bottom
+                cmp.w   LP_Y1,d0
                 blt.s   @min_y
-                move.w  d5,d0
+                move.w  LP_Y1,d0
 @min_y:
                 cmp.w   -$C(a6),d0
                 bge.s   @next
                 movea.l a2,a0
                 jmp     RunPlayerCollision_LavaPowerhouse_Hit1
 @next:
-                addq.w  #1,d4
-                cmp.w   d7,d4
+                addq.w  #1,LP_INDEX
+                cmp.w   d7,LP_INDEX
                 blt.w   RunPlayerCollision_LavaPowerhouse_Loop1_Opt
                 jmp     RunPlayerCollision_LavaPowerhouse_Loop1Done
                 endc
@@ -3719,7 +3765,7 @@ RunPlayerCollision_LavaPowerhouse_Loop1_Opt:
                 if OPT_LP_RADIAL_LOOP
 ; ---------------------------------------------------------------------------
 ; RunPlayerCollision_LavaPowerhouse's second loop (OPT_LP_RADIAL_LOOP), over
-; the objects listed at $FFF10C (a4 steps through the list, d4 = index),
+; the objects listed at $FFF10C (a4 steps through the list, LP_INDEX = index),
 ; from the start of the loop up to its Collision_RadialTest call. The same
 ; tests and the same writes of the collision entry at $FF0288 (x, y,
 ; radius, and the word at $FF0290); then Collision_RadialTest_Opt's
@@ -3783,8 +3829,8 @@ RunPlayerCollision_LavaPowerhouse_Loop2_Opt:
 @call:
                 jmp     RunPlayerCollision_LavaPowerhouse_Radial
 @next:
-                addq.w  #1,d4
-                cmp.w   ($FFF1E8).l,d4
+                addq.w  #1,LP_INDEX
+                cmp.w   ($FFF1E8).l,LP_INDEX
                 blt.w   RunPlayerCollision_LavaPowerhouse_Loop2_Opt
                 jmp     loc_E6032
                 endc

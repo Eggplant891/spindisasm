@@ -6,9 +6,6 @@
 TargetBank      =  $E
 
 EmeraldPitch_PitchUpEmerald:
-                jsr     (a3)
-                lea     $30(sp),sp
-                move.l  #off_7A120,d2   ; Score 500,000 points
                 movem.l d0-d2/a0,-(sp)
                 ; Calculate how many emeralds collected to pitch up audio
                 move.w  (s_current_player_index).l,d0 ; Current player index
@@ -36,56 +33,16 @@ EmeraldPitch_PitchUpEmerald:
                 ; Play Emerald Collected Audio
                 pea     (TargetBank).w
                 jsr     GEMS_PlayJingle
-
-                ; Pitch up the first 3 channels (only uses 3 afaik)
+                addq.l  #4,sp
+                moveq   #0,d2
+@pitch_bend_loop:
                 move.l  d1,-(sp)
-                move.l  #0,-(sp)
+                move.l  d2,-(sp)
                 pea     (TargetBank).w
                 jsr     GEMS_ApplyPitchBend
-                lea     $A(sp),sp
-
-                move.l  d1,-(sp)
-                move.l  #1,-(sp)
-                pea     (TargetBank).w
-                jsr     GEMS_ApplyPitchBend
-                lea     $A(sp),sp
-
-                move.l  d1,-(sp)
-                move.l  #2,-(sp)
-                pea     (TargetBank).w
-                jsr     GEMS_ApplyPitchBend
-                lea     $A(sp),sp
-
-                move.l  d1,-(sp)
-                move.l  #3,-(sp)
-                pea     (TargetBank).w
-                jsr     GEMS_ApplyPitchBend
-                lea     $A(sp),sp
-
-                move.l  d1,-(sp)
-                move.l  #4,-(sp)
-                pea     (TargetBank).w
-                jsr     GEMS_ApplyPitchBend
-                lea     $A(sp),sp
-
-                move.l  d1,-(sp)
-                move.l  #5,-(sp)
-                pea     (TargetBank).w
-                jsr     GEMS_ApplyPitchBend
-                lea     $A(sp),sp
-
-                move.l  d1,-(sp)
-                move.l  #6,-(sp)
-                pea     (TargetBank).w
-                jsr     GEMS_ApplyPitchBend
-                lea     $A(sp),sp
-
-                move.l  d1,-(sp)
-                move.l  #7,-(sp)
-                pea     (TargetBank).w
-                jsr     GEMS_ApplyPitchBend
-                lea     $A(sp),sp
-
-                ; Return to main code
+                lea     $C(sp),sp
+                addq.w  #1,d2
+                cmpi.w  #8,d2
+                blt.s   @pitch_bend_loop
                 movem.l (sp)+,d0-d2/a0
                 jmp     EmeraldPitch_PitchUpEmerald_Return

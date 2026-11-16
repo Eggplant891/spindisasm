@@ -1,4 +1,15 @@
 ; ---------------------------------------------------------------------------
+; Region switches (see doc/regional_builds.md). 0 builds the USA ROM;
+; spinball_eu.asm and spinball_modified.asm set them before including this.
+; ---------------------------------------------------------------------------
+
+                feature_default REGION_EU_CODE ; 1: the EU build's code changes (spinball_eu.asm)
+                feature_default REGION_EU_DATA ; 1: the EU build's data (spinball_eu.asm; works with either build's code)
+                if def(REGION_EU_GEMS)=0
+REGION_EU_GEMS  = REGION_EU_DATA ; 1: the EU build's GEMS songs; follows REGION_EU_DATA unless set, and works with either build's code
+                endc
+
+; ---------------------------------------------------------------------------
 ; Joystick Button Bit Mask Constants
 ; ---------------------------------------------------------------------------
 

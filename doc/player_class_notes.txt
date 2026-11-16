@@ -124,10 +124,10 @@ PlayerDataInstance:     ; Offsets shown worked out relative to $FF5758 for Playe
 0xFF579B:43  |                   | Emerald obj ptr   ;-------------------------------------------    ; Lower Right Emerald The Machine:  $00FF83FC
 0xFF579C:44  |                   |                   ;-------------------------------------------    ; Outer Left Emerald Showdown:      $00FF881A
 0xFF579D:45  ====================|                   ;
-0xFF579E:46  
-0xFF579F:47  Lives===============| unsigned byte
-0xFF57A0:48  Emeralds Collected==| unsigned byte
-0xFF57A1:49  Rings Collected=====| unsigned byte
-0xFF57A2:4A  Extra Balls=========| unsigned byte
+0xFF579E:46  Lives===============| unsigned byte     ; 3 at the start of a game (MainMenu_StartGameForPlayer); Trigger_OnPlayerDeath decrements it and shows GAME OVER at 0
+0xFF579F:47  Emeralds Collected==| unsigned byte     ; compared with the level's total (3 in Toxic Caves and Lava Powerhouse, 5 in The Machine and Showdown)
+0xFF57A0:48  Rings Collected=====| unsigned byte     ; compared with rom_level_data_ring_count_array to open the bonus stage
+0xFF57A1:49  Pending Extra Balls=| unsigned byte     ; +1 with each extra ball (AwardScore, the free out-of-bounds death); the next lost ball uses one up (loc_D4E2A) and the same player plays on
+0xFF57A2:4A  Jackpots============| unsigned byte     ; counted down by the JACKPOT BONUS at the end of the game
 0xFF57A3:4B  ???
 0xFF57A4:(4C) Next Player

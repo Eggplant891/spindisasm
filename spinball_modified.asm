@@ -69,6 +69,7 @@ OPT_SLOT_SEARCH           = 1   ; GameSprite_GetMaskedSpriteIndex: free slot sea
 OPT_RAND                  = 1   ; Util_rand: the 16 shift register steps worked out at once (src/libc_rand_abs.asm, src/opt/opt_end.asm)
 OPT_ROAU_NEXT_SLOT        = 1   ; animated object loop: a copy that tests the next slot directly after each one (needs FEATURE_ROAU; src/opt/opt_end.asm)
 OPT_COLLISION_MULS        = 1   ; ResolveCollisionWithLineSegment: muls for its 16x16 products instead of Math_Multiply_u32
+OPT_COLLISION_SEGMENT     = 1   ; ResolveCollisionWithLineSegment: the whole routine in registers, the maths helpers inline (src/opt/opt_end.asm)
 OPT_TC_OBJECT_LOOP        = 1   ; RunUpdate_ToxicCaves: d4 walks the object update list (needs OPT_LEVEL_DISPATCH)
 OPT_TC_COLLISION_LOOPS    = 1   ; RunPlayerCollision_ToxicCaves: both object loops up to the box test in word arithmetic (src/opt/opt_end.asm)
 OPT_TM_OBJECT_LOOP        = 1   ; RunUpdate_TheMachine: d3 walks the object update list (needs OPT_LEVEL_DISPATCH)
@@ -10223,8 +10224,13 @@ arg_0           =  8
 arg_4           =  $C
 arg_8           =  $10
 
+                if OPT_COLLISION_SEGMENT
+                jmp     ResolveCollisionWithLineSegment_Opt ; replaces link a6,#-$18 / movem.l d2-d7/a2-a5,-(sp) (src/opt/opt_end.asm)
+                dc.w    $FFFF
+                else
                 link    a6,#-$18
                 movem.l d2-d7/a2-a5,-(sp)
+                endc
                 movea.l arg_0(a6),a2
                 movea.l arg_4(a6),a3
                 movea.l arg_8(a6),a4

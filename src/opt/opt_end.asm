@@ -5355,3 +5355,280 @@ VDPPalette_UpdateAnimations_2_Opt3:
                 movem.l (sp)+,d1-d6/a2-a4
                 rts
                 endc
+
+                if OPT_COLLISION_SEGMENT
+; ---------------------------------------------------------------------------
+; ResolveCollisionWithLineSegment (OPT_COLLISION_SEGMENT), entered by a jmp
+; at its start. The same arithmetic in registers: the 16x16 products as
+; muls.w (as Math_Multiply_s16 does), Math_FixedMul32x16 and
+; Math_CalculateVectorLength as register copies of their code below, and the
+; same Math_Multiply_u32 and Math_Divide calls (they take registers). The
+; original passed every argument on the stack and copied the segment into
+; its frame. Same return value (d0 = 0 no hit, 1 hit along the segment, 2 hit
+; at an end), the same distance at (a4) and the same end point writes.
+; args: segment (x1, y1, x2, y2 words), player data, distance (word) out
+; ---------------------------------------------------------------------------
+
+ResolveCollisionWithLineSegment_Opt:
+                movem.l d2-d7/a2-a5,-(sp)
+                movea.l 4+40(sp),a2                     ; segment
+                movea.l 8+40(sp),a3                     ; player data
+                movea.l 12+40(sp),a4                    ; distance out
+                move.w  (a2),d5
+                sub.w   4(a2),d5                        ; d5 = x1 - x2
+                move.w  6(a2),d4
+                sub.w   2(a2),d4                        ; d4 = y2 - y1
+                ; moving towards the segment's front?
+                move.w  d5,d0
+                move.l  $22(a3),d1                      ; y velocity
+                bsr.w   @fixmul
+                move.l  d0,d6
+                move.w  d4,d0
+                move.l  $1E(a3),d1                      ; x velocity
+                bsr.w   @fixmul
+                add.l   d6,d0
+                ble.w   @miss
+                ; distance from the segment's line, at most 12
+                move.w  d5,d0
+                move.w  d4,d1
+                bsr.w   @vlen
+                move.w  d0,d7                           ; d7 = segment length
+                move.w  (a2),d0
+                muls.w  6(a2),d0                        ; x1 * y2
+                move.w  2(a2),d1
+                muls.w  4(a2),d1                        ; y1 * x2
+                sub.l   d0,d1
+                movea.l d1,a5                           ; a5 = y1 * x2 - x1 * y2
+                move.w  $28(a3),d0
+                muls.w  d5,d0
+                move.w  $26(a3),d2
+                muls.w  d4,d2
+                add.l   d2,d0
+                add.l   d1,d0
+                moveq   #0,d1
+                move.w  d7,d1
+                jsr     Math_Divide
+                tst.l   d0
+                bpl.s   @dist_abs
+                neg.l   d0
+@dist_abs:
+                cmpi.w  #$C,d0
+                bgt.w   @miss
+                ; the segment's ends relative to the player
+                move.w  $26(a3),d0
+                move.w  $28(a3),d1
+                move.w  (a2),d2
+                sub.w   d0,d2                           ; d2 = X1
+                move.w  2(a2),d3
+                sub.w   d1,d3                           ; d3 = Y1
+                move.w  4(a2),d4
+                sub.w   d0,d4                           ; d4 = X2
+                move.w  6(a2),d5
+                sub.w   d1,d5                           ; d5 = Y2
+                move.w  d2,d0
+                sub.w   d4,d0
+                muls.w  d0,d0
+                move.w  d5,d1
+                sub.w   d3,d1
+                muls.w  d1,d1
+                add.l   d1,d0
+                move.l  d0,d6                           ; d6 = length squared
+                move.w  d4,d0
+                muls.w  d3,d0                           ; X2 * Y1
+                move.w  d2,d1
+                muls.w  d5,d1                           ; X1 * Y2
+                sub.l   d1,d0
+                movea.l d0,a0                           ; a0 = X2 * Y1 - X1 * Y2
+                ; the player's projection onto the line
+                move.w  d3,d0
+                ext.l   d0
+                move.w  d5,d1
+                ext.l   d1
+                sub.l   d1,d0
+                move.l  a0,d1
+                jsr     Math_Multiply_u32
+                move.l  d6,d1
+                jsr     Math_Divide
+                movea.w d0,a1                           ; a1 = projection x
+                move.w  d4,d0
+                ext.l   d0
+                move.w  d2,d1
+                ext.l   d1
+                sub.l   d1,d0
+                move.l  a0,d1
+                jsr     Math_Multiply_u32
+                move.l  d6,d1
+                jsr     Math_Divide
+                move.w  d0,d1                           ; d1 = projection y
+                move.w  a1,d0                           ; d0 = projection x
+                ; inside the segment's box?
+                move.w  d2,d6
+                cmp.w   d4,d6
+                blt.s   @x_min
+                move.w  d4,d6
+@x_min:
+                cmp.w   d0,d6
+                bgt.s   @ends
+                move.w  d2,d6
+                cmp.w   d4,d6
+                bgt.s   @x_max
+                move.w  d4,d6
+@x_max:
+                cmp.w   d0,d6
+                blt.s   @ends
+                move.w  d3,d6
+                cmp.w   d5,d6
+                blt.s   @y_min
+                move.w  d5,d6
+@y_min:
+                cmp.w   d1,d6
+                bgt.s   @ends
+                move.w  d3,d6
+                cmp.w   d5,d6
+                bgt.s   @y_max
+                move.w  d5,d6
+@y_max:
+                cmp.w   d1,d6
+                blt.s   @ends
+                ; hit along the segment: distance from the line, at the rounded position
+                move.l  $E(a3),d0
+                addi.l  #$8000,d0
+                swap    d0                              ; x, rounded
+                move.l  $12(a3),d1
+                addi.l  #$8000,d1
+                swap    d1                              ; y, rounded
+                move.w  (a2),d5
+                sub.w   4(a2),d5
+                move.w  6(a2),d4
+                sub.w   2(a2),d4
+                muls.w  d5,d1
+                muls.w  d4,d0
+                add.l   d1,d0
+                add.l   a5,d0
+                moveq   #0,d1
+                move.w  d7,d1
+                jsr     Math_Divide
+                tst.l   d0
+                bpl.s   @hit_abs
+                neg.l   d0
+@hit_abs:
+                move.w  d0,(a4)
+                moveq   #1,d0
+                bra.s   @return
+@ends:
+                ; outside the box: the nearer end, if within 12 pixels ($90 = 12 squared)
+                move.w  d3,d0
+                muls.w  d0,d0
+                move.w  d2,d1
+                muls.w  d1,d1
+                add.l   d1,d0
+                move.l  d0,d6                           ; X1^2 + Y1^2
+                move.w  d5,d0
+                muls.w  d0,d0
+                move.w  d4,d1
+                muls.w  d1,d1
+                add.l   d0,d1                           ; X2^2 + Y2^2
+                cmpi.l  #$90,d6
+                ble.s   @end_near
+                cmpi.l  #$90,d1
+                bgt.s   @miss
+@end_near:
+                cmp.l   d1,d6
+                bge.s   @end2
+                move.w  (a2),d3
+                move.w  2(a2),d2
+                bra.s   @end_have
+@end2:
+                move.w  4(a2),d3
+                move.w  6(a2),d2
+@end_have:
+                move.l  $E(a3),d0
+                addi.l  #$8000,d0
+                swap    d0
+                sub.w   d3,d0
+                move.l  $12(a3),d1
+                addi.l  #$8000,d1
+                swap    d1
+                sub.w   d2,d1
+                bsr.s   @vlen
+                move.w  d0,(a4)
+                move.w  d3,($FF0368).l
+                move.w  d2,($FF036A).l
+                move.l  ($FF0368).l,($FF58C8).l
+                moveq   #2,d0
+                bra.s   @return
+@miss:
+                moveq   #0,d0
+@return:
+                movem.l (sp)+,d2-d7/a2-a5
+                rts
+
+; Math_CalculateVectorLength with d0.w, d1.w in, d0.w out; keeps d2
+@vlen:
+                tst.w   d0
+                bpl.s   @vlen_x
+                neg.w   d0
+@vlen_x:
+                tst.w   d1
+                bpl.s   @vlen_y
+                neg.w   d1
+@vlen_y:
+                cmp.w   d1,d0
+                bge.s   @vlen_sorted
+                exg     d0,d1
+@vlen_sorted:
+                tst.w   d1
+                beq.s   @vlen_done
+                move.w  d2,-(sp)
+                move.w  d0,d2
+                mulu.w  d1,d1
+                divu.w  d0,d1
+                lsr.w   #1,d1
+                add.w   d1,d0
+                bmi.s   @vlen_max
+                mulu.w  d1,d1
+                divu.w  d2,d1
+                move.w  d1,d2
+                add.w   d1,d1
+                add.w   d2,d1
+                lsr.w   #3,d1
+                sub.w   d1,d0
+                move.w  (sp)+,d2
+@vlen_done:
+                rts
+@vlen_max:
+                move.w  #$7FFF,d0
+                move.w  (sp)+,d2
+                rts
+
+; Math_FixedMul32x16 with d0.w (the 16-bit factor) and d1.l in, d0.l out;
+; uses d2, a0, a1 as the original does (it saved d2)
+@fixmul:
+                movea.w d0,a0
+                ext.l   d0
+                bpl.s   @fixmul_w
+                neg.l   d0
+@fixmul_w:
+                movea.l d1,a1
+                tst.l   d1
+                bpl.s   @fixmul_l
+                neg.l   d1
+@fixmul_l:
+                move.l  d1,d2
+                mulu.w  d0,d1
+                asl.l   #2,d1
+                clr.w   d1
+                swap    d1
+                swap    d2
+                mulu.w  d2,d0
+                asl.l   #2,d0
+                add.l   d1,d0
+                move.w  a0,d1
+                move.l  a1,d2
+                swap    d2
+                eor.w   d1,d2
+                bpl.s   @fixmul_done
+                neg.l   d0
+@fixmul_done:
+                rts
+                endc

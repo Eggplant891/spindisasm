@@ -48,6 +48,7 @@ OPT_ACTIVATION            = 1   ; AnimObj_UpdateActivationStates
 OPT_GAMESPRITE_UPDATE     = 1   ; GameSprite_Update fast path and piece loop
 OPT_REFRESH_SPRITE_DATA   = 1   ; GameSprite_RefreshVDPSpriteData
 OPT_SPRITE_SORT           = 1   ; sprite priority sort (VDPPalette_UpdateAnimations_2)
+OPT_SPRITE_SORT_CACHE     = 1   ; sprite sort: last update's sorted order reused when the sprites and keys collected are the same (needs OPT_SPRITE_MARK)
 OPT_SPRITE_MARK           = 1   ; sprite sort: collects only up to the highest VDP sprite handed out (needs OPT_SPRITE_SORT, OPT_ANIM_SLOT_LIMIT)
 OPT_SPRITE_LINKS          = 1   ; sprite link copy and VBlank link update
 OPT_RINGS                 = 1   ; ring update

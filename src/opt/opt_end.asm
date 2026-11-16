@@ -4903,6 +4903,15 @@ RunUpdate_LavaPowerhouse_LoopStart_Opt4:
 SPRITE_MARK             = $FFFA48       ; word: $A5 when set, then the highest sprite in use or handed out
 SPRITE_MARK_MAGIC       = $A5
 
+; Sprite sort cache (OPT_SPRITE_SORT_CACHE): the entries the sort collected
+; last time and their sorted order, for up to SSC_MAX sprites. Under the
+; stack next to SPRITE_MARK, in the RAM no RAM audit run has touched; used
+; only during level gameplay, as the mark is.
+SSC_BASE                = $FFFA4C       ; long: SSC_MAGIC when valid, word: count, then the entries
+SSC_MAGIC               = $53534331     ; 'SSC1'
+SSC_MAX                 = 48
+SSC_OUT                 = SSC_BASE+6+SSC_MAX*4 ; the sorted order (ends at $FFFBD2)
+
 SpriteMark_AllocExit:
                 cmpi.b  #$FF,d2
                 beq.s   @done                           ; none free
@@ -5293,6 +5302,47 @@ VDPPalette_UpdateAnimations_2_Opt3:
                 lsr.w   #2,d5                           ; d5 = number of sprites
                 cmpi.w  #1,d5
                 ble.w   @link                           ; a2 = end of the entries
+                if OPT_SPRITE_SORT_CACHE
+                ; The sort's result depends only on the entries collected: when
+                ; they are the same as last time, so is the sorted order.
+                moveq   #0,d6                           ; 1: save the sorted order after the sort
+                cmpi.w  #SSC_MAX,d5
+                bhi.s   @sort
+                cmpi.b  #ANIM_SLOT_MAGIC,(ANIM_SLOT_GAMEPLAY).l
+                bne.s   @sort
+                lea     (SSC_BASE).l,a1
+                cmpi.l  #SSC_MAGIC,(a1)+
+                bne.s   @miss
+                cmp.w   (a1)+,d5
+                bne.s   @miss
+                movea.l a4,a0
+                move.w  d5,d0
+                subq.w  #1,d0
+@cache_cmp:
+                cmpm.l  (a0)+,(a1)+
+                dbne    d0,@cache_cmp
+                bne.s   @miss
+                lea     (SSC_OUT).l,a1                  ; the same entries: last time's order
+                movea.l a4,a0
+                move.w  d5,d0
+                subq.w  #1,d0
+@cache_out:
+                move.l  (a1)+,(a0)+
+                dbf     d0,@cache_out
+                bra.w   @link
+@miss:
+                lea     (SSC_BASE).l,a1
+                clr.l   (a1)+                           ; not valid until the sorted order is saved
+                move.w  d5,(a1)+
+                movea.l a4,a0
+                move.w  d5,d0
+                subq.w  #1,d0
+@cache_in:
+                move.l  (a0)+,(a1)+
+                dbf     d0,@cache_in
+                moveq   #1,d6
+@sort:
+                endc
 
                 ; Shell sort, highest key first
                 movea.l #SORT_GAPS,a3
@@ -5362,6 +5412,19 @@ VDPPalette_UpdateAnimations_2_Opt3:
 @next_gap:
                 cmpi.w  #1,d4
                 bgt.w   @gap
+                if OPT_SPRITE_SORT_CACHE
+                tst.b   d6
+                beq.s   @cache_saved
+                lea     (SSC_OUT).l,a1
+                movea.l a4,a0
+                move.w  d5,d0
+                subq.w  #1,d0
+@cache_save:
+                move.l  (a0)+,(a1)+
+                dbf     d0,@cache_save
+                move.l  #SSC_MAGIC,(SSC_BASE).l
+@cache_saved:
+                endc
 
                 ; Link the sprites in sorted order after sprite 1
 @link:

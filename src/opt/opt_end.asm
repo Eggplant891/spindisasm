@@ -2699,7 +2699,11 @@ GameSprite_FindOrReserveFrame_Opt3:
                 jmp     GameSprite_Update_LoopEnd
 @no_fit:
                 movem.l (sp)+,d4/d6/a2-a3
+                if OPT_FRAME_POOL_MERGE
+                jmp     FPM_MergeReserve                ; the original reserve's merge and second walk
+                else
                 jmp     loc_D7E2A                       ; the original reserve
+                endc
 @single_walk:                                           ; (it does not keep the first-fit cache)
                 clr.b   (FPC_VALID).l
                 jmp     GameSprite_FindOrReserveFrame_Opt
@@ -2707,6 +2711,104 @@ GameSprite_FindOrReserveFrame_Opt3:
 ; GameSprite_Update_LoopEnd: a2 = the node (number d3.b) that now shows frame
 ; d5 for GameSprite a4. Does the original's three moves, then records the
 ; frame. Keeps every register.
+                endc
+
+                if OPT_FRAME_POOL_MERGE
+; ---------------------------------------------------------------------------
+; The pool-full case of GameSprite_FindOrReserveFrame_Opt3 (OPT_FRAME_POOL_MERGE).
+; No free node had the tiles, so the original reserve (loc_D7E2A,
+; SpriteFramePool_ReserveNumVDPSprites) would walk the list once more and find
+; nothing, merge every run of free nodes (each node after the first goes to
+; the spare list), and walk again from the head to take the first free node
+; that fits, splitting it with a spare node. This skips the first walk and
+; merges in a single pass, noting the first free node that fits: a merged node
+; is followed by a used one, so nothing later changes it. The split comes
+; after all the merges, so it takes the same spare node. Same results.
+; When nothing fits, the original's own fallback (free this sprite's node and
+; try again) runs from GameSprite_Update_ReserveFailed with d3 = $FF.
+; In: d2.w = tiles, a4 = GameSprite, a6 = GameSprite_Update's frame; keeps d2
+; and d4-d7/a2-a5, sets d3.
+; ---------------------------------------------------------------------------
+
+FPM_MergeReserve:
+                clr.b   (FPC_VALID).l                   ; as FPC_ReserveEntry: merging moves the free nodes
+                movem.l d2/d4-d5/a2-a3,-(sp)
+                addq.w  #3,d2
+                andi.w  #$FFFC,d2                       ; tiles, rounded up to 4
+                lea     (s_vdp_sprite_pool).l,a0
+                moveq   #0,d5
+                move.b  (s_sprite_frame_pool_end).l,d5  ; the spare list
+                suba.l  a3,a3                           ; first free node that fits: none yet
+                movea.l a0,a2                           ; node 0 heads the list
+@node:
+                tst.b   (a2)
+                bne.s   @next                           ; used
+@merge:
+                moveq   #0,d0
+                move.b  2(a2),d0
+                cmpi.b  #$FF,d0
+                beq.s   @merged                         ; the end of the list
+                lsl.w   #4,d0
+                lea     (a0,d0.w),a1
+                tst.b   (a1)
+                bne.s   @merged                         ; the next node is used
+                move.w  6(a1),d0
+                add.w   d0,6(a2)                        ; take its tiles
+                move.b  d5,3(a1)                        ; it heads the spare list
+                move.b  2(a2),d5
+                move.b  d5,(s_sprite_frame_pool_end).l
+                move.b  2(a1),2(a2)                     ; and leaves the list
+                bra.s   @merge
+@merged:
+                cmpa.w  #0,a3
+                bne.s   @next
+                cmp.w   6(a2),d2
+                bgt.s   @next                           ; too small
+                movea.l a2,a3
+@next:
+                moveq   #0,d0
+                move.b  2(a2),d0
+                cmpi.b  #$FF,d0
+                beq.s   @walked
+                lsl.w   #4,d0
+                lea     (a0,d0.w),a2
+                bra.s   @node
+@walked:
+                move.l  a3,d0
+                beq.s   @failed
+                movea.l a3,a2
+                move.w  6(a2),d1
+                sub.w   d2,d1                           ; tiles left over
+                beq.s   @take
+                cmpi.b  #$FF,d5
+                beq.s   @take                           ; no spare node to split with
+                moveq   #0,d0
+                move.b  d5,d0
+                lsl.w   #4,d0
+                lea     (a0,d0.w),a1                    ; the spare node gets the rest
+                clr.b   (a1)
+                move.b  2(a2),2(a1)
+                move.b  d5,2(a2)
+                move.b  3(a1),d5
+                move.b  d5,(s_sprite_frame_pool_end).l
+                move.w  4(a2),d0
+                add.w   d2,d0
+                move.w  d0,4(a1)
+                move.w  d1,6(a1)
+                move.w  d2,6(a2)
+@take:
+                move.b  #1,(a2)
+                clr.b   1(a2)
+                move.l  a2,d0
+                sub.l   a0,d0
+                lsr.w   #4,d0
+                move.b  d0,d3
+                movem.l (sp)+,d2/d4-d5/a2-a3
+                jmp     GameSprite_Update_LoopEnd
+@failed:
+                move.b  #$FF,d3
+                movem.l (sp)+,d2/d4-d5/a2-a3
+                jmp     GameSprite_Update_ReserveFailed
                 endc
 
                 if OPT_GAMESPRITE_PROLOGUE

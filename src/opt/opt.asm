@@ -467,6 +467,52 @@ GameSprite_UpdatePieces_Opt:
                 ; as the original loop at loc_D811E does
                 tst.b   -$11(a6)                        ; var_11: same frame, slots kept
                 bne.s   @keep
+                if OPT_GSU_SLOT_CLEAR
+                ; Most are free ($FF) already: test them a long at a time ($E(a4) is
+                ; even) and look at single slots only in a long with one in use.
+                ; The slots are still freed in order. d2-d4/a2 survive the calls.
+                moveq   #20,d3
+                sub.w   d2,d3                           ; slots left
+                ble.s   @keep
+                lea     $E(a4,d2.w),a2
+                btst    #0,d2
+                beq.s   @aligned
+                bsr.s   @slot                           ; an odd first slot on its own
+                subq.w  #1,d3
+@aligned:
+                move.w  d3,d4
+                lsr.w   #2,d3                           ; longs
+                bra.s   @long_test
+@long:
+                cmpi.l  #-1,(a2)+
+                beq.s   @long_test
+                subq.l  #4,a2
+                bsr.s   @slot
+                bsr.s   @slot
+                bsr.s   @slot
+                bsr.s   @slot
+@long_test:
+                dbf     d3,@long
+                btst    #1,d4                           ; a word left
+                beq.s   @keep
+                cmpi.w  #-1,(a2)+
+                beq.s   @keep
+                subq.l  #2,a2
+                bsr.s   @slot
+                bsr.s   @slot
+                bra.s   @keep
+@slot:
+                cmpi.b  #$FF,(a2)+
+                beq.s   @slot_free
+                moveq   #0,d0
+                move.b  -1(a2),d0
+                move.l  d0,-(sp)
+                jsr     VDPSpriteArray_InitialiseEntry
+                addq.l  #4,sp
+                move.b  #$FF,-1(a2)
+@slot_free:
+                rts
+                else
                 moveq   #$13,d3
                 sub.w   d2,d3                           ; slots left - 1
                 bmi.s   @keep
@@ -482,6 +528,7 @@ GameSprite_UpdatePieces_Opt:
                 move.b  #$FF,-1(a2)
 @clear_next:
                 dbf     d3,@clear
+                endc
 @keep:
                 jmp     loc_D814C
 
@@ -511,7 +558,11 @@ GameSprite_Update_Opt:
                 movea.l d1,a1
                 move.w  $A(sp),d0
                 cmpi.w  #$3FFF,d0                       ; refresh request
+                if OPT_GSU_HIDE_EXIT
+                beq.s   @hide
+                else
                 beq.s   @original
+                endc
                 andi.w  #$3FFF,d0
                 cmpi.b  #$FF,$22(a0)                    ; no slot in the frame pool
                 beq.s   @original
@@ -533,6 +584,27 @@ GameSprite_Update_Opt:
                 endc
 @return:
                 rts
+                if OPT_GSU_HIDE_EXIT
+; A hide request ($3FFF) for a sprite with no frame pool node and no VDP
+; sprites: the original's refresh and slot loop find nothing to free, and it
+; only stores the header. Hidden objects ask again every update.
+@hide:
+                cmpi.b  #$FF,$22(a0)                    ; a frame pool node to free
+                bne.s   @original
+                moveq   #-1,d1
+                cmp.l   $E(a0),d1                       ; the 20 VDP sprite slots, $E-$21
+                bne.s   @original
+                cmp.l   $12(a0),d1
+                bne.s   @original
+                cmp.l   $16(a0),d1
+                bne.s   @original
+                cmp.l   $1A(a0),d1
+                bne.s   @original
+                cmp.l   $1E(a0),d1
+                bne.s   @original
+                move.w  d0,8(a0)
+                rts
+                endc
 
 @fast:
                 movem.l d2-d7/a2-a6,-(sp)

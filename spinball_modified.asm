@@ -84,6 +84,9 @@ OPT_FRAME_POOL_WALK       = 1   ; GameSprite_Update: one walk of the sprite fram
 OPT_FRAME_POOL_HASH       = 1   ; GameSprite_Update: frames in the pool found with a hash table at $FFF900 (needs OPT_FRAME_POOL_WALK)
 OPT_FRAME_POOL_FIT        = 1   ; GameSprite_Update: per-size start points for the pool's first-fit walk at $FFFA04 (needs OPT_FRAME_POOL_HASH)
 OPT_GAMESPRITE_PROLOGUE   = 1   ; GameSprite_Update: a new frame's header set-up in registers (needs OPT_GAMESPRITE_UPDATE)
+OPT_GSU_HIDE_EXIT         = 1   ; GameSprite_Update: a hide request ($3FFF) for a sprite already hidden only stores the header (needs OPT_GAMESPRITE_UPDATE)
+OPT_GSU_SLOT_CLEAR        = 1   ; GameSprite_Update: the spare VDP sprite slots after a new frame's pieces tested a long at a time (needs OPT_GAMESPRITE_UPDATE)
+OPT_FRAME_POOL_MERGE      = 1   ; GameSprite_Update: a full frame pool merges its free nodes and finds the first fit in one pass (needs OPT_FRAME_POOL_FIT; src/opt/opt_end.asm)
 OPT_OBJECT_ADDRESSES      = 1   ; level loops read object addresses from a list at $FF7200 (needs OPT_OBJECT_OFFSETS, OPT_TC/LP/TM_OBJECT_LOOP)
 OPT_ACTIVATION_TABLE      = 1   ; AnimObj_UpdateActivationStates: pass 1 object offsets from a table (needs OPT_ACTIVATION)
 OPT_RING_WRITES           = 1   ; rings skip unchanged sprite table writes (VRAM identical; the write queue in RAM differs)
@@ -7988,6 +7991,7 @@ loc_D7E2A:                              ; CODE XREF: GameSprite_Update+11E↑j
                 move.b  d0,d3
                 cmpi.b  #$FF,d3
                 bne.s   GameSprite_Update_LoopEnd
+GameSprite_Update_ReserveFailed:                ; (FPM_MergeReserve comes here when nothing fits)
                 cmpi.b  #$FF,$22(a4)
                 beq.w   loc_D8152
                 tst.l   $24(a4)

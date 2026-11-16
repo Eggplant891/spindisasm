@@ -96,6 +96,7 @@ OPT_OSD_REVEAL            = 1   ; OSD message reveal layout (type 5): column tes
 OPT_ANIM_ROUTINES         = 1   ; AnimObj_UpdateTemporaries, AnimObj_UpdateGameSprite, AnimObj_UpdateStateMachine (src/opt/opt_end.asm)
 OPT_SPRITE_DMA            = 1   ; 1: sprite tiles sent by DMA, from the VDP-order copy in src/sprite_data/vdp_format/
                                 ;    (included only when on; needs OPT_SPRITE_QUEUE). 0: the original CPU copy
+OPT_DEMO_TIMING           = 1   ; attract demo: s_global_timer_countdown counted per pass from the USA ROM's VBlanks, so the demo plays as in USA (src/opt/demo_timing.asm)
 
 ; Extreme optimisation: NOT the same results as the original
 OPT_EXTREME               = 0   ; skip OSD_RunAnimationUpdate and VDPPalette_UpdateAnimations in RunUpdate
@@ -884,6 +885,10 @@ IRQ_VBlank:                                 ; DATA XREF: ROM:off_78↑o
                 addq.w  #1,(s_frame_counter).l
                 tst.b   (s_game_is_paused).l
                 bne.s   loc_D3D6C
+                if OPT_DEMO_TIMING
+                cmpi.b  #2,($FF0006).l          ; the attract demo loop counts it per pass
+                beq.s   loc_D3D6C
+                endc
                 subq.w  #1,(s_global_timer_countdown).l
 
 loc_D3D6C:                              ; CODE XREF: IRQ_VBlank+18↑j
@@ -23877,6 +23882,9 @@ byte_FFFFF:     dc.b $FF                ; DATA XREF: ROM:000363CC↑o
                 endc
 
                 include "src/opt/opt.asm"
+                if OPT_DEMO_TIMING
+                include "src/opt/demo_timing.asm"
+                endc
 
                 if OPT_SPRITE_DMA
                 include "src/sprite_data/vdp_format/vdp_sprites.asm"

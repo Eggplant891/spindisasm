@@ -1,6 +1,7 @@
 ; =============== S U B R O U T I N E =======================================
 
                 feature_default FEATURE_BONUS_MODE
+                feature_default OPT_DEMO_TIMING
 
 
 MainMenu_PlayAttractDemo:                              ; CODE XREF: Frontend_MainLoop+3C↓p
@@ -17,6 +18,9 @@ MainMenu_PlayAttractDemo:                              ; CODE XREF: Frontend_Mai
                 bsr.w   MainMenu_StartGameForPlayer
                 moveq   #1,d0
                 move.l  d0,(s_rand_seed).l
+                if OPT_DEMO_TIMING
+                move.b  #2,($FF0006).l          ; the loop counts the timer per pass (src/opt/demo_timing.asm)
+                endc
 
 loc_D4734:                              ; CODE XREF: MainMenu_PlayAttractDemo+BA↓j
                 move.w  (s_frame_counter).l,d4
@@ -69,6 +73,9 @@ loc_D478A:                              ; CODE XREF: MainMenu_PlayAttractDemo+70
                 bsr.w   RunUpdate
 
 loc_D47AA:                              ; CODE XREF: MainMenu_PlayAttractDemo+62↑j
+                if OPT_DEMO_TIMING
+                jsr     DemoTiming_Pass         ; this pass's VBlanks, after its update
+                endc
                 addq.w  #1,(s_main_loop_tick).l
 
 loc_D47B0:                              ; CODE XREF: MainMenu_PlayAttractDemo+B8↓j

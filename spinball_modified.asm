@@ -1900,7 +1900,7 @@ PlayPlayerVictoryAnimation:                              ; CODE XREF: Level_SetS
                 pea     (off_30).w
                 jsr     SetPlayerAnimation
                 lea     $20(sp),sp
-                move.l  #unk_18000,$1E(a2)
+                move.l  #$18000,$1E(a2)
                 move.l  #$FFFCA000,$22(a2)
                 move.b  #6,$C(a2)
                 movea.l (a2),a0
@@ -2165,7 +2165,7 @@ loc_D4B6A:                              ; DATA XREF: RunUpdate_TallyScoreAndEndL
                 bgt.w   loc_D4ED0
                 subq.w  #1,($FF5756).l
                 bmi.w   loc_D4A76
-                addi.l  #dword_30D40,(s_incrementing_display_counter).l
+                addi.l  #$30D40,(s_incrementing_display_counter).l
                 tst.w   d2
                 bne.w   loc_D4ED0
                 move.l  (s_incrementing_display_counter).l,-(sp)
@@ -2219,7 +2219,7 @@ loc_D4C1E:                              ; DATA XREF: RunUpdate_TallyScoreAndEndL
                 bgt.w   loc_D4ED0
                 subq.w  #1,($FFF1FC).l
                 bmi.w   loc_D4A76
-                addi.l  #dword_186A0,(s_incrementing_display_counter).l
+                addi.l  #$186A0,(s_incrementing_display_counter).l
                 tst.w   d2
                 bne.w   loc_D4ED0
                 move.l  (s_incrementing_display_counter).l,-(sp)
@@ -6539,7 +6539,7 @@ loc_D711C:                              ; CODE XREF: VDPPalette_UpdateAnimations
                 moveq   #0,d0
                 move.w  ($FF0042).l,d0
                 lsl.l   #5,d0
-                addi.l  #$DFC,d0
+                addi.l  #rom_colour_palette_array,d0
                 movea.l #s_palette_colour_data_array,a1
                 movea.l d0,a0
                 moveq   #7,d0
@@ -6553,7 +6553,7 @@ loc_D7144:                              ; CODE XREF: VDPPalette_UpdateAnimations
                 moveq   #0,d0
                 move.w  ($FF0044).l,d0
                 lsl.l   #5,d0
-                addi.l  #$DFC,d0
+                addi.l  #rom_colour_palette_array,d0
                 movea.l #$FF41E4,a1
                 movea.l d0,a0
                 moveq   #7,d0
@@ -8704,7 +8704,7 @@ arg_4           =  8
                 move.b  #1,(a0,d2.w)
                 move.w  d1,d0
                 lsl.w   #5,d0
-                movea.l #$DFC,a0
+                movea.l #rom_colour_palette_array,a0
                 lea     (a0,d0.w),a0
                 move.w  d2,d0
                 lsl.w   #5,d0
@@ -8783,7 +8783,7 @@ arg_0           =  4
                 movea.l #s_palette_active_index_array,a0
                 move.w  (a0,d0.w),d0
                 lsl.w   #5,d0
-                movea.l #$DFC,a0
+                movea.l #rom_colour_palette_array,a0
                 lea     (a0,d0.w),a0
                 move.w  d1,d0
                 lsl.w   #5,d0
@@ -8987,7 +8987,7 @@ loc_D87BE:                              ; CODE XREF: VDP_UpdatePaletteData+A2↓
                 move.w  d2,d1
                 add.w   d1,d1
                 add.w   d1,d0
-                movea.l #$DFC,a0
+                movea.l #rom_colour_palette_array,a0
                 move.w  (a0,d0.w),($C00000).l
                 addq.w  #1,d2
                 cmpi.w  #$10,d2
@@ -9129,7 +9129,7 @@ loc_D88DC:                              ; DATA XREF: VDP_UpdatePaletteData+36↑
 loc_D891E:                              ; CODE XREF: VDP_UpdatePaletteData+264↓j
                 move.w  (a5)+,d0
                 lsl.w   #5,d0
-                movea.l #$DFC,a0
+                movea.l #rom_colour_palette_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 clr.w   d2
@@ -9317,7 +9317,7 @@ loc_D8AC6:                              ; DATA XREF: VDP_UpdatePaletteData+3C↑
 loc_D8B0A:                              ; CODE XREF: VDP_UpdatePaletteData+460↓j
                 move.w  (a5)+,d0
                 lsl.w   #5,d0
-                movea.l #$DFC,a0
+                movea.l #rom_colour_palette_array,a0
                 lea     (a0,d0.w),a0
                 movea.l a0,a3
                 clr.w   d2
@@ -10097,7 +10097,7 @@ arg_7           =  $B
                 moveq   #0,d0
                 move.b  d2,d0
                 lsl.l   #2,d0
-                movea.l #$6FE,a0
+                movea.l #rom_level_data_anim_ptr_array_player,a0
                 move.l  (a0,d0.l),d0
                 subq.l  #2,d0
                 move.l  d0,(a1)
@@ -10796,13 +10796,13 @@ loc_DBDD2:                              ; CODE XREF: PlayerCollisionTest+9A↑j
                 jsr     Math_abs             ; int Math_abs(int n);
                                         ; Returns the absolute value of n.
                 addq.l  #4,sp
-                cmpi.l  #byte_20000,d0
+                cmpi.l  #$20000,d0
                 bhi.s   loc_DBDBA
                 move.l  (a5),-(sp)
                 jsr     Math_abs             ; int Math_abs(int n);
                                         ; Returns the absolute value of n.
                 addq.l  #4,sp
-                cmpi.l  #byte_20000,d0
+                cmpi.l  #$20000,d0
                 bhi.s   loc_DBDBA
                 bra.s   loc_DBE4C
 ; ---------------------------------------------------------------------------
@@ -10865,7 +10865,7 @@ loc_DBE4C:                              ; CODE XREF: PlayerCollisionTest+DA↑j
                                         ; Returns the absolute value of n.
                 addq.l  #4,sp
                 add.l   (sp)+,d0
-                cmpi.l  #off_10000,d0
+                cmpi.l  #$10000,d0
                 bls.s   loc_DBE7C
 
 loc_DBE72:                              ; CODE XREF: PlayerCollisionTest+130↑j
@@ -11557,7 +11557,7 @@ loc_DC4E2:                              ; CODE XREF: RunPlayerPinballPhysics+D0�
                 beq.s   loc_DC506
                 tst.l   $22(a3)
                 blt.s   loc_DC506
-                cmpi.l  #byte_20000,$22(a3)
+                cmpi.l  #$20000,$22(a3)
                 ble.w   loc_DC60E
 
 loc_DC506:                              ; CODE XREF: RunPlayerPinballPhysics+114↑j
@@ -12722,7 +12722,7 @@ loc_DCF24:                              ; CODE XREF: RunPlayerSurfaceCollisions+
                 move.l  $1E(a2),-(sp)
                 jsr     (a4)
                 addq.l  #4,sp
-                cmpi.l  #off_10000,d0
+                cmpi.l  #$10000,d0
                 bhi.s   loc_DCF82
                 cmpi.w  #$4000,d2
                 bgt.s   loc_DCF3E
@@ -13044,7 +13044,7 @@ loc_DD212:                              ; DATA XREF: RunPlayerUpdate+104↑o
                 jsr     AnimObj_InitialiseInstance
                 lea     $1C(sp),sp
                 move.b  d0,$30(a3)
-                move.l  #dword_80000,(s_player_spindash_pitch).l
+                move.l  #$80000,(s_player_spindash_pitch).l
                 move.b  #4,$D(a2)
                 move.w  #$1E,(a5)
                 pea     ($6F).w
@@ -13177,7 +13177,7 @@ loc_DD3BA:                              ; CODE XREF: RunPlayerUpdate+3BE↑j
                 beq.w   loc_DD6E0
 
 loc_DD3C8:                              ; CODE XREF: RunPlayerUpdate+3FC↑j
-                addi.l  #off_10000,(s_player_spindash_pitch).l
+                addi.l  #$10000,(s_player_spindash_pitch).l
                 move.l  (s_player_spindash_pitch).l,d0
                 cmpi.l  #$100000,d0
                 ble.s   loc_DD3EC
@@ -13228,7 +13228,7 @@ loc_DD44E:                              ; DATA XREF: RunPlayerUpdate+108↑o
                 jsr     Math_abs             ; int Math_abs(int n);
                                         ; Returns the absolute value of n.
                 addq.l  #4,sp
-                cmpi.l  #off_10000,d0
+                cmpi.l  #$10000,d0
                 bcc.s   loc_DD484
                 move.b  #1,$D(a2)
                 pea     (off_4).w
@@ -13381,7 +13381,7 @@ loc_DD5A4:                              ; CODE XREF: RunPlayerUpdate+5CA↑j
                 bgt.w   loc_DD49A
                 tst.w   d2
                 beq.s   loc_DD5CC
-                subi.l  #off_10000,$1E(a2)
+                subi.l  #$10000,$1E(a2)
                 move.l  $1E(a2),d0
                 cmpi.l  #$FFFC0000,d0
                 bge.s   loc_DD5EA
@@ -13390,11 +13390,11 @@ loc_DD5A4:                              ; CODE XREF: RunPlayerUpdate+5CA↑j
 ; ---------------------------------------------------------------------------
 
 loc_DD5CC:                              ; CODE XREF: RunPlayerUpdate+5EC↑j
-                addi.l  #off_10000,$1E(a2)
+                addi.l  #$10000,$1E(a2)
                 move.l  $1E(a2),d0
-                cmpi.l  #unk_40000,d0
+                cmpi.l  #$40000,d0
                 ble.s   loc_DD5EA
-                move.l  #unk_40000,$1E(a2)
+                move.l  #$40000,$1E(a2)
                 bra.s   loc_DD5F8
 ; ---------------------------------------------------------------------------
 
@@ -13660,7 +13660,7 @@ loc_DD84E:                              ; CODE XREF: RunPlayerUpdate+87E↑j
                 jsr     Math_abs             ; int Math_abs(int n);
                                         ; Returns the absolute value of n.
                 addq.l  #4,sp
-                cmpi.l  #dword_38000,d0
+                cmpi.l  #$38000,d0
                 bhi.w   loc_DD8FC
 
 loc_DD878:                              ; CODE XREF: RunPlayerUpdate+8A0↑j
@@ -13785,12 +13785,12 @@ loc_DD9AC:                              ; CODE XREF: RunPlayerUpdate+9B6↑j
                 movea.l 8(a2),a0
                 cmp.w   6(a0),d0
                 ble.s   loc_DD9D8
-                subi.l  #dword_80000,$1E(a2)
+                subi.l  #$80000,$1E(a2)
                 bra.s   loc_DD9E0
 ; ---------------------------------------------------------------------------
 
 loc_DD9D8:                              ; CODE XREF: RunPlayerUpdate+A0C↑j
-                addi.l  #dword_80000,$1E(a2)
+                addi.l  #$80000,$1E(a2)
 
 loc_DD9E0:                              ; CODE XREF: RunPlayerUpdate+9A2↑j
                                         ; RunPlayerUpdate+9EA↑j ...
@@ -13869,7 +13869,7 @@ loc_DDA7A:                              ; CODE XREF: RunPlayerUpdate+AA4↑j
                 jsr     Math_abs             ; int Math_abs(int n);
                                         ; Returns the absolute value of n.
                 addq.l  #4,sp
-                cmpi.l  #byte_C0000,d0
+                cmpi.l  #$C0000,d0
                 bcc.s   loc_DDADC
                 move.w  (a4),d0
                 andi.w  #4,d0
@@ -13970,7 +13970,7 @@ loc_DDB86:                              ; DATA XREF: RunPlayerUpdate+B90↑o
                 pea     ($31).w
                 bsr.w   SetPlayerAnimation
                 addq.l  #8,sp
-                move.l  #dword_24000,$1E(a2)
+                move.l  #$24000,$1E(a2)
                 move.l  #$FFFB8000,$22(a2)
                 movea.l $3A(a3),a0
                 ori.w   #4,6(a0)
@@ -13994,7 +13994,7 @@ loc_DDBE2:                              ; DATA XREF: RunPlayerUpdate+B94↑o
 loc_DDBEA:                              ; DATA XREF: RunPlayerUpdate+B96↑o
                 subi.l  #$2000,$1E(a2)
                 addi.l  #$4000,$22(a2)
-                cmpi.l  #dword_48000,$22(a2)
+                cmpi.l  #$48000,$22(a2)
                 ble.s   loc_DDC46
                 pea     (2).w
                 pea     (off_2C).w
@@ -14199,7 +14199,7 @@ loc_DDE0C:                              ; CODE XREF: RunCameraUpdate+120↑j
                 jsr     Math_abs             ; int Math_abs(int n);
                                         ; Returns the absolute value of n.
                 addq.l  #4,sp
-                cmpi.l  #unk_18000,d0
+                cmpi.l  #$18000,d0
                 bcc.s   loc_DDE60
                 tst.w   (a4)
                 bne.s   loc_DDE62
@@ -22087,7 +22087,7 @@ loc_FE39E:                              ; CODE XREF: VDPPalette_UpdateAnimations
                 moveq   #1,d0
                 cmp.w   d5,d0
                 bge.w   loc_FE416
-                movea.l #$DF4,a3
+                movea.l #rom_palette_data_array,a3
                 moveq   #0,d4
                 moveq   #1,d6
                 lea     var_140(a6),a0
@@ -22184,7 +22184,7 @@ loc_FE442:                              ; CODE XREF: VDPPalette_UpdateAnimations
 
 Ring_InitialiseGlobalData:                              ; CODE XREF: Application_StartLevelForCurrentPlayer+EE↑p
                 movem.l d2/a2-a5,-(sp)
-                movea.l #$E47A,a5
+                movea.l #rom_level_data_sprite_table_global,a5
                 clr.b   d2
                 moveq   #0,d0
                 move.b  d2,d0
@@ -23398,7 +23398,7 @@ loc_FF91A:                              ; CODE XREF: Math_Divide+30↑j
 
 Math_Divide_Unsigned:                              ; CODE XREF: Math_Divide:loc_FF912↑p
                                         ; sub_FF982:loc_FF998↓p ...
-                cmpi.l  #off_10000,d1
+                cmpi.l  #$10000,d1
                 bcc.s   loc_FF95A
                 divu.w  d1,d0
                 bvs.s   loc_FF93A
@@ -23460,7 +23460,7 @@ loc_FF978:                              ; CODE XREF: Math_Divide_Unsigned+50↑j
 sub_FF982:
                 move.l  (a0),d1
                 exg     d0,d1
-                cmpi.l  #off_10000,d1
+                cmpi.l  #$10000,d1
                 bcc.s   loc_FF998
                 divu.w  d1,d0
                 bvs.s   loc_FF998
@@ -23644,7 +23644,7 @@ loc_FFA8C:                              ; CODE XREF: sub_FFA4A:loc_FFA8E↓j
 
 loc_FFA8E:                              ; CODE XREF: sub_FFA4A+40↑j
                 dbf     d1,loc_FFA8C
-                subi.l  #off_10000,d1
+                subi.l  #$10000,d1
                 cmpi.l  #$FFFFFFFF,d1
                 bne.s   loc_FFA8C
                 bra.s   loc_FFAA4

@@ -13606,7 +13606,7 @@ loc_DDB86:                              ; DATA XREF: RunPlayerUpdate+B90↑o
                 pea     ($31).w
                 bsr.w   SetPlayerAnimation
                 addq.l  #8,sp
-                move.l  #dword_24000,$1E(a2)
+                move.l  #$24000,$1E(a2)
                 move.l  #$FFFB8000,$22(a2)
                 movea.l $3A(a3),a0
                 ori.w   #4,6(a0)

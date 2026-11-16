@@ -11,8 +11,7 @@ Custom_RaspawnPlayer_PostDeathUpdate:
 Custom_RespawnPlayer_MoveCamera:
                 movem.l D0-D7/A0-A6,-(sp)
 
-                movea.l #s_player_data_array,A3
-                tst.b   $46(A3)
+                tst.b   $46(a2)                 ; lives left (a2 = the current player's data)
                 beq.w   Custom_RespawnPlayer_SkipCameraTransition
 
                 ; Reset level xmin pos
@@ -77,8 +76,7 @@ Custom_RespawnPlayer_SkipCameraTransition:
 Custom_RespawnPlayer:
                 tst.b   d3
                 beq.s   Custom_Respawn_ActuallyCompletedLevel
-                movea.l #s_player_data_array,A3
-                tst.b   $46(A3)
+                tst.b   $46(a2)                 ; lives left (a2 = the current player's data)
                 bne.b   CustomRespawnPlayer_ActuallyRespawn
                 ; Game Over
                 jsr     ScreenTransition_ToBlack ; Fade-to-black call pulled in from original source
@@ -86,6 +84,15 @@ Custom_Respawn_ActuallyCompletedLevel:
                 jmp     Custom_RespawnPlayer_EndLevel
 
 CustomRespawnPlayer_ActuallyRespawn:
+                ; An extra ball (AwardScore, or the free out-of-bounds death in
+                ; RunPlayerUpdate) adds 1 to the lives and 1 to $49. The original
+                ; uses $49 up at the next lost ball (loc_D4E2A), which this respawn
+                ; skips. Left there, it made the game over restart the level with 0
+                ; lives, and the next death took the lives to -1 instead of ending the game.
+                tst.b   $49(a2)
+                beq.s   @no_extra_ball
+                subq.b  #1,$49(a2)
+@no_extra_ball:
                 jsr     CustomRespawn_ResetObjects ; Reset player (frees the old player object and resets Rexxon first; see below)
 
                 move.w  #1,(s_level_intro_outro_state) ; Set level intro state to 0

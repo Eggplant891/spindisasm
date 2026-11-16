@@ -98,6 +98,7 @@ OPT_RING_WRITES           = 1   ; rings skip unchanged sprite table writes (VRAM
 OPT_RING_INDEX            = 1   ; rings: per-band ring lists in the scratch area at $FF68D4 (needs OPT_RING_WRITES)
 OPT_RING_SMALL_BANDS      = 1   ; rings: 64-pixel bands with a 64-pixel margin instead of 128 (fewer off-screen rings per list; needs OPT_RING_INDEX)
 OPT_RING_BUILD            = 1   ; rings: the band lists built in one pass over the rings (needs OPT_RING_INDEX)
+OPT_RING_BOUNDS           = 1   ; rings: each ring's screen test as two unsigned compares, x first (needs OPT_RING_INDEX)
 OPT_OSD_REDRAW            = 1   ; OSD message redraw: blank fill and scroll loop (src/osd/, needs OPT_OSD_RENDER)
 OPT_OSD_TILES             = 1   ; VBlank OSD message tile upload (VDP_UpdateOSDTileData, src/osd/render.asm)
 OPT_OSD_REVEAL            = 1   ; OSD message reveal layout (type 5): column tests made once per character (src/osd/, src/opt/opt_end.asm)

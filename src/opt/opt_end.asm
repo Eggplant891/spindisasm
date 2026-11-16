@@ -1808,6 +1808,7 @@ RI_MARGIN               = 128
                 endc
 RI_BOUNDS_HEIGHT        = $12C          ; bottom activation bound - top bound
 RUR_RIGHT               = -10           ; word: right activation bound
+RUR_XOFF                = -10           ; word: the frame's x offset, in RUR_RIGHT's place (OPT_RING_BOUNDS)
 RUR_FULL                = -12           ; byte: 1 = running the full list
 
 ; d0 = the band of the camera's top activation bound, or -1 (N set) when the
@@ -2042,11 +2043,28 @@ RunUpdate_Rings_Opt3:
                 move.w  (a0,d1.w),d5                    ; d5 = tile of the frame
                 add.w   d0,d0
                 movea.l #rom_ring_anim_xoffsets,a0
+                if OPT_RING_BOUNDS
+                ; Each bound test is one unsigned compare: left < x < right is
+                ; x - (left + 1) < right - left - 1, unsigned (the same for y). The
+                ; frame's x offset moves to the frame, for the write paths.
+                move.w  (a0,d0.w),RUR_XOFF(a6)          ; x offset of the frame
+                move.w  (s_camera_activation_bound_left).l,d4
+                move.w  (s_camera_activation_bound_right).l,d3
+                sub.w   d4,d3
+                subq.w  #1,d3                           ; d3 = right - left - 1
+                addq.w  #1,d4                           ; d4 = left + 1
+                move.w  (s_camera_activation_bound_top).l,d6
+                move.w  (s_camera_activation_bound_bottom).l,d7
+                sub.w   d6,d7
+                subq.w  #1,d7                           ; d7 = bottom - top - 1
+                addq.w  #1,d6                           ; d6 = top + 1
+                else
                 move.w  (a0,d0.w),d3                    ; d3 = x offset of the frame
                 move.w  (s_camera_activation_bound_left).l,d4
                 move.w  (s_camera_activation_bound_right).l,RUR_RIGHT(a6)
                 move.w  (s_camera_activation_bound_top).l,d6
                 move.w  (s_camera_activation_bound_bottom).l,d7
+                endc
                 tst.w   (s_alternating_sprite_buffer_index_question).l
                 beq.s   @buffer_a
                 move.l  #s_sprite_buffer_B_size,RUR_SIZE_PTR(a6)
@@ -2065,6 +2083,16 @@ RunUpdate_Rings_Opt3:
                 movea.w (a1)+,a2                        ; the next ring
                 tst.b   6(a2)                           ; collected?
                 bne.w   @collected
+                if OPT_RING_BOUNDS
+                move.w  2(a2),d0                        ; x first: most rings in a band's list are off to the side
+                sub.w   d4,d0
+                cmp.w   d3,d0
+                bhs.s   @off_screen
+                move.w  4(a2),d0
+                sub.w   d6,d0
+                cmp.w   d7,d0
+                blo.s   @on_screen
+                else
                 move.l  2(a2),d0                        ; x | y
                 cmp.w   d6,d0
                 ble.s   @off_screen
@@ -2075,6 +2103,7 @@ RunUpdate_Rings_Opt3:
                 bge.s   @off_screen
                 cmp.w   d4,d0
                 bgt.s   @on_screen
+                endc
 @off_screen:
                 tst.b   1(a2)                           ; no VDP sprite since it was last off screen?
                 bne.w   @free
@@ -2147,7 +2176,11 @@ RunUpdate_Rings_Opt3:
                 addi.w  #$70,d0
                 move.w  d0,$E(a4)
                 move.w  (a3),d0
+                if OPT_RING_BOUNDS
+                add.w   RUR_XOFF(a6),d0
+                else
                 add.w   d3,d0
+                endc
                 addi.w  #$78,d0
                 move.w  d0,$14(a4)
                 move.w  d5,$12(a4)
@@ -2220,7 +2253,11 @@ RunUpdate_Rings_Opt3:
                 addi.w  #$70,d0
                 move.w  d0,$E(a4)
                 move.w  (a3),d0
+                if OPT_RING_BOUNDS
+                add.w   RUR_XOFF(a6),d0
+                else
                 add.w   d3,d0
+                endc
                 addi.w  #$78,d0
                 move.w  d0,$14(a4)
                 move.w  d1,$12(a4)

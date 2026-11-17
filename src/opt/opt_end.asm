@@ -6045,3 +6045,157 @@ PlayerCollisionTest_Opt:
                 move.l  d3,(a5)
                 jmp     PlayerCollisionTest_Tail
                 endc
+
+                if OPT_GSU_ONE_PIECE
+; ---------------------------------------------------------------------------
+; GameSprite_Update fast path for a one-piece frame (OPT_GSU_ONE_PIECE),
+; jumped to from GameSprite_Update_Opt@fast with a0 = GameSprite, a1 = frame
+; asset, d0 = frame (0-$3FFF), the header in the argument at $A(sp). Most
+; moving particles and projectiles are one piece. The piece count is found
+; with the scratch registers only: frames of more than one piece go on to the
+; fast path just after its own lookup (GameSprite_Update_Opt_HaveFrame). For
+; one piece, the same work as the fast path's piece loop, with five
+; registers saved instead of eleven and no locals. The cases that call out (a
+; piece coming on screen with no VDP sprite, or going off screen with one) go
+; back to the fast path from its start, before anything has been written.
+; ---------------------------------------------------------------------------
+
+GameSprite_UpdateOnePiece_Opt:
+                ; piece list, as the fast path finds it
+                move.w  d0,d1
+                ext.l   d1
+                btst    #1,3(a1)
+                beq.s   @word_table
+                add.l   d1,d1
+                add.l   d1,d1
+                move.l  4(a1,d1.l),d1
+                bra.s   @have_offset
+@word_table:
+                add.l   d1,d1
+                move.w  4(a1,d1.l),d1
+                andi.l  #$FFFF,d1
+@have_offset:
+                lea     (a1,d1.l),a1                    ; frame: piece count, tile count, pieces
+                cmpi.w  #1,(a1)
+                beq.s   @one
+                movem.l d2-d7/a2-a6,-(sp)               ; more than one: the fast path, after its lookup
+                lea     -GSF_LOCALS(sp),sp
+                movea.l a0,a4
+                move.w  4+GSF_LOCALS+4*11+6(sp),d1      ; header
+                move.w  d1,GSF_header(sp)
+                movea.l a1,a3
+                jmp     GameSprite_Update_Opt_HaveFrame
+@one:
+                movem.l d2-d4/a2-a3,-(sp)
+                lea     4(a1),a2                        ; the piece: x.w, y.w, h.b, half w.b
+                ; screen rectangle
+                move.b  5(a2),d1
+                ext.w   d1
+                add.w   d1,d1                           ; d1 = width (px)
+                move.w  d1,d4
+                addq.w  #7,d4
+                asr.w   #3,d4                           ; d4 = width in tiles
+                move.w  (a2),d3                         ; x offset
+                tst.b   20+$A(sp)                       ; header bit 15: h flip
+                bpl.s   @no_flip
+                neg.w   d3
+                move.w  d4,d2
+                lsl.w   #3,d2
+                sub.w   d2,d3
+@no_flip:
+                add.w   (a0),d3                         ; d3 = screen x
+                move.w  2(a2),d2
+                add.w   2(a0),d2                        ; d2 = screen y
+                moveq   #0,d0
+                move.b  $E(a0),d0                       ; its VDP sprite
+                cmpi.w  #$13F,d3
+                bgt.w   @off_screen
+                add.w   d3,d1                           ; right edge
+                bmi.w   @off_screen
+                cmpi.w  #$DF,d2
+                bgt.w   @off_screen
+                move.b  4(a2),d1
+                ext.w   d1                              ; height (px)
+                move.w  d1,a3
+                add.w   d2,d1                           ; bottom edge
+                cmpi.w  #$18,d1
+                ble.w   @off_screen
+                cmpi.b  #$FF,d0
+                beq.w   @general                        ; needs a VDP sprite
+                ; sprite size: width and height in tiles
+                move.w  a3,d1
+                addq.w  #7,d1
+                asr.w   #3,d1
+                lsl.b   #2,d4
+                add.b   d1,d4
+                subq.b  #5,d4                           ; d4 = size byte
+                ; on screen with a VDP sprite: d6 of the fast path
+                move.w  6(a0),d1
+                ror.w   #3,d1
+                andi.w  #$E000,d1
+                move.w  20+$A(sp),a3                    ; header
+                move.w  a3,d0
+                andi.w  #$8000,d0
+                lsr.w   #4,d0
+                add.w   d0,d1
+                move.w  a3,d0
+                andi.w  #$4000,d0
+                lsr.w   #2,d0
+                add.w   d0,d1
+                moveq   #0,d0
+                move.b  $22(a0),d0
+                lsl.w   #4,d0
+                movea.l #s_vdp_sprite_pool,a1
+                add.w   4(a1,d0.w),d1                   ; d1 = tile and attributes
+                ; the sprite table write queue
+                tst.w   (s_alternating_sprite_buffer_index_question).l
+                beq.s   @buffer_a
+                movea.l #s_sprite_buffer_B_unknown,a3
+                movea.l #s_sprite_buffer_B_size,a1
+                bra.s   @queue
+@buffer_a:
+                movea.l #s_sprite_buffer_A_unknown,a3
+                movea.l #s_sprite_buffer_A_size,a1
+@queue:
+                move.w  (a1),d0
+                addq.w  #1,(a1)
+                add.w   d0,d0
+                adda.w  d0,a3                           ; + count * 2
+                add.w   d0,d0
+                adda.w  d0,a3                           ; + count * 4
+                lsl.w   #2,d0
+                adda.w  d0,a3                           ; + count * 16 (SPRITE_CMD_SIZE = 22)
+                moveq   #0,d0
+                move.b  $E(a0),d0
+                lsl.w   #3,d0
+                lea     (s_loaded_vdp_sprites|$FF000000).w,a1
+                adda.w  d0,a1
+                move.l  #1,(a3)                         ; queued sprite table write (type 1)
+                lea     $C(a3),a3
+                addi.w  #-$800,d0
+                move.w  d0,(a3)+                        ; $C: VRAM address of the entry
+                move.b  d4,4(a1)
+                addi.w  #$80,d2
+                move.w  d2,(a3)+                        ; $E: y
+                move.w  4(a1),(a3)+                     ; $10: size and link
+                move.w  d1,(a3)+                        ; $12: tile and attributes
+                addi.w  #$80,d3
+                move.w  d3,(a3)+                        ; $14: x
+                move.w  4(a0),2(a1)
+                bra.s   @done
+@off_screen:
+                cmpi.b  #$FF,d0
+                bne.s   @general                        ; its VDP sprite has to be freed
+@done:
+                move.w  20+$A(sp),8(a0)                 ; frame drawn
+                movem.l (sp)+,d2-d4/a2-a3
+                rts
+@general:                                               ; the fast path, from its start
+                movem.l (sp)+,d2-d4/a2-a3
+                movea.l $A(a0),a1                       ; the frame asset and the frame, as @fast has them
+                move.w  $A(sp),d0
+                andi.w  #$3FFF,d0
+                movem.l d2-d7/a2-a6,-(sp)
+                lea     -GSF_LOCALS(sp),sp
+                jmp     GameSprite_Update_Opt_FastBody
+                endc

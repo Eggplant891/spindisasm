@@ -607,8 +607,14 @@ GameSprite_Update_Opt:
                 endc
 
 @fast:
+                if OPT_GSU_ONE_PIECE
+                jmp     GameSprite_UpdateOnePiece_Opt   ; one piece, no slot change (src/opt/opt_end.asm)
+                dc.w    $FFFF                           ; (the same size as the two lines it replaces)
+                else
                 movem.l d2-d7/a2-a6,-(sp)
                 lea     -GSF_LOCALS(sp),sp
+                endc
+GameSprite_Update_Opt_FastBody:
                 movea.l a0,a4                           ; a4 = GameSprite
                 ; d0 = frame, a1 = frame asset
                 move.w  4+GSF_LOCALS+4*11+6(sp),d1      ; header
@@ -628,6 +634,7 @@ GameSprite_Update_Opt:
                 move.l  d2,d0
 @have_offset:
                 lea     (a1,d0.l),a3                    ; frame: piece count, tile count, pieces
+GameSprite_Update_Opt_HaveFrame:                        ; (OPT_GSU_ONE_PIECE comes in here)
                 move.w  (a3),d5                         ; d5 = pieces left
                 addq.l  #4,a3                           ; a3 = first piece (x.w, y.w, h.b, w.b)
                 ; palette and flip bits, as the original computes them

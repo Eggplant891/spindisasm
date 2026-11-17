@@ -97,6 +97,7 @@ OPT_FRAME_POOL_FIT        = 1   ; GameSprite_Update: per-size start points for t
 OPT_GAMESPRITE_PROLOGUE   = 1   ; GameSprite_Update: a new frame's header set-up in registers (needs OPT_GAMESPRITE_UPDATE)
 OPT_GSU_HIDE_EXIT         = 1   ; GameSprite_Update: a hide request ($3FFF) for a sprite already hidden only stores the header (needs OPT_GAMESPRITE_UPDATE)
 OPT_GSU_SLOT_CLEAR        = 1   ; GameSprite_Update: the spare VDP sprite slots after a new frame's pieces tested a long at a time (needs OPT_GAMESPRITE_UPDATE)
+OPT_GSU_ONE_PIECE         = 1   ; GameSprite_Update: a moved one-piece sprite whose VDP slot stays as it is takes a short path (needs OPT_GAMESPRITE_UPDATE; src/opt/opt_end.asm)
 OPT_FRAME_POOL_MERGE      = 1   ; GameSprite_Update: a full frame pool merges its free nodes and finds the first fit in one pass (needs OPT_FRAME_POOL_FIT; src/opt/opt_end.asm)
 OPT_OBJECT_ADDRESSES      = 1   ; level loops read object addresses from a list at $FF7200 (needs OPT_OBJECT_OFFSETS, OPT_TC/LP/TM_OBJECT_LOOP)
 OPT_ACTIVATION_TABLE      = 1   ; AnimObj_UpdateActivationStates: pass 1 object offsets from a table (needs OPT_ACTIVATION)

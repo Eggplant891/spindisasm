@@ -64,6 +64,7 @@ OPT_PLANE_STREAMING       = 1   ; plane row and column streaming
 OPT_LEVEL_DISPATCH        = 1   ; level object dispatch (src/levels/)
 OPT_SHOWDOWN_COLLISION    = 1   ; Showdown collision object loop (src/levels/)
 OPT_SHOWDOWN_ZONE_LIST    = 1   ; Showdown collision: zone object offsets from a list at $FF7000, x tested first (needs OPT_SHOWDOWN_COLLISION)
+OPT_SHOWDOWN_COLUMN_GROUPS = 1  ; Showdown collision: each column of centre bombs (types $0D/$0F, which only move vertically) rejected with one x test (needs OPT_SHOWDOWN_ZONE_LIST)
 OPT_OBJECT_OFFSETS        = 1   ; game object update list holds byte offsets, not numbers (src/levels/)
 OPT_ANIM_SLOT_LIMIT       = 1   ; level gameplay scans animated object slots only up to the highest allocated (needs FEATURE_ROAU)
 OPT_SLOT_SEARCH           = 1   ; GameSprite_GetMaskedSpriteIndex: free slot search unrolled by four (needs OPT_ANIM_SLOT_LIMIT; src/opt/opt_end.asm)

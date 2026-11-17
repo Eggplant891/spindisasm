@@ -3408,9 +3408,19 @@ RunUpdate_LavaPowerhouse_LoopStart_Opt3:
 ; ---------------------------------------------------------------------------
 
 ZONE_LIST_HEADER        = $FF7000       ; long ZONE_LIST_MAGIC, word level, word count
+                if OPT_SHOWDOWN_COLUMN_GROUPS
+ZONE_LIST_MAGIC         = $5A4F4E32     ; 'ZON2': lists built without column groups are rebuilt
+                else
 ZONE_LIST_MAGIC         = $5A4F4E45     ; 'ZONE'
+                endc
 ZONE_LIST               = $FF7008       ; words, up to ZONE_LIST_MAX (to $FF7100)
 ZONE_LIST_MAX           = $7C
+ZONE_LIST_END           = $FF7100
+ZG_MIN_X                = 0             ; column group header (OPT_SHOWDOWN_COLUMN_GROUPS)
+ZG_MAX_X                = 2
+ZG_LAST                 = 4
+ZG_FIRST                = 6
+ZG_SIZE                 = 8
 
 RunPlayerCollision_Showdown_Loop_Opt2:
                 cmpi.l  #ZONE_LIST_MAGIC,(ZONE_LIST_HEADER).l
@@ -3432,6 +3442,10 @@ RunPlayerCollision_Showdown_Loop_Opt2:
                 move.w  d6,d0
                 add.w   d0,d0
                 move.w  (a1,d0.w),d0                    ; byte offset of the object
+                if OPT_SHOWDOWN_COLUMN_GROUPS
+                bmi.s   @group                          ; a column group starts here
+@have_offset:
+                endc
                 lea     (s_game_object_array).l,a2
                 adda.w  d0,a2
                 movea.l $1C(a2),a4                      ; collision box
@@ -3482,6 +3496,26 @@ RunPlayerCollision_Showdown_Loop_Opt2:
                 cmp.w   d7,d6
                 blt.s   @object
                 jmp     RunPlayerCollision_Showdown_LoopDone
+                if OPT_SHOWDOWN_COLUMN_GROUPS
+; d0 = $8000 + the group header's offset from ZONE_LIST. If the ball's x range
+; misses the column, every object in it would fail the box's x test, so the
+; loop goes on from the group's last entry. Otherwise its first object is
+; tested as usual and the loop goes through the others one at a time.
+@group:
+                andi.w  #$7FFF,d0
+                lea     (a1,d0.w),a0
+                move.w  ZG_MIN_X(a0),d1
+                cmp.w   -$A(a6),d1                      ; min x >= right
+                bge.s   @group_skip
+                move.w  ZG_MAX_X(a0),d1
+                cmp.w   -$E(a6),d1                      ; max x <= left
+                ble.s   @group_skip
+                move.w  ZG_FIRST(a0),d0
+                bra.w   @have_offset
+@group_skip:
+                move.w  ZG_LAST(a0),d6
+                bra.s   @next
+                endc
 
 ; Build ZONE_LIST from the zone list. Keeps every register.
 ZoneList_Build:
@@ -3501,10 +3535,122 @@ ZoneList_Build:
                 move.w  d0,(a1)+
 @test:
                 dbf     d1,@entry
+                if OPT_SHOWDOWN_COLUMN_GROUPS
+                bsr.s   ZoneList_BuildColumnGroups
+                endc
                 move.l  #ZONE_LIST_MAGIC,(ZONE_LIST_HEADER).l
 @done:
                 movem.l (sp)+,d0-d1/a0-a1
                 rts
+
+                if OPT_SHOWDOWN_COLUMN_GROUPS
+; ---------------------------------------------------------------------------
+; Column groups (OPT_SHOWDOWN_COLUMN_GROUPS). The centre bombs (types $0D and
+; $0F, a plunger and its body) only move vertically, in four columns, and are
+; consecutive in the zone list, column by column. Each run of two or more of
+; them with the same x becomes a group: its first ZONE_LIST entry is replaced
+; by $8000 + the offset of an 8-byte header after the list (as many as fit
+; before $FF7100), holding the x range covering every box in the run, the
+; index of its last entry and the first entry's own offset. Nothing writes
+; these objects' collision box pointers or x positions after level init.
+; a1 = the end of the ZONE_LIST entries. Keeps every register.
+; ---------------------------------------------------------------------------
+
+ZoneList_BuildColumnGroups:
+                movem.l d0-d7/a0-a4,-(sp)
+                movea.l a1,a3                           ; next free header
+                lea     (ZONE_LIST).l,a1
+                move.w  (ZONE_LIST_HEADER+6).l,d7       ; entries
+                moveq   #0,d6                           ; index
+@scan:
+                cmp.w   d7,d6
+                bge.s   @finish
+                bsr.s   @column_x                       ; d0 = x, or carry set if not a bomb
+                bcs.s   @scan_next
+                move.w  d0,d5                           ; the run's x
+                move.w  d6,d4                           ; first index
+                move.w  d2,d1                           ; min x
+                move.w  d3,a4                           ; max x
+@extend:
+                addq.w  #1,d6
+                cmp.w   d7,d6
+                bge.s   @run_end
+                bsr.s   @column_x
+                bcs.s   @run_end
+                cmp.w   d5,d0
+                bne.s   @run_end
+                cmp.w   d1,d2
+                bge.s   @min_ok
+                move.w  d2,d1
+@min_ok:
+                cmp.w   a4,d3
+                ble.s   @extend
+                move.w  d3,a4
+                bra.s   @extend
+@run_end:                                               ; entries d4 .. d6-1
+                move.w  d6,d0
+                sub.w   d4,d0
+                subq.w  #2,d0
+                bmi.s   @scan                           ; one entry: not worth a group
+                lea     ZG_SIZE(a3),a0
+                cmpa.l  #ZONE_LIST_END,a0
+                bhi.s   @finish                         ; no room for another header
+                move.w  d1,ZG_MIN_X(a3)
+                move.w  a4,ZG_MAX_X(a3)
+                move.w  d6,d0
+                subq.w  #1,d0
+                move.w  d0,ZG_LAST(a3)
+                move.w  d4,d0
+                add.w   d0,d0
+                move.w  (a1,d0.w),ZG_FIRST(a3)
+                move.l  a3,d2
+                sub.l   a1,d2
+                ori.w   #$8000,d2
+                move.w  d2,(a1,d0.w)
+                movea.l a0,a3
+                bra.s   @scan
+@scan_next:
+                addq.w  #1,d6
+                bra.s   @scan
+@finish:
+                movem.l (sp)+,d0-d7/a0-a4
+                rts
+
+; Entry d6: if it is a bomb with a collision box, d0 = its x and d2/d3 = the
+; min/max x of its box, carry clear; otherwise carry set. Uses a0/a2.
+@column_x:
+                move.w  d6,d0
+                add.w   d0,d0
+                move.w  (a1,d0.w),d0
+                lea     (s_game_object_array).l,a2
+                adda.w  d0,a2
+                move.b  $E(a2),d0
+                cmpi.b  #$D,d0
+                beq.s   @bomb
+                cmpi.b  #$F,d0
+                bne.s   @not_bomb
+@bomb:
+                move.l  $1C(a2),d0
+                beq.s   @not_bomb
+                movea.l d0,a0                           ; box
+                move.l  (a2),d0
+                beq.s   @not_bomb
+                movea.l d0,a2                           ; animated object
+                move.w  8(a2),d0
+                move.w  d0,d2
+                move.w  d0,d3
+                add.w   (a0),d2
+                add.w   4(a0),d3
+                cmp.w   d3,d2
+                ble.s   @ordered
+                exg     d2,d3
+@ordered:
+                andi.b  #$FE,ccr                        ; carry clear
+                rts
+@not_bomb:
+                ori.b   #1,ccr
+                rts
+                endc
                 endc
 
                 if OPT_TM_COLLISION_LOOPS

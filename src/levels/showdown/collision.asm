@@ -5,6 +5,7 @@
 ; ---------------------------------------------------------------------------
 
                 feature_default OPT_SHOWDOWN_ZONE_LIST
+                feature_default OPT_SHOWDOWN_COLUMN_GROUPS
                 feature_default OPT_SHOWDOWN_COLLISION
 
 ; =============== S U B R O U T I N E =======================================

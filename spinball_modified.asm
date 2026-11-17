@@ -68,6 +68,7 @@ OPT_SHOWDOWN_ZONE_LIST    = 1   ; Showdown collision: zone object offsets from a
 OPT_SHOWDOWN_COLUMN_GROUPS = 1  ; Showdown collision: each column of centre bombs (types $0D/$0F, which only move vertically) rejected with one x test (needs OPT_SHOWDOWN_ZONE_LIST)
 OPT_OBJECT_OFFSETS        = 1   ; game object update list holds byte offsets, not numbers (src/levels/)
 OPT_ANIM_SLOT_LIMIT       = 1   ; level gameplay scans animated object slots only up to the highest allocated (needs FEATURE_ROAU)
+OPT_ANIM_SLOT_OUTRO       = 1   ; the boss explosion and level-complete outro run the object loop as level gameplay: slot limit, sprite mark and sort cache (needs OPT_ANIM_SLOT_LIMIT)
 OPT_SLOT_SEARCH           = 1   ; GameSprite_GetMaskedSpriteIndex: free slot search unrolled by four (needs OPT_ANIM_SLOT_LIMIT; src/opt/opt_end.asm)
 OPT_RAND                  = 1   ; Util_rand: the 16 shift register steps worked out at once (src/libc_rand_abs.asm, src/opt/opt_end.asm)
 OPT_ROAU_NEXT_SLOT        = 1   ; animated object loop: a copy that tests the next slot directly after each one (needs FEATURE_ROAU; src/opt/opt_end.asm)
@@ -3012,7 +3013,11 @@ BossRoomExploding_LevelJumpTable_Break:                              ; CODE XREF
 
 loc_D5462:                              ; CODE XREF: Application_MainLoop+266↓j
                                         ; Application_MainLoop+27A↓j
+                if OPT_ANIM_SLOT_OUTRO
+                jsr     RunAnimatedObjectsUpdate_Gameplay ; the boss explosion and level outro are still level gameplay
+                else
                 jsr     RunAnimatedObjectsUpdate
+                endc
                 bra.w   loc_D5342
 ; ---------------------------------------------------------------------------
 

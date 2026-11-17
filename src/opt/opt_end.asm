@@ -4235,6 +4235,17 @@ ROAU_loc_D57F6_2:
 ; only loaded on the rare paths that use them.
 ROAU_Untimed_Skip_2:
                 move.w  $22(a2),d0
+                if OPT_ROAU_IDLE_SKIP
+                ; Most skipped objects are idle: bits 3 and 6 are already
+                ; clear, so the write below would store the same word, and
+                ; bits 7 and 15 are clear, so it goes to the next slot.
+                ; One test covers all four. d0 is then 0 instead of the flag
+                ; word, which is only read again after the scan ends (see
+                ; @idle_done); everywhere else it is written first.
+                andi.w  #$80C8,d0
+                beq.s   @idle_next
+                move.w  $22(a2),d0
+                endc
                 andi.w  #$FFB7,d0       ; bits 3 and 6, as at ROAU_Untimed_Done_2
                 move.w  d0,$22(a2)
                 tst.b   d0
@@ -4248,6 +4259,19 @@ ROAU_Untimed_Skip_2:
                 bmi.w   ROAU_LoopBegin_2
                 lea     $40(a2),a2      ; no: scan from the one after it
                 bra.w   ROAU_Scan_2
+                if OPT_ROAU_IDLE_SKIP
+@idle_next:
+                lea     $40(a2),a2      ; the next slot: active?
+                subq.w  #1,d2
+                bmi.s   @idle_done
+                tst.b   $24(a2)
+                bmi.w   ROAU_LoopBegin_2
+                lea     $40(a2),a2      ; no: scan from the one after it
+                bra.w   ROAU_Scan_2
+@idle_done:
+                move.w  $22-$40(a2),d0  ; the flag word, as the original leaves it
+                bra.w   ROAU_ScanDone_2
+                endc
 @call_ugs:
                 lea     $22(a2),a6
                 movea.l $3A(a2),a3

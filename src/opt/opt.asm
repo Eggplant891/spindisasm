@@ -1995,7 +1995,11 @@ VDP_TilesetRow_Opt:
                 tst.w   d3
                 bne.s   @fwd_chunk                      ; split at the wrap
                 moveq   #0,d0
+                if OPT_PLANE_FULL_BRUSH
+                bra.w   @full_test
+                else
                 bra.w   @brush
+                endc
 @hflip:
                 lea     2(a4,d0.w),a4                   ; backward: entries at d0, d0-2 .. 0
                 move.w  d0,d3
@@ -2047,11 +2051,80 @@ VDP_TilesetRow_Opt:
                 move.w  d7,(a2)
 @hf_end:
                 tst.w   d5
+                if OPT_PLANE_FULL_BRUSH
+                beq.w   @done
+                else
                 beq.s   @done
+                endc
                 tst.w   d3
                 bne.s   @hf_chunk
                 moveq   #0,d0
+                if OPT_PLANE_FULL_BRUSH
+; A whole brush (d0 = 0) with at least four entries left and none of them
+; at the wrap (OPT_PLANE_FULL_BRUSH): its four entries are written straight,
+; with no chunk sizes. The same entries in the same order as @brush.
+@full_test:
+                cmpi.w  #4,d5
+                blt.w   @brush
+                cmpi.w  #4,d6
+                blt.w   @brush
+                move.w  (a0)+,d7
+                move.w  d7,d4
+                andi.w  #$1800,d4                       ; flip bits
+                andi.w  #$7FF,d7
+                move.w  d1,d2                           ; (low word only: the high word holds the command)
+                btst    #12,d4                          ; vertical flip
+                beq.s   @full_no_vflip
+                eori.w  #$18,d2
+@full_no_vflip:
+                lsl.w   #5,d7
+                movea.l d7,a4
+                adda.l  a1,a4
+                adda.w  d2,a4                           ; a4 = this row of the brush
+                btst    #11,d4                          ; horizontal flip
+                bne.s   @full_back
+                move.w  (a4)+,d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  (a4)+,d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  (a4)+,d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  (a4)+,d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                bra.s   @full_next
+@full_back:
+                addq.l  #8,a4                           ; entries 6, 4, 2, 0
+                move.w  -(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  -(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  -(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  -(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+@full_next:
+                subq.w  #4,d6
+                subq.w  #4,d5
+                bne.s   @full_test
+                else
                 bra.w   @brush
+                endc
 @done:
                 movea.l (sp)+,a5
                 movem.l (sp)+,d2-d7/a2-a4
@@ -2164,7 +2237,11 @@ VDP_PlaneColumn_Opt:
                 beq.w   @done
                 tst.w   d3
                 bne.w   @dn_chunk                       ; split at the wrap
+                if OPT_PLANE_FULL_BRUSH
+                bra.w   @full_step
+                else
                 bra.w   @next_brush
+                endc
 @vflip:
                 move.w  d1,d3                           ; up: rows d1, d1-8 .. 0
                 lsr.w   #3,d3
@@ -2221,10 +2298,82 @@ VDP_PlaneColumn_Opt:
 @up_end:
                 lea     -$20(a4),a4
                 tst.w   d5
+                if OPT_PLANE_FULL_BRUSH
+                beq.w   @done
+                else
                 beq.s   @done
+                endc
                 tst.w   d3
                 bne.w   @up_chunk
+                if OPT_PLANE_FULL_BRUSH
+; The next brush down, whole (row offset 0), with at least four entries left
+; and none of them at the wrap (OPT_PLANE_FULL_BRUSH): its four entries are
+; written straight. The same entries in the same order as @next_brush.
+@full_step:
+                cmpi.w  #4,d5
+                blt.w   @next_brush
+                cmpi.w  #4,d6
+                blt.w   @next_brush
+                clr.w   d1
+                swap    d0
+                adda.w  d0,a0                           ; next brush down the layout
+                swap    d0
+                move.w  (a0),d7
+                move.w  d7,d4
+                andi.w  #$1800,d4
+                andi.w  #$7FF,d7
+                move.w  d0,d2                           ; (low word only: the high word holds the command)
+                btst    #11,d4                          ; horizontal flip
+                beq.s   @full_no_hflip
+                eori.w  #6,d2
+@full_no_hflip:
+                lsl.w   #5,d7
+                movea.l d7,a4
+                adda.l  a1,a4
+                adda.w  d2,a4                           ; a4 = the brush's top entry in this column
+                btst    #12,d4                          ; vertical flip
+                bne.s   @full_up
+                move.w  0(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  8(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  $10(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  $18(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                bra.s   @full_next
+@full_up:
+                move.w  $18(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  $10(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  8(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+                move.w  0(a4),d7
+                add.w   a5,d7
+                eor.w   d4,d7
+                move.w  d7,(a2)
+@full_next:
+                subq.w  #4,d6
+                subq.w  #4,d5
+                bne.w   @full_step
+                else
                 bra.w   @next_brush
+                endc
 @done:
                 movea.l (sp)+,a5
                 movem.l (sp)+,d2-d7/a2-a4

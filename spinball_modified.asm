@@ -61,6 +61,7 @@ OPT_SPRITE_QUEUE          = 1   ; VBlank sprite write queue
 OPT_SPRITE_TILES          = 1   ; VBlank sprite tile copy
 OPT_VBLANK_ORDER          = 1   ; sprite update first in VBlank
 OPT_PLANE_STREAMING       = 1   ; plane row and column streaming
+OPT_PLANE_FULL_BRUSH      = 1   ; plane row and column streaming: whole brushes away from the wrap written with no chunk sizes (needs OPT_PLANE_STREAMING; src/opt/opt.asm)
 OPT_LEVEL_DISPATCH        = 1   ; level object dispatch (src/levels/)
 OPT_SHOWDOWN_COLLISION    = 1   ; Showdown collision object loop (src/levels/)
 OPT_SHOWDOWN_ZONE_LIST    = 1   ; Showdown collision: zone object offsets from a list at $FF7000, x tested first (needs OPT_SHOWDOWN_COLLISION)

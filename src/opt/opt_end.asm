@@ -5902,3 +5902,146 @@ ResolveCollisionWithLineSegment_Opt:
 @fixmul_done:
                 rts
                 endc
+
+                if OPT_COLLISION_TEST
+; ---------------------------------------------------------------------------
+; PlayerCollisionTest from after its movem up to loc_DBE7C
+; (OPT_COLLISION_TEST), jumped to with the original's frame. The ball is
+; stepped back and forth along the wall's normal, halving the step whenever
+; the test result changes, as before. Here the two steps (var_6, var_A) are
+; kept in d4 and d3 instead of the frame, Math_abs and
+; Player_UpdateSignedPosValues are worked out inline, and the steps are
+; stored back in the frame at the end. Registers at PlayerCollisionTest_Tail
+; as the original leaves them for the code there: a2 player, d5 mode, d6 the
+; reflected angle (d2-d4 and d0 are written there before they are read).
+; ---------------------------------------------------------------------------
+
+PlayerCollisionTest_Opt:
+                move.l  $10(a6),d5                      ; mode: 1 segment, 2 segment end, 3 radial
+                movea.l 8(a6),a2                        ; player
+                movea.l $C(a6),a3                       ; segment
+                lea     -$A(a6),a5
+                move.l  a3,8(a2)
+                moveq   #2,d0
+                cmp.l   d0,d5
+                beq.s   @end_point
+                moveq   #3,d0
+                cmp.l   d0,d5
+                beq.s   @radial
+                move.w  6(a3),d4                        ; mode 1 (or any other)
+                sub.w   2(a3),d4
+                move.w  4(a3),d3
+                sub.w   (a3),d3
+                movea.l #ResolveCollisionWithLineSegment,a4
+                bra.s   @have_normal
+@end_point:
+                move.w  ($FF58C8).l,d4
+                sub.w   $26(a2),d4
+                move.w  $28(a2),d3
+                sub.w   ($FF58CA).l,d3
+                movea.l #ResolveCollisionWithLineSegment,a4
+                bra.s   @have_normal
+@radial:
+                move.w  (a3),d4
+                sub.w   $26(a2),d4
+                move.w  $28(a2),d3
+                sub.w   2(a3),d3
+                movea.l #Collision_RadialTest,a4
+@have_normal:
+                move.w  d3,d0
+                ext.l   d0
+                move.l  d0,-(sp)
+                move.w  d4,d0
+                ext.l   d0
+                move.l  d0,-(sp)
+                jsr     Collision_ReflectVector_question
+                addq.l  #8,sp
+                move.w  d0,d6
+                moveq   #1,d2                           ; the last test result (byte)
+                neg.w   d4
+                swap    d4
+                clr.w   d4                              ; d4 = var_6: -dy << 16
+                swap    d3
+                clr.w   d3                              ; d3 = var_A: dx << 16
+                ; halve both until neither is over 2 pixels
+@shrink:
+                move.l  d4,d0
+                bpl.s   @shrink_x
+                neg.l   d0
+@shrink_x:
+                cmpi.l  #$20000,d0
+                bhi.s   @halve
+                move.l  d3,d0
+                bpl.s   @shrink_y
+                neg.l   d0
+@shrink_y:
+                cmpi.l  #$20000,d0
+                bls.s   @loop
+@halve:
+                tst.l   d4
+                bpl.s   @halve_x
+                addq.l  #1,d4
+@halve_x:
+                asr.l   #1,d4
+                tst.l   d3
+                bpl.s   @halve_y
+                addq.l  #1,d3
+@halve_y:
+                asr.l   #1,d3
+                bra.s   @shrink
+                ; step until the result stays clear with a step of at most 1 pixel
+@loop:
+                tst.b   d2
+                bne.s   @nonzero
+                move.l  d3,d0
+                bpl.s   @sum_y
+                neg.l   d0
+@sum_y:
+                move.l  d4,d1
+                bpl.s   @sum_x
+                neg.l   d1
+@sum_x:
+                add.l   d1,d0
+                cmpi.l  #$10000,d0
+                bls.s   @done
+@nonzero:
+                move.l  d4,d0
+                or.l    d3,d0
+                beq.s   @done
+                add.l   d4,$16(a2)
+                add.l   d3,$1A(a2)
+                move.l  $16(a2),d0                      ; Player_UpdateSignedPosValues
+                addi.l  #$8000,d0
+                swap    d0
+                move.w  d0,$26(a2)
+                move.l  $1A(a2),d0
+                addi.l  #$8000,d0
+                swap    d0
+                move.w  d0,$28(a2)
+                pea     -2(a6)
+                move.l  a2,-(sp)
+                move.l  a3,-(sp)
+                jsr     (a4)
+                lea     $C(sp),sp
+                tst.l   d0
+                sne     d0
+                neg.b   d0                              ; 1 on a hit, else 0
+                cmp.b   d2,d0
+                beq.s   @loop
+                move.b  d0,d2                           ; the result changed: reverse and halve
+                neg.l   d4
+                bpl.s   @rev_x
+                addq.l  #1,d4
+@rev_x:
+                asr.l   #1,d4
+                neg.l   d3
+                bpl.s   @rev_y
+                addq.l  #1,d3
+@rev_y:
+                asr.l   #1,d3
+                bra.s   @loop
+@done:
+                move.l  d4,-6(a6)                       ; var_6 and var_A, as the original leaves them
+                move.l  d3,(a5)
+                jmp     PlayerCollisionTest_Tail
+                endc

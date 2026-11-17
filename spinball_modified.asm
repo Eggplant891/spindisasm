@@ -74,6 +74,7 @@ OPT_ROAU_NEXT_SLOT        = 1   ; animated object loop: a copy that tests the ne
 OPT_ROAU_IDLE_SKIP        = 1   ; animated object loop: an untimed object skipped (hidden or outside the camera border) with flags 3, 6, 7 and 15 clear goes to the next slot after one test (needs OPT_ROAU_NEXT_SLOT)
 OPT_COLLISION_MULS        = 1   ; ResolveCollisionWithLineSegment: muls for its 16x16 products instead of Math_Multiply_u32
 OPT_COLLISION_SEGMENT     = 1   ; ResolveCollisionWithLineSegment: the whole routine in registers, the maths helpers inline (src/opt/opt_end.asm)
+OPT_COLLISION_TEST        = 1   ; PlayerCollisionTest: the set-up and the step loop that moves the ball off a wall in registers (src/opt/opt_end.asm)
 OPT_TC_OBJECT_LOOP        = 1   ; RunUpdate_ToxicCaves: d4 walks the object update list (needs OPT_LEVEL_DISPATCH)
 OPT_TC_COLLISION_LOOPS    = 1   ; RunPlayerCollision_ToxicCaves: both object loops up to the box test in word arithmetic (src/opt/opt_end.asm)
 OPT_TM_OBJECT_LOOP        = 1   ; RunUpdate_TheMachine: d3 walks the object update list (needs OPT_LEVEL_DISPATCH)
@@ -10718,8 +10719,13 @@ arg_8           =  $10
 
                 link    a6,#-$C
                 movem.l d2-d6/a2-a5,-(sp)
+                if OPT_COLLISION_TEST
+                jmp     PlayerCollisionTest_Opt ; the set-up and the step loop in registers (src/opt/opt_end.asm)
+                dc.w    $FFFF
+                else
                 move.l  arg_8(a6),d5
                 movea.l arg_0(a6),a2
+                endc
                 movea.l arg_4(a6),a3
                 lea     var_A(a6),a5
                 move.l  a3,8(a2)
@@ -10879,6 +10885,7 @@ loc_DBE72:                              ; CODE XREF: PlayerCollisionTest+130↑j
                 bne.w   loc_DBDFA
 
 loc_DBE7C:                              ; CODE XREF: PlayerCollisionTest+152↑j
+PlayerCollisionTest_Tail:                                   ; (OPT_COLLISION_TEST)
                 move.w  d6,d4
                 sub.w   $2E(a2),d4
                 add.w   d4,d4

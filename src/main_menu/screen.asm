@@ -34,7 +34,7 @@ arg_0           =  8
                 ext.l   d0
                 move.l  d0,-(sp)
                 move.l  (off_99370).l,-(sp)
-                jsr     LoadBoogalooTileLayout
+                jsr     LoadTileLayoutToPlaneB
                 move.w  (word_99376).l,d0
                 ext.l   d0
                 move.l  d0,-(sp)
@@ -42,14 +42,14 @@ arg_0           =  8
                 ext.l   d0
                 move.l  d0,-(sp)
                 move.l  (off_99378).l,-(sp)
-                jsr     LoadBoogalooTileLayout_1
+                jsr     LoadTileLayoutToPlaneA
                 lea     $30(sp),sp
                 pea     (Pal_9BD38).l
                 jsr     Sequencer_UploadPalleteToVDP     ; void Sequencer_UploadPalleteToVDP(short *palette);
                                         ; Loads a palette to the base of CRAM.
                                         ; palette[0] is the # of bytes; palette[1..palette[0]] is the actual palette.
                 subq.l  #2,sp
-                move.w  (word_9935C).l,-(sp)
+                move.w  (rom_sprite_flags_none).l,-(sp)
                 pea     ($1E0).w
                 pea     (unk_C00).w
                 pea     (unk_8E0).w
@@ -121,7 +121,7 @@ var_2           = -2
                 movem.l d2-d4/a2-a5,-(sp)
                 movea.l #sub_F3148,a2
                 movea.l #VDP_CRAMWriteOneTo,a3
-                movea.l #VDP_LoadDataToVRAM,a4
+                movea.l #VDP_CRAMWriteColours,a4
                 lea     var_4(a6),a5
                 clr.w   d2
                 moveq   #1,d3

@@ -562,11 +562,11 @@ loc_FA77A:                              ; CODE XREF: RunUpdate_BonusStage+208↓
                 move.w  #$9200,(a0)
                 pea     (rom_level_data_BG_tileset_bonus_stage).l
                 clr.l   -(sp)
-                jsr     BonusStage_LoadBoogalooCompressedTiles
+                jsr     BonusStage_LoadLZWCompressedTiles
                 move.l  #$125,($FF5484).l
                 pea     (rom_level_data_FG_tileset_bonus_stage).l
                 pea     (dword_24A0).w
-                jsr     BonusStage_LoadBoogalooCompressedTiles
+                jsr     BonusStage_LoadLZWCompressedTiles
                 lea     $1C(sp),sp
                 move.l  ($FF5484).l,d0
                 addi.l  #$190,d0
@@ -610,7 +610,7 @@ loc_FA81C:                              ; CODE XREF: RunUpdate_BonusStage+27C↑
                 move.l  ($FF5480).l,d0
                 lsl.l   #5,d0
                 move.l  d0,-(sp)
-                jsr     BonusStage_LoadBoogalooCompressedTiles
+                jsr     BonusStage_LoadLZWCompressedTiles
                 addq.l  #8,sp
 
 loc_FA82E:                              ; CODE XREF: RunUpdate_BonusStage+262↑j

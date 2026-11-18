@@ -8,3 +8,93 @@ YY -> Command
 XX -> Audio bank target
 
 $0009B12C - 2 Longs for YPos and then XPos of sparkle stars that follow plane. Seems to affect spawning of all of them
+
+
+--- Sequencer command format ---
+
+Sequencer_ExecuteCommand reads one opcode byte and jumps through
+rom_sequencer_command_jump_table (18 entries). Positions are words in 1/16
+pixel (the handlers shift them left 4). Sprites live in numbered slots, a byte
+each at s_sequencer_sprite_data_end + slot. The depth word orders the sprite
+link chain (sub_F407C keeps it sorted, lower values first). SonicSpintool
+reads the three position words as x, y, z, but LoadSpriteTile takes the third
+as x and the second as y.
+
+Sprite instances ($FFF2D2, 18 bytes each; entry 0 is the head of the link
+chain, slots 1-80 follow):
+ +$00 long  descriptor
+ +$04 word  x (1/16 pixel)
+ +$06 word  y (1/16 pixel)
+ +$08 word  depth
+ +$0A word  VDP y (descriptor y + $80 + y / 16, mirrored when flipped)
+ +$0C byte  VDP sprite size (from the descriptor)
+ +$0D byte  next sprite in the link chain
+ +$0E word  VDP tile and attributes (descriptor's, with the flags applied)
+ +$10 word  VDP x
+
+ Op  Handler                              Arguments after the opcode
+  0  Sequencer_Command_End                byte: value returned to the caller
+  1  Sequencer_Command_CreateSprite       byte slot, word flags, word depth, word y, word x, long descriptor
+  2  Sequencer_Command_CreateSpriteList   byte flags, long sprite list, word depth, word y, word x
+  3  Sequencer_Command_DeleteSprite       byte slot
+  4  Sequencer_Command_DeleteSpriteList   byte (unused), long sprite list
+  5  Sequencer_Command_Nop5               none
+  6  Sequencer_Command_Nop6               none
+  7  Sequencer_Command_UpdateSprite       byte slot, word flags, word depth, word y, word x, long descriptor
+  8  Sequencer_Command_UpdateSpriteList   byte flags, long sprite list, word depth, word y, word x
+  9  Sequencer_Command_WaitFrames         byte frames
+ 10  Sequencer_Command_CallSequence       byte (unused), long sequence
+ 11  Sequencer_Command_CallFunction       byte n, n longs (pushed in order), long function
+ 12  Sequencer_Command_Repeat             byte count, then the commands to repeat, up to their End
+ 13  Sequencer_Command_ScrollPlane        byte scroll entry, byte horizontal add, byte vertical add
+ 14  Sequencer_Command_LoadPaletteLine    byte palette line, long 16 colours (VDP_CRAMWriteColours)
+ 15  Sequencer_Command_PaletteGradient    byte, word, long (calls Sequencer_AnimatePaletteGradient_question)
+ 16  Sequencer_Command_LoadTileLayout     byte mode, then long record (word column, word row, long tile layout).
+                                          Mode bits 0-6: 0 = plane A ($C000), else plane B ($E000).
+                                          Bit 7 set: word row, word column first, inline, replacing the record's.
+                                          $FF: nothing else follows.
+ 17  Sequencer_Command_CallGEMSFunction   byte function (0 start song, 1 stop song, 2 stop all), word song
+
+Sprite list: byte first slot, byte count, then count entries of
+(long descriptor, word flags). The command's flags byte replaces the low byte
+of each entry's flags. The lists end where the next one starts.
+
+Sprite descriptor (8 bytes): byte, byte (low nibble = VDP sprite size:
+width = ((n >> 2) & 3) + 1 tiles, height = (n & 3) + 1 tiles), word x,
+word y, word VDP tile and attributes. rom_sprite_blank ($99430) is an all-zero
+descriptor used as a placeholder.
+
+Sprite flags: rom_sprite_flags_none ($9935C) = $0000 and
+rom_sprite_flags_hflip ($9935E) = $0800 are passed to LoadSpriteTile by
+several cutscenes.
+
+--- Tails' plane (from SonicSpintool's tails_plane_decoder) ---
+
+Graphics: rom_intro_tileset ($A3124). The first word is $FFFF, so
+LoadCompressedOrUncompressedTiles decompresses the rest (from $A3126) with
+LoadLZWCompressedTiles. SonicSpintool calls the format "Compressed2".
+
+Side view, used by rom_sequence_sega_logo ($9B0DA) and
+rom_sequence_ending_airplane_rescure ($9B75C):
+ rom_sprite_list_tails_plane_side_base          $9AECA  slots 0-11
+ rom_sprite_list_tails_plane_side_propeller_a   $9AF14  slots 12-13
+ rom_sprite_list_tails_plane_side_propeller_b   $9AF22  slots 12-13
+ rom_sprite_list_tails_plane_side_pilot         $9AF30  slots 14-16
+ rom_sprite_list_tails_plane_side_pilot_part_a  $9AF44  slot 17
+ rom_sprite_list_tails_plane_side_pilot_part_b  $9AF4C  slot 17
+ rom_sprite_list_tails_plane_side_detail        $9AF54  slots 18-19
+ rom_sprite_list_tails_plane_side_tail_a        $9AF62  slot 20
+ rom_sprite_list_tails_plane_side_tail_b        $9AF6A  slot 20
+ rom_sprite_list_tails_plane_ending_detail      $9B386  slots 18-19 (ending only)
+
+Front view: Cutscene_CreateTailsPlaneFrontSprites ($F2BB2), called from
+Cutscene_RobotnikEscape, creates 12 sprites from the 6 descriptors in
+rom_tails_plane_front_sprites ($99344): each once with rom_sprite_flags_none
+and once mirrored with rom_sprite_flags_hflip. SonicSpintool lists this as
+the "launch sequence after Start", but in the disassembly its only caller is
+Cutscene_MountMobius (from the score tally with argument 1, and from the
+ending with argument 2).
+
+Before the gameplay demo: IntroCutscene_Prologue ->
+Sequencer_PlayPrologueCutscene -> rom_intro_sequences_begin ($9A58A). Slots
+$02-$14 are the plane, $15-$2A the water effects and $46 Sonic once he jumps.

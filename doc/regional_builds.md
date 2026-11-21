@@ -6,6 +6,7 @@ Measured November 2026.
 
 - **Europe:** see also [eu_vs_usa_differences.md](eu_vs_usa_differences.md), which lists every code and data change.
 - **Aug 1993 prototype:** see also [august_1993_prototype_notes.txt](august_1993_prototype_notes.txt).
+- **1993 prototypes in Ghidra:** see [prototype_ghidra_port.md](prototype_ghidra_port.md) for what ported and what didn't.
 
 ## The ROMs
 
@@ -16,6 +17,10 @@ Measured November 2026.
 | Sep 17 1993 prototype | `sonicspintool/roms/prototype/Sonic Spinball (Sep 17, 1993 prototype).md` | 0x100000 | `1b17e659f8a18656c36b8e26cc997c0d8312761b` |
 | Sep 22 1993 build | `sonicspintool/roms/prototype/Sonic the Hedgehog Spinball (Sep 22, 1993 build).bin` | 0x100000 | `dffa4d4a996c9bf757c48584b933e16944eff86c` |
 | Aug 1993 prototype | `sonicspintool/roms/prototype/Sonic the Hedgehog Spinball (Aug 1993 prototype).md` (same file as `Sonic Spinball (Beta).gen`) | 0x140000 | `b426457e5b440ed33ee1756bc6dad2bdcd0c0d9f` |
+
+The Sep 22 build is the retail USA ROM except the last 32 bytes, which hold `SegaChannel` (XORed with `$A5`) instead of `$FF` padding.
+
+The Oct 19 1993 dump (five byte-split 128 KB EPROMs) is incomplete: its code half is missing. The Mar–May 1994 prototypes in the same folder are Game Gear ROMs. See [prototype_ghidra_port.md](prototype_ghidra_port.md#not-ported).
 
 Don't use `sonicspintool/roms/original/Sonic_Spinball_Aug_1993_Prototype_Modded.bin` as a reference. It's a hack of the Aug prototype, 0x1050D8 bytes long.
 
@@ -32,7 +37,8 @@ Each USA function (the `S U B R O U T I N E` markers in the listing, code region
 | Aug 1993 | 243 (11%) | 74 (17%) | 78 (51%) | 90 (21%) |
 
 - **Europe** is the USA code with about 15 functions changed (bug fixes and tuning). The code sits 0x670–0x728 bytes earlier than in the USA build, because the GEMS music data before it shrank. A region-conditional build from one asm source looks realistic.
-- **Sep 17 and Sep 22 1993** are almost the retail code. The code sits about 0x4BC–0x558 bytes earlier.
+- **Sep 17 1993** is almost the retail code. The code sits about 0x4BC–0x558 bytes earlier.
+- **Sep 22 1993** is the retail code, byte for byte (see above).
 - **Aug 1993** has mostly the same link order, but its code sits later in the ROM (+0x1F00 to +0x4A00) and many gameplay, menu and main-loop functions were rewritten. GEMS, the VDP helpers, the sequencer and the maths/libc code are stable. Going through the September builds doesn't help: they're no closer to Aug than the USA build is, so the big rewrite happened between Aug and Sep.
 
 To re-run the comparison:
@@ -52,12 +58,13 @@ The Ghidra project (`ghidra/spinball_decompile.gpr`) contains `Sonic The Hedgeho
 
 ### Porting further USA changes, or another build
 
-Use the two scripts in `ghidra_scripts/`. Run them from Ghidra's Script Manager with the target program focused; both are safe to re-run.
+Use the three scripts in `ghidra_scripts/`. Run them from Ghidra's Script Manager with the target program focused, or headless (see [prototype_ghidra_port.md](prototype_ghidra_port.md#re-running)). All are safe to re-run.
 
-1. **`PortFunctionsFromUSA.java`** finds each `sbbuilt.bin` function in the current program by masked-byte matching, then disassembles it, creates the function with a real body and gives it the USA name. Run on `sbbuilt.bin` itself, it only repairs function bodies that are a single address.
-2. **`PortSymbolsFromUSA.java`** copies signatures, comments, locals, ROM data labels and types, and RAM/hardware labels. It never overwrites existing user-defined names or types.
+1. **`SetupBuildFromUSA.java`** gives a fresh import the `sbbuilt.bin` memory map and the `mcc68k` compiler spec. Run it before auto-analysis.
+2. **`PortFunctionsFromUSA.java`** finds each `sbbuilt.bin` function in the current program, then disassembles it, creates the function with a real body and gives it the USA name. It tries masked-byte matching first: exact, then the first 16 bytes, then gram voting with an LCS similarity check (in order, then anywhere in the ROM). Last, it follows calls from matched functions. Non-exact matches are tagged `USA_PREFIX`, `USA_FUZZY` or `USA_CALLSITE`. Pass a file name as the script argument for a per-function report. Run on `sbbuilt.bin` itself, it only repairs function bodies that are a single address.
+3. **`PortSymbolsFromUSA.java`** copies signatures (except to fuzzy/callsite matches), comments, locals, ROM data labels and types, and RAM/hardware labels. It never overwrites existing user-defined names or types.
 
-For the Sep 1993 builds this should work almost completely. For the Aug prototype expect roughly a third to match automatically.
+Results for the 1993 builds: Sep 22 487/487, Sep 17 486/487, Aug 394/487 functions.
 
 ### GhidraMCP limits
 

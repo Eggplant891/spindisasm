@@ -1,2 +1,4 @@
 - When walking slowly towards an edge, the prototype will actually play the balancing animation and prevent you from falling off of the edge.
 - The prototype wall pushing animation functions correctly
+
+Ghidra: the USA analysis was ported to this build (394 of 487 functions). See prototype_ghidra_port.md for the unmatched functions and Aug-only code.

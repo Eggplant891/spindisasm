@@ -1,0 +1,541 @@
+# Aug 1993 prototype vs /sbbuilt.bin (PortFunctionsFromUSA report, Nov 2026)
+# method   score usa    this   size name
+moved      0.68 000200 000200   480 Application_EntryPoint
+moved      0.75 0d3d4c 0d878a   168 IRQ_VBlank
+exact      1.00 0d3e00 0d87fa    16 WaitForVBlank
+exact      1.00 0d3e10 0d880a    20 WaitForNFrames
+prefix     0.86 0d3e24 0d881e    28 WaitForAnyButtonPressedOrTimeout
+callsite   1.00 0d3e6c 0d886c     4 WaitForIRQ
+moved      0.81 0d3fac 0d889c   636 Application_StartLevelForCurrentPlayer
+moved      0.81 0d4228 0d8aca   358 LoadLevelTileData
+moved      0.68 0d438e 0d8c06   134 MainMenu_StartGameForPlayer
+moved      0.79 0d4414 0d8cd8   168 RunCurrentLevelUpdate
+moved      0.97 0d44bc 0d8d60    68 RunUpdate
+moved      0.73 0d4500 0d8da4   510 RunLevelIntro
+exact      1.00 0d4efe 0d8870    44 Showdown_BG_Tile_Layer_Parallax
+prefix     0.63 0d4f2a 0d9522   774 VDP_UpdateVisibleTileData
+prefix     0.90 0d54ce 0d9c4e   320 Level_SetState
+exact      1.00 0d560e 0d9de2    30 GEMS_StartSound
+exact      1.00 0d56e0 0d9e26    26 LevelInitialise_AnimObjectActiveStates
+exact      1.00 0d56fa 0d9e40    84 GameSprite_UpdateVisible
+fuzzy      0.97 0d574e 0d9e94   354 RunAnimatedObjectsUpdate
+exact      1.00 0d58b0 0d9fee   110 AnimObj_UpdateGameSprite
+exact      1.00 0d591e 0da05c   232 AnimObj_UpdateStateMachine
+exact      1.00 0d5a06 0da144   296 AnimObj_UpdateTemporaries
+exact      1.00 0d5b2e 0da26c   714 AnimObj_UpdateAnimation
+exact      1.00 0d5df8 0da536   286 AnimObj_DecodeCurrentAnimFrame
+exact      1.00 0d5f16 0da654   466 AnimObj_InitialiseInstance
+exact      1.00 0d60e8 0da826   146 AnimObj_Reset
+exact      1.00 0d617a 0da926    26 AnimCallback_SetBBoxFromParams
+exact      1.00 0d6194 0da940    24 AnimCallback_ToxicCavesTeleporterTongue
+exact      1.00 0d61ac 0da958    12 AnimCallback_SetFlipX
+exact      1.00 0d61b8 0da964    12 AnimCallback_ClearFlipX
+exact      1.00 0d61c4 0da970    14 AnimCallback_ToggleFlipX
+exact      1.00 0d61d2 0da9c8    24 AnimCallback_StopIfCountReached
+prefix     0.91 0d61ea 0da9e0   886 AnimObj_UpdateActivationStates
+exact      1.00 0d6560 0dad40    14 AnimObj_UpdatePosition
+exact      1.00 0d656e 0dad4e    60 AnimObj_UpdatePosition_InlineForA1
+exact      1.00 0d65aa 0dad8a     6 AnimObj_UpdateFlagsAndPositions
+exact      1.00 0d65b0 0dad90   140 AnimObj_UpdateFlagsAndPositions_2
+exact      1.00 0d663c 0dae1c   114 AnimObj_UpdateSprite
+exact      1.00 0d66ae 0dae8e   118 Animation_SetFrameSpriteIndex
+exact      1.00 0d6724 0daf04   114 AnimObj_AssignAnimFrameToSlotID
+exact      1.00 0d6796 0daf76    68 IsObjectInsideCameraActivationBorder
+exact      1.00 0d67da 0dafba    14 Math_CalculateParallaxOffsetForPos
+exact      1.00 0d67e8 0dafc8    10 Math_Multiply_s16
+exact      1.00 0d67f2 0dafd2    10 Math_Multiply_u16
+exact      1.00 0d67fc 0dafdc    20 Math_Multiply_Q14_Rounded
+exact      1.00 0d6810 0daff0    58 Math_FixedMul32x16
+exact      1.00 0d684a 0db02a    62 Math_Multiply_SignedLongs
+exact      1.00 0d6888 0db068    42 Util_memmove8
+exact      1.00 0d68b2 0db092    44 Util_memmove16
+exact      1.00 0d68de 0db0be    52 Math_Matrix2x2_Rotate
+exact      1.00 0d6912 0db0f2     6 Math_cos
+exact      1.00 0d6918 0db0f8    78 Math_sin
+exact      1.00 0d6966 0db146    22 Util_ZeroMemory
+exact      1.00 0d697c 0db15c    58 Math_CalculateReflection
+exact      1.00 0d69b6 0db196    46 Util_rand
+exact      1.00 0d69e4 0db1c4    22 Util_RandomInRange
+exact      1.00 0d69fa 0db1da    10 Util_RandomMod
+exact      1.00 0d6a04 0db1e4    10 Math_abs
+exact      1.00 0d6a0e 0db1ee    66 Math_CalculateVectorLength
+exact      1.00 0d6a50 0db230    78 Util_sprintf
+exact      1.00 0d6a9e 0db27e    46 Math_isqrt
+exact      1.00 0d6acc 0db2ac    14 Math_DivMod_s16
+exact      1.00 0d6ada 0db2ba   174 Collision_ReflectVector_question
+exact      1.00 0d6b88 0db368   162 LoadSSCCompressedTiles
+prefix     0.99 0d6c2a 0db40a  3726 VDPPalette_UpdateAnimations
+exact      1.00 0d7b32 0dc2a0    46 GameSprite_ConnectLinkedListEntries
+exact      1.00 0d7b60 0dc2ce    78 GameSpriteList_DefragmentListQuestion
+exact      1.00 0d7bae 0dc31c   178 VDPSpriteArray_InitialiseEntry
+exact      1.00 0d7c60 0dc3ce   108 GameSprite_RefreshVDPSpriteData
+exact      1.00 0d7ccc 0dc43a  1168 GameSprite_Update
+exact      1.00 0d815c 0dc8ca    66 VDPSprite_UnknownUpdateFunc
+exact      1.00 0d819e 0dc90c    34 UpdateSpriteFrameData
+exact      1.00 0d81c0 0dc92e    24 GameSprite_RefreshVDPSpriteData_NullChecked
+fuzzy      0.88 0d81d8 0dcaba   324 VDP_LoadSprites
+callsite   0.48 0d831c 0dc946    62 LevelInitialise_ActiveSpriteArray
+exact      1.00 0d83b2 0dcc50    82 InitialiseSpriteObj
+exact      1.00 0d8410 0dccae    76 Anim_LoadSpriteTiles_Question
+exact      1.00 0d845c 0dccfa   150 VDP_CopyThenFlipSpriteBuffer
+exact      1.00 0d84f2 0dcd90   102 VDP_Initialise
+exact      1.00 0d8558 0dcdf6    18 VDP_InitialiseSpriteData_Internal
+exact      1.00 0d856a 0dce08    18 VDP_InitialiseSpriteData
+exact      1.00 0d857c 0dce1a    36 VDPPalette_RequestUploadAll_Cmd3
+exact      1.00 0d85a0 0dce3e    84 VDP_Palette_LoadIntoSlot
+exact      1.00 0d85f4 0dce92    38 VDP_SetPaletteUploadRequestFlag
+exact      1.00 0d861a 0dceb8    36 VDPPalette_RequestUploadAll
+exact      1.00 0d8674 0dcedc    20 VDPPalette_AssignPaletteToSlot
+exact      1.00 0d8688 0dcef0    16 VDP_SetBackgroundColor
+exact      1.00 0d8698 0dcf00    50 ScreenTransition_FromBlack
+exact      1.00 0d86ca 0dcf32    28 ScreenTransition_ToBlack
+exact      1.00 0d86e6 0dcf4e    28 ScreenTransition_ToWhiteExcludingPlayer
+exact      1.00 0d8702 0dcf6a    28 ScreenTransition_FromWhite
+exact      1.00 0d871e 0dcf86    28 ScreenTranstion_ToBlackExcludingPlayer
+prefix     0.97 0d873a 0dcfbe  1148 VDP_UpdatePaletteData
+exact      1.00 0d8bb6 0dd444    24 VDP_SetVRAMWriteAddr
+exact      1.00 0d8bce 0dd45c    20 VDP_SetVRAMReadAddr
+exact      1.00 0d8be2 0dd470    24 VDP_SetCRAMWriteAddr
+exact      1.00 0d8bfa 0dd488    62 VDP_ClearAllMemory
+exact      1.00 0d8c38 0dd4c6   136 VDP_SendSpriteData
+fuzzy      1.00 0d8d0e 0dd5c4   260 VDP_LoadTilesetToVRAM
+prefix     1.00 0d8e12 0dd6c8   272 VDP_LoadCurrentLevelBGTilesToDestinationPlane
+prefix     0.96 0db234 0df7ac   620 ToxicCaves_UpdateMinecart
+prefix     1.00 0db4a0 0dfa0a   280 ToxicCaves_OnObjectHit
+exact      1.00 0db5b8 0dfb22   156 VDP_ClearPlaneCellsUnderObject
+exact      1.00 0db654 0dfbbe    72 VDP_ClearSavedTilePattern
+fuzzy      0.73 0db69c 0dfc06   168 ToxicCaves_ResetObjectGroupFF8154
+fuzzy      0.90 0db744 0dfcaa   136 Player_Initialise
+fuzzy      0.86 0db7cc 0dfd38   106 SetPlayerAnimation
+fuzzy      0.87 0db880 0dfdba    76 RunTrigger_PlayerFallingIntoDanger
+fuzzy      0.79 0db8cc 0dfe00    52 ResetPlayerWaitingStates
+prefix     0.99 0db900 0dfe2e   864 ResolveCollisionWithLineSegment
+exact      1.00 0dbc60 0e0184   138 Collision_RadialTest
+exact      1.00 0dbcea 0e020e    52 Player_UpdateSignedPosValues
+exact      1.00 0dbd1e 0e0242   580 PlayerCollisionTest
+moved      0.85 0dbf62 0e0486   102 SetPlayerPosition
+prefix     0.97 0dbfc8 0e04e2   272 Player_LaunchVertically
+prefix     0.97 0dc0d8 0e05ec   262 Camera_MoveToLocationAtSpeed
+fuzzy      0.91 0dc1de 0e06ec   190 Trigger_OnPlayerDeath
+fuzzy      0.72 0dc29c 0e079e   136 Trigger_OnEmeraldCollected
+fuzzy      0.95 0dc324 0e080a   186 Player_ApplyFlipperForce
+fuzzy      0.91 0dc3de 0e08be  2002 RunPlayerPinballPhysics
+exact      1.00 0dcbb0 0e10b0   590 Player_UpdateCollisions
+exact      1.00 0dce40 0e12fe    68 Player_UpdateAnimObjFacingFlag
+prefix     0.94 0dce84 0e1342   264 RunPlayerSurfaceCollisions
+prefix     0.84 0dcfc0 0e1442  3332 RunPlayerUpdate
+prefix     0.98 0ddcc4 0e2056   424 RunCameraUpdate
+exact      1.00 0dde6c 0e21f8   238 Level_InstantiateFlippers
+exact      1.00 0ddf5a 0e22e6    68 Flippers_PlayAnimation
+callsite   0.60 0ddf9e 0e232a   240 RunFlippersUpdate
+prefix     0.97 0de08e 0e23dc  1766 RunFlipperCollision
+exact      1.00 0de774 0e2a7c    38 Util_strlen
+callsite   0.85 0de79a 0e2aa2   124 Util_itoa
+fuzzy      0.88 0de816 0e2b0e   100 Util_NumberValueToString
+fuzzy      0.93 0de87a 0e2b6e   114 OSD_FormatPlayerStatus
+exact      1.00 0de8ec 0e2bda   170 OSD_UpdateTilesInRAM
+exact      1.00 0de996 0e2c84    62 OSD_ClearMessageQueue
+prefix     1.00 0de9d4 0e2cc2   480 OSD_QueueMessage
+prefix     0.99 0debb4 0e2ea2   184 OSD_ShowPlayerStatus
+prefix     0.86 0dec6c 0e2f5a   268 RunOSDUpdate
+prefix     1.00 0ded78 0e3054  1210 OSD_ProcessAnimationForMsg
+prefix     0.94 0df232 0e350e  1396 OSD_RunAnimationUpdate
+fuzzy      0.88 0df7a6 0e3a54   180 VDP_UploadOSDTileset
+prefix     0.95 0df89c 0e3b20   580 VDP_UpdateOSDTileData
+prefix     0.82 0dfae0 0e3d76  7798 Level_TriggerOSDMessage
+fuzzy      0.76 0e1956 0e50ca   242 Level_QueueLevelStartOSDMessages
+prefix     0.97 0e1a48 0e517c   118 Level_InitialiseGameObjects
+exact      1.00 0e1abe 0e51f2    66 AnimObj_PlayAnimation
+exact      1.00 0e1b00 0e5234    90 RunPlayerCollisionForCurrentLevel
+prefix     0.75 0e1d10 0e528e   442 Player_UpdateCollisions
+fuzzy      0.88 0e1eca 0e549a   126 InitialiseAnimationOnGameObject
+exact      1.00 0e1f48 0e550e    20 AnimObj_SetFlipXEnabled
+exact      1.00 0e1f5c 0e5522   106 AnimObj_CreateInstance
+exact      1.00 0e1fc6 0e558c    26 FlipNextAnimObj
+exact      1.00 0e2f94 0e657e    30 SetPlayerPositionToGameObjectPtr
+exact      1.00 0e2fb2 0e65a2    62 Level_InitialisePersistentVars_LavaPowerhouse
+fuzzy      0.62 0e2ff0 0e80a2   102 LavaPowerhouse_TeleporterLaunch
+moved      0.83 0e30b6 0e7fc2    58 LavaPowerhouse_SwitchDoorPairA
+moved      0.76 0e3150 0e66aa  5850 RunCollisionAndLogic_LavaPowerhouse
+callsite   0.52 0e482a 0e7ffc   268 LavaPowerhouse_SpawnSafetyLid
+moved      0.96 0e4936 0e806a    56 LavaPowerhouse_ActivateHipAndHop_Question
+exact      1.00 0e4a1a 0e8152    48 ResetStruct_Unknown1
+fuzzy      0.89 0e4a4a 0e8182    66 LavaPowerhouse_ResetObjectGroupFF7DE0
+prefix     0.97 0e4a8c 0e81c4    58 LavaPowerhouse_SetIndicatorLight
+fuzzy      0.85 0e4ac6 0e81fe   158 LavaPowerhouse_BossRoomExploding_Begin
+prefix     0.97 0e4b64 0e829a   620 RunBossDestruction_LavaPowerhouse
+fuzzy      0.80 0e4dd0 0e850e   716 LavaPowerhouse_InitialiseGameObjectsForLevel
+prefix     0.91 0e5138 0e87a6  3846 RunPlayerCollision_LavaPowerhouse
+fuzzy      0.88 0e603e 0e96da   514 PlayerCollidesWithObjectInFF589C_LavaPowerhouse
+fuzzy      0.70 0e6240 0e9924   922 ToxicCaves_InitialiseGameObjectsForLevel
+prefix     0.87 0e65da 0e9bf6   350 RunPlayerCollision_ToxicCaves
+prefix     0.94 0e7146 0ea7f6   290 Collision_ToxicCavesDoor
+prefix     0.98 0e7268 0ea91a   292 PlayerCollisionWithGameObj
+fuzzy      0.65 0e738c 0eaa3e   332 RunPlayerCollisionOnMultiTileSprite
+fuzzy      0.95 0e7548 0eab26    60 GameObj_ActivatePair
+prefix     0.89 0e98c0 0ecf52    68 Showdown_TriggerCluckAlert
+exact      1.00 0e9904 0ecf8a    42 AnimObj_StopAndFlip
+prefix     0.95 0e992e 0ecfb4    58 GameObj_ResetPairAnim3B
+fuzzy      0.92 0e9968 0ecfee   106 Showdown_LaunchPlayer
+fuzzy      0.70 0e99d2 0ed052   132 ToxicCaves_BossRoomExploding_Begin
+prefix     0.86 0e9a56 0ed0c8   584 RunBossDestruction_ToxicCaves
+fuzzy      0.68 0e9ce8 0efdb6    82 ToxicCaves_BarrelObj_OnCollisionWithPlayer
+callsite   0.72 0e9dc0 0ed2de  1274 Showdown_InitialiseGameObjectsForLevel
+moved      0.79 0ea2ba 0ed830  2540 RunPlayerCollision_Showdown
+moved      0.69 0eacde 0edbbc    54 Showdown_ResetObjectPairFF93CA
+moved      0.98 0ead4a 0ee1d0   130 Showdown_OpenLeftHatch
+moved      0.95 0eadcc 0ee252   128 Showdown_CloseLeftHatch
+moved      0.98 0eae4c 0ee2e6   130 Showdown_OpenRightHatch
+moved      0.95 0eaece 0ee368   128 Showdown_CloseRightHatch
+moved      0.89 0eaf4e 0ee4de   104 Showdown_ActivateMachineA
+moved      0.92 0eafb6 0ee546   102 Showdown_DeactivateMachineA
+moved      0.82 0eb01c 0ee464   104 Showdown_ActivateMachineB
+fuzzy      0.62 0eb6c2 0efdba   162 GameObj_ResetWhenPlayerLeaves
+fuzzy      0.63 0ed1b6 0efe50   210 Showdown_CheckTargetTrio
+fuzzy      0.97 0ed2c2 0f0050   150 Showdown_TriggerSwitch_CentreArea
+fuzzy      0.64 0ed358 0f00e6   294 Showdown_ObjectUpdateUnknown
+prefix     0.89 0ed47e 0f0228    72 RunTrigger_ReadyToFry
+exact      1.00 0ed4c6 0f0276    64 Level_CheckOSDTrigger
+fuzzy      0.72 0ed506 0f02b6   210 Level_CheckOSDTrigger_SafetyLids
+prefix     0.58 0ed5d8 0f037c  1346 RunCollisionAndLogic_Showdown
+prefix     0.83 0edbbc 0f3730   566 RunBossDestruction_Showdown
+moved      0.91 0f08e0 0f31e4   104 RunUpdate_TheMachine_GameObjUnk1
+moved      0.93 0f0948 0f3244   200 TheMachine_SpawnObject
+moved      0.77 0f0a10 0f3302   230 TheMachine_RouteTransportTube
+moved      0.92 0f0af6 0f33d2   124 TheMachine_CapturePlayerInTube
+moved      0.90 0f0b72 0f3448    96 TheMachine_ReleasePlayerFromTube
+moved      0.91 0f0bd2 0f34a2   324 TheMachine_ObjectUpdate_Unknown
+moved      0.98 0f0d16 0f35fa   192 InitialiseAnimObjSprite
+moved      0.70 0f0dd6 0f36ba   132 TheMachine_BossRoomExploding_Begin
+fuzzy      0.74 0f10c2 0f3946   924 TheMachine_InitialiseGameObjectsForLevel
+prefix     0.87 0f145e 0f3c76  4342 RunPlayerCollision_TheMachine
+fuzzy      0.76 0f2554 0f4dac   254 IntroCutscene_SegaLogo
+fuzzy      0.74 0f2652 0f4ecc   438 Cutscene_MountMobius
+prefix     0.87 0f2808 0f50a4   318 Cutscene_RobotnikEscape
+prefix     0.90 0f2946 0f51da   620 Cutscene_RobotnikFallsIntoMountMobius
+exact      1.00 0f2bb2 0f540e   110 Cutscene_CreateTailsPlaneFrontSprites
+exact      1.00 0f2c20 0f547c    36 Sequencer_UpdateSprites_12
+exact      1.00 0f2c44 0f54a0    62 Sequencer_RequestTwelveTiles
+prefix     0.87 0f2c82 0f54de   400 IntroCutscene_Prologue
+exact      1.00 0f2e12 0f566a    20 Sequencer_PlayPrologueCutscene
+fuzzy      0.76 0f2e26 0f567e   368 MainMenu_Run
+prefix     1.00 0f2f96 0f57e8   434 MainMenu_PaletteCyclingRoutine
+exact      1.00 0f3148 0f599a   162 VDP_CRAMWriteOne_Callback
+exact      1.00 0f31ea 0f5a3c    22 VDP_Mutex
+exact      1.00 0f3200 0f5a52   344 Sequencer_AnimatePaletteGradient_question
+prefix     0.66 0f3362 0f5bb4   322 Sequencer_FadeToBlack
+exact      1.00 0f360e 0f5d66   104 IntroCutscene_ResetTileOffsets
+exact      1.00 0f3676 0f5dce   244 IntroCutscene_UpdateVegOFortress
+exact      1.00 0f376a 0f5ec2    10 Sequencer_SetCallbackPtr
+exact      1.00 0f3774 0f5ecc    54 Into_LoadIntroCutsceneTileLayouts
+exact      1.00 0f37aa 0f5f02   102 Input_ReadJoypads
+callsite   0.94 0f3810 0f5f68    18 VDP_SetTransferFlags_question
+exact      1.00 0f38c8 0f5fce    16 VBlankMutex_Lock
+exact      1.00 0f38d8 0f5fde    28 VDP_TurnDisplayOn
+exact      1.00 0f38f4 0f5ffa    28 VDP_TurnDisplayOff
+exact      1.00 0f3910 0f6016    30 VDP_SetVRAMTargetOffset
+exact      1.00 0f392e 0f6034    38 VDP_MainMenu_LoadUnknown_2
+exact      1.00 0f3954 0f605a    34 VDP_VSRAMRead
+exact      1.00 0f3976 0f607c    42 VDP_VSRAMWriteOne
+exact      1.00 0f39a0 0f60a6    34 VDP_CRAMReadOne
+exact      1.00 0f39c2 0f60c8    38 VDP_CRAMWriteOne
+exact      1.00 0f39f4 0f60fa    20 VDP_SetAutoIncrement
+fuzzy      0.98 0f3a08 0f610e    50 Input_GetJoypadState
+exact      1.00 0f3a44 0f614a    26 Sequencer_UnsetFlags
+exact      1.00 0f3a5e 0f6164    14 Sequencer_UnsetFlags_ReturnNewFlags
+exact      1.00 0f3a6c 0f6172    56 Sequencer_UploadPalleteToVDP
+exact      1.00 0f3aa4 0f61aa    60 VDP_CRAMReadColours
+exact      1.00 0f3ae0 0f61e6    60 VDP_CRAMWriteColours
+exact      1.00 0f3b1c 0f6222    18 VDP_CRAMReadOneTo
+exact      1.00 0f3b2e 0f6234    16 VDP_CRAMWriteOneTo
+exact      1.00 0f3b3e 0f6244   122 VDP_ReadCRAMBlock
+exact      1.00 0f3bb8 0f62be    78 LoadCompressedOrUncompressedTiles
+exact      1.00 0f3c06 0f630c   124 LoadTileLayoutToPlaneA
+exact      1.00 0f3c82 0f6388   124 LoadTileLayoutToPlaneB
+exact      1.00 0f3cfe 0f6404   120 VDP_FillVRAMRuns_Unused
+exact      1.00 0f3d76 0f647c   120 VDP_FillVRAMRuns
+exact      1.00 0f3dee 0f64f4    90 VDP_FillVRAM
+exact      1.00 0f3e48 0f654e    86 VDP_FillVRAM_Unused
+exact      1.00 0f3e9e 0f65a4    26 VDP_ConfigureModeRegister3
+fuzzy      0.99 0f3eb8 0f65be    98 VDP_LoadToVRAM_Unknown0
+fuzzy      0.98 0f3f1a 0f6620   100 VDP_LoadToVRAM_Unknown1
+fuzzy      0.99 0f3f7e 0f6684   104 VDP_LoadToVRAM_Unknown2
+fuzzy      0.99 0f3fe6 0f66ec   106 VDP_ReadVSRAMBlock
+exact      1.00 0f4050 0f6756    44 Sequencer_ReplaceVDPSpriteInstancePtrAtIndex
+exact      1.00 0f407c 0f6782    66 Sequencer_InsertSpriteSorted
+exact      1.00 0f40be 0f67c4   204 LoadSpriteTile
+exact      1.00 0f418a 0f6890    52 Sequencer_UpdateVDPSpriteData
+exact      1.00 0f41fe 0f6904   256 LoadTile_RequestedFromMemoryQuestion
+exact      1.00 0f42fe 0f6a04    82 Sequencer_GetSpriteEntry
+exact      1.00 0f4370 0f6a76    38 VDP_UpdateUnknown_0x4F_tiles
+exact      1.00 0f4396 0f6a9c    36 VBlankFunctionPtr_Add
+exact      1.00 0f43ba 0f6ac0    34 VBlankFunctionPtr_Remove
+exact      1.00 0f43e0 0f6ae6    76 IntroCutscene_AnimateWater
+exact      1.00 0f4492 0f6b36   166 IntroCutscene_AnimateLayerPlanes
+exact      1.00 0f4538 0f6bdc    18 AnimSequence_Begin
+prefix     0.97 0f454a 0f6bee    30 Sequencer_ExecuteCommand
+exact      1.00 0f4568 0f6c0c     8 Sequencer_Command_End
+callsite   0.90 0f4570 0f6c14    42 Sequencer_UpdateAllVDPSprites
+fuzzy      0.98 0f45e2 0f6c84    52 Sequencer_Command_CreateSprite
+fuzzy      0.99 0f4616 0f6cb8   110 Sequencer_Command_CreateSpriteList
+prefix     0.96 0f4684 0f6d26    28 Sequencer_Command_DeleteSprite
+prefix     0.98 0f46a0 0f6d42    50 Sequencer_Command_DeleteSpriteList
+prefix     0.98 0f46da 0f6d7c    58 Sequencer_Command_UpdateSprite
+prefix     0.99 0f4714 0f6db6   122 Sequencer_Command_UpdateSpriteList
+prefix     0.97 0f47d2 0f6e5a    32 Sequencer_Command_CallFunction
+prefix     0.95 0f47f2 0f6e7a    38 Sequencer_Command_Repeat
+callsite   0.75 0f4818 0f6ea0     4 Sequencer_UpdateAllVDPSprites
+prefix     0.96 0f481c 0f6ea4    52 Sequencer_Command_ScrollPlane
+exact      1.00 0f4850 0f6ed8    20 Sequencer_Command_LoadPaletteLine
+prefix     0.97 0f486c 0f6ef4    30 Sequencer_Command_PaletteGradient
+prefix     0.99 0f488a 0f6f12    76 Sequencer_Command_LoadTileLayout
+callsite   0.83 0f48d6 0f6f5e     6 Sequencer_PopStackAndExecuteCommand
+prefix     0.95 0f48dc 0f6f64    22 Sequencer_Command_CallGEMSFunction
+prefix     0.79 0f48fe 0f6f86    42 Intro_InitScrollDeformation
+exact      1.00 0f49b8 0f703c   258 Intro_SpawnSegaLogoSparkles
+exact      1.00 0f4aba 0f713e    42 Intro_RefreshSegaLogoSparkles
+exact      1.00 0f4ae4 0f7168   338 Intro_unknown
+exact      1.00 0f4c36 0f72ba   202 Intro_FxA_Init
+exact      1.00 0f4d00 0f7384    42 Intro_FxA_Refresh
+exact      1.00 0f4d2a 0f73ae   212 Intro_FxA_Update
+exact      1.00 0f4dfe 0f7482   258 Intro_FxB_Init
+exact      1.00 0f4f00 0f7584    42 Intro_FxB_Refresh
+exact      1.00 0f4f2a 0f75ae   288 Intro_FxB_Update
+exact      1.00 0f504a 0f76ce   216 Intro_FxC_Init
+exact      1.00 0f5122 0f77a6   458 IntroCutscene_UnknownLoadPaletteData_SubFunc
+exact      1.00 0f52ec 0f7970   514 IntroCutscene_UnknownLoadPaletteData_question
+exact      1.00 0f54f8 0f7b7c    42 Intro_FxC_Refresh
+prefix     0.95 0f5522 0f7ba6   354 IntroCutscene_MountMobius_Unknown
+exact      1.00 0f5684 0f7ce4    76 ShowdownIntroCutscene_CleanupTileInstances
+moved      0.71 0f56d0 0f7d30   910 Cutscene_MountMobius_Sub_Unknown
+exact      1.00 0f5a5e 0f7f6e    20 BonusStage_LoadLZWCompressedTiles
+exact      1.00 0f5a7a 0f7f8a   292 LoadLZWCompressedTiles
+prefix     0.85 0f5b9e 0f80ae   200 Application_LoadAssetsToReturnToFrontend
+fuzzy      0.62 0f5c66 0f818a    50 Cutscene_EndingSequence
+exact      1.00 0f5c98 0f81da   106 Intro_SpawnStarfield
+fuzzy      0.90 0f5d02 0f8244   268 Intro_UpdateStarfield
+prefix     1.00 0f5e0e 0f8356   318 Sequencer_UnknownPaletteAnimation
+exact      1.00 0f5f82 0f84ca    36 Intro_RefreshStarfield
+exact      1.00 0f5fa6 0f84ee    62 GEMS_DmaStart
+exact      1.00 0f5fe4 0f852c    26 GEMS_DmaEnd
+exact      1.00 0f5ffe 0f8546    20 GEMS_HoldZ80
+exact      1.00 0f6012 0f855a    10 GEMS_ReleaseZ80
+exact      1.00 0f601c 0f8564    68 GEMS_LoadZ80
+exact      1.00 0f6060 0f85a8    40 GEMS_StartZ80
+exact      1.00 0f6088 0f85d0    54 GEMS_StdSetup
+exact      1.00 0f60be 0f8606    18 GEMS_StdCleanup
+exact      1.00 0f60d0 0f8618    12 GEMS_StdCmdWrite
+exact      1.00 0f60dc 0f8624    14 GEMS_StdWrite
+exact      1.00 0f60ea 0f8632    16 GEMS_PutCByte
+exact      1.00 0f60fa 0f8642    28 GEMS_PutPtr
+exact      1.00 0f6116 0f865e    72 GEMS_Init
+exact      1.00 0f615e 0f86a6    22 GEMS_StartSong
+exact      1.00 0f6174 0f86bc     8 GEMS_StopSong
+exact      1.00 0f617c 0f86c4     8 GEMS_SetTempo
+exact      1.00 0f6184 0f86cc    14 GEMS_PauseAll
+exact      1.00 0f6192 0f86da    14 GEMS_ResumeAll
+exact      1.00 0f61a0 0f86e8    14 GEMS_StopAll
+exact      1.00 0f61ae 0f86f6     8 GEMS_LockChannel
+exact      1.00 0f61b6 0f86fe     8 GEMS_UnlockChannel
+exact      1.00 0f61be 0f8706    30 GEMS_ProgChange
+exact      1.00 0f61dc 0f8724     8 GEMS_NoteOn
+exact      1.00 0f61e4 0f872c     8 GEMS_NoteOff
+exact      1.00 0f61ec 0f8734     8 GEMS_SetPrio
+exact      1.00 0f61f4 0f873c    36 GEMS_PitchBend
+exact      1.00 0f6218 0f8760     8 GEMS_SetEnv
+exact      1.00 0f6220 0f8768     8 GEMS_RetrigEnv
+exact      1.00 0f6228 0f8770     8 GEMS_Sustain
+exact      1.00 0f6230 0f8778    38 GEMS_Mute
+exact      1.00 0f6256 0f879e    10 GEMS_StoreMBox
+exact      1.00 0f6260 0f87a8    34 GEMS_ReadMBox
+exact      1.00 0f6282 0f87ca    10 GEMS_SampRate
+exact      1.00 0f62b8 0f87d4    60 VBlank_ExecuteCallbacks
+exact      1.00 0f62f4 0f8810   142 BonusStage_UnknownStateSetter
+fuzzy      0.73 0f65a2 0f889e  1132 BonusStage_DisplayOSDMessage
+exact      1.00 0f6a0e 0f8ca6    62 BonusStage_FindExplosionSlot
+exact      1.00 0f6a4c 0f8ce4    26 BonusStage_AnimateObjectSub_question
+exact      1.00 0f6a66 0f8cfe   100 BonusStage_StartExplosion
+exact      1.00 0f6aca 0f8d62   100 BonusStage_StartExplosionVariant
+exact      1.00 0f6b2e 0f8dc6   100 BonusStage_StartSmallExplosion
+exact      1.00 0f6b92 0f8e2a   100 BonusStage_StartExplosionVariant2
+prefix     0.93 0f6bf6 0f8e8e  3096 BonusStage_EventHandler
+prefix     0.97 0f780e 0f9a00    76 BonusStage_AnimateAllCreatures
+prefix     0.97 0f785a 0f9a4c    64 BonusStage_AnimateCreature
+prefix     0.98 0f789a 0f9a8c    44 BonusStage_BeginAnimation
+exact      1.00 0f78c6 0f9ab8   196 BonusStage_Unknown1_Sub
+exact      1.00 0f798a 0f9b7c   372 BonusStage_Unknown1
+fuzzy      1.00 0f7afe 0f9cf0   266 BonusStage_AnimateObject_Question
+prefix     0.99 0f7c08 0f9dfa   390 BonusStage_BallPhysics
+exact      1.00 0f7d8e 0f9f80    78 Math_bsearchtan
+exact      1.00 0f7ddc 0f9fce   178 Math_atan2
+moved      0.78 0f7e8e 0fa080  1770 BonusStage_CheckRobotnikCollision
+prefix     0.69 0f8578 0fa6e8   244 BonusStage_CheckDropCollision
+prefix     0.56 0f866c 0facaa   912 BonusStage_CheckEggCollision
+fuzzy      0.64 0f89fc 0faee6   592 BonusStage_CheckCluckCollisions
+fuzzy      0.65 0f8c4c 0fb300   610 BonusStage_CheckChamberCollision
+moved      0.80 0f8eae 0fb0d4   534 BonusStage_CheckThumperCollision
+prefix     0.86 0f95ec 0fb510   106 BonusStage_CheckOtherCollisions
+prefix     0.98 0f9656 0fb57a  2474 BonusStage_CheckPlayfieldCollisions
+prefix     0.97 0fa000 0fbf18   584 BonusStage_DoCreatureCollisions
+exact      1.00 0fa248 0fc15c   750 BonusStage_FlipperStateMachine
+exact      1.00 0fe376 10052a   234 VDPPalette_UpdateAnimations
+prefix     0.99 0fe460 100614   614 Ring_InitialiseGlobalData
+exact      1.00 0fe6c6 100872   146 Ring_CreateInstance
+exact      1.00 0fe758 100904    44 Ring_OnCollected
+moved      0.99 0fe784 100930   754 RunUpdate_Rings
+exact      1.00 0fea76 100c1a    66 GameSprite_GetMaskedSpriteIndex
+exact      1.00 0feab8 100c5c   224 SpriteFramePool_ReserveNumVDPSprites
+exact      1.00 0feb98 100d3c    56 SpriteFrame_AllocateToPool
+exact      1.00 0febd0 100d74   332 VDP_UpdateSpriteData
+exact      1.00 0ff8b8 100ec2    42 Math_Multiply_u32
+exact      1.00 0ff8e6 100ef0    56 Math_Divide
+exact      1.00 0ff922 100f2c    96 Math_Divide_Unsigned
+exact      1.00 0ff9a2 100fac    60 __lrem
+exact      1.00 0ff9de 100fe8   108 Util_NumberToAsciiString
+exact      1.00 0ffa4a 101054   100 memset
+exact      1.00 0ffaae 1010b8     6 Util_NumberToAsciiString
+missing   0003e0    46 RegionLockout_PrintString
+missing   0d3e70   238 AwardScore
+missing   0d3f5e    78 Application_GoToBonusStage
+missing   0d46fe   224 MainMenu_BeginNewGame
+missing   0d47de    82 Frontend_MainLoop
+missing   0d4830   178 PlayPlayerVictoryAnimation
+missing   0d48e2  1564 RunUpdate_TallyScoreAndEndLevel
+missing   0d5230   664 Application_MainLoop
+missing   0d562c    50 GEMS_PlayAudio
+missing   0d565e    32 GEMS_PlayAudioOnceThenClearQueuedAudio
+missing   0d567e    42 GEMS_PlayJingle
+missing   0d56a8    32 GEMS_SendJingleToZ80
+missing   0d56c8    24 GEMS_MuteAllSounds
+missing   0d7ab8   122 Level_InitialisePersistentVars_Common
+missing   0d835a    88 Initialise_ActiveSpriteArray
+missing   0d863e    54 VDPPalette_Swap_Question
+missing   0d8f22  8978 RunUpdate_ToxicCaves
+missing   0db836    74 Player_UpdateFacingFlag
+missing   0dcdfe    66 Player_UpdateFacingIfMoving
+missing   0dcf8c    52 Player_BeginJumping
+missing   0df85a    66 OSD_RenderCurrentMsg
+missing   0e1b5a   100 BonusStage_InitialiseForCurrentLevel
+missing   0e1bbe   240 Trigger_OnRingCollected
+missing   0e1cae    98 Level_BeginTransitionToMultiballStage
+missing   0e1fe0    56 SetPlayerPositionToGameObject
+missing   0e2018    82 LavaPowerhouse_ShowCountdownMessage
+missing   0e206a  3882 RunUpdate_LavaPowerhouse
+missing   0e3056    48 GameObj_SetState3Anim8
+missing   0e3086    48 GameObj_SetState1Anim10
+missing   0e30f0    58 LavaPowerhouse_SwitchDoorPairB
+missing   0e312a    38 LavaPowerhouse_OnDoorSwitch
+missing   0e496e   172 LavaPowerhouse_SteamArena_CluckUpdate
+missing   0e509c   110 LavaPowerhouse_SteamArena_SteamBoost
+missing   0e510a    46 LavaPowerhouse_OnBouncerHit
+missing   0e74d8    56 Collision_IsInObjectList8
+missing   0e7510    56 Collision_IsInObjectList4
+missing   0e7584    50 Level_InitialisePersistentVars_ToxicCaves
+missing   0e75b6  8970 RunTriggerDetection_ToxicCaves
+missing   0e9c9e    74 ToxicCavesTrigger_HowAboutARide
+missing   0e9d3a   134 CollisionResponse_PlayAnimationOn32Objects_Showdown
+missing   0eaca6    28 Showdown_AnimateObjectFF93CA
+missing   0eacc2    28 Showdown_AnimateObjectFF93EC
+missing   0ead14    54 Showdown_AnimateObjectPairFF93CA
+missing   0eb084   102 Showdown_DeactivateMachineB
+missing   0eb0ea   414 Showdown_OnCollisionWithObject_question
+missing   0eb288   636 Showdown_UpdateUnknownObject
+missing   0eb504   446 Showdown_UpdateUnknownObject2
+missing   0eb764  6338 RunUpdate_Showdown
+missing   0ed026    30 Level_InitialisePersistentVars_Showdown
+missing   0ed044   370 Showdown_OnEventTrigger
+missing   0ed288    58 Level_ConsumeSegmentTrigger
+missing   0edb1a   162 Showdown_BossRoomExploding_Begin
+missing   0eddf2  5740 RunUpdate_TheMachine
+missing   0ef45e   138 TheMachine_MovePlatform
+missing   0ef4e8    38 Level_InitialisePersistentVars_TheMachine
+missing   0ef50e    54 TheMachine_StartPowerChamber
+missing   0ef544    76 TheMachine_StopPowerChamber
+missing   0ef590  4944 RunCollisionAndLogic_TheMachine
+missing   0f0e5a   526 RunBossDestruction_TheMachine
+missing   0f1068    90 CollisionResponse_SomeObjInTheMachine
+missing   0f34ae   342 Cutscene_EndingSequence_MountMobus_PaletteAnimation
+missing   0f3842   114 VDP_InitialiseRegisters
+missing   0f39e8    12 VDP_GetTransferFlags
+missing   0f3a3a    10 Input_ReadJoypadsMasked
+missing   0f4430    94 Cutscene_MountMobius_CyclePalette
+missing   0f46d2     4 Sequencer_Command_Nop5
+missing   0f46d6     4 Sequencer_Command_Nop6
+missing   0f478e    44 Sequencer_Command_WaitFrames
+missing   0f47ba    24 Sequencer_Command_CallSequence
+missing   0f4928   144 Intro_UpdateScrollDeformation
+missing   0f628c    44 GEMS_ApplyPitchBend
+missing   0f6382   154 BonusStage_UpdateTableShake
+missing   0f641c   208 BonusStage_Multiball_UpdateScoreString
+missing   0f64ec   182 BonusStage_OSD_Update_Queue
+missing   0f90c4   718 BonusStage_CheckSlidingThumperCollision
+missing   0f9392   602 BonusStage_CheckSaucerCollision
+missing   0fa536    82 BonusStage_JackpotRisingTick
+missing   0fa588 15854 RunUpdate_BonusStage
+missing   0fed1c    98 ResetOptionsConfig
+missing   0fed7e   428 OptionsMenu_Initialise
+missing   0fef2a   586 OptionsMenu_Run
+missing   0ff174   124 OptionsMenu_Start
+missing   0ff1f0   182 Application_RunCreditsSequence
+missing   0ff2a6   240 ResetGlobals
+missing   0ff396   176 PrepareGameForUpcomingPlayer_Probably
+missing   0ff446   110 VDP_LoadOptionsBackgroundTiles
+missing   0ff4b4   240 OptionsMenu_RenderText
+missing   0ff5a4   166 Credits_RenderText
+missing   0ff64a   106 HighScore_FormatEntry
+missing   0ff6b4   138 OptionsMenu_ShowHighScores
+missing   0ff73e   178 OptionsMenu_LoadTileset
+missing   0ff7f0    68 RenderOptionsText
+missing   0ff834   130 OSD_UpdateMessageQueue
+only      0d8c8e    74 FUN_000d8c8e
+only      0d8f3e    74 FUN_000d8f3e
+only      0d8f90   142 FUN_000d8f90
+only      0d901e    70 FUN_000d901e
+only      0d9064  1136 FUN_000d9064
+only      0d993c    56 FUN_000d993c
+only      0d9974   708 FUN_000d9974
+only      0d9d8c    86 FUN_000d9d8c
+only      0d9e00    38 FUN_000d9e00
+only      0da8b8    58 FUN_000da8b8
+only      0da8f2    52 FUN_000da8f2
+only      0da97e    66 FUN_000da97e
+only      0dcfa2    28 FUN_000dcfa2
+only      0dd592    42 FUN_000dd592
+only      0dd7d8  7964 FUN_000dd7d8
+only      0dfd98    34 FUN_000dfd98
+only      0e3afa    38 FUN_000e3afa
+only      0e55a6    48 FUN_000e55a6
+only      0e55d6  3894 FUN_000e55d6
+only      0e659c     6 FUN_000e659c
+only      0e65e0   100 FUN_000e65e0
+only      0e6644    52 FUN_000e6644
+only      0e6678    50 FUN_000e6678
+only      0e7f88    58 FUN_000e7f88
+only      0eab62    56 FUN_000eab62
+only      0eab9a    38 FUN_000eab9a
+only      0eabc0  9106 FUN_000eabc0
+only      0ee15c     4 FUN_000ee15c
+only      0ee160    28 FUN_000ee160
+only      0ee17c    28 FUN_000ee17c
+only      0ee198    28 FUN_000ee198
+only      0ee1b4    28 FUN_000ee1b4
+only      0ee3fc   104 FUN_000ee3fc
+only      0ee5ac  5808 FUN_000ee5ac
+only      0efdb8     2 FUN_000efdb8
+only      0eff50   256 FUN_000eff50
+only      0f06b6  5590 FUN_000f06b6
+only      0f1d16    90 FUN_000f1d16
+only      0f1d70    92 FUN_000f1d70
+only      0f1dcc    40 FUN_000f1dcc
+only      0f1df4  5104 FUN_000f1df4
+only      0f4ca8   260 FUN_000f4ca8
+only      0f64f8    86 FUN_000f64f8
+only      0f6fa4   152 FUN_000f6fa4
+only      0f892a   816 FUN_000f892a
+only      0fa7a2   678 FUN_000fa7a2
+only      0faa7c   558 FUN_000faa7c
+only      0fc44a 16388 FUN_000fc44a
+only      100f08    32 FUN_00100f08
+only      100f44    32 FUN_00100f44
+only      100f64    40 FUN_00100f64
+only      100fc6    34 FUN_00100fc6

@@ -3,7 +3,9 @@
 // PortFunctionsFromUSA has created and named its functions.
 //
 // - Functions are paired by name (repeated names are paired in address order).
-// - Signatures and plate comments are copied for every pair.
+// - Signatures are copied for every pair except those PortFunctionsFromUSA
+//   tagged USA_FUZZY or USA_CALLSITE (the code differs, so the USA
+//   parameters may not fit); plate comments are copied for every pair.
 // - Each pair's instructions are walked in step while their mnemonics agree:
 //   EOL/pre/post comments are copied, and every reference from a USA
 //   instruction to a named ROM address is followed in the other build, so the
@@ -56,10 +58,11 @@ import java.util.Map;
 public class PortSymbolsFromUSA extends GhidraScript {
 
 	private static final String SOURCE_PATH = "/sbbuilt.bin";
-	private static final long ROM_END = 0x100000;
+	private static final long SRC_ROM_END = 0x100000;
 	private static final CommentType[] INSTRUCTION_COMMENTS = { CommentType.EOL, CommentType.PRE, CommentType.POST };
 
 	private Program src;
+	private long dstRomEnd;
 	private int signatures, plates, locals, comments, romLabels, otherLabels, dataTypes, conflicts;
 
 	@Override
@@ -70,6 +73,7 @@ public class PortSymbolsFromUSA extends GhidraScript {
 		}
 		DomainFile srcFile = state.getProject().getProjectData().getFile(SOURCE_PATH);
 		src = (Program) srcFile.getReadOnlyDomainObject(this, DomainFile.DEFAULT_VERSION, monitor);
+		dstRomEnd = currentProgram.getMemory().getBlock(toAddr(0)).getEnd().getOffset() + 1;
 		try {
 			int pairs = 0;
 			for (Function[] pair : pairFunctions()) {
@@ -115,7 +119,8 @@ public class PortSymbolsFromUSA extends GhidraScript {
 	}
 
 	private void portFunction(Function s, Function d) throws Exception {
-		if (s.getSignatureSource() != SourceType.DEFAULT) {
+		boolean sameCode = !hasTag(d, "USA_FUZZY") && !hasTag(d, "USA_CALLSITE");
+		if (s.getSignatureSource() != SourceType.DEFAULT && sameCode) {
 			ApplyFunctionSignatureCmd cmd =
 				new ApplyFunctionSignatureCmd(d.getEntryPoint(), s.getSignature(), SourceType.USER_DEFINED);
 			if (cmd.applyTo(currentProgram, monitor)) {
@@ -151,8 +156,8 @@ public class PortSymbolsFromUSA extends GhidraScript {
 				}
 			}
 			for (int op = 0; op < a.getNumOperands(); op++) {
-				Address sa = romTarget(a.getOperandReferences(op));
-				Address da = romTarget(b.getOperandReferences(op));
+				Address sa = romTarget(a.getOperandReferences(op), SRC_ROM_END);
+				Address da = romTarget(b.getOperandReferences(op), dstRomEnd);
 				if (sa != null && da != null) {
 					portLabel(sa, da, true);
 				}
@@ -191,10 +196,14 @@ public class PortSymbolsFromUSA extends GhidraScript {
 		return false;
 	}
 
-	private static Address romTarget(Reference[] refs) {
+	private static boolean hasTag(Function f, String name) {
+		return f.getTags().stream().anyMatch(t -> t.getName().equals(name));
+	}
+
+	private static Address romTarget(Reference[] refs, long romEnd) {
 		for (Reference r : refs) {
 			Address to = r.getToAddress();
-			if (to.isMemoryAddress() && to.getOffset() < ROM_END) {
+			if (to.isMemoryAddress() && to.getOffset() < romEnd) {
 				return to;
 			}
 		}
@@ -204,7 +213,7 @@ public class PortSymbolsFromUSA extends GhidraScript {
 	private void portNonRomSymbols() throws Exception {
 		AddressSet nonRom = new AddressSet();
 		for (MemoryBlock block : src.getMemory().getBlocks()) {
-			if (block.getStart().getOffset() >= ROM_END) {
+			if (block.getStart().getOffset() >= SRC_ROM_END) {
 				nonRom.add(block.getStart(), block.getEnd());
 			}
 		}

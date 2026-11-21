@@ -100,6 +100,38 @@ python3 tools/rom_compare/compare_builds.py regions bin/spinball.bin EU.md outpu
 python3 tools/rom_compare/compare_builds.py code    bin/spinball.bin EU.md output/spinball.lst --json regions.json
 ```
 
+## GEMS banks in the 1993 builds
+
+Each GEMS bank was compared with the USA one (November 2026):
+
+| Build | Driver | Instruments | Envelopes | Sequences | Samples |
+|---|---|---|---|---|---|
+| Sep 22 1993 | same | same | same | same | same |
+| Sep 17 1993 | same | same | same | differs | same |
+| Aug 1993 | same | differs | same | differs | differs |
+
+The banks that differ are extracted for reference. These files aren't part of the build:
+
+- **Sequences:** `src/gems/sequences_sep17_1993.asm` + `src/gems/sep17_1993/`, and `src/gems/sequences_aug_1993.asm` + `src/gems/aug_1993/`. They're split per song with the same labels as the USA and EU banks, so they can be diffed song by song.
+- **Aug instruments and samples:** `src/gems/aug_1993/instruments.asm`, `samples.asm` and `sample_NN.bin`.
+
+Each generated file rebuilds the ROM's bytes exactly. To regenerate:
+
+```
+tools/gems/split_sequences.py --prototype sep17_1993 "<Sep 17 ROM>" "Sep 17 1993 prototype"
+tools/gems/split_sequences.py --prototype aug_1993   "<Aug ROM>"    "Aug 1993 prototype"
+tools/gems/extract_banks.py   aug_1993 "<Aug ROM>" "Aug 1993 prototype"   # instruments, samples
+```
+
+What the differences show:
+
+- **Sep 17's songs are mostly the EU ones.** Of the 20 songs that differ from the USA, 11 are identical to the EU versions: `$00` `$04` `$08` `$09` `$0E` `$11` `$12` `$14` `$2C` `$5C` `$6F`. These include the EU's faster tempos, for example song `$00` at 158 BPM against the USA's 132.
+- **Sep 17's other changed songs** (`$02` `$07` `$0B` `$10` `$13` `$15` `$16` `$17`) differ from both banks, and `$25` matches the USA. Aug has the USA tempos.
+- **So the tempos changed twice:** USA tempo, then the "EU" tempo, then back to the USA tempo for the USA release. The 6/5 retiming described in [eu_vs_usa_differences.md](eu_vs_usa_differences.md#the-songs-a-50-hz-retiming) may be the EU build keeping the September tempos, not a new PAL change. That's a guess from the data, not confirmed.
+- **Aug sequences:** 11 songs exist only in Aug (`$05` `$0C` `$0D` `$1A` `$3D` `$52` `$57` `$5A` `$64` `$6C` `$72`), and 7 USA songs have no data in Aug (`$21` `$22` `$25`–`$28` `$4D`). Most other songs and sound effects differ slightly.
+- **Aug instruments:** patches `$45`–`$48`, `$5C`, `$5D`, `$5F` and `$65`–`$69` are empty stubs (runs of `$63`), and patch `$64` differs.
+- **Aug samples:** Aug has sample `$08` (3905 bytes), which the USA bank no longer has. The other 14 samples are identical.
+
 ## SonicSpintool metadata for the Europe ROM
 
 `tools/rom_compare/spintool_metadata.py` writes SonicSpintool's Europe metadata from the USA ROM, the Europe ROM and SonicSpintool's USA `metadata.json`:

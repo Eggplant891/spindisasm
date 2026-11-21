@@ -370,8 +370,8 @@ arg_4           =  8
 
 ; Attributes: bp-based frame
 
-BonusStage_EventHandler:                              ; CODE XREF: sub_F780E+3A↓p
-                                        ; sub_F785A+34↓p ...
+BonusStage_EventHandler:                              ; CODE XREF: AnimateCreatureParts+3A↓p
+                                        ; AnimateCreature+34↓p ...
 
 var_18          = -$18
 arg_3           =  $B
@@ -1344,8 +1344,10 @@ loc_F7804:                              ; CODE XREF: BonusStage_EventHandler+1E�
 
 ; =============== S U B R O U T I N E =======================================
 
-
-sub_F780E:                              ; CODE XREF: RunUpdate_BonusStage+3324↓p
+; AnimateCreature's body run on every DL in a creature's display list
+; (Creature.dl). Name is a guess; matches MCC68K output byte for byte
+; (tools/matching/ttanim).
+AnimateCreatureParts:                              ; CODE XREF: RunUpdate_BonusStage+3324↓p
                                         ; RunUpdate_BonusStage+3364↓p ...
 
 arg_0           =  4
@@ -1356,7 +1358,7 @@ arg_0           =  4
                 bra.s   loc_F7850
 ; ---------------------------------------------------------------------------
 
-loc_F781C:                              ; CODE XREF: sub_F780E+44↓j
+loc_F781C:                              ; CODE XREF: AnimateCreatureParts+44↓j
                 move.w  $10(a2),d0
                 subq.w  #1,$10(a2)
                 tst.w   d0
@@ -1373,21 +1375,22 @@ loc_F781C:                              ; CODE XREF: sub_F780E+44↓j
                 bsr.w   BonusStage_EventHandler
                 addq.l  #8,sp
 
-loc_F784E:                              ; CODE XREF: sub_F780E+18↑j
+loc_F784E:                              ; CODE XREF: AnimateCreatureParts+18↑j
                 movea.l (a2),a2
 
-loc_F7850:                              ; CODE XREF: sub_F780E+C↑j
+loc_F7850:                              ; CODE XREF: AnimateCreatureParts+C↑j
                 move.l  a2,d0
                 bne.s   loc_F781C
                 movem.l (sp)+,a2-a3
                 rts
-; End of function sub_F780E
+; End of function AnimateCreatureParts
 
 
 ; =============== S U B R O U T I N E =======================================
 
-
-sub_F785A:                              ; CODE XREF: BonusStage_AnimateObject_Question+44↓p
+; Treasure Tails' AnimateCreature (ANIM.W): when anim_time runs out, step to
+; the next AnimState and call DoAnimFlags (BonusStage_EventHandler).
+AnimateCreature:                              ; CODE XREF: BonusStage_AnimateObject_Question+44↓p
 
 arg_0           =  4
 
@@ -1409,10 +1412,10 @@ arg_0           =  4
                 bsr.w   BonusStage_EventHandler
                 addq.l  #8,sp
 
-loc_F7894:                              ; CODE XREF: sub_F785A+12↑j
+loc_F7894:                              ; CODE XREF: AnimateCreature+12↑j
                 movem.l (sp)+,a2-a3
                 rts
-; End of function sub_F785A
+; End of function AnimateCreature
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -1725,7 +1728,7 @@ loc_F7B32:                              ; CODE XREF: BonusStage_AnimateObject_Qu
                 tst.w   8(a0)
                 beq.w   loc_F7BEE
                 move.l  var_4(a6),-(sp)
-                bsr.w   sub_F785A
+                bsr.w   AnimateCreature
                 addq.l  #4,sp
                 movea.l var_4(a6),a4
                 movea.l $14(a4),a3

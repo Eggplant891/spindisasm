@@ -4064,7 +4064,7 @@ loc_FD886:                              ; CODE XREF: RunUpdate_BonusStage+238Câ†
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+6*$1C,a0
                 pea     (a0,d0.w)
-                bsr.w   sub_F780E
+                bsr.w   AnimateCreatureParts
                 addq.l  #4,sp
                 move.w  (s_bonus_stage_round).l,d0
                 ext.l   d0
@@ -4090,7 +4090,7 @@ loc_FD8D4:                              ; DATA XREF: RunUpdate_BonusStage:off_FD
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+8*$1C,a0
                 pea     (a0,d0.w)
-                bsr.w   sub_F780E
+                bsr.w   AnimateCreatureParts
                 addq.l  #4,sp
                 bra.w   loc_FD9CE
 ; ---------------------------------------------------------------------------
@@ -4116,7 +4116,7 @@ loc_FD8F8:                              ; CODE XREF: RunUpdate_BonusStage+33B2â†
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+8*$1C,a0
                 pea     (a0,d0.w)
-                bsr.w   sub_F780E
+                bsr.w   AnimateCreatureParts
                 addq.l  #4,sp
 
 loc_FD934:                              ; CODE XREF: RunUpdate_BonusStage+338Aâ†‘j
@@ -4148,7 +4148,7 @@ loc_FD942:                              ; CODE XREF: RunUpdate_BonusStage+33FCâ†
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+8*$1C,a0
                 pea     (a0,d0.w)
-                bsr.w   sub_F780E
+                bsr.w   AnimateCreatureParts
                 addq.l  #4,sp
 
 loc_FD97E:                              ; CODE XREF: RunUpdate_BonusStage+33D4â†‘j
@@ -4180,7 +4180,7 @@ loc_FD98A:                              ; CODE XREF: RunUpdate_BonusStage+3444â†
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+8*$1C,a0
                 pea     (a0,d0.w)
-                bsr.w   sub_F780E
+                bsr.w   AnimateCreatureParts
                 addq.l  #4,sp
 
 loc_FD9C6:                              ; CODE XREF: RunUpdate_BonusStage+341Câ†‘j

@@ -28,13 +28,13 @@ dont_reset_camera_min_x:
                 move.w      #1,($FFABB2)   ; Reset persistent vars so ROCK IT works
                 move.w      #1,($FFABC4)   ; Reset persistent vars so ROCK IT works
 dont_reset_rock_it:
-                movea.l     #$BFC82,A3
+                movea.l     #rom_level_data_camera_start_pos_array+2,A3 ; start Y (a label: the table moves with the GEMS data)
                 lea         (A3,D3),A3
                 clr.l       D1
                 move.w      (A3),D1
                 move.l      D1,-(sp)
 ;
-                movea.l     #$BFC80,A3
+                movea.l     #rom_level_data_camera_start_pos_array,A3 ; start X
                 lea         (A3,D3),A3
                 clr.l       D1
                 move.w      (A3),D1

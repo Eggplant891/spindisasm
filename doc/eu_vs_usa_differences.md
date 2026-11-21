@@ -143,7 +143,7 @@ With all of them: `spinball_eu.bin` matches the Europe ROM's SHA-1, `spinball.bi
 
 #### The songs: a 50 Hz retiming
 
-The EU songs were sped up by 6/5 so they play at the right speed on a 50 Hz console. The Sep 17 1993 prototype already has these faster tempos, and several of its songs are identical to the EU ones; see [regional_builds.md](regional_builds.md#gems-banks-in-the-1993-builds). The GEMS Z80 driver's only clock is the VBlank interrupt (60 Hz NTSC, 50 Hz PAL), so on PAL everything runs at 5/6 speed.
+The EU songs were sped up by 6/5 so they play at the right speed on a 50 Hz console. The Sep 17 1993 PAL prototype already has most of this retiming: 11 of its songs are identical to the EU ones. See [regional_builds.md](regional_builds.md#gems-banks-in-the-1993-builds). The GEMS Z80 driver's only clock is the VBlank interrupt (60 Hz NTSC, 50 Hz PAL), so on PAL everything runs at 5/6 speed.
 
 The facts below come from the GEMS 2 driver source in the Segapede tree (`segapede/SEGAPEDE/ASM/Z80.22`: `seqcmdloop`, the `seq*` handlers, `CHECKTICK`, `SETTEMPO`). Spinball's driver has the same code (`CHECKTICK` is at Z80 `$0041`).
 

@@ -37,7 +37,7 @@ Each USA function (the `S U B R O U T I N E` markers in the listing, code region
 | Aug 1993 | 243 (11%) | 74 (17%) | 78 (51%) | 90 (21%) |
 
 - **Europe** is the USA code with about 15 functions changed (bug fixes and tuning). The code sits 0x670–0x728 bytes earlier than in the USA build, because the GEMS music data before it shrank. A region-conditional build from one asm source looks realistic.
-- **Sep 17 1993** is almost the retail code. The code sits about 0x4BC–0x558 bytes earlier.
+- **Sep 17 1993** is a PAL prototype (header region `E`) and almost the retail code. The code sits about 0x4BC–0x558 bytes earlier. Some of its code differences from the USA may be EU changes; they haven't been compared with the EU build.
 - **Sep 22 1993** is the retail code, byte for byte (see above).
 - **Aug 1993** has mostly the same link order, but its code sits later in the ROM (+0x1F00 to +0x4A00) and many gameplay, menu and main-loop functions were rewritten. GEMS, the VDP helpers, the sequencer and the maths/libc code are stable. Going through the September builds doesn't help: they're no closer to Aug than the USA build is, so the big rewrite happened between Aug and Sep.
 
@@ -125,9 +125,9 @@ tools/gems/extract_banks.py   aug_1993 "<Aug ROM>" "Aug 1993 prototype"   # inst
 
 What the differences show:
 
-- **Sep 17's songs are mostly the EU ones.** Of the 20 songs that differ from the USA, 11 are identical to the EU versions: `$00` `$04` `$08` `$09` `$0E` `$11` `$12` `$14` `$2C` `$5C` `$6F`. These include the EU's faster tempos, for example song `$00` at 158 BPM against the USA's 132.
-- **Sep 17's other changed songs** (`$02` `$07` `$0B` `$10` `$13` `$15` `$16` `$17`) differ from both banks, and `$25` matches the USA. Aug has the USA tempos.
-- **So the tempos changed twice:** USA tempo, then the "EU" tempo, then back to the USA tempo for the USA release. The 6/5 retiming described in [eu_vs_usa_differences.md](eu_vs_usa_differences.md#the-songs-a-50-hz-retiming) may be the EU build keeping the September tempos, not a new PAL change. That's a guess from the data, not confirmed.
+- **Sep 17 is a PAL prototype** (its header region is `E`), so it has the 50 Hz song retiming. Of the 20 songs that differ from the USA, 11 are already identical to the EU release: `$00` `$04` `$08` `$09` `$0E` `$11` `$12` `$14` `$2C` `$5C` `$6F`. These include the faster tempos, for example song `$00` at 158 BPM against the USA's 132.
+- **Sep 17's other changed songs** (`$02` `$07` `$0B` `$10` `$13` `$15` `$16` `$17`) differ from both the USA and EU banks: an earlier pass of the PAL retiming. `$25` still matches the USA; the EU release changed it later.
+- **Aug** is an NTSC build with the USA tempos.
 - **Aug sequences:** 11 songs exist only in Aug (`$05` `$0C` `$0D` `$1A` `$3D` `$52` `$57` `$5A` `$64` `$6C` `$72`), and 7 USA songs have no data in Aug (`$21` `$22` `$25`–`$28` `$4D`). Most other songs and sound effects differ slightly.
 - **Aug instruments:** patches `$45`–`$48`, `$5C`, `$5D`, `$5F` and `$65`–`$69` are empty stubs (runs of `$63`), and patch `$64` differs.
 - **Aug samples:** Aug has sample `$08` (3905 bytes), which the USA bank no longer has. The other 14 samples are identical.

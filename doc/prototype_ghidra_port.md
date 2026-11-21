@@ -61,7 +61,7 @@ USA build too, and appear in every build below.
 
 ## Sep 17 1993 prototype
 
-This is nearly the final code, shifted 0x4BC–0x558 bytes earlier. 447 functions are identical, and most others differ only in a few bytes.
+This is a PAL prototype (header region `E`), nearly the final code, shifted 0x4BC–0x558 bytes earlier. Its changes are measured against the USA build. Some may be EU changes, which hasn't been checked. 447 functions are identical, and most others differ only in a few bytes.
 In those, the prefix similarity is mostly 0.95–1.00. The functions that changed:
 
 - **main/frontend:** `Application_MainLoop`, `Application_StartLevelForCurrentPlayer`, `Application_GoToBonusStage`, `LoadLevelTileData`, `RunLevelIntro`, `MainMenu_BeginNewGame`, `RunUpdate_TallyScoreAndEndLevel`, `Level_SetState`, `MainMenu_PaletteCyclingRoutine`, `IRQ_VBlank` (moved), `AwardScore` (0.92), `PlayPlayerVictoryAnimation` (0.74).

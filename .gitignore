@@ -11,4 +11,5 @@ ghidra/*
 *.mdp
 *.profile
 *.orig
-tools/matching/collide/build/
+.claude/tools/
+.claude/docs/

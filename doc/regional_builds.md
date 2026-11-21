@@ -41,12 +41,6 @@ Each USA function (the `S U B R O U T I N E` markers in the listing, code region
 - **Sep 22 1993** is the retail code, byte for byte (see above).
 - **Aug 1993** has mostly the same link order, but its code sits later in the ROM (+0x1F00 to +0x4A00) and many gameplay, menu and main-loop functions were rewritten. GEMS, the VDP helpers, the sequencer and the maths/libc code are stable. Going through the September builds doesn't help: they're no closer to Aug than the USA build is, so the big rewrite happened between Aug and Sep.
 
-To re-run the comparison:
-
-```
-python3 tools/rom_compare/compare_builds.py functions bin/spinball.bin <other ROM> output/spinball.lst
-```
-
 ## The Europe build in Ghidra
 
 The Ghidra project (`ghidra/spinball_decompile.gpr`) contains `Sonic The Hedgehog Spinball (Europe).md`, now fully set up:
@@ -93,13 +87,6 @@ Full details are in [eu_vs_usa_differences.md](eu_vs_usa_differences.md).
   - One OSD typo ("MULTIPIER") and the header (region `E`, "SEGA MEGA DRIVE").
 - **Compiler:** the changed functions also show different code generation (register allocation, merged stack pops), so the EU build may have used a different MCC68K version or settings for the C files it rebuilt.
 
-To regenerate the lists (needs `cstool` from Capstone for `code`):
-
-```
-python3 tools/rom_compare/compare_builds.py regions bin/spinball.bin EU.md output/spinball.lst --json regions.json
-python3 tools/rom_compare/compare_builds.py code    bin/spinball.bin EU.md output/spinball.lst --json regions.json
-```
-
 ## GEMS banks in the 1993 builds
 
 Each GEMS bank was compared with the USA one (November 2026):
@@ -115,13 +102,7 @@ The banks that differ are extracted for reference. These files aren't part of th
 - **Sequences:** `src/gems/sequences_sep17_1993.asm` + `src/gems/sep17_1993/`, and `src/gems/sequences_aug_1993.asm` + `src/gems/aug_1993/`. They're split per song with the same labels as the USA and EU banks, so they can be diffed song by song.
 - **Aug instruments and samples:** `src/gems/aug_1993/instruments.asm`, `samples.asm` and `sample_NN.bin`.
 
-Each generated file rebuilds the ROM's bytes exactly. To regenerate:
-
-```
-tools/gems/split_sequences.py --prototype sep17_1993 "<Sep 17 ROM>" "Sep 17 1993 prototype"
-tools/gems/split_sequences.py --prototype aug_1993   "<Aug ROM>"    "Aug 1993 prototype"
-tools/gems/extract_banks.py   aug_1993 "<Aug ROM>" "Aug 1993 prototype"   # instruments, samples
-```
+Each generated file rebuilds the ROM's bytes exactly.
 
 What the differences show:
 
@@ -137,15 +118,7 @@ What the differences show:
 
 ## SonicSpintool metadata for the Europe ROM
 
-`tools/rom_compare/spintool_metadata.py` writes SonicSpintool's Europe metadata from the USA ROM, the Europe ROM and SonicSpintool's USA `metadata.json`:
-
-```
-python3 tools/rom_compare/spintool_metadata.py bin/spinball.bin <Europe ROM> \
-    <spintool>/metadata/metadata.json <spintool>/metadata/metadata_eur.json \
-    --version eur --source <spintool>
-```
-
-It maps the level data tables to `metadata_eur.json`. With `--source`, it also collects every USA ROM address SonicSpintool uses from its source and writes their Europe addresses, in three sets: `metadata_eur.json` (`rom_addresses`), `bonus_stage_eur.json` and `frontend_eur.json`. Each address is checked against the Europe ROM's bytes, following any pointers in them one level. Inside the intro and menu data the Europe build edited (`$9942C`–`$9990E`), the address map's anchors can mislead: a table there can match the Europe bytes at the wrong address, because absolute pointers can coincide while pointing at different data. So an offset that the address and the data its pointers lead to all share is preferred, and the tool reports where it overrides the address map.
+SonicSpintool needs its own metadata for the Europe ROM: `metadata_eur.json` (the level data tables and `rom_addresses`), `bonus_stage_eur.json` and `frontend_eur.json`. They give the Europe address of every USA ROM address SonicSpintool uses. Inside the intro and menu data the Europe build edited (`$9942C`–`$9990E`), a table can match the Europe bytes at the wrong address, because absolute pointers can coincide while pointing at different data, so each address has to be checked against the Europe bytes and the data its pointers lead to.
 
 With these files, SonicSpintool's title screen, Tails plane and bonus stage decoders give the same frames on the Europe ROM as on the USA one.
 

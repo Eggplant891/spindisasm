@@ -91,7 +91,7 @@ This keeps both copies equal at the start of each frame without copying all 640 
 ## Checking it
 
 - Lockstep demos in all four levels, flag on against flag off.
-- `tools/profiling` lockstep runs from the `showdown_3`, Cluck and boss explosion states, made with a lockstep build that puts its test code at the end of the ROM. The `state_lock.sh` scratch script did this; recreate it from `demo_bench.sh`.
+- Lockstep runs from the `showdown_3`, Cluck and boss explosion states, made with a lockstep build that puts its test code at the end of the ROM.
 - Because the table is now written once per VBlank instead of entry by entry, compare the sprite table after every VBlank, not just at the end of a run.
 - Separate runs through the bonus stage, a menu and the ending, to check the off points.
 - Known run-end artifacts that aren't real differences: stack bytes, CRAM caught mid-upload, and single timing bytes (for example `$FF0001`, `$FFF2C5`) that vary with the end frame.

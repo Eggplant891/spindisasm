@@ -10,7 +10,7 @@
 ; With fewer lag frames the optimised build's timer ran out on later passes and
 ; the demo drifted. While the demo loop runs ($FF0006 = 2), IRQ_VBlank leaves
 ; the timer alone and each pass takes away the USA ROM's VBlank count for it
-; (DemoTiming_Table, from tools/demo/demo_timing.py), so the demo depends only
+; (DemoTiming_Table), so the demo depends only
 ; on update passes, at whatever speed the build runs.
 ; ---------------------------------------------------------------------------
 

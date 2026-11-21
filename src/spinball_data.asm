@@ -1,5 +1,7 @@
                 feature_default REGION_EU_DATA
                 feature_default REGION_EU_GEMS
+                feature_default PROTO_AUG_GEMS
+                feature_default FEATURE_AUG_GEMS_DAC_FIX
 ; ---------------------------------------------------------------------------
                 include "src/sonic_animations.asm"
 ; ---------------------------------------------------------------------------
@@ -8876,7 +8878,15 @@ rom_GEMS_Envelopes:     dc.b $C                 ; DATA XREF: GEMS_Init+26↓o
                 if REGION_EU_GEMS
                 include "src/gems/sequences_eu.asm"
                 else
+                if PROTO_AUG_GEMS
+                if FEATURE_AUG_GEMS_DAC_FIX
+                include "src/gems/sequences_aug_1993_fixed.asm"
+                else
+                include "src/gems/sequences_aug_1993.asm"
+                endc
+                else
                 include "src/gems/sequences_usa.asm"
+                endc
                 endc
 rom_GEMS_Samples:     dc.b $25, 8, 1          ; DATA XREF: GEMS_Init+3A↓o
                 dc.l off_70+3

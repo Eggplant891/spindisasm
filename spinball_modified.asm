@@ -23,6 +23,7 @@
 REGION_EU_CODE  = 0
 REGION_EU_DATA  = 0
 REGION_EU_GEMS  = 0
+PROTO_AUG_GEMS  = 0             ; the Aug 1993 prototype's songs (src/gems/sequences_aug_1993.asm); ignored if REGION_EU_GEMS
 
                 include "src/macros.asm"
                 include "src/global_defines.asm"
@@ -42,6 +43,7 @@ FEATURE_RESPAWN           = 1   ; respawn at the level start instead of reloadin
 FEATURE_EMERALD_PITCH     = 1   ; EmeraldPitch experiment
 FEATURE_BONUS_STAGE_NAMES = 0   ; bonus stage names for a bonus stage select
 FEATURE_ROAU              = 1   ; RunOptimisedAnimationsUpdate (the animated object loop)
+FEATURE_AUG_GEMS_DAC_FIX  = 0   ; with PROTO_AUG_GEMS: song $00 without its two out-of-range DAC notes (src/gems/aug_1993_fixed/)
 
 ; Optimisations (src/opt/opt.asm and src/levels/); each gives the same results as the original
 OPT_ACTIVATION            = 1   ; AnimObj_UpdateActivationStates

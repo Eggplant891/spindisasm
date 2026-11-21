@@ -131,6 +131,9 @@ What the differences show:
 - **Aug sequences:** 11 songs exist only in Aug (`$05` `$0C` `$0D` `$1A` `$3D` `$52` `$57` `$5A` `$64` `$6C` `$72`), and 7 USA songs have no data in Aug (`$21` `$22` `$25`–`$28` `$4D`). Most other songs and sound effects differ slightly.
 - **Aug instruments:** patches `$45`–`$48`, `$5C`, `$5D`, `$5F` and `$65`–`$69` are empty stubs (runs of `$63`), and patch `$64` differs.
 - **Aug samples:** Aug has sample `$08` (3905 bytes), which the USA bank no longer has. The other 14 samples are identical.
+- **Aug song `$00`'s drum glitch:** channel 6 plays DAC notes `$46` and `$4E` once each. Those select samples `$16` and `$1E`, past the 22-slot sample table, so the driver reads sample `$00`'s data as their headers and plays garbage. That's a GEMS data bug, present in the Aug ROM itself.
+
+`spinball_modified.asm` can build with the Aug songs: set `PROTO_AUG_GEMS = 1`. Setting `FEATURE_AUG_GEMS_DAC_FIX = 1` as well uses `src/gems/sequences_aug_1993_fixed.asm`, where song `$00` has both notes replaced with `$3D` (`src/gems/aug_1993_fixed/seq_00.asm`). The instrument and sample banks stay the USA ones.
 
 ## SonicSpintool metadata for the Europe ROM
 

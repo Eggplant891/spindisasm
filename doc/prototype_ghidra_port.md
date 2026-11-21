@@ -25,6 +25,12 @@ What [PortSymbolsFromUSA](../ghidra_scripts/PortSymbolsFromUSA.java) then copied
 | Sep 17 | 466 | 158 | 52 | 467 | 67 | 190 | 142 | 209 |
 | Aug | 378 | 124 | 49 | 232 | 46 | 35 | 142 | 95 |
 
+In Aug, which already had older versions of some USA types, porting created
+duplicates such as `AnimatedGameObject.conflict`. Running
+[MergeConflictTypes](../ghidra_scripts/MergeConflictTypes.java) afterwards
+switches every use to the ported USA definition and gives it back the plain
+name.
+
 Pairs are fewer than functions found, because USA functions still called
 `FUN_*` aren't paired. The "existing names left alone" in the logs (about 285
 for each September build) are Ghidra's own `switchD`/`caseD_*` labels from

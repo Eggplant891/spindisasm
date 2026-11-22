@@ -190,7 +190,7 @@ loc_F8032:                              ; CODE XREF: CheckRobotnikCollision+14Eâ
                 ori.w   #$800,(s_bonus_stage_robo_parts+3*$20+$E).l
                 pea     (rom_bonus_stage_anim_outer_tooth_spin).l
                 pea     (s_bonus_stage_robo_parts+3*$20).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
@@ -206,7 +206,7 @@ loc_F8032:                              ; CODE XREF: CheckRobotnikCollision+14Eâ
 loc_F80AE:                              ; CODE XREF: CheckRobotnikCollision+1D8â†‘j
                 pea     (rom_bonus_stage_anim_outer_tooth_break).l
                 pea     (s_bonus_stage_robo_parts+3*$20).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 move.w  (s_bonus_stage_robo_parts+3*$20+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
@@ -275,7 +275,7 @@ loc_F8190:                              ; CODE XREF: CheckRobotnikCollision+1B0â
                 andi.w  #$F7FF,(s_bonus_stage_robo_parts+2*$20+$E).l
                 pea     (rom_bonus_stage_anim_outer_tooth_spin).l
                 pea     (s_bonus_stage_robo_parts+2*$20).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
@@ -291,7 +291,7 @@ loc_F8190:                              ; CODE XREF: CheckRobotnikCollision+1B0â
 loc_F81F4:                              ; CODE XREF: CheckRobotnikCollision+31Eâ†‘j
                 pea     (rom_bonus_stage_anim_outer_tooth_break).l
                 pea     (s_bonus_stage_robo_parts+2*$20).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 move.w  (s_bonus_stage_robo_parts+2*$20+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
@@ -362,7 +362,7 @@ loc_F82D6:                              ; CODE XREF: CheckRobotnikCollision+1AAâ
                 ori.w   #$800,(s_bonus_stage_robo_parts+1*$20+$E).l
                 pea     (rom_bonus_stage_anim_inner_tooth_spin).l
                 pea     (s_bonus_stage_robo_parts+1*$20).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
@@ -378,7 +378,7 @@ loc_F82D6:                              ; CODE XREF: CheckRobotnikCollision+1AAâ
 loc_F8340:                              ; CODE XREF: CheckRobotnikCollision+46Aâ†‘j
                 pea     (rom_bonus_stage_anim_inner_tooth_break).l
                 pea     (s_bonus_stage_robo_parts+1*$20).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 move.w  (s_bonus_stage_robo_parts+1*$20+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
@@ -447,7 +447,7 @@ loc_F8422:                              ; CODE XREF: CheckRobotnikCollision+44Aâ
                 andi.w  #$F7FF,(s_bonus_stage_robo_parts+$E).l
                 pea     (rom_bonus_stage_anim_inner_tooth_spin).l
                 pea     (s_bonus_stage_robo_parts).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addi.l  #$7D0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     (a5)
@@ -463,7 +463,7 @@ loc_F8422:                              ; CODE XREF: CheckRobotnikCollision+44Aâ
 loc_F8486:                              ; CODE XREF: CheckRobotnikCollision+5B0â†‘j
                 pea     (rom_bonus_stage_anim_inner_tooth_break).l
                 pea     (s_bonus_stage_robo_parts).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 move.w  (s_bonus_stage_robo_parts+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
@@ -562,7 +562,7 @@ loc_F85B4:                              ; CODE XREF: CheckDropCollision+38â†‘j
                 bne.s   loc_F85EC
                 pea     (rom_bonus_stage_anim_drop_target_fall).l
                 pea     (s_bonus_stage_robo_parts+5*$20).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_5C).w
                 jsr     (a3)
                 addi.l  #$3E8,(a5)
@@ -584,7 +584,7 @@ loc_F85EC:                              ; CODE XREF: CheckDropCollision+40â†‘j
                 bne.s   loc_F8666
                 pea     (rom_bonus_stage_anim_drop_target_fall).l
                 pea     (s_bonus_stage_robo_parts+9*$20).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_5C).w
                 jsr     (a3)
                 addi.l  #$3E8,(a5)
@@ -601,7 +601,7 @@ loc_F8634:                              ; CODE XREF: CheckDropCollision+86â†‘j
                 bne.s   loc_F8666
                 pea     (rom_bonus_stage_anim_drop_target_fall).l
                 pea     (s_bonus_stage_robo_parts+7*$20).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_5C).w
                 jsr     (a3)
                 addi.l  #$3E8,(a5)
@@ -980,7 +980,7 @@ loc_F8992:                              ; CODE XREF: CheckEggCollision+334â†“j
                 move.w  #$FFFF,(a3)
                 pea     (rom_bonus_stage_anim_egg_wrecked).l
                 move.l  a4,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addi.l  #$493E0,(s_bonus_stage_score).l
                 pea     ($2F).w
                 jsr     GEMS_StartSound
@@ -1441,7 +1441,7 @@ loc_F8DFC:                              ; CODE XREF: CheckChamberCollision+19Eâ†
 
 loc_F8E02:                              ; CODE XREF: CheckChamberCollision+1CAâ†“j
                 move.l  $18(a2),-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 bra.w   loc_F8E98
 ; ---------------------------------------------------------------------------
@@ -1463,7 +1463,7 @@ loc_F8E18:                              ; CODE XREF: CheckChamberCollision+1AAâ†
                 bsr.w   StartExplosion
                 move.l  (a4),-(sp)
                 move.l  $18(a2),-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addq.w  #1,(s_bonus_stage_hold_end).l
                 pea     ($6A).w
                 jsr     (a5)
@@ -1707,7 +1707,7 @@ loc_F906E:                              ; CODE XREF: CheckThumperCollision+1B4â†
                 jsr     (a5)
                 pea     (rom_bonus_stage_anim_chicken).l
                 move.l  $18(a2),-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 movea.l $18(a3),a0
                 move.w  $A(a0),d0
                 addi.w  #$79,d0 ; 'y'
@@ -1745,7 +1745,7 @@ arg_0           =  4
                 movem.l d2-d6/a2-a5,-(sp)
                 movea.l $24+arg_0(sp),a3
                 movea.l #GEMS_StartSound,a4
-                movea.l #BeginAnimation,a5
+                movea.l #BonusStage_BeginAnimation,a5
                 move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0
@@ -2040,7 +2040,7 @@ arg_0           =  4
                 movem.l d2-d7/a2-a5,-(sp)
                 movea.l $28+arg_0(sp),a3
                 movea.l #s_bonus_stage_robo_parts,a4
-                movea.l #BeginAnimation,a5
+                movea.l #BonusStage_BeginAnimation,a5
                 move.w  (s_bonus_stage_ball_count+2).l,d0
                 move.w  d0,d1
                 lsl.w   #3,d0

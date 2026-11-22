@@ -205,7 +205,7 @@ loc_F6A44:                              ; CODE XREF: sub_F6A0E+20↑j
 ; =============== S U B R O U T I N E =======================================
 
 
-BonusStage_AnimateObjectSub_question:                              ; CODE XREF: BonusStage_AnimateObject_Question+8↓p
+BonusStage_AnimateObjectSub_question:                              ; CODE XREF: BonusStage_DrawParts+8↓p
                 moveq   #0,d1
                 movea.l #$FFF2B8,a0
 
@@ -370,8 +370,8 @@ arg_4           =  8
 
 ; Attributes: bp-based frame
 
-BonusStage_EventHandler:                              ; CODE XREF: AnimateCreatureParts+3A↓p
-                                        ; AnimateCreature+34↓p ...
+BonusStage_EventHandler:                              ; CODE XREF: BonusStage_AnimateCreatureParts+3A↓p
+                                        ; BonusStage_AnimateCreature+34↓p ...
 
 var_18          = -$18
 arg_3           =  $B
@@ -485,7 +485,7 @@ loc_F6CA6:                              ; CODE XREF: BonusStage_EventHandler+96�
                 move.l  a5,d0
                 addi.l  #$80,d0
                 move.l  d0,-(sp)
-                jsr     BeginAnimation(pc)
+                jsr     BonusStage_BeginAnimation(pc)
                 nop
                 addq.l  #8,sp
                 pea     ($6B).w
@@ -1302,20 +1302,20 @@ loc_F776C:                              ; DATA XREF: BonusStage_EventHandler+6C�
                 move.l  a5,d0
                 addi.l  #$A0,d0
                 move.l  d0,-(sp)
-                jsr     BeginAnimation(pc)
+                jsr     BonusStage_BeginAnimation(pc)
                 nop
                 pea     (off_D217E).l
                 move.l  a5,d0
                 addi.l  #$E0,d0
                 move.l  d0,-(sp)
-                jsr     BeginAnimation(pc)
+                jsr     BonusStage_BeginAnimation(pc)
                 nop
                 lea     $1C(sp),sp
                 pea     (off_D217E).l
                 move.l  a5,d0
                 addi.l  #$120,d0
                 move.l  d0,-(sp)
-                jsr     BeginAnimation(pc)
+                jsr     BonusStage_BeginAnimation(pc)
                 nop
                 bra.w   loc_F6D74
 ; ---------------------------------------------------------------------------
@@ -1344,10 +1344,10 @@ loc_F7804:                              ; CODE XREF: BonusStage_EventHandler+1E�
 
 ; =============== S U B R O U T I N E =======================================
 
-; AnimateCreature's body run on every DL in a creature's display list
-; (Creature.dl). Name is a guess; matches MCC68K output byte for byte
-; (tools/matching/ttanim).
-AnimateCreatureParts:                              ; CODE XREF: RunUpdate_BonusStage+3324↓p
+; Runs the BonusStage_AnimateCreature body on every DL in a creature's display
+; list (Creature.dl). Working C name: AnimateCreatureParts (a guess; Treasure
+; Tails has no such function).
+BonusStage_AnimateCreatureParts:                              ; CODE XREF: RunUpdate_BonusStage+3324↓p
                                         ; RunUpdate_BonusStage+3364↓p ...
 
 arg_0           =  4
@@ -1358,7 +1358,7 @@ arg_0           =  4
                 bra.s   loc_F7850
 ; ---------------------------------------------------------------------------
 
-loc_F781C:                              ; CODE XREF: AnimateCreatureParts+44↓j
+loc_F781C:                              ; CODE XREF: BonusStage_AnimateCreatureParts+44↓j
                 move.w  $10(a2),d0
                 subq.w  #1,$10(a2)
                 tst.w   d0
@@ -1375,22 +1375,22 @@ loc_F781C:                              ; CODE XREF: AnimateCreatureParts+44↓j
                 bsr.w   BonusStage_EventHandler
                 addq.l  #8,sp
 
-loc_F784E:                              ; CODE XREF: AnimateCreatureParts+18↑j
+loc_F784E:                              ; CODE XREF: BonusStage_AnimateCreatureParts+18↑j
                 movea.l (a2),a2
 
-loc_F7850:                              ; CODE XREF: AnimateCreatureParts+C↑j
+loc_F7850:                              ; CODE XREF: BonusStage_AnimateCreatureParts+C↑j
                 move.l  a2,d0
                 bne.s   loc_F781C
                 movem.l (sp)+,a2-a3
                 rts
-; End of function AnimateCreatureParts
+; End of function BonusStage_AnimateCreatureParts
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; Treasure Tails' AnimateCreature (ANIM.W): when anim_time runs out, step to
-; the next AnimState and call DoAnimFlags (BonusStage_EventHandler).
-AnimateCreature:                              ; CODE XREF: BonusStage_AnimateObject_Question+44↓p
+; Original name: AnimateCreature (Treasure Tails ANIM.W). When anim_time runs
+; out, step to the next AnimState and call DoAnimFlags (BonusStage_EventHandler).
+BonusStage_AnimateCreature:                              ; CODE XREF: BonusStage_DrawParts+44↓p
 
 arg_0           =  4
 
@@ -1412,16 +1412,17 @@ arg_0           =  4
                 bsr.w   BonusStage_EventHandler
                 addq.l  #8,sp
 
-loc_F7894:                              ; CODE XREF: AnimateCreature+12↑j
+loc_F7894:                              ; CODE XREF: BonusStage_AnimateCreature+12↑j
                 movem.l (sp)+,a2-a3
                 rts
-; End of function AnimateCreature
+; End of function BonusStage_AnimateCreature
 
 
 ; =============== S U B R O U T I N E =======================================
 
-
-BeginAnimation:                              ; CODE XREF: BonusStage_EventHandler+106↑p
+; Original name: BeginAnimation (as called from Segapede COLLIDE.C). Sets up
+; a DL's animation and calls DoAnimFlags (BonusStage_EventHandler).
+BonusStage_BeginAnimation:                              ; CODE XREF: BonusStage_EventHandler+106↑p
                                         ; BonusStage_EventHandler+BB8↑p ...
 
 arg_0           =  4
@@ -1440,13 +1441,15 @@ arg_4           =  8
                 bsr.w   BonusStage_EventHandler
                 addq.l  #8,sp
                 rts
-; End of function BeginAnimation
+; End of function BonusStage_BeginAnimation
 
 
 ; =============== S U B R O U T I N E =======================================
 
-
-BonusStage_Unknown1_Sub:                              ; CODE XREF: BonusStage_Unknown1+4↓p
+; Sorts drawOrder (long thing indices at $FF1054, count at $FF5894) by
+; things[].Ypos.l with a two-way bubble sort. Working C name: SortCreatures
+; (a guess).
+BonusStage_SortCreatures:                              ; CODE XREF: BonusStage_DrawCreatures+4↓p
                 movem.l d2-d5/a2-a4,-(sp)
                 movea.l #s_bonus_stage_things,a4
                 movea.l #$FF1054,a1
@@ -1455,7 +1458,7 @@ BonusStage_Unknown1_Sub:                              ; CODE XREF: BonusStage_Un
                 move.l  ($FF5894).l,d4
                 subq.l  #2,d4
 
-loc_F78E6:                              ; CODE XREF: BonusStage_Unknown1_Sub+BA↓j
+loc_F78E6:                              ; CODE XREF: BonusStage_SortCreatures+BA↓j
                 moveq   #0,d2
                 moveq   #0,d3
                 movea.l a1,a3
@@ -1464,7 +1467,7 @@ loc_F78E6:                              ; CODE XREF: BonusStage_Unknown1_Sub+BA�
                 bra.s   loc_F7924
 ; ---------------------------------------------------------------------------
 
-loc_F78F2:                              ; CODE XREF: BonusStage_Unknown1_Sub+60↓j
+loc_F78F2:                              ; CODE XREF: BonusStage_SortCreatures+60↓j
                 move.l  (a2),d0
                 move.l  d0,d1
                 lsl.l   #3,d0
@@ -1486,12 +1489,12 @@ loc_F78F2:                              ; CODE XREF: BonusStage_Unknown1_Sub+60�
                 move.l  d2,(a2)
                 moveq   #1,d2
 
-loc_F791E:                              ; CODE XREF: BonusStage_Unknown1_Sub+4E↑j
+loc_F791E:                              ; CODE XREF: BonusStage_SortCreatures+4E↑j
                 addq.l  #4,a2
                 addq.l  #4,a3
                 addq.l  #1,d3
 
-loc_F7924:                              ; CODE XREF: BonusStage_Unknown1_Sub+2A↑j
+loc_F7924:                              ; CODE XREF: BonusStage_SortCreatures+2A↑j
                 cmp.l   d5,d3
                 blt.s   loc_F78F2
                 tst.l   d2
@@ -1510,7 +1513,7 @@ loc_F7924:                              ; CODE XREF: BonusStage_Unknown1_Sub+2A�
                 bra.s   loc_F797A
 ; ---------------------------------------------------------------------------
 
-loc_F7948:                              ; CODE XREF: BonusStage_Unknown1_Sub+B6↓j
+loc_F7948:                              ; CODE XREF: BonusStage_SortCreatures+B6↓j
                 move.l  (a2),d0
                 move.l  d0,d1
                 lsl.l   #3,d0
@@ -1532,30 +1535,32 @@ loc_F7948:                              ; CODE XREF: BonusStage_Unknown1_Sub+B6�
                 move.l  d2,(a2)
                 moveq   #1,d2
 
-loc_F7974:                              ; CODE XREF: BonusStage_Unknown1_Sub+A4↑j
+loc_F7974:                              ; CODE XREF: BonusStage_SortCreatures+A4↑j
                 subq.l  #4,a2
                 subq.l  #4,a3
                 subq.l  #1,d3
 
-loc_F797A:                              ; CODE XREF: BonusStage_Unknown1_Sub+80↑j
+loc_F797A:                              ; CODE XREF: BonusStage_SortCreatures+80↑j
                 tst.l   d3
                 bge.s   loc_F7948
                 tst.l   d2
                 bne.w   loc_F78E6
 
-loc_F7984:                              ; CODE XREF: BonusStage_Unknown1_Sub+64↑j
+loc_F7984:                              ; CODE XREF: BonusStage_SortCreatures+64↑j
                 movem.l (sp)+,d2-d5/a2-a4
                 rts
-; End of function BonusStage_Unknown1_Sub
+; End of function BonusStage_SortCreatures
 
 
 ; =============== S U B R O U T I N E =======================================
 
-
-BonusStage_Unknown1:                              ; CODE XREF: RunUpdate_BonusStage+344A↓p
+; Original name: DrawCreatures (Treasure Tails ANIM.W, Segapede DRAW.C). Builds
+; sprites for every thing in drawOrder, walking each thing's DL list; handles
+; HFlip like Segapede.
+BonusStage_DrawCreatures:                              ; CODE XREF: RunUpdate_BonusStage+344A↓p
                                         ; RunUpdate_BonusStage+3A5C↓p
                 movem.l d2-d7/a2-a5,-(sp)
-                bsr.w   BonusStage_Unknown1_Sub
+                bsr.w   BonusStage_SortCreatures
                 move.w  ($FFA8F6).l,d0
                 lsl.w   #3,d0
                 movea.l #$FFA674,a0
@@ -1565,7 +1570,7 @@ BonusStage_Unknown1:                              ; CODE XREF: RunUpdate_BonusSt
                 bra.w   loc_F7AD2
 ; ---------------------------------------------------------------------------
 
-loc_F79AC:                              ; CODE XREF: BonusStage_Unknown1+152↓j
+loc_F79AC:                              ; CODE XREF: BonusStage_DrawCreatures+152↓j
                 move.w  d7,d0
                 lsl.w   #2,d0
                 movea.l #$FF1056,a0
@@ -1588,7 +1593,7 @@ loc_F79AC:                              ; CODE XREF: BonusStage_Unknown1+152↓j
                 movea.l #s_bonus_stage_things+$18,a0
                 movea.l (a0,d0.w),a3
 
-loc_F79F0:                              ; CODE XREF: BonusStage_Unknown1+142↓j
+loc_F79F0:                              ; CODE XREF: BonusStage_DrawCreatures+142↓j
                 movea.l $14(a3),a4
                 move.w  4(a4),d2
                 move.w  2(a4),d5
@@ -1612,7 +1617,7 @@ loc_F79F0:                              ; CODE XREF: BonusStage_Unknown1+142↓j
                 bra.w   loc_F7AC2
 ; ---------------------------------------------------------------------------
 
-loc_F7A34:                              ; CODE XREF: BonusStage_Unknown1+13A↓j
+loc_F7A34:                              ; CODE XREF: BonusStage_DrawCreatures+13A↓j
                 move.w  d2,d0
                 ext.l   d0
                 add.l   d0,d0
@@ -1652,13 +1657,13 @@ loc_F7A34:                              ; CODE XREF: BonusStage_Unknown1+13A↓j
                 bra.s   loc_F7AAA
 ; ---------------------------------------------------------------------------
 
-loc_F7A9E:                              ; CODE XREF: BonusStage_Unknown1+F2↑j
+loc_F7A9E:                              ; CODE XREF: BonusStage_DrawCreatures+F2↑j
                 move.w  d6,d0
                 add.w   (a5),d0
                 sub.w   d5,d0
                 add.w   ($FF3CB2).l,d0
 
-loc_F7AAA:                              ; CODE XREF: BonusStage_Unknown1+112↑j
+loc_F7AAA:                              ; CODE XREF: BonusStage_DrawCreatures+112↑j
                 move.w  d0,6(a2)
                 andi.w  #$1FF,d0
                 beq.s   loc_F7AC0
@@ -1667,23 +1672,23 @@ loc_F7AAA:                              ; CODE XREF: BonusStage_Unknown1+112↑j
                 addq.l  #8,a5
                 addq.w  #4,d2
 
-loc_F7AC0:                              ; CODE XREF: BonusStage_Unknown1+128↑j
+loc_F7AC0:                              ; CODE XREF: BonusStage_DrawCreatures+128↑j
                 addq.w  #1,d3
 
-loc_F7AC2:                              ; CODE XREF: BonusStage_Unknown1+A6↑j
+loc_F7AC2:                              ; CODE XREF: BonusStage_DrawCreatures+A6↑j
                 cmp.w   (a4),d3
                 blt.w   loc_F7A34
 
-loc_F7AC8:                              ; CODE XREF: BonusStage_Unknown1+80↑j
-                                        ; BonusStage_Unknown1+88↑j
+loc_F7AC8:                              ; CODE XREF: BonusStage_DrawCreatures+80↑j
+                                        ; BonusStage_DrawCreatures+88↑j
                 movea.l (a3),a3
                 move.l  a3,d0
                 bne.w   loc_F79F0
 
-loc_F7AD0:                              ; CODE XREF: BonusStage_Unknown1+42↑j
+loc_F7AD0:                              ; CODE XREF: BonusStage_DrawCreatures+42↑j
                 addq.w  #1,d7
 
-loc_F7AD2:                              ; CODE XREF: BonusStage_Unknown1+1E↑j
+loc_F7AD2:                              ; CODE XREF: BonusStage_DrawCreatures+1E↑j
                 move.w  d7,d0
                 ext.l   d0
                 cmp.l   ($FF5894).l,d0
@@ -1696,14 +1701,16 @@ loc_F7AD2:                              ; CODE XREF: BonusStage_Unknown1+1E↑j
                 clr.b   3(a2)
                 movem.l (sp)+,d2-d7/a2-a5
                 rts
-; End of function BonusStage_Unknown1
+; End of function BonusStage_DrawCreatures
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
-
-BonusStage_AnimateObject_Question:                              ; CODE XREF: RunUpdate_BonusStage:loc_FD9CE↓p
+; DrawCreatures variant for the five DLs at $FFF218: animates each active one
+; with BonusStage_AnimateCreature, then builds its sprites (no HFlip). Working
+; C name: DrawBonusParts (a guess).
+BonusStage_DrawParts:                              ; CODE XREF: RunUpdate_BonusStage:loc_FD9CE↓p
 
 var_2C          = -$2C
 var_4           = -4
@@ -1723,12 +1730,12 @@ var_4           = -4
                 lea     (a0,d0.w),a0
                 move.l  a0,var_4(a6)
 
-loc_F7B32:                              ; CODE XREF: BonusStage_AnimateObject_Question+FC↓j
+loc_F7B32:                              ; CODE XREF: BonusStage_DrawParts+FC↓j
                 movea.l var_4(a6),a0
                 tst.w   8(a0)
                 beq.w   loc_F7BEE
                 move.l  var_4(a6),-(sp)
-                bsr.w   AnimateCreature
+                bsr.w   BonusStage_AnimateCreature
                 addq.l  #4,sp
                 movea.l var_4(a6),a4
                 movea.l $14(a4),a3
@@ -1752,7 +1759,7 @@ loc_F7B32:                              ; CODE XREF: BonusStage_AnimateObject_Qu
                 bra.s   loc_F7BEA
 ; ---------------------------------------------------------------------------
 
-loc_F7B86:                              ; CODE XREF: BonusStage_AnimateObject_Question+EE↓j
+loc_F7B86:                              ; CODE XREF: BonusStage_DrawParts+EE↓j
                 move.w  d2,d0
                 ext.l   d0
                 add.l   d0,d0
@@ -1788,15 +1795,15 @@ loc_F7B86:                              ; CODE XREF: BonusStage_AnimateObject_Qu
                 addq.l  #8,a5
                 addq.w  #4,d2
 
-loc_F7BE8:                              ; CODE XREF: BonusStage_AnimateObject_Question+DC↑j
+loc_F7BE8:                              ; CODE XREF: BonusStage_DrawParts+DC↑j
                 addq.w  #1,d3
 
-loc_F7BEA:                              ; CODE XREF: BonusStage_AnimateObject_Question+86↑j
+loc_F7BEA:                              ; CODE XREF: BonusStage_DrawParts+86↑j
                 cmp.w   (a3),d3
                 blt.s   loc_F7B86
 
-loc_F7BEE:                              ; CODE XREF: BonusStage_AnimateObject_Question+3C↑j
-                                        ; BonusStage_AnimateObject_Question+64↑j ...
+loc_F7BEE:                              ; CODE XREF: BonusStage_DrawParts+3C↑j
+                                        ; BonusStage_DrawParts+64↑j ...
                 moveq   #$20,d0 ; ' '
                 add.l   d0,var_4(a6)
                 addq.w  #1,d5
@@ -1805,7 +1812,7 @@ loc_F7BEE:                              ; CODE XREF: BonusStage_AnimateObject_Qu
                 movem.l var_2C(a6),d2-d7/a2-a5
                 unlk    a6
                 rts
-; End of function BonusStage_AnimateObject_Question
+; End of function BonusStage_DrawParts
 
 
 ; =============== S U B R O U T I N E =======================================

@@ -2592,7 +2592,7 @@ loc_FC82E:                              ; CODE XREF: RunUpdate_BonusStage+2274â†
                 bne.s   loc_FC856
                 pea     (off_D2570).l
                 pea     ($FF4100).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
 
 loc_FC856:                              ; CODE XREF: RunUpdate_BonusStage+22BAâ†‘j
@@ -2603,13 +2603,13 @@ loc_FC856:                              ; CODE XREF: RunUpdate_BonusStage+22BAâ†
 loc_FC85E:                              ; CODE XREF: RunUpdate_BonusStage+22ACâ†‘j
                 pea     (off_D2566).l
                 pea     ($FF4100).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 pea     (off_D2584).l
 
 loc_FC876:                              ; CODE XREF: RunUpdate_BonusStage+22D4â†‘j
                 pea     ($FF4120).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 tst.w   ($FFAB74).l
                 bne.s   loc_FC8B2
@@ -2618,7 +2618,7 @@ loc_FC876:                              ; CODE XREF: RunUpdate_BonusStage+22D4â†
                 bne.s   loc_FC8AA
                 pea     (off_D2570).l
                 pea     ($FF4180).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
 
 loc_FC8AA:                              ; CODE XREF: RunUpdate_BonusStage+230Eâ†‘j
@@ -2629,13 +2629,13 @@ loc_FC8AA:                              ; CODE XREF: RunUpdate_BonusStage+230Eâ†
 loc_FC8B2:                              ; CODE XREF: RunUpdate_BonusStage+2300â†‘j
                 pea     (off_D2566).l
                 pea     ($FF4180).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 pea     (off_D2584).l
 
 loc_FC8CA:                              ; CODE XREF: RunUpdate_BonusStage+2328â†‘j
                 pea     ($FF41A0).l
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
 
 loc_FC8D6:                              ; CODE XREF: RunUpdate_BonusStage+20C0â†‘j
@@ -3518,7 +3518,7 @@ loc_FD224:                              ; DATA XREF: RunUpdate_BonusStage+248Eâ†
                 clr.w   $16(a2)
                 pea     (off_D2C32).l
                 move.l  a4,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 move.w  (s_bonus_stage_robo_parts+8*$20+$A).l,d0
                 addi.w  #$80,d0
                 move.l  d0,-(sp)
@@ -3569,13 +3569,13 @@ loc_FD2C2:                              ; DATA XREF: RunUpdate_BonusStage:off_FD
                 move.w  #$32,$16(a2) ; '2'
                 pea     (off_D2BCE).l
                 move.l  a5,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 pea     (off_D2B4C).l
 
 loc_FD2FA:                              ; CODE XREF: RunUpdate_BonusStage+2D9Eâ†“j
                 move.l  a4,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 bra.w   loc_FD880
 ; ---------------------------------------------------------------------------
@@ -3585,7 +3585,7 @@ loc_FD306:                              ; CODE XREF: RunUpdate_BonusStage+2D50â†
                 move.w  #$32,$16(a2) ; '2'
                 pea     (off_D2BB0).l
                 move.l  a5,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 addq.l  #8,sp
                 pea     (off_D2B2E).l
                 bra.s   loc_FD2FA
@@ -3597,10 +3597,10 @@ loc_FD328:                              ; DATA XREF: RunUpdate_BonusStage+2D2Aâ†
                 move.w  #$F,$16(a2)
                 pea     (off_D2B74).l
                 move.l  a5,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_D2AF2).l
                 move.l  a4,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 lea     $10(sp),sp
 
 loc_FD350:                              ; CODE XREF: RunUpdate_BonusStage+3232â†“j
@@ -3623,10 +3623,10 @@ loc_FD374:                              ; DATA XREF: RunUpdate_BonusStage+2D2Câ†
                 move.w  #$F,$16(a2)
                 pea     (off_D2B92).l
                 move.l  a5,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_D2B10).l
                 move.l  a4,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 lea     $10(sp),sp
 
 loc_FD39C:                              ; CODE XREF: RunUpdate_BonusStage+3244â†“j
@@ -3649,10 +3649,10 @@ loc_FD3C0:                              ; DATA XREF: RunUpdate_BonusStage+2D2Eâ†
                 bgt.w   loc_FD880
                 pea     (off_D2BB0).l
                 move.l  a5,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_D2B2E).l
                 move.l  a4,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 lea     $10(sp),sp
 
 loc_FD3E8:                              ; CODE XREF: RunUpdate_BonusStage+325Eâ†“j
@@ -3680,10 +3680,10 @@ loc_FD414:                              ; DATA XREF: RunUpdate_BonusStage+2D30â†
                 bgt.w   loc_FD880
                 pea     (off_D2BCE).l
                 move.l  a5,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_D2B4C).l
                 move.l  a4,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 lea     $10(sp),sp
 
 loc_FD43C:                              ; CODE XREF: RunUpdate_BonusStage+3278â†“j
@@ -3707,10 +3707,10 @@ loc_FD458:                              ; DATA XREF: RunUpdate_BonusStage+2D32â†
                 ble.s   loc_FD492
                 pea     (off_D2BCE).l
                 move.l  a5,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_D2B4C).l
                 move.l  a4,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 lea     $10(sp),sp
                 move.w  #6,$12(a2)
                 bra.w   loc_FD880
@@ -3721,10 +3721,10 @@ loc_FD492:                              ; CODE XREF: RunUpdate_BonusStage+2EE2â†
                 bge.w   loc_FCAE6
                 pea     (off_D2BB0).l
                 move.l  a5,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 pea     (off_D2B2E).l
                 move.l  a4,-(sp)
-                bsr.w   BeginAnimation
+                bsr.w   BonusStage_BeginAnimation
                 lea     $10(sp),sp
                 move.w  #7,$12(a2)
                 bra.w   loc_FD880
@@ -4064,7 +4064,7 @@ loc_FD886:                              ; CODE XREF: RunUpdate_BonusStage+238Câ†
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+6*$1C,a0
                 pea     (a0,d0.w)
-                bsr.w   AnimateCreatureParts
+                bsr.w   BonusStage_AnimateCreatureParts
                 addq.l  #4,sp
                 move.w  (s_bonus_stage_round).l,d0
                 ext.l   d0
@@ -4090,7 +4090,7 @@ loc_FD8D4:                              ; DATA XREF: RunUpdate_BonusStage:off_FD
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+8*$1C,a0
                 pea     (a0,d0.w)
-                bsr.w   AnimateCreatureParts
+                bsr.w   BonusStage_AnimateCreatureParts
                 addq.l  #4,sp
                 bra.w   loc_FD9CE
 ; ---------------------------------------------------------------------------
@@ -4116,7 +4116,7 @@ loc_FD8F8:                              ; CODE XREF: RunUpdate_BonusStage+33B2â†
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+8*$1C,a0
                 pea     (a0,d0.w)
-                bsr.w   AnimateCreatureParts
+                bsr.w   BonusStage_AnimateCreatureParts
                 addq.l  #4,sp
 
 loc_FD934:                              ; CODE XREF: RunUpdate_BonusStage+338Aâ†‘j
@@ -4148,7 +4148,7 @@ loc_FD942:                              ; CODE XREF: RunUpdate_BonusStage+33FCâ†
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+8*$1C,a0
                 pea     (a0,d0.w)
-                bsr.w   AnimateCreatureParts
+                bsr.w   BonusStage_AnimateCreatureParts
                 addq.l  #4,sp
 
 loc_FD97E:                              ; CODE XREF: RunUpdate_BonusStage+33D4â†‘j
@@ -4180,7 +4180,7 @@ loc_FD98A:                              ; CODE XREF: RunUpdate_BonusStage+3444â†
                 lsl.w   #2,d0
                 movea.l #s_bonus_stage_things+8*$1C,a0
                 pea     (a0,d0.w)
-                bsr.w   AnimateCreatureParts
+                bsr.w   BonusStage_AnimateCreatureParts
                 addq.l  #4,sp
 
 loc_FD9C6:                              ; CODE XREF: RunUpdate_BonusStage+341Câ†‘j
@@ -4191,8 +4191,8 @@ loc_FD9C6:                              ; CODE XREF: RunUpdate_BonusStage+341Câ†
 
 loc_FD9CE:                              ; CODE XREF: RunUpdate_BonusStage+3336â†‘j
                                         ; RunUpdate_BonusStage+336Aâ†‘j ...
-                bsr.w   BonusStage_AnimateObject_Question
-                bsr.w   BonusStage_Unknown1
+                bsr.w   BonusStage_DrawParts
+                bsr.w   BonusStage_DrawCreatures
                 jsr     WaitForVBlank
                 movea.l #$C00004,a0
                 move.l  a0,var_48(a6)
@@ -4678,7 +4678,7 @@ loc_FDF46:                              ; CODE XREF: RunUpdate_BonusStage+39ACâ†
 loc_FDFDC:                              ; CODE XREF: RunUpdate_BonusStage+36DAâ†‘j
                                         ; RunUpdate_BonusStage+36E4â†‘j
                 move.w  #2,(s_OSD_first_line_mode).l
-                bsr.w   BonusStage_Unknown1
+                bsr.w   BonusStage_DrawCreatures
                 clr.w   ($FFEE7A).l
                 jsr     OSD_ClearMessageQueue
                 pea     (off_2C).w

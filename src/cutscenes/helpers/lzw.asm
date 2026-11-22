@@ -34,7 +34,9 @@ arg_4           =  $C
 ; ---------------------------------------------------------------------------
 ; LZW decompression straight to VRAM (a0 = VRAM address, a1 = data). Codes
 ; are read least significant bit first, 9 bits wide to start with and growing
-; to 12 (masks in rom_lzw_code_mask_table) as the dictionary fills. Code $100
+; to 11 (masks in rom_lzw_code_mask_table) as the dictionary fills. The width
+; stops at 11 bits (d5 = 11): the table's fourth, 12-bit mask is never used,
+; and the data can't be decoded with 12-bit codes. Code $100
 ; clears the dictionary, $101 ends the data and new entries start at $102.
 ; Each dictionary entry (4 bytes, in RAM at s_frontend_bg_tile_data_question)
 ; is a previous code and one byte; a string is pushed on the stack backwards

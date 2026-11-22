@@ -470,7 +470,7 @@ loc_FA5D0:                              ; CODE XREF: RunUpdate_BonusStage+10â†‘j
                 clr.w   ($FF573E).l
                 clr.w   ($FFF1F0).l
                 clr.w   (s_bonus_stage_targets_down).l
-                clr.l   (s_loaded_vdp_sprites).l
+                clr.l   (s_bonus_stage_sprite_count).l
                 move.w  (s_bonus_stage_round).l,d0
                 ext.l   d0
                 moveq   #3,d1
@@ -4233,7 +4233,7 @@ loc_FDA24:                              ; CODE XREF: RunUpdate_BonusStage+34E8â†
                 moveq   #$50,d0 ; 'P'
                 cmp.l   d3,d0
                 bgt.s   loc_FDA24
-                clr.l   (s_loaded_vdp_sprites).l
+                clr.l   (s_bonus_stage_sprite_count).l
                 move.w  #9,(s_level_data_load_status_flags).l
                 jsr     OSD_RunAnimationUpdate
                 tst.w   ($FF41C0).l
@@ -4716,7 +4716,7 @@ loc_FE022:                              ; CODE XREF: RunUpdate_BonusStage+3AE6â†
                 moveq   #$50,d0 ; 'P'
                 cmp.l   d3,d0
                 bgt.s   loc_FE022
-                clr.l   (s_loaded_vdp_sprites).l
+                clr.l   (s_bonus_stage_sprite_count).l
                 move.w  (s_bonus_stage_round).l,d0
                 ext.l   d0
                 moveq   #3,d1

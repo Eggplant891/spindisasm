@@ -1561,7 +1561,7 @@ BonusStage_DrawCreatures:                              ; CODE XREF: RunUpdate_Bo
                                         ; RunUpdate_BonusStage+3A5C↓p
                 movem.l d2-d7/a2-a5,-(sp)
                 bsr.w   BonusStage_SortCreatures
-                move.w  ($FFA8F6).l,d0
+                move.w  (s_bonus_stage_sprite_count+2).l,d0
                 lsl.w   #3,d0
                 movea.l #$FFA674,a0
                 lea     (a0,d0.w),a0
@@ -1638,7 +1638,7 @@ loc_F7A34:                              ; CODE XREF: BonusStage_DrawCreatures+13
                 movea.l d0,a0
                 move.w  2(a4,a0.l),d0
                 move.b  d0,2(a2)
-                move.b  ($FFA8F7).l,d0
+                move.b  (s_bonus_stage_sprite_count+3).l,d0
                 addq.b  #1,d0
                 move.b  d0,3(a2)
                 move.w  $E(a3),d0
@@ -1667,7 +1667,7 @@ loc_F7AAA:                              ; CODE XREF: BonusStage_DrawCreatures+11
                 move.w  d0,6(a2)
                 andi.w  #$1FF,d0
                 beq.s   loc_F7AC0
-                addq.l  #1,(s_loaded_vdp_sprites).l
+                addq.l  #1,(s_bonus_stage_sprite_count).l
                 addq.l  #8,a2
                 addq.l  #8,a5
                 addq.w  #4,d2
@@ -1693,7 +1693,7 @@ loc_F7AD2:                              ; CODE XREF: BonusStage_DrawCreatures+1E
                 ext.l   d0
                 cmp.l   ($FF5894).l,d0
                 blt.w   loc_F79AC
-                move.w  ($FFA8F6).l,d0
+                move.w  (s_bonus_stage_sprite_count+2).l,d0
                 lsl.w   #3,d0
                 movea.l #$FFA66C,a0
                 lea     (a0,d0.w),a0
@@ -1718,7 +1718,7 @@ var_4           = -4
                 link    a6,#-4
                 movem.l d2-d7/a2-a5,-(sp)
                 bsr.w   BonusStage_AnimateObjectSub_question
-                move.w  ($FFA8F6).l,d0
+                move.w  (s_bonus_stage_sprite_count+2).l,d0
                 lsl.w   #3,d0
                 movea.l #$FFA674,a0
                 lea     (a0,d0.w),a0
@@ -1780,7 +1780,7 @@ loc_F7B86:                              ; CODE XREF: BonusStage_DrawParts+EE↓j
                 movea.l d0,a0
                 move.w  2(a3,a0.l),d0
                 move.b  d0,2(a2)
-                move.b  ($FFA8F7).l,d0
+                move.b  (s_bonus_stage_sprite_count+3).l,d0
                 addq.b  #1,d0
                 move.b  d0,3(a2)
                 move.w  d7,d0
@@ -1790,7 +1790,7 @@ loc_F7B86:                              ; CODE XREF: BonusStage_DrawParts+EE↓j
                 move.w  d0,6(a2)
                 andi.w  #$1FF,d0
                 beq.s   loc_F7BE8
-                addq.l  #1,(s_loaded_vdp_sprites).l
+                addq.l  #1,(s_bonus_stage_sprite_count).l
                 addq.l  #8,a2
                 addq.l  #8,a5
                 addq.w  #4,d2

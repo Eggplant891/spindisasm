@@ -57,6 +57,7 @@ s_bonus_stage_ball_count           = $FF568C   ; long ballCount
 s_bonus_stage_chambers_destroyed   = $FF58D0   ; short chambersDestroyed
 s_bonus_stage_robo_parts           = $FF75B4   ; roboParts[15], $20 bytes each
 s_bonus_stage_clucks_destroyed     = $FF7842   ; short clucksDestroyed
+s_bonus_stage_sprite_count         = $FFA8F4   ; long sprite (Treasure Tails/Segapede name, not in COLLIDE.C): VDP sprites built this frame; the main game uses this RAM for s_loaded_vdp_sprites
 s_bonus_stage_robotnik_hit_timer   = $FFAD18   ; short robotnikHitTimer
 s_bonus_stage_robotnik_hit         = $FFAD1A   ; short robotnikHit
 s_bonus_stage_teeth_destroyed      = $FFEDCE   ; short teethDestroyed

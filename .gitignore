@@ -6,6 +6,7 @@ profiles/*
 
 errors*\.txt
 /asm68k\.exe
+/_axm68k\.exe
 ghidra/*
 !ghidra/*.gar
 *.mdp

@@ -54,7 +54,7 @@ registers through the frame, calls with PC-relative `jsr` and sign-extends
 | `BonusStage_SortCreatures` | `$F78C6` | none found (written to fit) | instruction-exact | — |
 | `BonusStage_DrawCreatures` | `$F798A` | Treasure Tails / Segapede `DrawCreatures` | 77% | rewritten |
 | `BonusStage_DrawParts` | `$F7AFE` | Treasure Tails `DrawCreatures` | 86% | rewritten |
-| `BonusStage_EventHandler` | `$F6BF6` | Treasure Tails `DoAnimFlags` | — | same role, own body |
+| `BonusStage_EventHandler` | `$F6BF6` | Treasure Tails `DoAnimFlags` | 81% with the 4.2 rules; 98% if 4.3K's register choices are set aside | same role, own body |
 | GEMS 68000 interface | `$F5FA6`–`$F628B` | Segapede / Treasure Tails `GEMS.ASM` (2.2) | — | later revision |
 | GEMS Z80 driver | `$A882A`, 6,278 bytes | Segapede `Z80.ASM` (2.5) | byte-identical | same |
 | 4 FM instruments | in `rom_GEMS_Instruments` (`$AA0B0`) | Treasure Tails `PBANK.ASM` | byte-identical | same |
@@ -151,8 +151,9 @@ typedef struct ans {            /* Treasure Tails ANIM.W */
 ```
 
 In Spinball the fields live in a `DL` (display list entry, 32 bytes): `next`
-at `+$00`, `screenX` at `+$08`, `screenY` at `+$0A`, `chBase` at `+$0E`,
-`anim_time` at `+$10`, `frame` at `+$14` and `anim_next` at `+$18`. A bonus-stage
+at `+$00`, `prev` (back link) at `+$04`, `screenX` at `+$08`, `screenY` at
+`+$0A`, a step counter at `+$0C`, `chBase` at `+$0E`, `anim_time` at `+$10`,
+`frame` at `+$14`, `anim_next` at `+$18` and the owner `Creature` at `+$1C`. A bonus-stage
 `Creature` (28 bytes) points to its first `DL` at `+$18`.
 
 | Spinball | Treasure Tails | Compilation | Notes |
@@ -160,11 +161,42 @@ at `+$00`, `screenX` at `+$08`, `screenY` at `+$0A`, `chBase` at `+$0E`,
 | `BonusStage_AnimateCreature` | `AnimateCreature` | byte-exact (64 bytes) | Same statements: `if(!(t->anim_time--))` (post-decrement, as in Treasure Tails; Segapede pre-decrements), then step to `anim_next` and call `DoAnimFlags(a->flags, t)`. |
 | `BonusStage_AnimateCreatureParts` | none | byte-exact (76 bytes) | The same body inside `for(t = c->dl; t; t = t->next)`. |
 | `BonusStage_BeginAnimation` | none (Segapede has an index version) | byte-exact (44 bytes) | Treasure Tails-style pointer version of Segapede's `BeginAnimation`. |
-| `BonusStage_EventHandler` | `DoAnimFlags(char f, CreaturePtr t)` | not compared | Same signature and role (a `switch` on the flags byte). Treasure Tails' body is empty; Spinball's has 35 cases. |
+| `BonusStage_EventHandler` | `DoAnimFlags(char f, CreaturePtr t)` | 81% (98% apart from register choices) | Same signature and role (a `switch` on the flags byte), but `t` is a `DL`. Treasure Tails' body is empty; Spinball's has 31 cases. See below. |
 
 The `char` flags argument is pushed without sign extension in all three
 callers, and `DoAnimFlags` is called with `bsr.w`, so it was defined above
 them in the same file.
+
+#### `DoAnimFlags` (`BonusStage_EventHandler`)
+
+A reconstruction was compiled and compared (3,026 bytes, 804 instructions).
+The ROM's code shows these things about the source:
+
+- **`case 0: break;`** is written out, as in Treasure Tails. The jump table
+  starts at 0, not at the first real case.
+- **Fall-through.** Case 8 flips the sprite and falls into case 7, and case 10
+  falls into case 9. Cases 8 and 10 come first in the source.
+- **`goto`.** Cases 11 and 12 set a flag and jump into the case 9 and case 7
+  code. Cases 7 and 9 (moving robot parts) jump to the unlink code of case 2
+  when a part leaves the screen. With `goto remove` into case 2, MCC68K
+  cross-jumps the shared tails exactly as in the ROM. With the unlink code
+  written out in each case, one tail is not merged.
+- **Sized tables.** The slide tables (`$D3164`, `$D322C`, `$D32B2`) are
+  indexed with 16-bit maths, so they were declared with sizes.
+- **Unrolled set-up.** Case 26 sets up seven `Creature`/`DL` pairs with the
+  same statements each time (probably a macro). The palette copy before it is
+  a `do`/`while` loop with the counter increment as its own statement.
+- **Explosions.** Cases 4, 25 and 27 call `StartExplosion` with
+  `roboParts[n].screenX + (Random >> 11) + (Random >> 11) + 128` and the same
+  for `screenY` with 103.
+
+What stays different is the compiler, not the source:
+
+- 4.3K keeps `&ballCount` in `a5` and `roboParts` in `a4`. 4.2 keeps
+  `roboParts` in `a5` and reads `ballCount` directly (difference 7). About
+  130 lines differ only in that register.
+- Differences 3 and 4 (as refined below) account for about 50 lines.
+- 4.2 makes a stack frame (`link a6,#0`) for this function. See difference 9.
 
 ### Bonus-stage sprite building
 
@@ -248,7 +280,8 @@ for shared byte runs. Nothing else matches:
 
 These are seen consistently in the ROM and explain every difference that
 remains in the tables above. Only the first is applied in the "4.2 rule"
-figures.
+figures for the collision code. The `DoAnimFlags` figure also applies the
+refined forms of 3 and 4.
 
 1. **Redundant `tst`:** 4.2 keeps `tst.<size> Dn` between an instruction that
    writes `Dn` and a branch on it. 4.3K removes it. This holds for every such
@@ -257,10 +290,15 @@ figures.
    arguments where the paths join, together with later pops. 4.3K pops them
    straight away.
 3. **Saved values:** 4.2 saves a value across a call with `move.l d0,-(sp)`;
-   4.3K uses a spare data register.
+   4.3K uses a spare data register. When 4.3K also saves on the stack, it
+   pops into a scratch register and adds the word (`move.l (sp)+,d1` /
+   `add.w d1,d0`). 4.2 adds straight from the stack (`add.l (sp)+,d0`).
 4. **Low-word index:** for a sized array indexed by a `long` variable, 4.2
    uses the variable's low word (`move.w ballCount+2`, `move.w sprite+2`) and
-   16-bit maths. 4.3K uses all 32 bits.
+   16-bit maths. 4.3K uses all 32 bits. In `DoAnimFlags`, 4.3K uses the low
+   word for element access (`things[ballCount + 8].type = 8`) but 32 bits and
+   `adda.l` for an element's address (`&things[ballCount + 8]`). 4.2 uses the
+   low word and `lea (a0,d0.w)` for both.
 5. **Start value of a stepped pointer:** when a loop steps a pointer through
    an array, 4.2 computes its start from the index register even when the
    index is a known constant (`&bonusParts[i]` after `i = 0`, `&st[n+3]` after
@@ -273,6 +311,15 @@ figures.
    shifts every later line that uses it.
 8. **Block order:** 4.2 sometimes places a block of a loop differently, for
    example one block of `bsearchtan`'s `for(;;)`.
+9. **Empty stack frame:** 4.2 builds a frame with no locals (`link a6,#0`,
+   arguments read through `a6`, no final stack pop before `unlk`) in some
+   functions. 4.3K doesn't, unless forced with `-Kf`, which then gives the
+   same prologue and epilogue as the ROM. The other functions in the same file
+   have no frame, so `-Kf` wasn't the build setting. Only four C functions in
+   the ROM do this: `Level_SetState`, `OSD_QueueMessage`, `DoAnimFlags` and
+   `sub_FF64A`. The first three are large `switch` functions. The trigger is
+   not known. It is not a `char` or `short` argument, and not a local
+   variable that ends up in a register.
 
 MCC68K 4.4 is further from the ROM than 4.3K, and 3.3K can't compile ANSI
 prototypes. The 4.2 binaries haven't been found.

@@ -54,6 +54,7 @@ registers through the frame, calls with PC-relative `jsr` and sign-extends
 | `BonusStage_SortCreatures` | `$F78C6` | none found (written to fit) | instruction-exact | — |
 | `BonusStage_DrawCreatures` | `$F798A` | Treasure Tails / Segapede `DrawCreatures` | 77% | rewritten |
 | `BonusStage_DrawParts` | `$F7AFE` | Treasure Tails `DrawCreatures` | 86% | rewritten |
+| Explosion slots (6 functions) | `$F6A0E`–`$F6BF5` | names `StartExplosion`, `StartSmallExplosion` from `COLLIDE.C`; bodies written to fit | 5 byte-exact; `FindExplosionSlot` differs only by difference 5 | — |
 | `BonusStage_EventHandler` | `$F6BF6` | Treasure Tails `DoAnimFlags` | 81% with the 4.2 rules; 98% if 4.3K's register choices are set aside | same role, own body |
 | GEMS 68000 interface | `$F5FA6`–`$F628B` | Segapede / Treasure Tails `GEMS.ASM` (2.2) | — | later revision |
 | GEMS Z80 driver | `$A882A`, 6,278 bytes | Segapede `Z80.ASM` (2.5) | byte-identical | same |
@@ -197,6 +198,35 @@ What stays different is the compiler, not the source:
   130 lines differ only in that register.
 - Differences 3 and 4 (as refined below) account for about 50 lines.
 - 4.2 makes a stack frame (`link a6,#0`) for this function. See difference 9.
+
+#### Explosion slots
+
+`COLLIDE.C` calls `StartExplosion(x, y)` and `StartSmallExplosion(x, y)`.
+In Spinball they come just before `DoAnimFlags`, with four helpers. The five
+`bonusParts` DLs at `$FFF218` are shared by all explosions. Each one has a
+countdown in `explosionTimer[5]` at `$FFF2B8`.
+
+| Spinball | C name used | Compilation | Notes |
+|---|---|---|---|
+| `sub_F6A0E` | `FindExplosionSlot` | differs only by difference 5 | Returns the first slot with a zero timer, or else the slot with the smallest timer (start value 500). |
+| `BonusStage_AnimateObjectSub_question` | `UpdateExplosionTimers` | byte-exact | Counts down the non-zero timers. |
+| `StartExplosion` | `StartExplosion` | byte-exact | Timer 21, explosion frame, animation `$D2E94`. |
+| `sub_F6ACA` | `StartShortExplosion` | byte-exact | The same with timer 7 and animation `$D2EE4`. |
+| `StartSmallExplosion` | `StartSmallExplosion` | byte-exact | Timer 9, animation `$D2F34`. |
+| `sub_F6B92` | `StartDebris` | byte-exact | Timer 12, robot tiles, frame `$CB08C`, animation `$D2F5C`. |
+
+The source details that matter:
+
+- The loops index the array (`explosionTimer[i]`). The compiler makes the
+  stepping pointer itself. With a pointer in the source, or with a comma in
+  the `for` set-up, 4.3K adds a jump to the loop test at the start.
+- The start functions set the first field as `(t = &bonusParts[n])->chBase =
+  …`. This makes the compiler compute the value first, then the address with
+  16-bit maths, and store through `a0` after a copy to `a2`, as in the ROM.
+  The plain statement `t = &bonusParts[n];` gives 32-bit maths and a
+  different order.
+- The four start functions have the same statements. They were probably a
+  macro or copied code.
 
 ### Bonus-stage sprite building
 

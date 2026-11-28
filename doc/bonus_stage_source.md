@@ -25,7 +25,7 @@ refers to the list of compiler differences.
 | `$F6382` | `sub_F6382` | `UpdateTableShake` | written to fit | byte-exact with the 4.2 rules |
 | `$F641C` | `BonusStage_Multiball_UpdateScoreString` | `MakeScoreString` | written to fit | byte-exact with the 4.2 rules |
 | `$F64EC` | `BonusStage_OSD_Update_Queue` | `QueueScoreMessage` | written to fit | differs only by difference 5 |
-| `$F65A2` | `StartMessage` | `StartMessage` | name from `COLLIDE.C` | not done |
+| `$F65A2` | `StartMessage` | `StartMessage` | name from `COLLIDE.C` | byte-exact |
 | `$F6A0E` | `sub_F6A0E` | `FindExplosionSlot` | written to fit | differs only by difference 5 |
 | `$F6A4C` | `BonusStage_AnimateObjectSub_question` | `UpdateExplosionTimers` | written to fit | byte-exact |
 | `$F6A66` | `StartExplosion` | `StartExplosion` | name from `COLLIDE.C` | byte-exact |
@@ -47,7 +47,7 @@ refers to the list of compiler differences.
 | `$FA536` | `BonusStage_JackpotRisingTick` | `JackpotRise` | written to fit | byte-exact with the 4.2 rules |
 | `$FA588` | `RunUpdate_BonusStage` | — | — | not done (about 16 KB) |
 
-Still to do: `StartMessage` and `RunUpdate_BonusStage`. When all
+Still to do: `RunUpdate_BonusStage`. When all
 are done, the file can be compiled as one unit. Then the compiler makes the
 `bsr.w` and `jsr (pc)` calls between its functions by itself, and the ROM
 order of the functions is checked too.
@@ -93,6 +93,14 @@ given here compiles to the ROM's code, and the obvious other forms do not.
 - **Shared case code.** In `FlipperStateMachine`, case 1 plays a sound and
   falls into case 13. Cases 2, 3 and 4 share their code with cases 12, 11
   and 10, which play the same frames as the flipper comes back down.
+- **One call for each message.** `StartMessage` returns at once if the
+  message is 12 while robot parts move, or if the last message was 18
+  (`TILT`). Otherwise it clears the OSD queue, plays sound 122, and has one
+  `case` for each message number. Each case is a single call,
+  `OSD_QueueMessage(a, b, c, d, e, text)`, with five constants and the
+  text. In the ROM, the argument pushes of the 50 cases form a web of
+  shared code. That is the compiler's cross-jumping. The source was a
+  plain list of calls.
 - **Copied blocks.** The four explosion start functions have the same
   statements, and so do the seven set-up blocks in `DoAnimFlags` case 26.
   They were probably macros.
@@ -109,6 +117,7 @@ given here compiles to the ROM's code, and the obvious other forms do not.
 | `$FFF2B8` | `explosionTimer` | `short[5]` | Countdown for each explosion sprite. |
 | `$FF5480`, `$FF5484` | `robotTileBase`, `explosionTileBase` | `long` | Tile bases. The code uses their low words. |
 | `$FF547C` | `partsMoving` | `short` | Set when robot parts start to move. |
+| `$FFEE7A` | `lastMessage` | `short` | The last message that `StartMessage` started. |
 | `$FFAB74`, `$FF7846` | `rightFlipperButton`, `leftFlipperButton` | `short` | Set when a flipper button is pressed; cleared each frame by `FlipperStateMachine`. |
 | `$FFF1EE`, `$FF55A6` | `rightFlipperCounter`, `leftFlipperCounter` | `short` | Flipper state, 0 to 14. |
 | `$FFF1EC`, `$FF55A4` | `rightFlipperPhase`, `leftFlipperPhase` | `short` | Flipper position, 0 to 6, for the collision code. |

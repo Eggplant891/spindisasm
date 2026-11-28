@@ -314,7 +314,8 @@ for shared byte runs. Nothing else matches:
 These are seen consistently in the ROM and explain every difference that
 remains in the tables above. Only the first is applied in the "4.2 rule"
 figures for the collision code. The `DoAnimFlags` figure also applies the
-refined forms of 3 and 4.
+refined forms of 3 and 4. [bonus_stage_source.md](bonus_stage_source.md) also
+applies 11.
 
 1. **Redundant `tst`:** 4.2 keeps `tst.<size> Dn` between an instruction that
    writes `Dn` and a branch on it. 4.3K removes it. This holds for every such
@@ -353,6 +354,16 @@ refined forms of 3 and 4.
    `sub_FF64A`. The first three are large `switch` functions. The trigger is
    not known. It is not a `char` or `short` argument, and not a local
    variable that ends up in a register.
+
+10. **16-bit multiply:** for `(long)(short)a * (long)(short)b`, 4.3K uses
+    `muls.w`. 4.2 sign-extends both operands and calls the 32-bit multiply
+    (`__lmul`). With only one operand cast, 4.3K also calls `__lmul`, but
+    then one `ext.l` is missing. Seen in `BallPhysics`.
+11. **Loop entry test:** when a loop counter starts at a constant that
+    passes the loop test, 4.2 leaves out the jump to the test before the
+    first pass. 4.3K does this only when the counter's set-up comes just
+    before the loop. After a call, or with a comma in the `for` set-up, it
+    adds `bra.s` to the test. Seen in `MakeScoreString` and `JackpotRise`.
 
 MCC68K 4.4 is further from the ROM than 4.3K, and 3.3K can't compile ANSI
 prototypes. The 4.2 binaries haven't been found.

@@ -11,7 +11,7 @@ The compiler is Microtec MCC68K 4.3K with `-Og -Oe`. Spinball was compiled
 with 4.2, which is not available. The known differences between the two are
 listed in [shared_source.md](shared_source.md#compiler-differences-42-against-43k).
 "4.2 rules" means the 4.3K output with those differences undone where they
-follow a fixed pattern (differences 1, 3 and 4).
+follow a fixed pattern (differences 1, 3, 4 and 11).
 
 ## Functions
 
@@ -23,7 +23,7 @@ refers to the list of compiler differences.
 |---|---|---|---|---|
 | `$F62F4` | `BonusStage_UnknownStateSetter` | `UpdateEyes` | written to fit | byte-exact |
 | `$F6382` | `sub_F6382` | `UpdateTableShake` | written to fit | byte-exact with the 4.2 rules |
-| `$F641C` | `BonusStage_Multiball_UpdateScoreString` | `MakeScoreString` | written to fit | one line: the loop entry test (see below) |
+| `$F641C` | `BonusStage_Multiball_UpdateScoreString` | `MakeScoreString` | written to fit | byte-exact with the 4.2 rules |
 | `$F64EC` | `BonusStage_OSD_Update_Queue` | `QueueScoreMessage` | written to fit | differs only by difference 5 |
 | `$F65A2` | `StartMessage` | `StartMessage` | name from `COLLIDE.C` | not done |
 | `$F6A0E` | `sub_F6A0E` | `FindExplosionSlot` | written to fit | differs only by difference 5 |
@@ -39,16 +39,16 @@ refers to the list of compiler differences.
 | `$F78C6` | `BonusStage_SortCreatures` | `SortCreatures` | written to fit | exact |
 | `$F798A` | `BonusStage_DrawCreatures` | `DrawCreatures` | Treasure Tails / Segapede | 77% |
 | `$F7AFE` | `BonusStage_DrawParts` | `DrawBonusParts` | Treasure Tails | 86% |
-| `$F7C08` | `BonusStage_BallPhysics` | — | — | not done |
+| `$F7C08` | `BonusStage_BallPhysics` | `BallPhysics` | written to fit | differs only by difference 10 (the two squared velocities) |
 | `$F7D8E` | `bsearchtan` | `bsearchtan` | Segapede `MATH.C` | 94% (difference 8) |
 | `$F7DDC` | `atan2` | `atan2` | Segapede `COLLIDE.C` | byte-exact |
 | `$F7E8E`–`$FA247` | `CheckRobotnikCollision` … `DoCreatureCollisions` | same | Segapede `COLLIDE.C` | 84–100%; 4 byte-exact with the 4.2 rules (see [shared_source.md](shared_source.md#mathc-and-collidec)) |
 | `$FA248` | `BonusStage_FlipperStateMachine` | — | — | not done |
-| `$FA536` | `BonusStage_JackpotRisingTick` | — | — | not done |
+| `$FA536` | `BonusStage_JackpotRisingTick` | `JackpotRise` | written to fit | byte-exact with the 4.2 rules |
 | `$FA588` | `RunUpdate_BonusStage` | — | — | not done (about 16 KB) |
 
-Still to do: `StartMessage`, `BonusStage_BallPhysics`, the flipper state
-machine, `BonusStage_JackpotRisingTick` and `RunUpdate_BonusStage`. When all
+Still to do: `StartMessage`, the flipper state machine and
+`RunUpdate_BonusStage`. When all
 are done, the file can be compiled as one unit. Then the compiler makes the
 `bsr.w` and `jsr (pc)` calls between its functions by itself, and the ROM
 order of the functions is checked too.
@@ -60,14 +60,16 @@ given here compiles to the ROM's code, and the obvious other forms do not.
 
 - **Arrays, not pointers, in loops.** Loops index arrays
   (`explosionTimer[i]`). The compiler makes the stepping pointer itself.
-- **A loop with a fixed start has no entry test.** When a `for` loop starts
-  its counter at a constant, the compiler knows that the first test passes
-  and puts the test at the end only. With a comma in the `for` set-up
-  (`for(i = 10, p = &s[i]; …)`), 4.3K adds a jump to the test at the start.
-  The ROM's `MakeScoreString` has no such jump, although a pointer form
-  matches it in every other line. Either 4.2 handled the comma set-up
-  better, or 4.2 made the stepping pointer from `s[i]` itself where 4.3K
-  does not.
+- **Loop entry tests.** When a loop counter starts at a constant that passes
+  the test, the ROM never jumps to the test before the first pass. 4.3K
+  leaves the jump out only when the counter's set-up comes just before the
+  loop. With a comma in the `for` set-up (`for(i = 10, p = &s[i]; …)` in
+  `MakeScoreString`), or with a call between the set-up and the loop
+  (`JackpotRise`), 4.3K adds the jump. This is a compiler difference
+  (difference 11), not a source difference.
+- **Pointers where the code steps through a string.** `MakeScoreString`
+  steps a pointer `p` through the string as it compares characters, and
+  copies with `s[j++] = s[i++]`.
 - **A pointer set at the top of the loop body.** `QueueScoreMessage` sets
   `m = &osdMessages[i]` first in the loop and uses `m` in the body. With
   `osdMessages[i].field` everywhere, 4.3K computes the address again inside
@@ -82,6 +84,13 @@ given here compiles to the ROM's code, and the obvious other forms do not.
   ROM.
 - **Explicit `case 0: break;`** and an explicit last case (`case 5: break;`
   in `UpdateTableShake`) put those entries in the jump table.
+- **`short` casts in a `long` product.** `BallPhysics` squares each velocity
+  as `(long)(short)(v >> 8) * (long)(short)(v >> 8)`. The ROM sign-extends
+  both operands and calls the 32-bit multiply. 4.3K uses `muls.w` for this
+  product (difference 10).
+- **Bounce code.** The three wall checks in `BallPhysics` use
+  `-(v * 3) / 4` for the new speed. Two of them test the same speed twice
+  (`v > 0 && v > 0`), which looks like copied code.
 - **Copied blocks.** The four explosion start functions have the same
   statements, and so do the seven set-up blocks in `DoAnimFlags` case 26.
   They were probably macros.

@@ -25,7 +25,7 @@ extern void VDP_SetPaletteUploadRequestFlag(long);
     if(things[ballCount + 6].dl == &roboParts[4]){ \
       things[ballCount + 6].behavior = 9; \
       BeginAnimation(&roboParts[4], HeadErupt); \
-      StartSound(107); \
+      StartSound(GEMS_AUDIO_SFX_ERUPTION_BONUS); \
     } \
   }
 
@@ -68,14 +68,14 @@ register short *s, *d;
       partsMoving = 1;
       break;
     case 4:
-      StartSound(92);
+      StartSound(GEMS_AUDIO_SFX_WAY_TO_GO_SONIC);
       Explode(4);
       break;
     case 5:
       AddScore(JACKPOT);
       break;
     case 6:
-      StartMessage(36);
+      StartMessage(OSD_MSG_BONUS_HEADACHE);
       break;
     case 8:
       t->chBase ^= HFlip;
@@ -183,8 +183,8 @@ register short *s, *d;
       break;
     case 32:
       if(targetsDown == 7){
-        StartSound(65);
-        StartMessage(24);
+        StartSound(GEMS_AUDIO_SFX_ULTRA_COOL_SLIDE);
+        StartMessage(OSD_MSG_BONUS_GO_SONIC);
         AddScore(LOWSCORE_1);
         BeginAnimation(&roboParts[5], TargetsFlash);
         BeginAnimation(&roboParts[7], TargetsFlash);
@@ -196,7 +196,7 @@ register short *s, *d;
       break;
     case 34:
       if(targetsDown == 7)
-        StartSound(18);
+        StartSound(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
   }
 }

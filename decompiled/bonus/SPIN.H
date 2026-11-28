@@ -1,4 +1,5 @@
 /* Reconstructed Spinball bonus-stage declarations for COLLIDE.C */
+#include "ENUMS.H"
 typedef union { short w; long l; } FixedPoint;
 
 typedef struct {
@@ -83,6 +84,6 @@ extern void BeginAnimation(DLPtr, AnimStatePtr);
 extern void StartExplosion(short, short);
 extern void StartSmallExplosion(short, short);
 extern void gemsstopsong(int);
-#define AddScore(x) { bonusScore += (x); StartSound(47); }
+#define AddScore(x) { bonusScore += (x); StartSound(GEMS_AUDIO_SFX_BONUS_SCORE_TICK); }
 #define abs(x) ((x) < 0 ? -(x) : (x))
 #define Distance(a, b) ((a) > (b) ? (a) + ((b) >> 2) + ((b) >> 4) : (b) + ((a) >> 2) + ((a) >> 4))

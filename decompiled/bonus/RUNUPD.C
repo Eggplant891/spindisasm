@@ -636,7 +636,7 @@ register long hi, lo, mid, x, y, buttons;
   for(;;){
     if(bonus_round == 3 && clucksDestroyed < 8 && --cluckTimer <= 0){
       cluckTimer = 30;
-      StartSound(97);
+      StartSound(GEMS_AUDIO_SFX_CLUCK);
     }
     READPAD();
     if(!powerOff){
@@ -646,7 +646,7 @@ register long hi, lo, mid, x, y, buttons;
       if(buttons & 0x80){
         GEMS_PauseAll();
         OSD_ClearMessageQueue();
-        StartMessage(43);
+        StartMessage(OSD_MSG_BONUS_PAUSED);
         OSD_RunAnimationUpdate();
         WaitForVBlank();
         while(buttons & 0x80){
@@ -662,7 +662,7 @@ register long hi, lo, mid, x, y, buttons;
           buttons = gamepad.w;
         }
         OSD_ClearMessageQueue();
-        StartMessage(44);
+        StartMessage(OSD_MSG_BONUS__EMPTY_);
         OSD_RunAnimationUpdate();
         WaitForVBlank();
         GEMS_ResumeAll();
@@ -671,16 +671,16 @@ register long hi, lo, mid, x, y, buttons;
         if(!shakeState){
           if(!tiltTimer1){
             tiltTimer1 = 120;
-            StartMessage(17);
+            StartMessage(OSD_MSG_BONUS_SHAKE_IT);
           }
           else if(!tiltTimer2){
             tiltTimer2 = 120;
-            StartMessage(17);
+            StartMessage(OSD_MSG_BONUS_SHAKE_IT);
           }
           else{
             powerOff = 1;
-            StartSound(119);
-            StartMessage(18);
+            StartSound(GEMS_AUDIO_SFX_CLUCK_FERRON_ALERT);
+            StartMessage(OSD_MSG_BONUS_TILT);
           }
           shakeRequest = 1;
         }
@@ -722,8 +722,8 @@ register long hi, lo, mid, x, y, buttons;
         t->type = -1;
         ballsInPlay--;
         bonusIntroTimer = 0;
-        StartMessage(12);
-        StartSound(17);
+        StartMessage(OSD_MSG_BONUS_YOU_LOSE);
+        StartSound(GEMS_AUDIO_EVENT_DANGER);
         continue;
       }
       if(t->type != 1 && t->type != 2 && t->type != 4){
@@ -835,7 +835,7 @@ register long hi, lo, mid, x, y, buttons;
           else{
             if(t->behavior >= 4 && t->behavior <= 7 && (t->control_timer & 31) == 1){
               StartDebris(roboParts[4].screenX + 128, roboParts[4].screenY + 96);
-              StartSound(99);
+              StartSound(GEMS_AUDIO_SFX_DUSTY_THUD);
             }
             switch(t->behavior){
               case 0:
@@ -871,7 +871,7 @@ register long hi, lo, mid, x, y, buttons;
                 t->control_timer--;
                 if(t->control_timer <= 1){
                   t->behavior = 8;
-                  StartSound(64);
+                  StartSound(GEMS_AUDIO_SFX_PISTON_CHUTE_DESCEND);
                 }
                 else t->behavior = 5;
                 break;
@@ -880,7 +880,7 @@ register long hi, lo, mid, x, y, buttons;
                 t->control_timer--;
                 if(t->control_timer <= 1){
                   t->behavior = 8;
-                  StartSound(64);
+                  StartSound(GEMS_AUDIO_SFX_PISTON_CHUTE_DESCEND);
                 }
                 else t->behavior = 6;
                 break;
@@ -889,7 +889,7 @@ register long hi, lo, mid, x, y, buttons;
                 t->control_timer--;
                 if(t->control_timer <= 1){
                   t->behavior = 8;
-                  StartSound(64);
+                  StartSound(GEMS_AUDIO_SFX_PISTON_CHUTE_DESCEND);
                 }
                 else t->behavior = 7;
                 break;
@@ -897,7 +897,7 @@ register long hi, lo, mid, x, y, buttons;
                 t->control_timer--;
                 if(t->control_timer <= 1){
                   t->behavior = 8;
-                  StartSound(64);
+                  StartSound(GEMS_AUDIO_SFX_PISTON_CHUTE_DESCEND);
                 }
                 else t->behavior = 4;
                 break;
@@ -1018,7 +1018,7 @@ register long hi, lo, mid, x, y, buttons;
               t->control_timer = 0;
               BeginAnimation(&roboParts[8], (AnimStatePtr)off_D2C32);
               StartExplosion(roboParts[8].screenX + 128, roboParts[8].screenY + 128);
-              StartSound(107);
+              StartSound(GEMS_AUDIO_SFX_ERUPTION_BONUS);
             }
           }
           else t->damage = 0;
@@ -1135,9 +1135,9 @@ register long hi, lo, mid, x, y, buttons;
               t->control_timer++;
               if(t->control_timer == 5) StartExplosion(roboParts[8].screenX + 120, roboParts[8].screenY + 120);
               if(t->control_timer == 10) StartExplosion(roboParts[8].screenX + 136, roboParts[8].screenY + 120);
-              if(t->control_timer == 12) StartSound(95);
-              if(t->control_timer == 23) StartSound(121);
-              if(t->control_timer == 98) StartSound(64);
+              if(t->control_timer == 12) StartSound(GEMS_AUDIO_SFX_OH_NOOOOOOO);
+              if(t->control_timer == 23) StartSound(GEMS_AUDIO_SFX_COLLIDE);
+              if(t->control_timer == 98) StartSound(GEMS_AUDIO_SFX_PISTON_CHUTE_DESCEND);
               break;
           }
           break;
@@ -1183,18 +1183,18 @@ register long hi, lo, mid, x, y, buttons;
           if(t->damage >= 10 && ballsInPlay < 3 && nextBall == 3){
             extraBalls++;
             AddScore(5000);
-            StartMessage(25);
+            StartMessage(OSD_MSG_BONUS_EXTRA_BALL);
           }
           if(t->damage >= 18 && ballsInPlay < 3 && nextBall == 4){
             extraBalls++;
             AddScore(5000);
-            StartMessage(25);
+            StartMessage(OSD_MSG_BONUS_EXTRA_BALL);
           }
           switch(t->behavior){
             case 0:
               if(t->Xpos.w > 43){
                 t->Xpos.w--;
-                if(!(t->Xpos.w & 31)) StartSound(49);
+                if(!(t->Xpos.w & 31)) StartSound(GEMS_AUDIO_EMPTY_31);
               }
               else{
                 t->behavior = 1;
@@ -1211,7 +1211,7 @@ register long hi, lo, mid, x, y, buttons;
             case 2:
               if(t->Xpos.w < 249){
                 t->Xpos.w++;
-                if(!(t->Xpos.w & 31)) StartSound(49);
+                if(!(t->Xpos.w & 31)) StartSound(GEMS_AUDIO_EMPTY_31);
               }
               else{
                 t->behavior = 3;
@@ -1393,35 +1393,35 @@ register long hi, lo, mid, x, y, buttons;
     if(extraBalls){
       if(bonusIntroTimer == 340){
         switch(bonus_round){
-          case 0: StartMessage(45); break;
-          case 1: StartMessage(47); break;
-          case 2: StartMessage(45); break;
-          case 3: StartMessage(46); break;
+          case 0: StartMessage(OSD_MSG_BONUS_BONUS_STAGE); break;
+          case 1: StartMessage(OSD_MSG_BONUS_MULTIBALL_STAGE); break;
+          case 2: StartMessage(OSD_MSG_BONUS_BONUS_STAGE); break;
+          case 3: StartMessage(OSD_MSG_BONUS_BONUS__); break;
         }
       }
       if(bonusIntroTimer == 280){
         switch(bonus_round){
-          case 0: StartMessage(26); break;
-          case 1: StartMessage(32); break;
-          case 2: StartMessage(30); break;
-          case 3: StartMessage(28); break;
+          case 0: StartMessage(OSD_MSG_BONUS_ROBO_SMILE); break;
+          case 1: StartMessage(OSD_MSG_BONUS_CLUCKERS_DEFENSE); break;
+          case 2: StartMessage(OSD_MSG_BONUS_TRAPPED_ALIVE); break;
+          case 3: StartMessage(OSD_MSG_BONUS_THE_MARCH); break;
         }
       }
       if(bonusIntroTimer == 200){
         switch(bonus_round){
-          case 0: StartMessage(27); break;
-          case 1: StartMessage(33); break;
-          case 2: StartMessage(31); break;
-          case 3: StartMessage(29); break;
+          case 0: StartMessage(OSD_MSG_BONUS_BUST_TEETH); break;
+          case 1: StartMessage(OSD_MSG_BONUS_NAIL_THE_CRAB); break;
+          case 2: StartMessage(OSD_MSG_BONUS_FREE_THEM); break;
+          case 3: StartMessage(OSD_MSG_BONUS_OPEN_IT); break;
         }
       }
       if(bonusIntroTimer == 120){
         if(bonus_round == 1) bonusIntroTimer = 60;
         else StartMessage(50 - ballsReserve);
       }
-      if(bonusIntroTimer == 60) StartMessage(19);
+      if(bonusIntroTimer == 60) StartMessage(OSD_MSG_BONUS_READY);
       if(!bonusIntroTimer){
-        if(!nextBall) StartMessage(20);
+        if(!nextBall) StartMessage(OSD_MSG_BONUS_GO);
         things[nextBall].type = 0;
         things[nextBall].Ypos.l = 0x300000;
         things[nextBall].Xpos.l = (nextBall & 1) ? 0x110000 : 0x1130000;
@@ -1434,7 +1434,7 @@ register long hi, lo, mid, x, y, buttons;
         ballsInPlay++;
         nextBall++;
         extraBalls--;
-        StartSound(46);
+        StartSound(GEMS_AUDIO_SFX_PLAYER_BALL_ENTER);
         if(extraBalls) bonusIntroTimer = 45;
       }
       else bonusIntroTimer--;
@@ -1448,8 +1448,8 @@ register long hi, lo, mid, x, y, buttons;
       else{
         if(bonusIntroTimer == 60) StartMessage(51 - ballsReserve);
         if(!--bonusIntroTimer){
-          StartMessage(20);
-          StartSound(46);
+          StartMessage(OSD_MSG_BONUS_GO);
+          StartSound(GEMS_AUDIO_SFX_PLAYER_BALL_ENTER);
           ballsInPlay++;
           ballsReserve--;
           things[0].type = 0;
@@ -1473,7 +1473,7 @@ register long hi, lo, mid, x, y, buttons;
   DrawCreatures();
   lastMessage = 0;
   OSD_ClearMessageQueue();
-  StartMessage(44);
+  StartMessage(OSD_MSG_BONUS__EMPTY_);
   OSD_RunAnimationUpdate();
   WaitForVBlank();
   VDPCTRL(0x78000003);
@@ -1530,17 +1530,17 @@ register long hi, lo, mid, x, y, buttons;
   gemsstopall();
   if(!partsMoving){
     switch(bonus_round){
-      case 0: StartMessage(12); break;
-      case 1: StartMessage(13); break;
-      case 2: StartMessage(12); break;
-      case 3: StartMessage(8); break;
+      case 0: StartMessage(OSD_MSG_BONUS_YOU_LOSE); break;
+      case 1: StartMessage(OSD_MSG_BONUS_WEAK_SHOT); break;
+      case 2: StartMessage(OSD_MSG_BONUS_YOU_LOSE); break;
+      case 3: StartMessage(OSD_MSG_BONUS_IN_YOUR_FACE); break;
     }
-    StartSound(69);
+    StartSound(GEMS_AUDIO_SFX_DEFEAT);
     j = 240;
   }
   else{
-    StartMessage(51);
-    StartSound(16);
+    StartMessage(OSD_MSG_BONUS_RISING_JACKPOT);
+    StartSound(GEMS_AUDIO_MUSIC_THEME_SONG);
     j = 500;
   }
   for(i = 0; i < j && !(gamepad.w & 0xFF00); i++){

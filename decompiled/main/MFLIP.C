@@ -1,3 +1,4 @@
+#include "ENUMS.H"
 /* Spinball main-game flippers ($DDE6C-$DE08D): three functions; the last
    two are one source file (Flippers_PlayAnimation is called with bsr.w). */
 
@@ -50,7 +51,7 @@ void Level_InstantiateFlippers(void){
 register short i;
 register FlipperInstance *f, *src;
 register AnimObj *o;
-  if(currentLevel == 3){
+  if(currentLevel == LEVEL_SHOWDOWN){
     f = flipperTable;
     src = levelFlippers[currentLevel];
     *f = *src;
@@ -91,21 +92,21 @@ register char locked, sound;
   locked = players[currentPlayer].flags & 1;
   for(f = flipperTable, i = 0; i < numFlippers; f++, i++){
     if(f->flags & 0x4000){
-      upMask = 0x3000;
-      downMask = 0x30;
+      upMask = INPUT_EVENT_FLAG_B_PRESSED | INPUT_EVENT_FLAG_C_PRESSED;
+      downMask = INPUT_POLL_FLAG_B | INPUT_POLL_FLAG_C;
     }
     else{
-      upMask = 0x6000;
-      downMask = 0x60;
+      upMask = INPUT_EVENT_FLAG_C_PRESSED | INPUT_EVENT_FLAG_A_PRESSED;
+      downMask = INPUT_POLL_FLAG_C | INPUT_POLL_FLAG_A;
     }
-    if(currentLevel != 3 || showdownState < 2 || showdownFlippersEnabled){
-      if(f->obj->animId != 2 && (gamepad & upMask) && !locked){
-        Flippers_PlayAnimation(f, 1);
+    if(currentLevel != LEVEL_SHOWDOWN || showdownState < 2 || showdownFlippersEnabled){
+      if(f->obj->animId != FLIPPER_ANIM_HOLD_UP && (gamepad & upMask) && !locked){
+        Flippers_PlayAnimation(f, FLIPPER_ANIM_UP);
         if(f->obj->flags & 2) sound = 1;
       }
     }
-    if(f->obj->animId == 2 && (locked || !(gamepad & downMask)))
-      Flippers_PlayAnimation(f, 3);
+    if(f->obj->animId == FLIPPER_ANIM_HOLD_UP && (locked || !(gamepad & downMask)))
+      Flippers_PlayAnimation(f, FLIPPER_ANIM_DOWN);
   }
-  if(sound) StartSound(76);
+  if(sound) StartSound(GEMS_AUDIO_SFX_FLIPPER_TRIGGER);
 }

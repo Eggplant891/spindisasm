@@ -17,6 +17,22 @@ about the original source, are in the documents in `doc/`:
 - [source_files.md](../doc/source_files.md): the source-file boundaries in
   the ROM.
 
+## `ENUMS.H`
+
+The enumerations from the Ghidra project (`/Enums`), with the same names
+(a `?` in a Ghidra name is written `Q`). Both folders use them. Sound and
+jingle numbers use `GEMS_AUDIO_BANK`. The arguments of `OSD_QueueMessage`
+use the OSD colour and animation enums. Bonus-stage messages use
+`OSD_MSG_BONUS`. The Toxic Caves and emerald message ids use `OSD_MSG`.
+Levels, game states, flipper animations and button masks use their own
+enums.
+
+Only the constant names come from the enums. Variables keep the integer
+type that the ROM uses (`char`, `short` or `long`), so the compiled code
+does not change. A value that has no name in Ghidra stays a number. For
+example, the Lava Powerhouse, The Machine and Showdown message ids use
+other numbers than `OSD_MSG` gives, so they stay numbers.
+
 ## `bonus/`
 
 The bonus-stage source file (`$F62F4`–`$FE375`). The original was one file.

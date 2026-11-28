@@ -10,7 +10,7 @@ void FlipperStateMachine(void){
     rightFlipperCounter = 1;
   switch(rightFlipperCounter){
     case 1:
-      StartSound(76);
+      StartSound(GEMS_AUDIO_SFX_FLIPPER_TRIGGER);
     case 13:
       things[ballCount + 5].dl->frame = FlipperFrame1;
       rightFlipperCounter++;
@@ -63,7 +63,7 @@ void FlipperStateMachine(void){
     leftFlipperCounter = 1;
   switch(leftFlipperCounter){
     case 1:
-      StartSound(76);
+      StartSound(GEMS_AUDIO_SFX_FLIPPER_TRIGGER);
     case 13:
       things[ballCount + 4].dl->frame = FlipperFrame1;
       leftFlipperCounter++;

@@ -28,19 +28,19 @@ register long d;
     t->Yvel = BOUNCE(t->Yvel);
     t->Ypos.w = 389;
     t->behavior = 0;
-    StartSound(121);
+    StartSound(GEMS_AUDIO_SFX_COLLIDE);
   }
   if(t->Xpos.w > 281 && t->Xvel > 0 && t->Xvel > 0){
     t->Xvel = BOUNCE(t->Xvel);
     t->Xpos.w = 281;
     t->behavior = 0;
-    StartSound(121);
+    StartSound(GEMS_AUDIO_SFX_COLLIDE);
   }
   if(t->Xpos.w < 11 && t->Xvel < 0 && t->Xvel < 0){
     t->Xvel = BOUNCE(t->Xvel);
     t->Xpos.w = 11;
     t->behavior = 0;
-    StartSound(121);
+    StartSound(GEMS_AUDIO_SFX_COLLIDE);
   }
 }
 

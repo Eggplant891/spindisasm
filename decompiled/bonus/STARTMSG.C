@@ -8,161 +8,161 @@ extern void QueueMessage(long, long, long, long, long, char *);
 extern char aArrggg___[], aSonicJammin[], aPumpItUp[], aJackpot[], aSlamminShot[], aWayCoolMove[], aHipHopBounce[], aInYourFace[], aHedgehogWild[], aSlamminItDown[], aWeakMove[], aYouLose[], aWeakShot[], aHogWild[], aGrandSlam[], aSadMoveHedgeho[], aShakeIt[], aTilt[], aReady[], aGo[], aHaHaHa[], aTooBadHog[], aSonicVictory[], aGoSonic[], aExtraBall_0[], aRoboSmile[], aBustTeeth[], aTheMarch[], aOpenIt[], aTrappedAlive[], aFreeThem[], aCluckerSDefens[], aNailTheCrab[], aAlmost[], aFreedom[], aHeadache[], aRobotnikDethro[], aNailed[], aScoreMove[], aFaced[], aHogPower[], aPaused[], aBlank[], aBonusStage[], aBonus[], aMultiBallStage[], aBall1[], aBall2[], aBall3[], aRisingJackpot[];
 
 void StartMessage(short n){
-  if(n == 12 && partsMoving) return;
-  if(lastMessage == 18) return;
+  if(n == OSD_MSG_BONUS_YOU_LOSE && partsMoving) return;
+  if(lastMessage == OSD_MSG_BONUS_TILT) return;
   lastMessage = n;
   OSD_ClearMessageQueue();
-  StartSound(122);
+  StartSound(GEMS_AUDIO_SFX_MENU_SCROLL);
   switch(n){
-    case 1:
-      QueueMessage(2, 0, 4, 120, 6, aArrggg___);
+    case OSD_MSG_BONUS_ARRGGG:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aArrggg___);
       break;
-    case 2:
-      QueueMessage(4, 2, 0, 120, 1, aSonicJammin);
+    case OSD_MSG_BONUS_SONIC_JAMMIN:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aSonicJammin);
       break;
-    case 3:
-      QueueMessage(1, 0, 4, 120, 3, aPumpItUp);
+    case OSD_MSG_BONUS_PUMP_IT_UP:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 120, OSD_EXIT_ANIM_SPLIT_TEXT, aPumpItUp);
       break;
-    case 4:
-      QueueMessage(7, 2, 3, 120, 4, aJackpot);
+    case OSD_MSG_BONUS_JACKPOT:
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SPLIT_TEXT, 120, OSD_EXIT_ANIM_SWIPE_UP, aJackpot);
       break;
-    case 5:
-      QueueMessage(5, 1, 0, 120, 6, aSlamminShot);
+    case OSD_MSG_BONUS_SLAMMIN_SHOT:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aSlamminShot);
       break;
-    case 6:
-      QueueMessage(3, 0, 0, 120, 2, aWayCoolMove);
+    case OSD_MSG_BONUS_WAY_COOL_MOVE:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_SCROLL_TO_RIGHT, aWayCoolMove);
       break;
-    case 7:
-      QueueMessage(7, 1, 6, 120, 6, aHipHopBounce);
+    case OSD_MSG_BONUS_HIP_HOP_BOUNCE:
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_FOLDING_LETTERS, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aHipHopBounce);
       break;
-    case 8:
-      QueueMessage(5, 0, 6, 120, 4, aInYourFace);
+    case OSD_MSG_BONUS_IN_YOUR_FACE:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, 0, OSD_ENTER_ANIM_FOLDING_LETTERS, 120, OSD_EXIT_ANIM_SWIPE_UP, aInYourFace);
       break;
-    case 9:
-      QueueMessage(3, 2, 0, 120, 2, aHedgehogWild);
+    case OSD_MSG_BONUS_HEDGEHOG_WILD:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_SCROLL_TO_RIGHT, aHedgehogWild);
       break;
-    case 10:
-      QueueMessage(6, 2, 6, 120, 3, aSlamminItDown);
+    case OSD_MSG_BONUS_SLAMMIN_IT_DOWN:
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_FOLDING_LETTERS, 120, OSD_EXIT_ANIM_SPLIT_TEXT, aSlamminItDown);
       break;
-    case 11:
-      QueueMessage(4, 1, 4, 120, 3, aWeakMove);
+    case OSD_MSG_BONUS_WEAK_MOVE:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE_PERSISTENT, 120, OSD_EXIT_ANIM_SPLIT_TEXT, aWeakMove);
       break;
-    case 12:
-      QueueMessage(2, 1, 4, 60, 5, aYouLose);
+    case OSD_MSG_BONUS_YOU_LOSE:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE_PERSISTENT, 60, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, aYouLose);
       break;
-    case 13:
-      QueueMessage(1, 2, 5, 120, 6, aWeakShot);
+    case OSD_MSG_BONUS_WEAK_SHOT:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aWeakShot);
       break;
-    case 14:
-      QueueMessage(3, 1, 4, 120, 5, aHogWild);
+    case OSD_MSG_BONUS_HOG_WILD:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE_PERSISTENT, 120, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, aHogWild);
       break;
-    case 15:
-      QueueMessage(7, 2, 0, 120, 6, aGrandSlam);
+    case OSD_MSG_BONUS_GRAND_SLAM:
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aGrandSlam);
       break;
-    case 16:
-      QueueMessage(3, 1, 3, 120, 4, aSadMoveHedgeho);
+    case OSD_MSG_BONUS_SAD_MOVE_HEDGEHOG:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_SPLIT_TEXT, 120, OSD_EXIT_ANIM_SWIPE_UP, aSadMoveHedgeho);
       break;
-    case 17:
-      QueueMessage(1, 1, 4, 120, 5, aShakeIt);
+    case OSD_MSG_BONUS_SHAKE_IT:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE_PERSISTENT, 120, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, aShakeIt);
       break;
-    case 18:
-      QueueMessage(2, 1, 4, 12000, 6, aTilt);
+    case OSD_MSG_BONUS_TILT:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE_PERSISTENT, 12000, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aTilt);
       break;
-    case 19:
-      QueueMessage(4, 0, 0, 80, 1, aReady);
+    case OSD_MSG_BONUS_READY:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_NONE, 80, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aReady);
       break;
-    case 20:
-      QueueMessage(2, 0, 0, 30, 1, aGo);
+    case OSD_MSG_BONUS_GO:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_NONE, 30, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aGo);
       break;
-    case 21:
-      QueueMessage(3, 1, 5, 120, 6, aHaHaHa);
+    case OSD_MSG_BONUS_HAHAHA:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aHaHaHa);
       break;
-    case 22:
-      QueueMessage(1, 1, 5, 120, 6, aTooBadHog);
+    case OSD_MSG_BONUS_TOO_BAD_HOG:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aTooBadHog);
       break;
-    case 23:
-      QueueMessage(4, 0, 5, 120, 6, aSonicVictory);
+    case OSD_MSG_BONUS_SONIC_VICTORY:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aSonicVictory);
       break;
-    case 24:
-      QueueMessage(7, 2, 0, 120, 6, aGoSonic);
+    case OSD_MSG_BONUS_GO_SONIC:
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aGoSonic);
       break;
-    case 25:
-      QueueMessage(3, 1, 3, 120, 4, aExtraBall_0);
+    case OSD_MSG_BONUS_EXTRA_BALL:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_SPLIT_TEXT, 120, OSD_EXIT_ANIM_SWIPE_UP, aExtraBall_0);
       break;
-    case 26:
-      QueueMessage(3, 4, 0, 120, 4, aRoboSmile);
+    case OSD_MSG_BONUS_ROBO_SMILE:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_STATIC_TIMED, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_SWIPE_UP, aRoboSmile);
       break;
-    case 27:
-      QueueMessage(1, 4, 0, 120, 4, aBustTeeth);
+    case OSD_MSG_BONUS_BUST_TEETH:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, OSD_MSG_COLOUR_ANIM_STATIC_TIMED, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_SWIPE_UP, aBustTeeth);
       break;
-    case 28:
-      QueueMessage(3, 4, 0, 120, 4, aTheMarch);
+    case OSD_MSG_BONUS_THE_MARCH:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_STATIC_TIMED, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_SWIPE_UP, aTheMarch);
       break;
-    case 29:
-      QueueMessage(3, 4, 0, 120, 6, aOpenIt);
+    case OSD_MSG_BONUS_OPEN_IT:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_STATIC_TIMED, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aOpenIt);
       break;
-    case 30:
-      QueueMessage(3, 4, 0, 120, 4, aTrappedAlive);
+    case OSD_MSG_BONUS_TRAPPED_ALIVE:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_STATIC_TIMED, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_SWIPE_UP, aTrappedAlive);
       break;
-    case 31:
-      QueueMessage(2, 4, 0, 120, 6, aFreeThem);
+    case OSD_MSG_BONUS_FREE_THEM:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, OSD_MSG_COLOUR_ANIM_STATIC_TIMED, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aFreeThem);
       break;
-    case 32:
-      QueueMessage(3, 4, 0, 120, 4, aCluckerSDefens);
+    case OSD_MSG_BONUS_CLUCKERS_DEFENSE:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_STATIC_TIMED, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_SWIPE_UP, aCluckerSDefens);
       break;
-    case 33:
-      QueueMessage(3, 4, 0, 120, 4, aNailTheCrab);
+    case OSD_MSG_BONUS_NAIL_THE_CRAB:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_STATIC_TIMED, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_SWIPE_UP, aNailTheCrab);
       break;
-    case 34:
-      QueueMessage(3, 4, 0, 120, 0, aAlmost);
+    case OSD_MSG_BONUS_ALMOST:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_STATIC_TIMED, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_NONE, aAlmost);
       break;
-    case 35:
-      QueueMessage(6, 1, 0, 120, 6, aFreedom);
+    case OSD_MSG_BONUS_FREEDOM:
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aFreedom);
       break;
-    case 36:
-      QueueMessage(2, 1, 0, 120, 6, aHeadache);
+    case OSD_MSG_BONUS_HEADACHE:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aHeadache);
       break;
-    case 37:
-      QueueMessage(1, 1, 0, 120, 6, aRobotnikDethro);
+    case OSD_MSG_BONUS_ROBOTNIK_DETHRONED:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aRobotnikDethro);
       break;
-    case 39:
-      QueueMessage(3, 0, 0, 120, 1, aNailed);
+    case OSD_MSG_BONUS_NAILED:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aNailed);
       break;
-    case 40:
-      QueueMessage(7, 1, 6, 120, 6, aScoreMove);
+    case OSD_MSG_BONUS_SCORE_MOVE:
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_FOLDING_LETTERS, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aScoreMove);
       break;
-    case 41:
-      QueueMessage(5, 0, 6, 120, 4, aFaced);
+    case OSD_MSG_BONUS_FACED:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, 0, OSD_ENTER_ANIM_FOLDING_LETTERS, 120, OSD_EXIT_ANIM_SWIPE_UP, aFaced);
       break;
-    case 42:
-      QueueMessage(3, 2, 0, 120, 1, aHogPower);
+    case OSD_MSG_BONUS_HOG_POWER:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aHogPower);
       break;
-    case 43:
-      QueueMessage(4, 0, 0, 120, 0, aPaused);
+    case OSD_MSG_BONUS_PAUSED:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_NONE, 120, OSD_EXIT_ANIM_NONE, aPaused);
       break;
-    case 44:
-      QueueMessage(4, 0, 0, 10, 0, aBlank);
+    case OSD_MSG_BONUS__EMPTY_:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_NONE, 10, OSD_EXIT_ANIM_NONE, aBlank);
       break;
-    case 45:
-      QueueMessage(5, 0, 0, 60, 0, aBonusStage);
+    case OSD_MSG_BONUS_BONUS_STAGE:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, 0, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aBonusStage);
       break;
-    case 46:
-      QueueMessage(5, 0, 0, 60, 0, aBonus);
+    case OSD_MSG_BONUS_BONUS__:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, 0, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aBonus);
       break;
-    case 47:
-      QueueMessage(5, 0, 0, 60, 0, aMultiBallStage);
+    case OSD_MSG_BONUS_MULTIBALL_STAGE:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, 0, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aMultiBallStage);
       break;
-    case 48:
-      QueueMessage(6, 0, 0, 60, 0, aBall1);
+    case OSD_MSG_BONUS_BALL_1:
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aBall1);
       break;
-    case 49:
-      QueueMessage(6, 0, 0, 60, 0, aBall2);
+    case OSD_MSG_BONUS_BALL_2:
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aBall2);
       break;
-    case 50:
-      QueueMessage(6, 0, 0, 60, 0, aBall3);
+    case OSD_MSG_BONUS_BALL_3:
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aBall3);
       break;
-    case 51:
-      QueueMessage(4, 1, 4, 120, 6, aRisingJackpot);
+    case OSD_MSG_BONUS_RISING_JACKPOT:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE_PERSISTENT, 120, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aRisingJackpot);
       break;
   }
 }

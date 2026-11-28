@@ -2,11 +2,11 @@
 #include "SPIN.H"
 
 typedef struct {
-    long            mode;           /* +$00 */
-    long            unk04;
-    long            unk08;
-    short           unk0c;
-    long            unk0e;
+    long            colourPreset;   /* +$00 OSD_MSG_COLOUR_PRESET; 0 = slot free */
+    long            colourAnim;     /* +$04 OSD_MSG_COLOUR_ANIM */
+    long            enterAnim;      /* +$08 OSD_ENTER_ANIM */
+    short           displayTime;    /* +$0C */
+    long            exitAnim;       /* +$0E OSD_EXIT_ANIM */
     char            text[40];       /* +$12 */
     long            unk3a;
     short           length;         /* +$3E */
@@ -61,7 +61,7 @@ register short r;
     case 1:
       shakeState++;
       xShake = 4;
-      StartSound(121);
+      StartSound(GEMS_AUDIO_SFX_COLLIDE);
       break;
     case 2:
       shakeState++;
@@ -70,12 +70,12 @@ register short r;
         r = Random;
         things[i].Xvel += (r < 0 ? -0x10000L : 0x10000L) + r * 4;
       }
-      StartSound(121);
+      StartSound(GEMS_AUDIO_SFX_COLLIDE);
       break;
     case 3:
       shakeState++;
       xShake = -4;
-      StartSound(121);
+      StartSound(GEMS_AUDIO_SFX_COLLIDE);
       break;
     case 4:
       shakeState++;
@@ -116,15 +116,15 @@ register short i;
 register OSDMessage *m;
   for(i = 0; i < 3; i++){
     m = &osdMessages[i];
-    if(!m->mode){
-      m->mode = 4;
-      m->unk04 = 3;
-      m->unk08 = 0;
-      m->unk0c = 0;
+    if(!m->colourPreset){
+      m->colourPreset = OSD_MSG_COLOUR_FLAT_YELLOW;
+      m->colourAnim = OSD_MSG_COLOUR_ANIM_STATIC_PERSISTENT;
+      m->enterAnim = OSD_ENTER_ANIM_NONE;
+      m->displayTime = 0;
       m->unk44 = 0;
       m->unk46 = 0;
       m->unk42 = 0;
-      m->unk0e = 0;
+      m->exitAnim = OSD_EXIT_ANIM_NONE;
       MakeScoreString(m->text);
       m->unk3a = 0;
       m->length = strlen(m->text);

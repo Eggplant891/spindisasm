@@ -1,5 +1,7 @@
 /* Spinball main-game OSD file ($DE774-$E1955), written function by function. */
 
+#include "ENUMS.H"
+
 extern char *strcpy(char *, const char *);
 extern char glyphWidth[128];          /* $C1430 */
 extern short osdWidth;
@@ -15,11 +17,11 @@ typedef struct {
 } PlayerData;                           /* $4C bytes */
 
 typedef struct {
-    long            mode;               /* +$00 */
-    long            colour;             /* +$04 */
-    long            anim;               /* +$08 */
-    short           unk0c;              /* +$0C */
-    long            unk0e;              /* +$0E */
+    long            colourPreset;       /* +$00 OSD_MSG_COLOUR_PRESET; 0 = slot free */
+    long            colourAnim;         /* +$04 OSD_MSG_COLOUR_ANIM */
+    long            enterAnim;          /* +$08 OSD_ENTER_ANIM */
+    short           displayTime;        /* +$0C */
+    long            exitAnim;           /* +$0E OSD_EXIT_ANIM */
     char            text[40];           /* +$12 */
     long            unk3a;              /* +$3A */
     short           length;             /* +$3E */
@@ -145,50 +147,50 @@ register short i;
   osdInProgress = 0;
   osdCurrentMsg = 0;
   for(i = 0; i < 3; i++)
-    osdMessages[i].mode = 0;
+    osdMessages[i].colourPreset = 0;
 }
 
-int OSD_QueueMessage(register long mode, long colour, long anim, short unk0c, register long unk0e, register char *text){
+int OSD_QueueMessage(register long colourPreset, long colourAnim, long enterAnim, short displayTime, register long exitAnim, register char *text){
 register short slot, tries, mayReplace, busy;
 register OSDMessage *m;
-  mayReplace = mode != 4 && mode != 3;
+  mayReplace = colourPreset != OSD_MSG_COLOUR_FLAT_YELLOW && colourPreset != OSD_MSG_COLOUR_FLAT_CYAN;
   slot = osdCurrentMsg;
   for(tries = 0; tries < 3; tries++){
     m = &osdMessages[slot];
-    busy = m->mode != 4 && m->mode != 3 && m->mode;
-    if(!m->mode || m->colour == 3 || (mayReplace && !busy)){
-      m->mode = mode;
-      m->colour = colour;
-      m->anim = anim;
-      m->unk0c = unk0c;
-      m->unk0e = unk0e;
+    busy = m->colourPreset != OSD_MSG_COLOUR_FLAT_YELLOW && m->colourPreset != OSD_MSG_COLOUR_FLAT_CYAN && m->colourPreset;
+    if(!m->colourPreset || m->colourAnim == OSD_MSG_COLOUR_ANIM_STATIC_PERSISTENT || (mayReplace && !busy)){
+      m->colourPreset = colourPreset;
+      m->colourAnim = colourAnim;
+      m->enterAnim = enterAnim;
+      m->displayTime = displayTime;
+      m->exitAnim = exitAnim;
       strcpy(m->text, text);
       m->unk3a = 0;
       m->length = TextWidth(text);
       m->x = (osdWidth - m->length) >> 1;
       if(m->length > osdWidth){
-        m->anim = 1;
-        m->unk0c = 0;
-        m->unk0e = 1;
+        m->enterAnim = OSD_ENTER_ANIM_SCROLL_FROM_RIGHT;
+        m->displayTime = 0;
+        m->exitAnim = OSD_EXIT_ANIM_SCROLL_TO_LEFT;
       }
-      switch(m->anim){
-        case 0:
+      switch(m->enterAnim){
+        case OSD_ENTER_ANIM_NONE:
           break;
-        case 2:
+        case OSD_ENTER_ANIM_SCROLL_FROM_LEFT:
           m->unk44 = -m->length;
           break;
-        case 1:
+        case OSD_ENTER_ANIM_SCROLL_FROM_RIGHT:
           m->unk44 = osdWidth;
           break;
-        case 3:
+        case OSD_ENTER_ANIM_SPLIT_TEXT:
           m->unk44 = -((m->length + 1) >> 1);
           break;
-        case 5:
-        case 6:
+        case OSD_ENTER_ANIM_SWIPE_FROM_LEFT:
+        case OSD_ENTER_ANIM_FOLDING_LETTERS:
           m->unk44 = -1;
           m->unk42 = -1;
           break;
-        case 4:
+        case OSD_ENTER_ANIM_NONE_PERSISTENT:
         default:
           m->unk44 = 0;
           m->unk46 = 0;
@@ -196,11 +198,11 @@ register OSDMessage *m;
           break;
       }
       if(!osdInProgress || slot == osdCurrentMsg){
-        if(m->colour != 1 && m->anim != 4){
-          paletteRAM[44] = msgColour0[m->mode];
-          paletteRAM[45] = msgColour1[m->mode];
-          paletteRAM[46] = msgColour2[m->mode];
-          paletteRAM[47] = msgColour3[m->mode];
+        if(m->colourAnim != OSD_MSG_COLOUR_ANIM_FLASHING && m->enterAnim != OSD_ENTER_ANIM_NONE_PERSISTENT){
+          paletteRAM[44] = msgColour0[m->colourPreset];
+          paletteRAM[45] = msgColour1[m->colourPreset];
+          paletteRAM[46] = msgColour2[m->colourPreset];
+          paletteRAM[47] = msgColour3[m->colourPreset];
         }
         osdCurrentMsg = slot;
         osdInProgress = 1;
@@ -215,20 +217,20 @@ register OSDMessage *m;
   return 0;
 }
 
-void OSD_QueuePlayerStatus(register long anim){
+void OSD_QueuePlayerStatus(register long enterAnim){
 register short i;
 register OSDMessage *m;
   for(i = 0; i < 3; i++){
     m = &osdMessages[i];
-    if(!m->mode){
-      m->mode = 4;
-      m->colour = 3;
-      m->anim = anim;
-      m->unk0c = 0;
+    if(!m->colourPreset){
+      m->colourPreset = OSD_MSG_COLOUR_FLAT_YELLOW;
+      m->colourAnim = OSD_MSG_COLOUR_ANIM_STATIC_PERSISTENT;
+      m->enterAnim = enterAnim;
+      m->displayTime = 0;
       m->unk44 = 0;
       m->unk46 = 0;
       m->unk42 = 0;
-      m->unk0e = 0;
+      m->exitAnim = OSD_EXIT_ANIM_NONE;
       OSD_FormatPlayerStatus(m->text);
       m->unk3a = 0;
       m->length = TextWidth(m->text);
@@ -250,12 +252,12 @@ register OSDMessage *m;
   for(i = 0; i < 3; i++){
     if(++osdCurrentMsg >= 3) osdCurrentMsg = 0;
     m = &osdMessages[osdCurrentMsg];
-    if(m->mode){
-      if(m->colour != 1 && m->anim != 4){
-        paletteRAM[44] = msgColour0[m->mode];
-        paletteRAM[45] = msgColour1[m->mode];
-        paletteRAM[46] = msgColour2[m->mode];
-        paletteRAM[47] = msgColour3[m->mode];
+    if(m->colourPreset){
+      if(m->colourAnim != OSD_MSG_COLOUR_ANIM_FLASHING && m->enterAnim != OSD_ENTER_ANIM_NONE_PERSISTENT){
+        paletteRAM[44] = msgColour0[m->colourPreset];
+        paletteRAM[45] = msgColour1[m->colourPreset];
+        paletteRAM[46] = msgColour2[m->colourPreset];
+        paletteRAM[47] = msgColour3[m->colourPreset];
       }
       animTimer = 0;
       colourTimer = 0;
@@ -266,8 +268,8 @@ register OSDMessage *m;
     QueueScoreMessage();
     return 1;
   }
-  if(gameState == 2 || gameState == 4){
-    OSD_QueuePlayerStatus(4);
+  if(gameState == NORMAL_LEVEL_RUNNING || gameState == BOSS_ROOM_EXPLODING){
+    OSD_QueuePlayerStatus(OSD_ENTER_ANIM_NONE_PERSISTENT);
     return 1;
   }
   osdInProgress = 0;
@@ -291,7 +293,7 @@ long start;
   x = col;
   dst = &osdTileBuf[x];
   s = m->text;
-  if((!m->unk3a && m->anim == 3) || (m->unk3a == 2 && m->unk0e == 3)){
+  if((!m->unk3a && m->enterAnim == OSD_ENTER_ANIM_SPLIT_TEXT) || (m->unk3a == 2 && m->exitAnim == OSD_EXIT_ANIM_SPLIT_TEXT)){
     half = m->length >> 1;
     start = width - col - half;
     while(c = *s++){
@@ -332,7 +334,7 @@ long start;
       }
     }
   }
-  else if(!m->unk3a && m->anim == 5){
+  else if(!m->unk3a && m->enterAnim == OSD_ENTER_ANIM_SWIPE_FROM_LEFT){
     n = 0;
     while(c = *s++){
       register short k;
@@ -373,7 +375,7 @@ long start;
       n++;
     }
   }
-  else if(!m->unk3a && m->anim == 6){
+  else if(!m->unk3a && m->enterAnim == OSD_ENTER_ANIM_FOLDING_LETTERS){
     animTimer = 4;
     while(c = *s++){
       g = &glyphData[glyphTiles[c]];
@@ -453,51 +455,51 @@ short *c0, *c1;
     m = &osdMessages[osdCurrentMsg];
     switch(m->unk3a){
       case 0:
-        switch(m->anim){
-          case 0:
+        switch(m->enterAnim){
+          case OSD_ENTER_ANIM_NONE:
             pos = m->x;
             m->unk3a = 1;
             break;
-          case 4:
+          case OSD_ENTER_ANIM_NONE_PERSISTENT:
             pos = m->x;
             break;
-          case 2:
-          case 3:
-            if(!m->unk0c){
+          case OSD_ENTER_ANIM_SCROLL_FROM_LEFT:
+          case OSD_ENTER_ANIM_SPLIT_TEXT:
+            if(!m->displayTime){
               pos = m->unk44++;
-              if(pos == m->x) m->unk3a = !m->unk0c ? 2 : 1;
+              if(pos == m->x) m->unk3a = !m->displayTime ? 2 : 1;
             }
             else{
               m->unk44 += 2;
               pos = m->unk44 & 0xFFFE;
-              if(pos == (m->x & 0xFFFE)) m->unk3a = !m->unk0c ? 2 : 1;
+              if(pos == (m->x & 0xFFFE)) m->unk3a = !m->displayTime ? 2 : 1;
             }
             break;
-          case 1:
-            if(!m->unk0c){
+          case OSD_ENTER_ANIM_SCROLL_FROM_RIGHT:
+            if(!m->displayTime){
               pos = m->unk44--;
-              if(pos == m->x) m->unk3a = !m->unk0c ? 2 : 1;
+              if(pos == m->x) m->unk3a = !m->displayTime ? 2 : 1;
             }
             else{
               m->unk44 -= 2;
               pos = m->unk44 & 0xFFFE;
-              if(pos == (m->x & 0xFFFE)) m->unk3a = !m->unk0c ? 2 : 1;
+              if(pos == (m->x & 0xFFFE)) m->unk3a = !m->displayTime ? 2 : 1;
             }
             break;
-          case 5:
+          case OSD_ENTER_ANIM_SWIPE_FROM_LEFT:
             pos = m->x;
             m->unk44++;
             if(m->unk44 >= 3){
               m->unk42++;
-              if(m->unk42 == m->length) m->unk3a = !m->unk0c ? 2 : 1;
+              if(m->unk42 == m->length) m->unk3a = !m->displayTime ? 2 : 1;
               m->unk44 = 0;
             }
             break;
-          case 6:
+          case OSD_ENTER_ANIM_FOLDING_LETTERS:
             pos = m->x;
             m->unk44++;
             if(m->unk44 >= 3){
-              m->unk3a = !m->unk0c ? 2 : 1;
+              m->unk3a = !m->displayTime ? 2 : 1;
               m->unk44 = 2;
             }
             break;
@@ -505,7 +507,7 @@ short *c0, *c1;
         OSD_ProcessAnimationForMsg(m, pos);
         break;
       case 1:
-        if(m->colour == 3){
+        if(m->colourAnim == OSD_MSG_COLOUR_ANIM_STATIC_PERSISTENT){
           if(osdFirstLineMode){
             if(lastScore == bonusScore) break;
             MakeScoreString(m->text);
@@ -520,39 +522,39 @@ short *c0, *c1;
           }
         }
         else{
-          if(--m->unk0c > 0) break;
+          if(--m->displayTime > 0) break;
           m->unk3a = 2;
           m->unk44 = m->x;
           colourTimer = 0;
           m->unk46 = 0;
           OSD_ProcessAnimationForMsg(m, m->x);
-          m->unk0c = 1;
+          m->displayTime = 1;
         }
         break;
       case 2:
-        switch(m->unk0e){
-          case 0:
+        switch(m->exitAnim){
+          case OSD_EXIT_ANIM_NONE:
             pos = osdWidth;
-            m->mode = 0;
+            m->colourPreset = 0;
             break;
-          case 2:
-            if(!m->unk0c) pos = m->unk44++;
+          case OSD_EXIT_ANIM_SCROLL_TO_RIGHT:
+            if(!m->displayTime) pos = m->unk44++;
             else{
               m->unk44 += 2;
               pos = m->unk44;
             }
-            if(pos > osdWidth) m->mode = 0;
+            if(pos > osdWidth) m->colourPreset = 0;
             break;
-          case 1:
-          case 3:
-            if(!m->unk0c) pos = m->unk44--;
+          case OSD_EXIT_ANIM_SCROLL_TO_LEFT:
+          case OSD_EXIT_ANIM_SPLIT_TEXT:
+            if(!m->displayTime) pos = m->unk44--;
             else{
               m->unk44 -= 2;
               pos = m->unk44;
             }
-            if(pos < -m->length) m->mode = 0;
+            if(pos < -m->length) m->colourPreset = 0;
             break;
-          case 5:
+          case OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE:
             pos = m->x;
             if(m->unk46 > 4){
               i = 0;
@@ -561,7 +563,7 @@ short *c0, *c1;
                 m->text[i] = *p++;
                 i++;
               }
-              if(!i) m->mode = 0;
+              if(!i) m->colourPreset = 0;
               else{
                 m->text[i - 1] = 0;
                 if(i == 1) m->text[1] = 0;
@@ -569,12 +571,12 @@ short *c0, *c1;
               pos += (m->length - TextWidth(m->text)) >> 1;
             }
             break;
-          case 4:
-          case 6:
+          case OSD_EXIT_ANIM_SWIPE_UP:
+          case OSD_EXIT_ANIM_FLASH_TEXT_OUT:
             pos = m->x;
             break;
         }
-        if(!m->mode){
+        if(!m->colourPreset){
           if(RunOSDUpdate()) goto done;
         }
         else OSD_ProcessAnimationForMsg(m, pos);
@@ -585,11 +587,11 @@ short *c0, *c1;
   colourTimer = 1;
   m = &osdMessages[osdCurrentMsg];
   pal = &paletteRAM[32];
-  c0 = &msgColour0[m->mode];
-  c1 = &msgColour1[m->mode];
-  c2 = &msgColour2[m->mode];
-  c3 = &msgColour3[m->mode];
-  if(!m->unk3a && m->anim == 4){
+  c0 = &msgColour0[m->colourPreset];
+  c1 = &msgColour1[m->colourPreset];
+  c2 = &msgColour2[m->colourPreset];
+  c3 = &msgColour3[m->colourPreset];
+  if(!m->unk3a && m->enterAnim == OSD_ENTER_ANIM_NONE_PERSISTENT){
     switch(++m->unk46){
       default:
       case 5:
@@ -605,11 +607,11 @@ short *c0, *c1;
     }
     colourTimer = 3;
   }
-  else if(m->unk3a == 2 && m->unk0e == 4){
+  else if(m->unk3a == 2 && m->exitAnim == OSD_EXIT_ANIM_SWIPE_UP){
     switch(++m->unk46){
       default:
       case 5:
-        m->mode = 0;
+        m->colourPreset = 0;
       case 4:
         pal[12] = pal[2];
       case 3:
@@ -621,7 +623,7 @@ short *c0, *c1;
     }
     colourTimer = 3;
   }
-  else if(m->unk3a == 2 && m->unk0e == 5){
+  else if(m->unk3a == 2 && m->exitAnim == OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE){
     switch(++m->unk46){
       case 2:
       default:
@@ -632,11 +634,11 @@ short *c0, *c1;
     pal[15] = pal[2];
     colourTimer = 4;
   }
-  else if(m->unk3a == 2 && m->unk0e == 6){
+  else if(m->unk3a == 2 && m->exitAnim == OSD_EXIT_ANIM_FLASH_TEXT_OUT){
     switch(++m->unk46){
       default:
       case 7:
-        m->mode = 0;
+        m->colourPreset = 0;
       case 1:
       case 3:
       case 5:
@@ -657,16 +659,16 @@ short *c0, *c1;
     colourTimer = 4;
   }
   else{
-    switch(m->colour){
+    switch(m->colourAnim){
       case 0:
-      case 3:
-      case 4:
+      case OSD_MSG_COLOUR_ANIM_STATIC_PERSISTENT:
+      case OSD_MSG_COLOUR_ANIM_STATIC_TIMED:
         pal[12] = *c0;
         pal[13] = *c1;
         pal[14] = *c2;
         pal[15] = *c3;
         break;
-      case 1:
+      case OSD_MSG_COLOUR_ANIM_FLASHING:
         if(m->unk46++ & 4){
           pal[12] = pal[2];
           pal[13] = pal[2];
@@ -680,7 +682,7 @@ short *c0, *c1;
           pal[15] = *c3;
         }
         break;
-      case 2:
+      case OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING:
         i = pal[12];
         pal[12] = pal[13];
         pal[13] = pal[14];
@@ -690,7 +692,7 @@ short *c0, *c1;
         break;
     }
   }
-  if(!m->mode) RunOSDUpdate();
+  if(!m->colourPreset) RunOSDUpdate();
 done:
   levelLoadFlags |= 8;
 }
@@ -994,953 +996,953 @@ void Level_TriggerOSDMessage(register short id){
 
   newMessage = id == prevMessageId ? 0 : 1;
   score = 0;
-  if(id >= 100){
+  if(id >= OSD_MSG_EMERALD_POWER){
     switch(id){
-    case 100:
-      QueueMessage(5, 2, 5, 60, 3, aEmeraldPower);
-      QueueMessage(7, 2, 4, 60, 6, a500000);
+    case OSD_MSG_EMERALD_POWER:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 60, OSD_EXIT_ANIM_SPLIT_TEXT, aEmeraldPower);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE_PERSISTENT, 60, OSD_EXIT_ANIM_FLASH_TEXT_OUT, a500000);
       score = 500000;
-      GEMS_PlayJingle(14);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_EMERALD_COLLECTED);
       break;
-    case 101:
-      QueueMessage(5, 2, 5, 60, 3, aAllEmeraldsCol);
-      QueueMessage(7, 2, 4, 60, 6, aTheBossRoomIsO);
+    case OSD_MSG_ALL_EMERALDS_COLLECTED:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 60, OSD_EXIT_ANIM_SPLIT_TEXT, aAllEmeraldsCol);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE_PERSISTENT, 60, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aTheBossRoomIsO);
       score = 1000000;
-      GEMS_PlayJingle(23);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_EXTRA_BALL);
       break;
-    case 102:
+    case OSD_MSG_SORRY_YOU_NEED_MORE_EMERALDS:
       if(newMessage){
         n = numEmeralds[currentLevel] - players[currentPlayer].emeralds;
         sprintf(buf, aSorryYouNeedDM, n, n > 1 ? s_suffix_plural_2 : s_suffix_no_plural_2);
-        QueueMessage(6, 0, 1, 0, 1, buf);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, buf);
       }
-      if(currentLevel)
-        StartSound(69);
+      if(currentLevel != LEVEL_TOXIC_CAVES)
+        StartSound(GEMS_AUDIO_SFX_DEFEAT);
       break;
     }
   }else switch(currentLevel){
-  case 0: /* Messages_TC */
+  case LEVEL_TOXIC_CAVES:
     switch(id){
-    case 1:
+    case OSD_MSG_CORK_POPPING_UP:
       OSD_ClearMessageQueue();
-      QueueMessage(2, 0, 3, 30, 0, aCorkPoppingUp_);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 30, OSD_EXIT_ANIM_NONE, aCorkPoppingUp_);
       score = 25000;
-      StartSound(117);
+      StartSound(GEMS_AUDIO_SFX_SWITCH_HIT);
       break;
-    case 2:
+    case OSD_MSG_GO_SEWERS:
       if(newMessage){
-        QueueMessage(7, 2, 5, 60, 0, aGoSewers___);
+        QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 60, OSD_EXIT_ANIM_NONE, aGoSewers___);
       }
       score = 75000;
-      StartSound(92);
+      StartSound(GEMS_AUDIO_SFX_WAY_TO_GO_SONIC);
       break;
-    case 3:
+    case OSD_MSG_WASTING_TIME_Q:
       if(newMessage){
-        QueueMessage(2, 1, 0, 70, 0, aWastingTime_Q);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 70, OSD_EXIT_ANIM_NONE, aWastingTime_Q);
       }
       score = 50000;
-      StartSound(92);
+      StartSound(GEMS_AUDIO_SFX_WAY_TO_GO_SONIC);
       break;
-    case 4:
+    case OSD_MSG_GET_THE_EMERALD:
       OSD_ClearMessageQueue();
-      QueueMessage(7, 2, 3, 90, 4, aDrainingSlime);
-      QueueMessage(1, 1, 0, 60, 0, aGetTheEmerald);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SPLIT_TEXT, 90, OSD_EXIT_ANIM_SWIPE_UP, aDrainingSlime);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aGetTheEmerald);
       score = 500000;
-      GEMS_PlayJingle(21);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_UNLOCKED_JINGLE);
       break;
-    case 5:
-    case 19:
+    case OSD_MSG_SAFETY_LIDS_OPEN_FLOOR_1:
+    case OSD_MSG_SAFETY_LIDS_OPEN_FLOOR_2:
       if(newMessage){
-        QueueMessage(5, 2, 6, 50, 6, aSafetyLidsOpen);
+        QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_FOLDING_LETTERS, 50, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aSafetyLidsOpen);
       }
       score = 75000;
-      GEMS_PlayJingle(18);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
-    case 6:
-    case 20:
+    case OSD_MSG_SAFETY_LIDS_ALREADY_OPEN_FLOOR_1:
+    case OSD_MSG_SAFETY_LIDS_ALREADY_OPEN_FLOOR_2:
       if(newMessage){
-        QueueMessage(7, 1, 0, 70, 0, aWayToGoSonic);
+        QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 70, OSD_EXIT_ANIM_NONE, aWayToGoSonic);
       }
       score = 75000;
-      StartSound(92);
+      StartSound(GEMS_AUDIO_SFX_WAY_TO_GO_SONIC);
       break;
-    case 8:
-      QueueMessage(3, 0, 1, 0, 1, aLoopDeForce);
+    case OSD_MSG_LOOP_DE_FORCE:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aLoopDeForce);
       score = 25000;
-      StartSound(55);
+      StartSound(GEMS_AUDIO_SFX_SWITCH_OR_LOOP_DE_FORCE);
       break;
-    case 21:
+    case OSD_MSG_SEWER_WARP:
       if(newMessage){
-        QueueMessage(3, 0, 3, 70, 4, aSewerWarp___);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 70, OSD_EXIT_ANIM_SWIPE_UP, aSewerWarp___);
       }
       score = 75000;
-      StartSound(48);
+      StartSound(GEMS_AUDIO_SFX_TELEPORT_THE_MACHINE);
       break;
-    case 11:
+    case OSD_MSG_CLUCK_DESTROYED:
       if(newMessage){
-        QueueMessage(4, 0, 5, 40, 3, aExcellent);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 40, OSD_EXIT_ANIM_SPLIT_TEXT, aExcellent);
       }
       score = 50000;
       break;
-    case 13:
-    case 33:
+    case OSD_MSG_WATCH_OUT:
+    case OSD_MSG_WATCH_OUT_2:
       if(newMessage){
-        QueueMessage(2, 1, 0, 60, 0, aWatchOut);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aWatchOut);
       }
-      GEMS_PlayJingle(17);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_DANGER);
       break;
-    case 14:
+    case OSD_MSG_OOPS___:
       if(newMessage){
-        QueueMessage(3, 0, 3, 40, 4, aOoops___);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 40, OSD_EXIT_ANIM_SWIPE_UP, aOoops___);
       }
       score = 15000;
       break;
-    case 15:
+    case OSD_MSG_SEWER_TIME:
       if(newMessage){
-        QueueMessage(3, 0, 0, 10, 6, aSewerTime);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE, 10, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aSewerTime);
       }
       score = 25000;
-      StartSound(57);
+      StartSound(GEMS_AUDIO_SFX_THROUGH_CHUTE_UP);
       break;
-    case 16:
+    case OSD_MSG_HIT_THE_TARGETS:
       if(newMessage){
-        QueueMessage(2, 1, 0, 60, 0, aHitTheTargets);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aHitTheTargets);
       }
-      StartSound(62);
+      StartSound(GEMS_AUDIO_SFX_WORMS_APPEAR);
       break;
-    case 17:
+    case OSD_MSG_WORM_BAGGED:
       if(newMessage){
-        QueueMessage(1, 0, 2, 30, 2, aWormBagged);
-      }
-      score = 25000;
-      StartSound(106);
-      break;
-    case 18:
-    case 34:
-      if(newMessage){
-        QueueMessage(3, 0, 3, 30, 4, aTargetDown);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, 0, OSD_ENTER_ANIM_SCROLL_FROM_LEFT, 30, OSD_EXIT_ANIM_SCROLL_TO_RIGHT, aWormBagged);
       }
       score = 25000;
+      StartSound(GEMS_AUDIO_SFX_BIG_OBJECT_DESTROYED);
       break;
-    case 23:
+    case OSD_MSG_TARGET_DOWN:
+    case OSD_MSG_TARGET_DOWN_2:
       if(newMessage){
-        QueueMessage(1, 1, 0, 70, 0, aBridgeIsUp);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 30, OSD_EXIT_ANIM_SWIPE_UP, aTargetDown);
       }
       score = 25000;
       break;
-    case 24:
-      QueueMessage(6, 2, 5, 40, 3, aSwitchLoopBonu);
-      GEMS_PlayJingle(18);
+    case OSD_MSG_BRIDGE_IS_UP:
+      if(newMessage){
+        QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 70, OSD_EXIT_ANIM_NONE, aBridgeIsUp);
+      }
+      score = 25000;
       break;
-    case 26:
-      QueueMessage(5, 0, 0, 10, 6, aEntranceClear);
+    case OSD_MSG_SWITCH_LOOP_BONUS:
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 40, OSD_EXIT_ANIM_SPLIT_TEXT, aSwitchLoopBonu);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
+      break;
+    case OSD_MSG_ENTRANCE_CLEAR:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, 0, OSD_ENTER_ANIM_NONE, 10, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aEntranceClear);
       score = 100000;
       break;
-    case 27:
+    case OSD_MSG_WORM_LOOP:
       if(newMessage){
-        QueueMessage(6, 2, 5, 60, 4, aWormLoop);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 60, OSD_EXIT_ANIM_SWIPE_UP, aWormLoop);
       }
       score = 50000;
       break;
-    case 28:
+    case OSD_MSG_BARREL_BUSTIN:
       if(newMessage){
-        QueueMessage(7, 0, 3, 10, 6, aBarrelBustin);
+        QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 10, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aBarrelBustin);
       }
       score = 15000;
-      StartSound(106);
+      StartSound(GEMS_AUDIO_SFX_BIG_OBJECT_DESTROYED);
       break;
-    case 29:
-      QueueMessage(5, 2, 6, 70, 5, aCleanupComplet);
+    case OSD_MSG_BARREL_BUSTIN_COMPLETED:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_FOLDING_LETTERS, 70, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, aCleanupComplet);
       score = 100000;
-      GEMS_PlayJingle(21);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_UNLOCKED_JINGLE);
       break;
-    case 30:
+    case OSD_MSG_HOW_ABOUT_A_RIDE_Q:
       if(newMessage){
-        QueueMessage(1, 0, 5, 70, 5, aHowAboutARide_Q);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, 0, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 70, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, aHowAboutARide_Q);
       }
       /* (then-path ended the case) */
       break;
     case 31:
       if(newMessage){
-        QueueMessage(3, 0, 3, 70, 4, aWrongMove___);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 70, OSD_EXIT_ANIM_SWIPE_UP, aWrongMove___);
       }
       score = 15000;
-      StartSound(48);
+      StartSound(GEMS_AUDIO_SFX_TELEPORT_THE_MACHINE);
       break;
-    case 32:
+    case OSD_MSG_CLUCK_ALERT:
       if(newMessage){
-        QueueMessage(2, 0, 0, 10, 6, aCluckAlert);
-        GEMS_StopSong(119);
-        StartSound(119);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_NONE, 10, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aCluckAlert);
+        GEMS_StopSong(GEMS_AUDIO_SFX_CLUCK_FERRON_ALERT);
+        StartSound(GEMS_AUDIO_SFX_CLUCK_FERRON_ALERT);
       }
       /* (then-path ended the case) */
       break;
-    case 35:
+    case OSD_MSG_SCORPIUS_ROCK_ATTACK:
       if(newMessage){
-        QueueMessage(6, 0, 0, 10, 6, aRockNRoll);
-        StartSound(73);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE, 10, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aRockNRoll);
+        StartSound(GEMS_AUDIO_SFX_PINBALL_FORTRESS_RUMBLE_LOOP);
       }
       /* (then-path ended the case) */
       break;
-    case 37:
+    case OSD_MSG_SCORPIUS_POST_ROCK_ATTACK:
       if(newMessage){
-        QueueMessage(6, 0, 2, 50, 1, aRadicalDamage);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SCROLL_FROM_LEFT, 50, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aRadicalDamage);
       }
       score = 200000;
-      StartSound(106);
+      StartSound(GEMS_AUDIO_SFX_BIG_OBJECT_DESTROYED);
       break;
-    case 40:
+    case OSD_MSG_FALL_DOWN_FROM_SCORPIUS:
       if(newMessage){
-        QueueMessage(3, 0, 4, 30, 3, aGoingAnywhere_Q);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 30, OSD_EXIT_ANIM_SPLIT_TEXT, aGoingAnywhere_Q);
       }
-      StartSound(64);
+      StartSound(GEMS_AUDIO_SFX_PISTON_CHUTE_DESCEND);
       break;
-    case 41:
+    case OSD_MSG_SCORPIUS_FALLING_FROM_BOSS_ROOM:
       if(newMessage){
-        QueueMessage(6, 2, 1, 0, 1, aAaaaaAaaAaAAA_);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aAaaaaAaaAaAAA_);
       }
-      StartSound(51);
+      StartSound(GEMS_AUDIO_SFX_FALLING_WHISTLE);
       break;
-    case 42:
+    case OSD_MSG_MINECART_MOVE_IT_PROMPT:
       if(newMessage){
-        QueueMessage(4, 0, 6, 10, 4, aMoveIt);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_FOLDING_LETTERS, 10, OSD_EXIT_ANIM_SWIPE_UP, aMoveIt);
       }
       score = 15000;
-      GEMS_PlayJingle(13);
+      GEMS_PlayJingle(GEMS_AUDIO_EMPTY_OD);
       break;
-    case 43:
+    case OSD_MSG_MINECART_BEGIN_MOVING:
       if(newMessage){
-        QueueMessage(2, 0, 3, 40, 6, aHangOnSonic);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 40, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aHangOnSonic);
       }
       /* (then-path ended the case) */
       break;
-    case 44:
-      QueueMessage(5, 0, 0, 10, 6, aDetour100000);
+    case OSD_MSG_MINECART_LOOPING_BONUS:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, 0, OSD_ENTER_ANIM_NONE, 10, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aDetour100000);
       score = 100000;
       break;
-    case 45:
+    case OSD_MSG_MINECART_FLIPPER_WHACKING_CART_1:
       if(newMessage){
-        QueueMessage(4, 0, 0, 10, 6, aRoughRide_Q);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_NONE, 10, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aRoughRide_Q);
       }
-      StartSound(53);
+      StartSound(GEMS_AUDIO_SFX_HEAVY_METAL_COLLIDE);
       break;
-    case 46:
+    case OSD_MSG_MINECART_FLIPPER_WHACKING_CART_2:
       if(newMessage){
-        QueueMessage(6, 2, 3, 50, 5, aHeyCutItOut);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SPLIT_TEXT, 50, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, aHeyCutItOut);
       }
-      StartSound(115);
+      StartSound(GEMS_AUDIO_SFX_SLOWDOWN_SKID);
       break;
-    case 48:
+    case OSD_MSG_REXXON_JUMP_UP:
       if(newMessage){
-        QueueMessage(2, 1, 0, 50, 0, aJumpUp___);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 50, OSD_EXIT_ANIM_NONE, aJumpUp___);
       }
-      GEMS_PlayJingle(17);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_DANGER);
       break;
-    case 49:
+    case OSD_MSG_REXXON_THE_BUTTONS_iii:
       if(newMessage){
-        QueueMessage(6, 0, 3, 10, 6, aTheButtons);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 10, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aTheButtons);
       }
-      GEMS_PlayJingle(17);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_DANGER);
       break;
-    case 50:
+    case OSD_MSG_REXXON_GREAT_ESCAPE:
       if(newMessage){
-        QueueMessage(1, 0, 5, 40, 4, aGreatEscape);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, 0, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 40, OSD_EXIT_ANIM_SWIPE_UP, aGreatEscape);
       }
       score = 15000;
-      GEMS_PlayJingle(23);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_EXTRA_BALL);
       break;
-    case 51:
+    case OSD_MSG_MUD_LAUNCHER_ACTIVATE:
       if(newMessage){
-        QueueMessage(7, 0, 4, 30, 3, aLaunchingUp);
+        QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 30, OSD_EXIT_ANIM_SPLIT_TEXT, aLaunchingUp);
       }
       /* (then-path ended the case) */
       break;
-    case 52:
+    case OSD_MSG_SCORPIUS_DAMAGING_BODY_AARGH:
       if(newMessage){
-        QueueMessage(4, 1, 0, 40, 0, aArghhH);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 40, OSD_EXIT_ANIM_NONE, aArghhH);
       }
       score = 15000;
-      StartSound(56);
+      StartSound(GEMS_AUDIO_SFX_SLINGSHOT_BUMPER_HIT);
       break;
-    case 53:
+    case OSD_MSG_SCORPIUS_DAMAGING_TAIL_KEEP_IT_UP:
       if(newMessage){
-        QueueMessage(3, 1, 0, 40, 0, aKeepItUp);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 40, OSD_EXIT_ANIM_NONE, aKeepItUp);
       }
       score = 15000;
-      StartSound(43);
+      StartSound(GEMS_AUDIO_SFX_BOSS_TAKEN_DAMAGE);
       break;
-    case 54:
+    case OSD_MSG_AWARD_SCORE_QUESTION:
       score = 5000;
       break;
-    case 62:
-      QueueMessage(5, 2, 5, 40, 0, aBonus200000);
+    case OSD_MSG_LOOP_DE_FORCE_BONUS:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 40, OSD_EXIT_ANIM_NONE, aBonus200000);
       score = 200000;
-      GEMS_PlayJingle(18);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
-    case 63:
-      QueueMessage(3, 0, 3, 40, 4, aMovingUp___);
+    case OSD_MSG_USING_SHORTCUT_MUD_LAUNCHER:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 40, OSD_EXIT_ANIM_SWIPE_UP, aMovingUp___);
       score = 75000;
-      StartSound(48);
+      StartSound(GEMS_AUDIO_SFX_TELEPORT_THE_MACHINE);
       break;
-    case 64:
-      QueueMessage(2, 0, 1, 0, 1, aOops___Oops___);
-      StartSound(48);
+    case OSD_MSG_SCORPIUS_JUMPED_INTO_TRAP_SEWER_WARP:
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aOops___Oops___);
+      StartSound(GEMS_AUDIO_SFX_TELEPORT_THE_MACHINE);
       break;
-    case 65:
-      QueueMessage(6, 1, 0, 30, 0, aQuickJumpInsid);
+    case OSD_MSG_SCORPIUS_QUICK_JUMP_INSIDE:
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 30, OSD_EXIT_ANIM_NONE, aQuickJumpInsid);
       break;
-    case 66:
-      QueueMessage(5, 2, 1, 0, 1, aRaisingRailBri);
-      QueueMessage(7, 0, 0, 30, 6, aGoForTheCart);
+    case OSD_MSG_RAISING_RAIL_BRIDGE:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aRaisingRailBri);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, 0, OSD_ENTER_ANIM_NONE, 30, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aGoForTheCart);
       score = 200000;
-      GEMS_PlayJingle(18);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
-    case 67:
-      QueueMessage(6, 0, 3, 40, 6, aPullSwitchFirs);
+    case OSD_MSG_MINECART_FORGOT_TO_RAISE_BRIDGE:
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 40, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aPullSwitchFirs);
       break;
-    case 68:
-      QueueMessage(5, 2, 4, 60, 4, aTailDestroyed);
-      QueueMessage(7, 1, 0, 60, 0, aFinishScorpius);
+    case OSD_MSG_SCORPIUS_TAIL_DESTROYED:
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE_PERSISTENT, 60, OSD_EXIT_ANIM_SWIPE_UP, aTailDestroyed);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aFinishScorpius);
       score = 100000;
-      StartSound(107);
+      StartSound(GEMS_AUDIO_SFX_ERUPTION_BONUS);
       break;
-    case 69:
+    case OSD_MSG_SCORPIUS_ENTER_BOSS_ROOM:
       if(newMessage){
-        QueueMessage(6, 0, 0, 1, 6, aDestroyScorpiu);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE, 1, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aDestroyScorpiu);
       }
       /* (then-path ended the case) */
       break;
     }
     break;
-  case 1: /* Messages_LP */
+  case LEVEL_LAVA_POWERHOUSE:
     switch(id){
     case 1:
       if(newMessage){
-        QueueMessage(3, 0, 4, 40, 6, aGotcha);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 40, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aGotcha);
       }
       score = 50000;
       break;
     case 2:
-      QueueMessage(7, 0, 3, 90, 4, aTeleporting___);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 90, OSD_EXIT_ANIM_SWIPE_UP, aTeleporting___);
       score = 75000;
       break;
     case 3:
-      QueueMessage(5, 2, 6, 60, 6, aClosingDrainPl);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_FOLDING_LETTERS, 60, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aClosingDrainPl);
       score = 100000;
-      GEMS_PlayJingle(18);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
     case 4:
       if(newMessage){
-        QueueMessage(7, 1, 0, 90, 0, aPlugsAreClosed);
+        QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 90, OSD_EXIT_ANIM_NONE, aPlugsAreClosed);
       }
       score = 75000;
-      StartSound(92);
+      StartSound(GEMS_AUDIO_SFX_WAY_TO_GO_SONIC);
       break;
     case 5:
       if(newMessage){
-        QueueMessage(2, 1, 0, 90, 0, aFerronAlarm);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 90, OSD_EXIT_ANIM_NONE, aFerronAlarm);
       }
       score = 5000;
-      StartSound(119);
+      StartSound(GEMS_AUDIO_SFX_CLUCK_FERRON_ALERT);
       break;
     case 6:
     case 34:
       sprintf(buf, aDxMultiplier, (id == 6 ? tcMultiplier : lpMultiplier));
-      QueueMessage(5, 2, 4, 60, 5, buf);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE_PERSISTENT, 60, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, buf);
       score = 50000;
-      GEMS_PlayJingle(18);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
     case 7:
       if(newMessage){
-        QueueMessage(3, 0, 2, 40, 6, aLuckyAgain_Q);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_SCROLL_FROM_LEFT, 40, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aLuckyAgain_Q);
       }
       score = 15000;
-      StartSound(57);
+      StartSound(GEMS_AUDIO_SFX_THROUGH_CHUTE_UP);
       break;
     case 8:
       if(newMessage){
-        QueueMessage(4, 0, 5, 60, 1, aBogusMan___);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 60, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aBogusMan___);
       }
       /* (then-path ended the case) */
       break;
     case 9:
-      QueueMessage(5, 2, 0, 40, 3, aPressureBonus);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE, 40, OSD_EXIT_ANIM_SPLIT_TEXT, aPressureBonus);
       break;
     case 10:
-      QueueMessage(5, 2, 1, 0, 1, aCoolingDownBon);
-      GEMS_PlayJingle(21);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aCoolingDownBon);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_UNLOCKED_JINGLE);
       break;
     case 11:
       if(newMessage){
-        QueueMessage(6, 2, 5, 60, 4, aSteamArena);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 60, OSD_EXIT_ANIM_SWIPE_UP, aSteamArena);
       }
       score = 25000;
       break;
     case 12:
       if(newMessage){
-        QueueMessage(2, 1, 0, 140, 0, aClucksAreComin);
-        StartSound(119);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 140, OSD_EXIT_ANIM_NONE, aClucksAreComin);
+        StartSound(GEMS_AUDIO_SFX_CLUCK_FERRON_ALERT);
       }
       /* (then-path ended the case) */
       break;
     case 13:
-      QueueMessage(6, 0, 0, 1, 6, aBustingDoor___);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE, 1, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aBustingDoor___);
       score = 15000;
       break;
     case 14:
       if(newMessage){
-        QueueMessage(3, 0, 4, 60, 2, aGoingDown_Q);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 60, OSD_EXIT_ANIM_SCROLL_TO_RIGHT, aGoingDown_Q);
       }
       score = 5000;
       break;
     case 16:
       if(newMessage){
-        QueueMessage(7, 2, 1, 0, 1, aDestroyTheEvil);
+        QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aDestroyTheEvil);
       }
       /* (then-path ended the case) */
       break;
     case 18:
       if(newMessage){
-        QueueMessage(3, 0, 4, 60, 3, aGettingScared_Q);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 60, OSD_EXIT_ANIM_SPLIT_TEXT, aGettingScared_Q);
       }
       score = 15000;
-      StartSound(64);
+      StartSound(GEMS_AUDIO_SFX_PISTON_CHUTE_DESCEND);
       break;
     case 19:
       if(newMessage){
-        QueueMessage(3, 0, 4, 120, 3, aGoingDown_Q_0);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 120, OSD_EXIT_ANIM_SPLIT_TEXT, aGoingDown_Q_0);
       }
       score = 5000;
-      StartSound(64);
+      StartSound(GEMS_AUDIO_SFX_PISTON_CHUTE_DESCEND);
       break;
     case 20:
-      QueueMessage(4, 0, 4, 90, 5, aOhNoooOO___);
-      StartSound(95);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 90, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, aOhNoooOO___);
+      StartSound(GEMS_AUDIO_SFX_OH_NOOOOOOO);
       break;
     case 21:
       if(newMessage){
-        QueueMessage(3, 0, 4, 40, 3, aGotHim);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 40, OSD_EXIT_ANIM_SPLIT_TEXT, aGotHim);
       }
       /* (then-path ended the case) */
       break;
     case 22:
       if(newMessage){
-        QueueMessage(4, 0, 0, 40, 6, aRightOnSonic);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_NONE, 40, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aRightOnSonic);
       }
       score = 25000;
       break;
     case 23:
       if(newMessage){
-        QueueMessage(3, 0, 0, 40, 6, aTotalAction);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE, 40, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aTotalAction);
       }
       score = 15000;
       break;
     case 24:
       if(newMessage){
-        QueueMessage(1, 0, 1, 0, 1, aLightAllGatesF);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, 0, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aLightAllGatesF);
       }
       score = 50000;
-      StartSound(55);
+      StartSound(GEMS_AUDIO_SFX_SWITCH_OR_LOOP_DE_FORCE);
       break;
     case 25:
       if(newMessage){
-        QueueMessage(3, 1, 0, 90, 0, aCoolLoop);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 90, OSD_EXIT_ANIM_NONE, aCoolLoop);
       }
       score = 25000;
-      StartSound(78);
+      StartSound(GEMS_AUDIO_SFX_POSITIVE_COMPUTER_BEEPS_2);
       break;
     case 26:
       if(newMessage){
-        QueueMessage(1, 0, 0, 30, 3, aYeaah);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, 0, OSD_ENTER_ANIM_NONE, 30, OSD_EXIT_ANIM_SPLIT_TEXT, aYeaah);
       }
       score = 50000;
-      StartSound(78);
+      StartSound(GEMS_AUDIO_SFX_POSITIVE_COMPUTER_BEEPS_2);
       break;
     case 27:
       if(newMessage){
-        QueueMessage(4, 0, 6, 90, 5, aJumpToDropDown);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_FOLDING_LETTERS, 90, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, aJumpToDropDown);
       }
       /* (then-path ended the case) */
       break;
     case 28:
       if(newMessage){
-        QueueMessage(3, 0, 6, 50, 4, aJumpInsideRobo);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_FOLDING_LETTERS, 50, OSD_EXIT_ANIM_SWIPE_UP, aJumpInsideRobo);
       }
       /* (then-path ended the case) */
       break;
     case 30:
-      QueueMessage(1, 0, 0, 40, 6, aHitItAgain___);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, 0, OSD_ENTER_ANIM_NONE, 40, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aHitItAgain___);
       score = 5000;
-      StartSound(117);
+      StartSound(GEMS_AUDIO_SFX_SWITCH_HIT);
       break;
     case 31:
-      QueueMessage(2, 0, 0, 10, 6, a500000_0);
-      QueueMessage(1, 0, 3, 60, 5, aEmeraldShaft);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_NONE, 10, OSD_EXIT_ANIM_FLASH_TEXT_OUT, a500000_0);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 60, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, aEmeraldShaft);
       score = 500000;
-      GEMS_PlayJingle(18);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
     case 32:
       if(newMessage){
-        QueueMessage(4, 1, 0, 20, 0, aLetSBoogie___);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 20, OSD_EXIT_ANIM_NONE, aLetSBoogie___);
       }
       score = 15000;
-      StartSound(62);
+      StartSound(GEMS_AUDIO_SFX_WORMS_APPEAR);
       break;
     case 33:
       if(newMessage){
-        QueueMessage(6, 0, 5, 30, 2, aRoboheadDown);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 30, OSD_EXIT_ANIM_SCROLL_TO_RIGHT, aRoboheadDown);
       }
       score = 75000;
-      StartSound(106);
+      StartSound(GEMS_AUDIO_SFX_BIG_OBJECT_DESTROYED);
       break;
     case 35:
     case 37:
       sprintf(buf, aBustSFirst___, (id == 35 ? aDoor : aCork));
-      QueueMessage(3, 0, 4, 20, 6, buf);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 20, OSD_EXIT_ANIM_FLASH_TEXT_OUT, buf);
       score = 50000;
-      StartSound(120);
+      StartSound(GEMS_AUDIO_SFX_ENEMY_DESTROYED);
       break;
     case 36:
-      QueueMessage(7, 0, 0, 10, 6, aDoorOpen);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, 0, OSD_ENTER_ANIM_NONE, 10, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aDoorOpen);
       score = 50000;
-      GEMS_PlayJingle(18);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
     }
     break;
-  case 2: /* Messages_TM */
+  case LEVEL_THE_MACHINE:
     switch(id){
     case 1:
-      QueueMessage(3, 0, 1, 50, 4, aEnteringLiftSh);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 50, OSD_EXIT_ANIM_SWIPE_UP, aEnteringLiftSh);
       score = 25000;
-      StartSound(123);
+      StartSound(GEMS_AUDIO_SFX_GEAR_GRIND);
       break;
     case 2:
-      QueueMessage(3, 0, 2, 50, 4, aFindOtherGems);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_SCROLL_FROM_LEFT, 50, OSD_EXIT_ANIM_SWIPE_UP, aFindOtherGems);
       score = 25000;
-      StartSound(123);
+      StartSound(GEMS_AUDIO_SFX_GEAR_GRIND);
       break;
     case 3:
     case 51:
       sprintf(buf, aPowerChamberDx, (id == 51 ? chamberLeft : chamberRight));
-      QueueMessage(5, 1, 0, 90, 0, buf);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 90, OSD_EXIT_ANIM_NONE, buf);
       score = 75000;
       break;
     case 4:
     case 7:
       sprintf(buf, aSWheelStopped, (id == 4 ? aLeft : aRight));
-      QueueMessage(7, 1, 3, 90, 0, buf);
-      GEMS_PlayJingle(21);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_SPLIT_TEXT, 90, OSD_EXIT_ANIM_NONE, buf);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_UNLOCKED_JINGLE);
       break;
     case 5:
     case 8:
       sprintf(buf, aSpinningSWheel, (id == 5 ? aLeft : aRight));
-      QueueMessage(6, 1, 3, 90, 0, buf);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_SPLIT_TEXT, 90, OSD_EXIT_ANIM_NONE, buf);
       break;
     case 6:
-      QueueMessage(6, 1, 3, 90, 0, aShortCircuit);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_SPLIT_TEXT, 90, OSD_EXIT_ANIM_NONE, aShortCircuit);
       break;
     case 9:
     case 12:
       sprintf(buf, aSDrainPlugOn, (id == 9 ? aLeft : aRight));
-      QueueMessage(5, 2, 6, 60, 5, buf);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_FOLDING_LETTERS, 60, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, buf);
       score = 100000;
-      GEMS_PlayJingle(18);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
     case 10:
-      QueueMessage(7, 2, 4, 50, 6, aRadicalShootin);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE_PERSISTENT, 50, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aRadicalShootin);
       score = 50000;
-      StartSound(92);
+      StartSound(GEMS_AUDIO_SFX_WAY_TO_GO_SONIC);
       break;
     case 11:
-      QueueMessage(4, 0, 3, 30, 4, aRightOnTarget);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 30, OSD_EXIT_ANIM_SWIPE_UP, aRightOnTarget);
       score = 25000;
-      StartSound(117);
+      StartSound(GEMS_AUDIO_SFX_SWITCH_HIT);
       break;
     case 13:
-      QueueMessage(2, 0, 0, 1, 6, aPlugBusted);
-      StartSound(42);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_NONE, 1, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aPlugBusted);
+      StartSound(GEMS_AUDIO_SFX_UNK_DEEP_WOBBLE);
       break;
     case 14:
-      QueueMessage(3, 0, 3, 60, 4, aRapidTransport);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 60, OSD_EXIT_ANIM_SWIPE_UP, aRapidTransport);
       score = 75000;
-      StartSound(96);
-      StartSound(48);
+      StartSound(GEMS_AUDIO_TELEPORT_ENTER_THE_MACHINE);
+      StartSound(GEMS_AUDIO_SFX_TELEPORT_THE_MACHINE);
       break;
     case 15:
-      QueueMessage(2, 0, 5, 60, 5, aSorryGoingNowh);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 60, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, aSorryGoingNowh);
       score = 15000;
-      StartSound(96);
+      StartSound(GEMS_AUDIO_TELEPORT_ENTER_THE_MACHINE);
       break;
     case 16:
-      QueueMessage(3, 0, 3, 50, 4, aFindHiddenEmer);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 50, OSD_EXIT_ANIM_SWIPE_UP, aFindHiddenEmer);
       score = 75000;
-      StartSound(96);
-      StartSound(48);
+      StartSound(GEMS_AUDIO_TELEPORT_ENTER_THE_MACHINE);
+      StartSound(GEMS_AUDIO_SFX_TELEPORT_THE_MACHINE);
       break;
     case 17:
       sprintf(buf, aDxMultiplier, tcMultiplier);
-      QueueMessage(5, 2, 4, 60, 4, buf);
-      GEMS_PlayJingle(21);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE_PERSISTENT, 60, OSD_EXIT_ANIM_SWIPE_UP, buf);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_UNLOCKED_JINGLE);
       break;
     case 18:
-      QueueMessage(6, 2, 1, 0, 1, aTotalMega_looo);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aTotalMega_looo);
       score = 200000;
-      StartSound(78);
+      StartSound(GEMS_AUDIO_SFX_POSITIVE_COMPUTER_BEEPS_2);
       break;
     case 19:
-      QueueMessage(2, 0, 0, 1, 6, aBigMistake);
-      GEMS_PlayJingle(17);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_NONE, 1, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aBigMistake);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_DANGER);
       break;
     case 20:
       if(newMessage){
-        QueueMessage(1, 0, 5, 40, 2, aUltraCoolSlide);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, 0, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 40, OSD_EXIT_ANIM_SCROLL_TO_RIGHT, aUltraCoolSlide);
         score = 100000;
-        StartSound(65);
+        StartSound(GEMS_AUDIO_SFX_ULTRA_COOL_SLIDE);
       }
       /* (then-path ended the case) */
       break;
     case 21:
-      QueueMessage(4, 0, 6, 40, 1, aBusterBusted);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_FOLDING_LETTERS, 40, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aBusterBusted);
       score = 50000;
-      StartSound(120);
+      StartSound(GEMS_AUDIO_SFX_ENEMY_DESTROYED);
       break;
     case 22:
-      QueueMessage(3, 0, 4, 10, 6, aDoTheFlipperCa);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 10, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aDoTheFlipperCa);
       score = 15000;
-      StartSound(64);
+      StartSound(GEMS_AUDIO_SFX_PISTON_CHUTE_DESCEND);
       break;
     case 23:
       sprintf(buf, aPistonLightsDx, pistonLights);
-      QueueMessage(5, 0, 4, 40, 6, buf);
-      GEMS_PlayJingle(18);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 40, OSD_EXIT_ANIM_FLASH_TEXT_OUT, buf);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
     case 24:
-      QueueMessage(2, 0, 1, 40, 1, aBadMoveBro___);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 40, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aBadMoveBro___);
       score = 5000;
-      StartSound(96);
-      StartSound(48);
+      StartSound(GEMS_AUDIO_TELEPORT_ENTER_THE_MACHINE);
+      StartSound(GEMS_AUDIO_SFX_TELEPORT_THE_MACHINE);
       break;
     case 25:
-      QueueMessage(1, 0, 0, 1, 6, aFlipperUp);
-      StartSound(96);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, 0, OSD_ENTER_ANIM_NONE, 1, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aFlipperUp);
+      StartSound(GEMS_AUDIO_TELEPORT_ENTER_THE_MACHINE);
       break;
     case 26:
       score = 5000;
-      StartSound(57);
+      StartSound(GEMS_AUDIO_SFX_THROUGH_CHUTE_UP);
       break;
     case 28:
-      QueueMessage(5, 2, 5, 40, 2, aCellOpen);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 40, OSD_EXIT_ANIM_SCROLL_TO_RIGHT, aCellOpen);
       score = 100000;
-      GEMS_PlayJingle(18);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
     case 29:
-      QueueMessage(5, 0, 0, 1, 6, aEmeraldRelease);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, 0, OSD_ENTER_ANIM_NONE, 1, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aEmeraldRelease);
       score = 100000;
-      GEMS_PlayJingle(18);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
     case 30:
-      QueueMessage(5, 2, 3, 40, 4, aAllCellsOpen);
-      QueueMessage(7, 2, 0, 1, 6, a500000_1);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SPLIT_TEXT, 40, OSD_EXIT_ANIM_SWIPE_UP, aAllCellsOpen);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE, 1, OSD_EXIT_ANIM_FLASH_TEXT_OUT, a500000_1);
       score = 500000;
-      GEMS_PlayJingle(21);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_UNLOCKED_JINGLE);
       break;
     case 31:
       if(newMessage){
-        QueueMessage(3, 0, 0, 1, 6, aUnlocking___);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE, 1, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aUnlocking___);
       }
       score = 15000;
       break;
     case 34:
-      QueueMessage(5, 2, 1, 0, 1, aDestroyTheVeg_);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aDestroyTheVeg_);
       score = 50000;
-      GEMS_PlayJingle(21);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_UNLOCKED_JINGLE);
       break;
     case 35:
-      QueueMessage(7, 2, 6, 50, 4, aSurgeActivated);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_FOLDING_LETTERS, 50, OSD_EXIT_ANIM_SWIPE_UP, aSurgeActivated);
       score = 100000;
-      GEMS_PlayJingle(18);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
     case 36:
-      QueueMessage(1, 0, 0, 1, 6, aCMonLetSDoIt);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, 0, OSD_ENTER_ANIM_NONE, 1, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aCMonLetSDoIt);
       score = 25000;
       break;
     case 37:
-      QueueMessage(4, 0, 6, 40, 0, aNeverGiveUp);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_FOLDING_LETTERS, 40, OSD_EXIT_ANIM_NONE, aNeverGiveUp);
       break;
     case 38:
-      QueueMessage(7, 0, 1, 40, 1, aPlatformStoppe);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, 0, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 40, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aPlatformStoppe);
       score = 50000;
-      GEMS_PlayJingle(18);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
     case 39:
-      QueueMessage(6, 0, 1, 40, 1, aPlatformStarte);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 40, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aPlatformStarte);
       score = 50000;
       break;
     case 40:
-      QueueMessage(2, 0, 5, 40, 4, aLoopOfDeceptio);
-      StartSound(55);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 40, OSD_EXIT_ANIM_SWIPE_UP, aLoopOfDeceptio);
+      StartSound(GEMS_AUDIO_SFX_SWITCH_OR_LOOP_DE_FORCE);
       break;
     case 41:
-      QueueMessage(2, 0, 3, 30, 4, aWrongWay_Q);
-      StartSound(57);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 30, OSD_EXIT_ANIM_SWIPE_UP, aWrongWay_Q);
+      StartSound(GEMS_AUDIO_SFX_THROUGH_CHUTE_UP);
       break;
     case 42:
-      QueueMessage(6, 0, 5, 60, 5, aAnimalPrison);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 60, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, aAnimalPrison);
       score = 15000;
-      StartSound(119);
+      StartSound(GEMS_AUDIO_SFX_CLUCK_FERRON_ALERT);
       break;
     case 43:
-      QueueMessage(4, 0, 0, 1, 6, aYeaahSonic);
-      GEMS_PlayJingle(18);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_NONE, 1, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aYeaahSonic);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
     case 44:
-      QueueMessage(3, 0, 1, 0, 1, aGoingDoooOOWN_);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aGoingDoooOOWN_);
       score = 15000;
-      StartSound(51);
+      StartSound(GEMS_AUDIO_SFX_FALLING_WHISTLE);
       break;
     case 45:
-      QueueMessage(2, 0, 3, 1, 6, aSmashing);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 1, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aSmashing);
       score = 15000;
-      StartSound(53);
+      StartSound(GEMS_AUDIO_SFX_HEAVY_METAL_COLLIDE);
       break;
     case 46:
-      QueueMessage(7, 2, 1, 0, 1, aBothTubesBuste);
-      QueueMessage(2, 1, 0, 60, 0, aNowShootInside);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aBothTubesBuste);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aNowShootInside);
       score = 500000;
-      StartSound(106);
-      GEMS_PlayJingle(21);
+      StartSound(GEMS_AUDIO_SFX_BIG_OBJECT_DESTROYED);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_UNLOCKED_JINGLE);
       break;
     case 47:
-      QueueMessage(6, 2, 1, 0, 1, aInfluxTubeDest);
-      QueueMessage(1, 1, 0, 60, 0, aGetTheOtherOne);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aInfluxTubeDest);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aGetTheOtherOne);
       score = 100000;
-      StartSound(106);
-      GEMS_PlayJingle(21);
+      StartSound(GEMS_AUDIO_SFX_BIG_OBJECT_DESTROYED);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_UNLOCKED_JINGLE);
       break;
     case 48:
-      QueueMessage(2, 0, 3, 60, 4, aBustTubesFirst);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 60, OSD_EXIT_ANIM_SWIPE_UP, aBustTubesFirst);
       score = 50000;
-      StartSound(120);
+      StartSound(GEMS_AUDIO_SFX_ENEMY_DESTROYED);
       break;
     case 49:
       if(newMessage){
-        QueueMessage(3, 0, 0, 1, 6, aYeahYeahYeah);
-        StartSound(91);
+        QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE, 1, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aYeahYeahYeah);
+        StartSound(GEMS_AUDIO_SFX_VEG_O_MACHINE_DAMAGE);
       }
-      StartSound(56);
+      StartSound(GEMS_AUDIO_SFX_SLINGSHOT_BUMPER_HIT);
       score = 15000;
       break;
     case 50:
-      QueueMessage(6, 1, 0, 60, 0, aOverheating);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aOverheating);
       score = 25000;
-      StartSound(119);
+      StartSound(GEMS_AUDIO_SFX_CLUCK_FERRON_ALERT);
       break;
     }
     break;
-  case 3: /* Messages_Show */
+  case LEVEL_SHOWDOWN:
     switch(id){
     case 7:
-      QueueMessage(5, 2, 0, 60, 4, aChimney3x);
-      GEMS_PlayJingle(18);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_SWIPE_UP, aChimney3x);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       score = bonusMult * 100000;
       FormatNumber(buf, score);
-      QueueMessage(7, 2, 4, 50, 6, buf);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE_PERSISTENT, 50, OSD_EXIT_ANIM_FLASH_TEXT_OUT, buf);
       break;
     case 8:
-      QueueMessage(3, 1, 0, 50, 0, aChimneyRamp);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 50, OSD_EXIT_ANIM_NONE, aChimneyRamp);
       score = bonusMult * 15000;
-      StartSound(57);
+      StartSound(GEMS_AUDIO_SFX_THROUGH_CHUTE_UP);
       break;
     case 9:
       OSD_ClearMessageQueue();
       bonusMult++;
       sprintf(buf, aDxMultiplier_0, bonusMult);
-      QueueMessage(5, 2, 4, 30, 5, buf);
-      GEMS_PlayJingle(18);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE_PERSISTENT, 30, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, buf);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
     case 10:
-      QueueMessage(7, 0, 1, 0, 1, aLightAllGate_0);
-      StartSound(55);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, 0, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aLightAllGate_0);
+      StartSound(GEMS_AUDIO_SFX_SWITCH_OR_LOOP_DE_FORCE);
       score = bonusMult * 50000;
       break;
     case 11:
       OSD_ClearMessageQueue();
-      QueueMessage(4, 0, 3, 60, 0, aHitOtherTarget);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 60, OSD_EXIT_ANIM_NONE, aHitOtherTarget);
       break;
     case 13:
       score = bonusMult * 5000;
-      StartSound(57);
+      StartSound(GEMS_AUDIO_SFX_THROUGH_CHUTE_UP);
       break;
     case 14:
-      QueueMessage(6, 0, 0, 10, 0, aReadyToFry_Q);
-      GEMS_PlayJingle(17);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE, 10, OSD_EXIT_ANIM_NONE, aReadyToFry_Q);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_DANGER);
       break;
     case 16:
       OSD_ClearMessageQueue();
-      QueueMessage(5, 1, 0, 40, 0, aEruptionBonus);
-      StartSound(107);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 40, OSD_EXIT_ANIM_NONE, aEruptionBonus);
+      StartSound(GEMS_AUDIO_SFX_ERUPTION_BONUS);
       score = bonusMult * 25000;
       if(showA >> 5 || showB >> 5)
         score *= (showA + showB) >> 5;
       FormatNumber(buf, score);
-      QueueMessage(7, 2, 4, 50, 6, buf);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE_PERSISTENT, 50, OSD_EXIT_ANIM_FLASH_TEXT_OUT, buf);
       break;
     case 19:
-      QueueMessage(5, 2, 0, 60, 4, aRumblingLoop4x);
-      GEMS_PlayJingle(18);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_SWIPE_UP, aRumblingLoop4x);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       score = bonusMult * 100000;
       FormatNumber(buf, score);
-      QueueMessage(7, 2, 4, 50, 6, buf);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE_PERSISTENT, 50, OSD_EXIT_ANIM_FLASH_TEXT_OUT, buf);
       break;
     case 20:
-      QueueMessage(5, 0, 0, 40, 0, aRumblingLoop);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, 0, OSD_ENTER_ANIM_NONE, 40, OSD_EXIT_ANIM_NONE, aRumblingLoop);
       score = bonusMult * 15000;
-      StartSound(57);
+      StartSound(GEMS_AUDIO_SFX_THROUGH_CHUTE_UP);
       break;
     case 24:
-      QueueMessage(7, 0, 3, 60, 4, aDashAway);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 60, OSD_EXIT_ANIM_SWIPE_UP, aDashAway);
       score = bonusMult * 50000;
-      StartSound(55);
+      StartSound(GEMS_AUDIO_SFX_SWITCH_OR_LOOP_DE_FORCE);
       break;
     case 28:
-      QueueMessage(7, 0, 3, 20, 0, aKeepGoing___);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 20, OSD_EXIT_ANIM_NONE, aKeepGoing___);
       score = bonusMult * 15000;
-      StartSound(125);
+      StartSound(GEMS_AUDIO_SFX_PLAYER_JUMP);
       break;
     case 85:
-      QueueMessage(4, 1, 0, 60, 0, aAlreadyLitMan_);
-      StartSound(53);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, aAlreadyLitMan_);
+      StartSound(GEMS_AUDIO_SFX_HEAVY_METAL_COLLIDE);
       break;
     case 86:
-      QueueMessage(6, 6, 0, 30, 4, aAirSurfingDude);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 6, OSD_ENTER_ANIM_NONE, 30, OSD_EXIT_ANIM_SWIPE_UP, aAirSurfingDude);
       break;
     case 87:
-      QueueMessage(3, 0, 0, 30, 6, aBalloonMania);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE, 30, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aBalloonMania);
       score = 15000;
-      StartSound(56);
+      StartSound(GEMS_AUDIO_SFX_SLINGSHOT_BUMPER_HIT);
       break;
     case 88:
     case 89:
     case 90:
       OSD_ClearMessageQueue();
-      QueueMessage(6, 0, 0, 35, 0, (id == 88 ? aPartyTime : id == 89 ? aDemolition : aRockNRoll_0));
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE, 35, OSD_EXIT_ANIM_NONE, (id == 88 ? aPartyTime : id == 89 ? aDemolition : aRockNRoll_0));
       score = bonusMult * 5000;
-      StartSound(56);
+      StartSound(GEMS_AUDIO_SFX_SLINGSHOT_BUMPER_HIT);
       break;
     case 91:
     case 96:
       OSD_ClearMessageQueue();
       sprintf(buf, aEruptionTimerD, (id == 91 ? showA : showB) >> 5);
-      QueueMessage(6, 0, 0, 15, 0, buf);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE, 15, OSD_EXIT_ANIM_NONE, buf);
       break;
     case 93:
-      QueueMessage(6, 0, 0, 20, 0, aRockIt);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE, 20, OSD_EXIT_ANIM_NONE, aRockIt);
       score = bonusMult * 50000;
       FormatNumber(buf, score);
-      QueueMessage(7, 2, 4, 50, 6, buf);
-      StartSound(106);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_NONE_PERSISTENT, 50, OSD_EXIT_ANIM_FLASH_TEXT_OUT, buf);
+      StartSound(GEMS_AUDIO_SFX_BIG_OBJECT_DESTROYED);
       break;
     case 94:
-      QueueMessage(6, 0, 0, 15, 0, aNailedIt);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE, 15, OSD_EXIT_ANIM_NONE, aNailedIt);
       score = 5000;
-      StartSound(117);
+      StartSound(GEMS_AUDIO_SFX_SWITCH_HIT);
       break;
     case 95:
     case 97:
       OSD_ClearMessageQueue();
       sprintf(buf, aSRockWillShoot, (id == 95 ? aLeft : aRight));
-      QueueMessage(4, 0, 5, 30, 6, buf);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 30, OSD_EXIT_ANIM_FLASH_TEXT_OUT, buf);
       score = 100000;
-      GEMS_PlayJingle(18);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       break;
     case 98:
-      QueueMessage(2, 0, 3, 60, 0, aTargetsReset);
-      StartSound(53);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 60, OSD_EXIT_ANIM_NONE, aTargetsReset);
+      StartSound(GEMS_AUDIO_SFX_HEAVY_METAL_COLLIDE);
       break;
     case 99:
-      QueueMessage(6, 0, 4, 50, 0, aNotEnoughEmera);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 50, OSD_EXIT_ANIM_NONE, aNotEnoughEmera);
       sprintf(buf, aGetDMore, numEmeralds[currentLevel] - players[currentPlayer].emeralds);
-      QueueMessage(6, 0, 4, 60, 6, buf);
-      StartSound(64);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 60, OSD_EXIT_ANIM_FLASH_TEXT_OUT, buf);
+      StartSound(GEMS_AUDIO_SFX_PISTON_CHUTE_DESCEND);
       break;
     case 0:
-      QueueMessage(4, 1, 0, 20, 0, unk_BEEBC);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 20, OSD_EXIT_ANIM_NONE, unk_BEEBC);
       break;
     case 1:
       OSD_ClearMessageQueue();
-      QueueMessage(6, 0, 5, 10, 0, aBlockDestroyed);
-      QueueMessage(7, 0, 0, 10, 6, aHitTriggerAgai);
-      StartSound(106);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SWIPE_FROM_LEFT, 10, OSD_EXIT_ANIM_NONE, aBlockDestroyed);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, 0, OSD_ENTER_ANIM_NONE, 10, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aHitTriggerAgai);
+      StartSound(GEMS_AUDIO_SFX_BIG_OBJECT_DESTROYED);
       break;
     case 2:
-      QueueMessage(5, 2, 6, 80, 5, aRampOpen);
-      GEMS_PlayJingle(18);
+      QueueMessage(OSD_MSG_COLOUR_RAINBOW, OSD_MSG_COLOUR_ANIM_PALETTE_CYCLING, OSD_ENTER_ANIM_FOLDING_LETTERS, 80, OSD_EXIT_ANIM_CLIP_BOX_TO_MIDDLE, aRampOpen);
+      GEMS_PlayJingle(GEMS_AUDIO_EVENT_SUCCESS_JINGLE);
       score = 500000;
       break;
     case 3:
       strcpy(buf, "TRIGGER ");
       score = bonusMult * 50000;
       FormatNumber(buf + 8, score);
-      QueueMessage(1, 1, 0, 60, 0, buf);
-      StartSound(55);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_GREEN, OSD_MSG_COLOUR_ANIM_FLASHING, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_NONE, buf);
+      StartSound(GEMS_AUDIO_SFX_SWITCH_OR_LOOP_DE_FORCE);
       break;
     case 17:
       OSD_ClearMessageQueue();
       sprintf(buf, aRobotnikBonusX, ++robotnikHits);
-      QueueMessage(6, 0, 3, 70, 0, buf);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 70, OSD_EXIT_ANIM_NONE, buf);
       score = bonusMult * 50000;
-      StartSound(88);
+      StartSound(GEMS_AUDIO_SFX_SOCK_LAUNCH);
       break;
     case 22:
       OSD_ClearMessageQueue();
-      QueueMessage(3, 0, 0, 30, 6, aGotHim_0);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE, 30, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aGotHim_0);
       score = bonusMult * 50000;
-      StartSound(120);
+      StartSound(GEMS_AUDIO_SFX_ENEMY_DESTROYED);
       break;
     case 44:
     case 45:
     case 46:
       OSD_ClearMessageQueue();
-      QueueMessage(6, 0, 3, 40, 0, (id == 44 ? aEerrr___click : id == 45 ? asc_BEF2A : asc_BEF38));
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 40, OSD_EXIT_ANIM_NONE, (id == 44 ? aEerrr___click : id == 45 ? asc_BEF2A : asc_BEF38));
       break;
     case 47:
       OSD_ClearMessageQueue();
-      QueueMessage(6, 0, 3, 90, 0, aRobotnikSShip);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 90, OSD_EXIT_ANIM_NONE, aRobotnikSShip);
       break;
     case 48:
       OSD_ClearMessageQueue();
-      QueueMessage(3, 0, 4, 40, 3, aBustBlocksFirs);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_CYAN, 0, OSD_ENTER_ANIM_NONE_PERSISTENT, 40, OSD_EXIT_ANIM_SPLIT_TEXT, aBustBlocksFirs);
       score = bonusMult * 50000;
-      StartSound(120);
+      StartSound(GEMS_AUDIO_SFX_ENEMY_DESTROYED);
       break;
     case 50:
       OSD_ClearMessageQueue();
-      QueueMessage(4, 0, 3, 90, 0, aSmellMySocks);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 90, OSD_EXIT_ANIM_NONE, aSmellMySocks);
       break;
     case 52:
-      QueueMessage(4, 0, 3, 70, 0, aIGotYou);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 70, OSD_EXIT_ANIM_NONE, aIGotYou);
       break;
     case 55:
-      QueueMessage(6, 0, 3, 80, 0, aNotMuchTime);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 80, OSD_EXIT_ANIM_NONE, aNotMuchTime);
       break;
     case 56:
-      StartSound(120);
+      StartSound(GEMS_AUDIO_SFX_ENEMY_DESTROYED);
       OSD_ClearMessageQueue();
-      QueueMessage(6, 0, 1, 0, 1, aRobotnikIsGett);
-      QueueMessage(7, 0, 0, 20, 6, aGoGetHim);
+      QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SCROLL_FROM_RIGHT, 0, OSD_EXIT_ANIM_SCROLL_TO_LEFT, aRobotnikIsGett);
+      QueueMessage(OSD_MSG_COLOUR_TOXIC_GREEN, 0, OSD_ENTER_ANIM_NONE, 20, OSD_EXIT_ANIM_FLASH_TEXT_OUT, aGoGetHim);
       break;
     case 58:
-      QueueMessage(4, 0, 0, 60, 4, aStrike3YerOut);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_SWIPE_UP, aStrike3YerOut);
       break;
     case 59:
-      QueueMessage(4, 0, 0, 60, 4, aStrike1);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_SWIPE_UP, aStrike1);
       break;
     case 60:
-      QueueMessage(4, 0, 0, 60, 4, aStrike2);
+      QueueMessage(OSD_MSG_COLOUR_FLAT_YELLOW, 0, OSD_ENTER_ANIM_NONE, 60, OSD_EXIT_ANIM_SWIPE_UP, aStrike2);
       break;
     case 66:
       if(newMessage){
-        QueueMessage(6, 0, 0, 30, 0, aOuch);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_NONE, 30, OSD_EXIT_ANIM_NONE, aOuch);
       }
       /* (then-path ended the case) */
       break;
@@ -1949,16 +1951,16 @@ void Level_TriggerOSDMessage(register short id){
       score = (u = *(p = &robotnikHits)) * 50000 * 2;
       sprintf(buf, aDX100kD, u, score);
       if(*p)
-        QueueMessage(6, 0, 3, 40, 0, buf);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 40, OSD_EXIT_ANIM_NONE, buf);
       if(*(p = &robotnikLeft)){
         sprintf(buf, aDMoreToGo, *p);
-        QueueMessage(6, 0, 3, 70, 0, buf);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 70, OSD_EXIT_ANIM_NONE, buf);
       }else{
         OSD_ClearMessageQueue();
-        QueueMessage(6, 0, 3, 90, 0, aTotalRobotnikB);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 90, OSD_EXIT_ANIM_NONE, aTotalRobotnikB);
         FormatNumber(buf, score * 10);
-        QueueMessage(6, 0, 3, 90, 0, buf);
-        QueueMessage(6, 0, 3, 70, 0, aGoodbyeRobotni);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 90, OSD_EXIT_ANIM_NONE, buf);
+        QueueMessage(OSD_MSG_COLOUR_FIERY_RED, 0, OSD_ENTER_ANIM_SPLIT_TEXT, 70, OSD_EXIT_ANIM_NONE, aGoodbyeRobotni);
       }
       break;
     }

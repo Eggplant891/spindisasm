@@ -11,7 +11,7 @@ The compiler is Microtec MCC68K 4.3K with `-Og -Oe`. Spinball was compiled
 with 4.2, which is not available. The known differences between the two are
 listed in [shared_source.md](shared_source.md#compiler-differences-42-against-43k).
 "4.2 rules" means the 4.3K output with those differences undone where they
-follow a fixed pattern (differences 1, 3, 4 and 11).
+follow a fixed pattern (differences 1, 3, 4, 5 and 11).
 
 ## Functions
 
@@ -24,9 +24,9 @@ refers to the list of compiler differences.
 | `$F62F4` | `BonusStage_UnknownStateSetter` | `UpdateEyes` | written to fit | byte-exact |
 | `$F6382` | `sub_F6382` | `UpdateTableShake` | written to fit | byte-exact with the 4.2 rules |
 | `$F641C` | `BonusStage_Multiball_UpdateScoreString` | `MakeScoreString` | written to fit | byte-exact with the 4.2 rules |
-| `$F64EC` | `BonusStage_OSD_Update_Queue` | `QueueScoreMessage` | written to fit | differs only by difference 5 |
+| `$F64EC` | `BonusStage_OSD_Update_Queue` | `QueueScoreMessage` | written to fit | byte-exact with the 4.2 rules |
 | `$F65A2` | `StartMessage` | `StartMessage` | name from `COLLIDE.C` | byte-exact |
-| `$F6A0E` | `sub_F6A0E` | `FindExplosionSlot` | written to fit | differs only by difference 5 |
+| `$F6A0E` | `sub_F6A0E` | `FindExplosionSlot` | written to fit | byte-exact with the 4.2 rules |
 | `$F6A4C` | `BonusStage_AnimateObjectSub_question` | `UpdateExplosionTimers` | written to fit | byte-exact |
 | `$F6A66` | `StartExplosion` | `StartExplosion` | name from `COLLIDE.C` | byte-exact |
 | `$F6ACA` | `sub_F6ACA` | `StartShortExplosion` | written to fit | byte-exact |
@@ -45,12 +45,65 @@ refers to the list of compiler differences.
 | `$F7E8E`–`$FA247` | `CheckRobotnikCollision` … `DoCreatureCollisions` | same | Segapede `COLLIDE.C` | 84–100%; 4 byte-exact with the 4.2 rules (see [shared_source.md](shared_source.md#mathc-and-collidec)) |
 | `$FA248` | `BonusStage_FlipperStateMachine` | `FlipperStateMachine` | written to fit | same instructions apart from the order of the four cached address registers (difference 7) |
 | `$FA536` | `BonusStage_JackpotRisingTick` | `JackpotRise` | written to fit | byte-exact with the 4.2 rules |
-| `$FA588` | `RunUpdate_BonusStage` | — | — | not done (about 16 KB) |
+| `$FA588` | `RunUpdate_BonusStage` | `RunUpdate_BonusStage` | written to fit | 94% of instructions and 93% of bytes with the 4.2 rules; the rest is differences 2, 4, 5, 7, 9 and 12 (see below) |
 
-Still to do: `RunUpdate_BonusStage`. When all
-are done, the file can be compiled as one unit. Then the compiler makes the
-`bsr.w` and `jsr (pc)` calls between its functions by itself, and the ROM
-order of the functions is checked too.
+Every function in the file now has C, and the whole file compiles as one
+unit, with the functions in ROM order and `COLLIDE.C` in the middle. The
+compiler then makes the `bsr.w` calls and the `jsr (pc)` calls between the
+functions by itself. With the 4.2 rules, the file is 95% identical to the
+ROM byte for byte. 21 of the 35 functions are byte-exact, and the
+`COLLIDE.C` data tables link byte-identical. The scores in the table are
+from the separate tests. In the whole file, `CheckRobotnikCollision` (96%),
+`CheckPlayfieldCollisions` (95%), `DrawCreatures` (80%) and
+`RunUpdate_BonusStage` (95%) are a little closer to the ROM, because the
+compiler sees the real definitions of the other functions.
+
+### `RunUpdate_BonusStage`
+
+This is nearly half of the file. Its argument selects the bonus round, and
+it returns the score (negative if robot parts were still moving at the
+end). It has three parts:
+
+1. **Set-up.** It clears the state with `memset` (`sub_FFA4A`), loads the
+   tiles and palettes, draws the two planes, and sets up the balls, the
+   table parts, the objects of the round and Robotnik's head parts.
+2. **Main loop.** Each pass reads the pad (with pause and tilt), runs the
+   collision, flipper and eye code, and moves every object with a `switch`
+   on its type (0 to 13). Then it draws the sprites and sends the scroll
+   and sprite table to the VDP, cycles the palette, shows the round's
+   messages and serves the next ball.
+3. **End.** It pays a bonus for the round through `JackpotRisingTick`,
+   shows the last message, waits for a button or a time limit and fades
+   out.
+
+What the code shows about the source:
+
+- The `memset` sizes are `sizeof` values. They show `things[20]` (not 16)
+  and `roboParts[15]`.
+- `word_C6EEE` and `word_C734E` are IDA labels for two bytes before the
+  start of the two tile layouts. The mirrored half of each row reads the
+  layout backwards from the current position.
+- The plane loops step a pointer through the layout. As in
+  `MakeScoreString`, either the source had the pointer or 4.2 made it.
+- The pad variables are `volatile`, so the pad is read again in each pass
+  of the pause loops. The button flags are plain `char`.
+- `explosionTileBase` is copied into a local variable inside the first
+  expression that uses it, and `base + 0x2800` has its own variable.
+- Objects other than types 1, 2 and 4 get a perspective position: a binary
+  search in the depth table at `$D1E94` gives the screen row, and the X
+  position is scaled by that row.
+- The ball frame comes from a tree of 15 comparisons on its Y position.
+  Three leaves give the same frame on both sides, which looks like copied
+  code.
+- Round 2 uses its own chamber score and message tables (`$D20F0`,
+  `$D210C`), not the ones in `COLLIDE.C`.
+- The source has a project hook (`FEATURE_BONUS_MODE`) that the comparison
+  skips.
+
+What stays different is the compiler: the VDP port temporaries
+(difference 12, which also makes the stack frame of difference 9), which
+values 4.3K keeps in registers (difference 7), the start address of stepped
+pointers (differences 4 and 5) and one deferred stack pop (difference 2).
 
 ## How the source was written
 

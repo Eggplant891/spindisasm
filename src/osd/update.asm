@@ -94,7 +94,7 @@ loc_DED38:                              ; CODE XREF: RunOSDUpdate+C2↑j
 
 loc_DED4C:                              ; CODE XREF: RunOSDUpdate+D4↑j
                 pea     (off_4).w
-                bsr.w   sub_DEBB4
+                bsr.w   OSD_QueuePlayerStatus
                 addq.l  #4,sp
                 bra.s   loc_DED1A
 ; ---------------------------------------------------------------------------
@@ -884,7 +884,7 @@ loc_DF3CC:                              ; CODE XREF: OSD_RunAnimationUpdate+160�
                 moveq   #$12,d1
                 add.l   d1,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_DE87A
+                bsr.w   OSD_FormatPlayerStatus
                 bra.s   loc_DF3B2
 ; ---------------------------------------------------------------------------
 

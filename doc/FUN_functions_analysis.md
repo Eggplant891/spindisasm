@@ -146,8 +146,8 @@ functions. Unless noted, the argument is a 34-byte (`$22`) game object
 
 | Address | Current label | Description |
 |---|---|---|
-| 0xDE87A | `sub_DE87A` | ⚠ Builds the player status text: `"P"`, player number (`$FF5737`+1), `" @"`, lives digit (player `+$46`), then the score right-aligned with `Util_NumberValueToString`. Caches the score in `$FF5738`. Not tile indices. |
-| 0xDEBB4 | `sub_DEBB4` | Finds a free OSD message slot (`$48` bytes each, `NUM_OSD_MSGS`), fills it with `sub_DE87A`'s text, measures it with `Util_strlen` (pixel width, not characters) and centres it. Called from `RunOSDUpdate`. |
+| 0xDE87A | `OSD_FormatPlayerStatus` | ⚠ Builds the player status text: `"P"`, player number (`$FF5737`+1), `" @"`, lives digit (player `+$46`), then the score right-aligned with `Util_NumberValueToString`. Caches the score in `$FF5738`. Not tile indices. |
+| 0xDEBB4 | `OSD_QueuePlayerStatus` | Finds a free OSD message slot (`$48` bytes each, `NUM_OSD_MSGS`), fills it with `OSD_FormatPlayerStatus`'s text, measures it with `Util_strlen` (pixel width, not characters) and centres it. Called from `RunOSDUpdate`. |
 | 0xFF64A | `sub_FF64A` | ⚠ Formats one high-score entry from the 5-entry table at `$FFF8DA` (6 bytes: player index, score): `"PL<n>"` plus the score, or the blank string `unk_BFBD8` for an empty entry. |
 | 0xFF6B4 | `sub_FF6B4` | ⚠ Draws the options screen text: the 5 high-score lines from `sub_FF64A`, with `RenderOptionsText` between them. Called from `ResetGlobals`. |
 

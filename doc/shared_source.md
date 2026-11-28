@@ -337,6 +337,9 @@ applies 11.
    an array, 4.2 computes its start from the index register even when the
    index is a known constant (`&bonusParts[i]` after `i = 0`, `&st[n+3]` after
    `n = 3`). 4.3K folds the constant in.
+   In the bonus-stage file this happens for every loop with a `short`
+   counter that starts at 0. Loops with a `long` counter are the same in
+   both versions.
 6. **Pointer copy before a store:** 4.2 copies an address into the pointer
    register before a final store (`movea.l a0,a2` / `clr.b 3(a2)`); 4.3K
    stores through `a0` directly.
@@ -346,6 +349,12 @@ applies 11.
    They can also cache the same values but give them to the registers in a
    different order. In `FlipperStateMachine` both keep `&ballCount`,
    `things` and the two flipper counters in `a2`–`a5`, in a different order.
+   The order of the declarations in the C does not change 4.3K's order (all
+   24 orders of those four declarations give the same registers), so this
+   cannot be fixed in the source.
+   4.2 also keeps loop-invariant addresses in free registers when the loop
+   uses them only once per pass (`RunFlippersUpdate`, the object loop of
+   `RunUpdate_BonusStage`). 4.3K uses absolute addresses for those.
 8. **Block order:** 4.2 sometimes places a block of a loop differently, for
    example one block of `bsearchtan`'s `for(;;)`.
 9. **Empty stack frame:** 4.2 builds a frame with no locals (`link a6,#0`,
@@ -367,6 +376,30 @@ applies 11.
     first pass. 4.3K does this only when the counter's set-up comes just
     before the loop. After a call, or with a comma in the `for` set-up, it
     adds `bra.s` to the test. Seen in `MakeScoreString` and `JackpotRise`.
+
+12. **Port address temporaries:** for a write to a constant address
+    (`*(short *)0xC00000 = x`), 4.2 computes `x`, loads the address into
+    `a0`, stores `a0` in a stack slot and writes through `a0`. Each block of
+    code has its own slot, and writes in the same block share one. 4.3K
+    writes to the absolute address. A pointer variable in the C does not
+    give the 4.2 form: 4.3K removes it, and with `volatile` it stores the
+    address before it computes `x`. Seen in `RunUpdate_BonusStage`, where
+    these slots make up the whole stack frame. Open.
+
+13. **Struct copy with a post-increment:** for `*f = *src++` (10-byte
+    structs), 4.2 copies byte by byte with a `dbf` loop. 4.3K copies two
+    longs and a word, as both versions do for `*f = *src`. Seen in
+    `Level_InstantiateFlippers`.
+
+14. **Comparison result in a `char`:** for `flag = a == b ? 0 : 1;` 4.2
+    sets the register with `moveq #0` or `moveq #1` in two branches. 4.3K
+    uses `clr.b` for the 0 (as 4.2 also does for a plain `flag = 0;`).
+    `flag = a != b;` gives `sne` and `andi.l #1` in 4.3K. Seen at the
+    start of `Level_TriggerOSDMessage`.
+
+The same list explains the main-game files done so far (the flippers and
+the OSD file, see [main_engine_source.md](main_engine_source.md)), with
+differences 13 and 14 added.
 
 MCC68K 4.4 is further from the ROM than 4.3K, and 3.3K can't compile ANSI
 prototypes. The 4.2 binaries haven't been found.

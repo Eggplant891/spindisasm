@@ -11,7 +11,7 @@ NUM_OSD_MSGS    = $10   ; the level start queues 11 with the greetings, plus roo
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_DE87A:                              ; CODE XREF: sub_DEBB4+50↓p
+OSD_FormatPlayerStatus:                              ; CODE XREF: OSD_QueuePlayerStatus+50↓p
                                         ; OSD_RunAnimationUpdate+1C6↓p
 
 arg_0           =  4
@@ -45,7 +45,7 @@ arg_0           =  4
                 move.l  4(a3),($FF5738).l
                 movem.l (sp)+,a2-a3
                 rts
-; End of function sub_DE87A
+; End of function OSD_FormatPlayerStatus
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -415,7 +415,7 @@ loc_DEBAA:                              ; CODE XREF: OSD_QueueMessage+1BA↑j
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_DEBB4:                              ; CODE XREF: RunOSDUpdate+E4↓p
+OSD_QueuePlayerStatus:                              ; CODE XREF: RunOSDUpdate+E4↓p
 
 arg_0           =  4
 
@@ -431,7 +431,7 @@ arg_0           =  4
                 lea     (a0,d0.w),a0
                 movea.l a0,a2
 
-loc_DEBD4:                              ; CODE XREF: sub_DEBB4+AE↓j
+loc_DEBD4:                              ; CODE XREF: OSD_QueuePlayerStatus+AE↓j
                 tst.l   (a2)
                 bne.w   loc_DEC58
                 moveq   #4,d0
@@ -448,7 +448,7 @@ loc_DEBD4:                              ; CODE XREF: sub_DEBB4+AE↓j
                 moveq   #$12,d1
                 add.l   d1,d0
                 move.l  d0,-(sp)
-                bsr.w   sub_DE87A
+                bsr.w   OSD_FormatPlayerStatus
                 clr.l   $3A(a2)
                 move.l  a2,d0
                 moveq   #$12,d1
@@ -473,7 +473,7 @@ loc_DEBD4:                              ; CODE XREF: sub_DEBB4+AE↓j
                 bra.s   loc_DEC66
 ; ---------------------------------------------------------------------------
 
-loc_DEC58:                              ; CODE XREF: sub_DEBB4+22↑j
+loc_DEC58:                              ; CODE XREF: OSD_QueuePlayerStatus+22↑j
                 moveq   #$48,d0 ; 'H'
                 adda.l  d0,a2
                 addq.w  #1,d2
@@ -481,7 +481,7 @@ loc_DEC58:                              ; CODE XREF: sub_DEBB4+22↑j
                 cmpi.w  #NUM_OSD_MSGS,d2
                 blt.w   loc_DEBD4
 
-loc_DEC66:                              ; CODE XREF: sub_DEBB4+A2↑j
+loc_DEC66:                              ; CODE XREF: OSD_QueuePlayerStatus+A2↑j
                 movem.l (sp)+,d2-d3/a2
                 rts
-; End of function sub_DEBB4
+; End of function OSD_QueuePlayerStatus

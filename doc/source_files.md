@@ -274,7 +274,7 @@ probable, not proven.
 | 91 | `0DDE6C`–`0DDF5A` | C | `Level_InstantiateFlippers` |  |
 | 92 | `0DDF5A`–`0DE08E` | C | `Flippers_PlayAnimation`, `RunFlippersUpdate` |  |
 | 93 | `0DE08E`–`0DE774` | C | `RunFlipperCollision` |  |
-| 94 | `0DE774`–`0E1956` | C | `Util_strlen`, `Util_itoa`, `Util_NumberValueToString`, `sub_DE87A`, `OSD_UpdateTilesInRAM`, `OSD_ClearMessageQueue`, `OSD_QueueMessage`, `sub_DEBB4`, `RunOSDUpdate`, `OSD_ProcessAnimationForMsg`, `OSD_RunAnimationUpdate`, `VDP_UploadOSDTileset`, `OSD_RenderCurrentMsg`, `VDP_UpdateOSDTileData`, `Level_TriggerOSDMessage` |  |
+| 94 | `0DE774`–`0E1956` | C | `Util_strlen`, `Util_itoa`, `Util_NumberValueToString`, `OSD_FormatPlayerStatus`, `OSD_UpdateTilesInRAM`, `OSD_ClearMessageQueue`, `OSD_QueueMessage`, `OSD_QueuePlayerStatus`, `RunOSDUpdate`, `OSD_ProcessAnimationForMsg`, `OSD_RunAnimationUpdate`, `VDP_UploadOSDTileset`, `OSD_RenderCurrentMsg`, `VDP_UpdateOSDTileData`, `Level_TriggerOSDMessage` |  |
 | 95 | `0E1956`–`0E1A48` | C | `Level_QueueLevelStartOSDMessages` |  |
 | 96 | `0E1A48`–`0E1ABE` | C | `Level_InitialiseGameObjects` |  |
 | 97 | `0E1ABE`–`0E1B00` | C | `AnimObj_PlayAnimation` |  |

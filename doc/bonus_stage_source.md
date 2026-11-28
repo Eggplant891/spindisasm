@@ -1,0 +1,104 @@
+# The bonus-stage source file
+
+The calls in the ROM show that the whole bonus stage, `$F62F4`–`$FE375`, was
+one C source file (see [source_files.md](source_files.md)). This document
+tracks the work to write that file again as C that compiles to the same code.
+It lists each function in ROM order, how close the compiled C is, and what
+the code shows about how the original was written. Measured November 2026
+against the USA build.
+
+The compiler is Microtec MCC68K 4.3K with `-Og -Oe`. Spinball was compiled
+with 4.2, which is not available. The known differences between the two are
+listed in [shared_source.md](shared_source.md#compiler-differences-42-against-43k).
+"4.2 rules" means the 4.3K output with those differences undone where they
+follow a fixed pattern (differences 1, 3 and 4).
+
+## Functions
+
+"Exact" means every instruction is the same. "Byte-exact" means the
+assembled and linked bytes are the same as the ROM. A difference number
+refers to the list of compiler differences.
+
+| Address | Disassembly label | C name used | Source | Result |
+|---|---|---|---|---|
+| `$F62F4` | `BonusStage_UnknownStateSetter` | `UpdateEyes` | written to fit | byte-exact |
+| `$F6382` | `sub_F6382` | `UpdateTableShake` | written to fit | byte-exact with the 4.2 rules |
+| `$F641C` | `BonusStage_Multiball_UpdateScoreString` | `MakeScoreString` | written to fit | one line: the loop entry test (see below) |
+| `$F64EC` | `BonusStage_OSD_Update_Queue` | `QueueScoreMessage` | written to fit | differs only by difference 5 |
+| `$F65A2` | `StartMessage` | `StartMessage` | name from `COLLIDE.C` | not done |
+| `$F6A0E` | `sub_F6A0E` | `FindExplosionSlot` | written to fit | differs only by difference 5 |
+| `$F6A4C` | `BonusStage_AnimateObjectSub_question` | `UpdateExplosionTimers` | written to fit | byte-exact |
+| `$F6A66` | `StartExplosion` | `StartExplosion` | name from `COLLIDE.C` | byte-exact |
+| `$F6ACA` | `sub_F6ACA` | `StartShortExplosion` | written to fit | byte-exact |
+| `$F6B2E` | `StartSmallExplosion` | `StartSmallExplosion` | name from `COLLIDE.C` | byte-exact |
+| `$F6B92` | `sub_F6B92` | `StartDebris` | written to fit | byte-exact |
+| `$F6BF6` | `BonusStage_EventHandler` | `DoAnimFlags` | Treasure Tails signature | 81% with the 4.2 rules; 98% apart from register choices (difference 7) and the frame (difference 9) |
+| `$F780E` | `BonusStage_AnimateCreatureParts` | `AnimateCreatureParts` | Treasure Tails pattern | byte-exact |
+| `$F785A` | `BonusStage_AnimateCreature` | `AnimateCreature` | Treasure Tails | byte-exact |
+| `$F789A` | `BonusStage_BeginAnimation` | `BeginAnimation` | Treasure Tails style | byte-exact |
+| `$F78C6` | `BonusStage_SortCreatures` | `SortCreatures` | written to fit | exact |
+| `$F798A` | `BonusStage_DrawCreatures` | `DrawCreatures` | Treasure Tails / Segapede | 77% |
+| `$F7AFE` | `BonusStage_DrawParts` | `DrawBonusParts` | Treasure Tails | 86% |
+| `$F7C08` | `BonusStage_BallPhysics` | — | — | not done |
+| `$F7D8E` | `bsearchtan` | `bsearchtan` | Segapede `MATH.C` | 94% (difference 8) |
+| `$F7DDC` | `atan2` | `atan2` | Segapede `COLLIDE.C` | byte-exact |
+| `$F7E8E`–`$FA247` | `CheckRobotnikCollision` … `DoCreatureCollisions` | same | Segapede `COLLIDE.C` | 84–100%; 4 byte-exact with the 4.2 rules (see [shared_source.md](shared_source.md#mathc-and-collidec)) |
+| `$FA248` | `BonusStage_FlipperStateMachine` | — | — | not done |
+| `$FA536` | `BonusStage_JackpotRisingTick` | — | — | not done |
+| `$FA588` | `RunUpdate_BonusStage` | — | — | not done (about 16 KB) |
+
+Still to do: `StartMessage`, `BonusStage_BallPhysics`, the flipper state
+machine, `BonusStage_JackpotRisingTick` and `RunUpdate_BonusStage`. When all
+are done, the file can be compiled as one unit. Then the compiler makes the
+`bsr.w` and `jsr (pc)` calls between its functions by itself, and the ROM
+order of the functions is checked too.
+
+## How the source was written
+
+These points come from the functions above. Each one was tested: the form
+given here compiles to the ROM's code, and the obvious other forms do not.
+
+- **Arrays, not pointers, in loops.** Loops index arrays
+  (`explosionTimer[i]`). The compiler makes the stepping pointer itself.
+- **A loop with a fixed start has no entry test.** When a `for` loop starts
+  its counter at a constant, the compiler knows that the first test passes
+  and puts the test at the end only. With a comma in the `for` set-up
+  (`for(i = 10, p = &s[i]; …)`), 4.3K adds a jump to the test at the start.
+  The ROM's `MakeScoreString` has no such jump, although a pointer form
+  matches it in every other line. Either 4.2 handled the comma set-up
+  better, or 4.2 made the stepping pointer from `s[i]` itself where 4.3K
+  does not.
+- **A pointer set at the top of the loop body.** `QueueScoreMessage` sets
+  `m = &osdMessages[i]` first in the loop and uses `m` in the body. With
+  `osdMessages[i].field` everywhere, 4.3K computes the address again inside
+  the body.
+- **Assignment inside an expression.** The explosion functions set their
+  first field with `(t = &bonusParts[n])->chBase = …`. This gives the ROM's
+  order: the value first, then the address with 16-bit maths, then a copy to
+  `a2` and a store through `a0`.
+- **`goto` into other cases.** In `DoAnimFlags`, cases 11 and 12 jump into
+  the code of cases 9 and 7, and cases 7 and 9 jump to the unlink code of
+  case 2 (`goto remove`). The compiler then merges the shared code as in the
+  ROM.
+- **Explicit `case 0: break;`** and an explicit last case (`case 5: break;`
+  in `UpdateTableShake`) put those entries in the jump table.
+- **Copied blocks.** The four explosion start functions have the same
+  statements, and so do the seven set-up blocks in `DoAnimFlags` case 26.
+  They were probably macros.
+
+## Data found
+
+| Address | C name used | Type | Use |
+|---|---|---|---|
+| `$FF40C0` | `headParts` | `DL[8]` | Robotnik's head parts. `UpdateEyes` moves parts 0 and 4 to follow ball 0. |
+| `$FF5898` | `shakeState` | `short` | Table shake state, 1 to 5. |
+| `$FF3CB2` | `xShake` | `short` | Horizontal shake offset. |
+| `$FF5738` | `lastScore` | `long` | Score last shown in the OSD; −1 forces a new message. |
+| `$FFF218` | `bonusParts` | `DL[5]` | Explosion sprites. |
+| `$FFF2B8` | `explosionTimer` | `short[5]` | Countdown for each explosion sprite. |
+| `$FF5480`, `$FF5484` | `robotTileBase`, `explosionTileBase` | `long` | Tile bases. The code uses their low words. |
+| `$FF547C` | `partsMoving` | `short` | Set when robot parts start to move. |
+
+The OSD message slots at `s_OSD_msg_array` are `$48` bytes each: a mode
+(`long`) at `+$00`, the text (`char[40]`) at `+$12`, its length at `+$3E`
+and its start column at `+$40`.

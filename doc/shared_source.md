@@ -201,6 +201,9 @@ What stays different is the compiler, not the source:
 
 #### Explosion slots
 
+(The rest of the bonus-stage file is tracked in
+[bonus_stage_source.md](bonus_stage_source.md).)
+
 `COLLIDE.C` calls `StartExplosion(x, y)` and `StartSmallExplosion(x, y)`.
 In Spinball they come just before `DoAnimFlags`, with four helpers. The five
 `bonusParts` DLs at `$FFF218` are shared by all explosions. Each one has a

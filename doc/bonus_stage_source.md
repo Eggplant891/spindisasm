@@ -43,12 +43,11 @@ refers to the list of compiler differences.
 | `$F7D8E` | `bsearchtan` | `bsearchtan` | Segapede `MATH.C` | 94% (difference 8) |
 | `$F7DDC` | `atan2` | `atan2` | Segapede `COLLIDE.C` | byte-exact |
 | `$F7E8E`–`$FA247` | `CheckRobotnikCollision` … `DoCreatureCollisions` | same | Segapede `COLLIDE.C` | 84–100%; 4 byte-exact with the 4.2 rules (see [shared_source.md](shared_source.md#mathc-and-collidec)) |
-| `$FA248` | `BonusStage_FlipperStateMachine` | — | — | not done |
+| `$FA248` | `BonusStage_FlipperStateMachine` | `FlipperStateMachine` | written to fit | same instructions apart from the order of the four cached address registers (difference 7) |
 | `$FA536` | `BonusStage_JackpotRisingTick` | `JackpotRise` | written to fit | byte-exact with the 4.2 rules |
 | `$FA588` | `RunUpdate_BonusStage` | — | — | not done (about 16 KB) |
 
-Still to do: `StartMessage`, the flipper state machine and
-`RunUpdate_BonusStage`. When all
+Still to do: `StartMessage` and `RunUpdate_BonusStage`. When all
 are done, the file can be compiled as one unit. Then the compiler makes the
 `bsr.w` and `jsr (pc)` calls between its functions by itself, and the ROM
 order of the functions is checked too.
@@ -91,6 +90,9 @@ given here compiles to the ROM's code, and the obvious other forms do not.
 - **Bounce code.** The three wall checks in `BallPhysics` use
   `-(v * 3) / 4` for the new speed. Two of them test the same speed twice
   (`v > 0 && v > 0`), which looks like copied code.
+- **Shared case code.** In `FlipperStateMachine`, case 1 plays a sound and
+  falls into case 13. Cases 2, 3 and 4 share their code with cases 12, 11
+  and 10, which play the same frames as the flipper comes back down.
 - **Copied blocks.** The four explosion start functions have the same
   statements, and so do the seven set-up blocks in `DoAnimFlags` case 26.
   They were probably macros.
@@ -107,6 +109,12 @@ given here compiles to the ROM's code, and the obvious other forms do not.
 | `$FFF2B8` | `explosionTimer` | `short[5]` | Countdown for each explosion sprite. |
 | `$FF5480`, `$FF5484` | `robotTileBase`, `explosionTileBase` | `long` | Tile bases. The code uses their low words. |
 | `$FF547C` | `partsMoving` | `short` | Set when robot parts start to move. |
+| `$FFAB74`, `$FF7846` | `rightFlipperButton`, `leftFlipperButton` | `short` | Set when a flipper button is pressed; cleared each frame by `FlipperStateMachine`. |
+| `$FFF1EE`, `$FF55A6` | `rightFlipperCounter`, `leftFlipperCounter` | `short` | Flipper state, 0 to 14. |
+| `$FFF1EC`, `$FF55A4` | `rightFlipperPhase`, `leftFlipperPhase` | `short` | Flipper position, 0 to 6, for the collision code. |
+
+The flippers are `things[ballCount + 5]` (right) and `things[ballCount + 4]`
+(left).
 
 The OSD message slots at `s_OSD_msg_array` are `$48` bytes each: a mode
 (`long`) at `+$00`, the text (`char[40]`) at `+$12`, its length at `+$3E`

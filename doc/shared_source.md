@@ -343,6 +343,9 @@ applies 11.
 7. **Register caching:** the two versions sometimes keep a different value in
    an address register (for example `roboParts` against `StartSound`), which
    shifts every later line that uses it.
+   They can also cache the same values but give them to the registers in a
+   different order. In `FlipperStateMachine` both keep `&ballCount`,
+   `things` and the two flipper counters in `a2`–`a5`, in a different order.
 8. **Block order:** 4.2 sometimes places a block of a loop differently, for
    example one block of `bsearchtan`'s `for(;;)`.
 9. **Empty stack frame:** 4.2 builds a frame with no locals (`link a6,#0`,

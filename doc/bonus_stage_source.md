@@ -13,6 +13,9 @@ listed in [shared_source.md](shared_source.md#compiler-differences-42-against-43
 "4.2 rules" means the 4.3K output with those differences undone where they
 follow a fixed pattern (differences 1, 3, 4, 5 and 11).
 
+The C is in [decompiled/bonus/](../decompiled/bonus/), in parts in ROM
+order.
+
 ## Functions
 
 "Exact" means every instruction is the same. "Byte-exact" means the

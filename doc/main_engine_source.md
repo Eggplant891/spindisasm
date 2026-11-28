@@ -7,6 +7,8 @@ from [source_files.md](source_files.md). Measured November 2026 against the
 USA build, with MCC68K 4.3K and the 4.2 rules (the compiler differences in
 [shared_source.md](shared_source.md#compiler-differences-42-against-43k)).
 
+The C files for these source files are in [decompiled/](../decompiled/).
+
 ## Flippers (`$DDE6C`–`$DE08D`)
 
 | Address | Disassembly label | Result |
